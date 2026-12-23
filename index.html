@@ -13,7 +13,7 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 #field{position:absolute;top:72px;left:0;width:1600px;height:644px;cursor:crosshair;touch-action:none}
 #top,#hud{position:absolute;left:0;right:0;background:linear-gradient(100deg,#0c2443,#061328 48%,#16223a);border-block:3px solid #e0ad55;box-shadow:0 3px 14px #0a0d1e77}
 #top{height:73px;top:0;padding:0 22px}#top .emblem{width:63px;height:63px}#top .row{font-size:30px;gap:13px}
-#meter{position:absolute;left:374px;top:31px;width:852px;height:30px;border:2px solid #f9da89;border-radius:5px;background:linear-gradient(#ff6346,#9d171b);box-shadow:0 0 0 2px #925832;display:flex;align-items:center;justify-content:space-between;padding:0 13px}#meter strong{position:relative;text-shadow:1px 2px 3px black;color:white;font-size:21px}#blue{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#4babff,#0947af);width:50%}#blue:after{content:'';position:absolute;right:-8px;top:-2px;background:linear-gradient(120deg,#fff7b7,#e29b3c);width:13px;height:26px;transform:rotate(45deg) skew(15deg,15deg);border:2px solid #5d3d0a}#time{position:absolute;left:600px;width:400px;text-align:center;top:0;font-size:25px;font-variant-numeric:tabular-nums}
+#meter{position:absolute;left:374px;top:31px;width:852px;height:30px;border:2px solid #f9da89;border-radius:5px;background:linear-gradient(#ff6346,#9d171b);box-shadow:0 0 0 2px #925832;display:flex;align-items:center;justify-content:space-between;padding:0 13px}#meter strong{position:relative;text-shadow:1px 2px 3px black;color:white;font-size:21px}#blue{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#4babff,#0947af);width:50%}#blue:after{content:'';position:absolute;right:-8px;top:-2px;background:linear-gradient(120deg,#fff7b7,#e29b3c);width:13px;height:26px;transform:rotate(45deg) skew(15deg,15deg);border:2px solid #5d3d0a}#time{font-family:Arial,sans-serif;font-weight:bold;position:absolute;left:600px;width:400px;text-align:center;top:1px;font-size:24px;font-variant-numeric:tabular-nums}
 #hud{top:716px;height:184px;display:flex;align-items:center;justify-content:space-evenly}#hud:before,#hud:after{content:'';position:absolute;top:2px;left:0;right:0;height:5px;background:repeating-linear-gradient(90deg,#c99343 0 6px,#14203a 6px 10px,#c99343 10px 13px,#14203a 13px 22px)}#hud:after{bottom:2px;top:auto}
 #bank{width:214px;text-align:center}#bank b{font-size:36px}#bank .sun{font-size:56px;line-height:1;color:gold;text-shadow:0 0 19px #fda200}#bank button{font-size:17px;padding:8px 14px}#bank .row{gap:9px}
 #middle{width:1050px}.cards{display:flex;justify-content:center;gap:8px}.card{position:relative;overflow:hidden;padding:0;width:96px;height:100px;border:2px solid #d6a554;background:radial-gradient(#495f76,#0a1a31);flex-shrink:0}
@@ -1594,7 +1594,9 @@ function landscape() {
       c.translate(800, 0);
       c.scale(-1, 1);
     }
-    c.drawImage(g, f * 836, 0, 836, 252, 0, 0, 800, 157);
+    // Crop at the horizon so both axes use the same scale, including mirrored factions.
+    c.drawImage(g, f * 836, 5, 836, 164, 0, 0, 800, 157);
+    c.drawImage(g, f * 836, 243, 836, 14, 0, 151, 800, 10);
     c.restore();
   }
   for (let i = 0; i < 7; i++)
