@@ -2,7 +2,9 @@
 
 Griechen und Ägypter im Echtzeitduell gegen die KI. Die Partie läuft im Browser, ohne Konto oder externe Dienste.
 
-Im Release des Spiels die Datei `index.html` im Browser öffnen. Für die Entwicklung im Quellordner mit `python -m http.server 8000` starten und die Adresse http://localhost:8000 aufrufen.
+[Direkt im Browser spielen](https://proflarsschnyder.github.io/mythologywar/)
+
+Für eine lokale Partie das Repository herunterladen und die Datei `index.html` im Browser öffnen. Für die Entwicklung im Quellordner mit `python -m http.server 8000` starten und die Adresse http://localhost:8000 aufrufen.
 
 ## Bedienung
 
@@ -12,3 +14,7 @@ Im Release des Spiels die Datei `index.html` im Browser öffnen. Für die Entwic
 * Esc schliesst ein Menü oder pausiert das Spiel.
 
 Jeder Durchbruch verschiebt die Frontanzeige. Wer sie auf 100 % bringt, gewinnt. Nach 12 Minuten zählen alle Durchbrüche doppelt.
+
+## Tests
+
+Mit `node test.cjs` lassen sich die Produktionszeiten und freien Laufzeiten aller Einheiten, die beiden Grenzen für legendäre Upgrades sowie zwei Belastungstests prüfen. Die Grafiken sind am Ende der HTML-Datei eingebettet.
