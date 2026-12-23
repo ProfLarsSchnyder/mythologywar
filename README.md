@@ -9,7 +9,7 @@ Für eine lokale Partie das Repository herunterladen und die Datei `index.html` 
 ## Bedienung
 
 * W und S oder die Pfeiltasten wählen eine der sieben Linien. Ein Klick auf das Feld funktioniert ebenfalls.
-* 1 bis 9 und 0 wählen den Truppentyp. Der prozentuale Produktionsfortschritt bleibt beim Wechsel erhalten.
+* 1 bis 9 und 0 wählen den Truppentyp. Beim Wechsel bleiben die verstrichenen Sekunden erhalten. Reicht die Zeit für die neue Einheit bereits aus, erscheint nur eine Einheit und die Produktion beginnt wieder bei null.
 * U öffnet das pausierte Upgrade-Menü. Q und E aktivieren die Kräfte des Gottes.
 * Esc schliesst ein Menü oder pausiert das Spiel.
 

@@ -315,7 +315,7 @@ function player(f) {
     cd: [0, 0],
     lane: 3,
     t: 0,
-    progress: 0,
+    productionTicks: 0,
     fallen: [],
     kills: 0,
     passed: 0,
@@ -669,7 +669,7 @@ function ai(G) {
   );
   if (p.t < 6) {
     let specials = [6, 7, 8, 9].filter((t) => p.levels[t] >= 0);
-    if (specials.length && p.t < 6 && p.progress < 0.45 && Math.random() < 0.28)
+    if (specials.length && p.t < 6 && p.productionTicks < 0.45 * productionDuration(p) && Math.random() < 0.28)
       p.t = specials[floor(Math.random() * specials.length)];
     else if (dif === 0 && Math.random() < 0.45) p.t = floor(Math.random() * 3);
     else p.t = opts.length ? opts[floor(Math.random() * opts.length)] : 0;
@@ -688,6 +688,10 @@ function advance(g, seconds, bot = true) {
   g.remainder = max(0, g.remainder - count * step);
   return min(step, g.remainder);
 }
+// One elapsed clock per side. Switching units changes only the target duration.
+function productionDuration(p) {
+  return round(stats(p.f, p.t).time * tickRate);
+}
 function tick(G, bot = true) {
   if (G.winner >= 0) return;
   let dt = step;
@@ -703,10 +707,9 @@ function tick(G, bot = true) {
     p.g =
       round((p.g + dt * (p.f ? (p.div[0] ? 1.3 : 1.2) : 1)) * 10000) / 10000;
     p.cd = p.cd.map((x) => max(0, round((x - dt) * 1000) / 1000));
-    p.progress += dt / stats(p.f, p.t).time;
-    if (p.progress >= 1 - 1e-8) {
+    if (++p.productionTicks >= productionDuration(p)) {
       spawn(G, s, p.t, p.lane);
-      p.progress = max(0, p.progress - 1);
+      p.productionTicks = 0;
     }
   }
   for (let w of G.waves)
@@ -1020,7 +1023,7 @@ function hud() {
   $("blue").style.width = G.bar + "%";
   setLabel("mine", G.bar + " %");
   setLabel("foe", 100 - G.bar + " %");
-  let produced = min(ft, p.progress * ft + acc);
+  let produced = min(ft, p.productionTicks / tickRate + acc);
   $("progress").style.transform = "scaleX(" + produced / ft + ")";
   setLabel(
     "production",
@@ -1075,7 +1078,7 @@ function closePanel() {
 function help() {
   panel = "help";
   show(
-    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Nach 12 Minuten zählen Durchbrüche doppelt.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Der prozentuale Fortschritt bleibt bei jedem Wechsel erhalten.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Gunst gibt es pro Sekunde, für Abschüsse (2 oder 5) und Durchbrüche (5, bei Plünderern mehr). Freigeschaltete Truppen kosten nur Zeit.</p><p><b>Q</b> wirkt auf der gewählten Linie. <b>E</b> aktiviert die ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten.</p>' +
+    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Nach 12 Minuten zählen Durchbrüche doppelt.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Beim Wechsel zählen die bereits verstrichenen Sekunden. Reichen sie schon aus, erscheint sofort eine Einheit. Danach beginnt die Produktion bei null.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Gunst gibt es pro Sekunde, für Abschüsse (2 oder 5) und Durchbrüche (5, bei Plünderern mehr). Freigeschaltete Truppen kosten nur Zeit.</p><p><b>Q</b> wirkt auf der gewählten Linie. <b>E</b> aktiviert die ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten.</p>' +
       btn("close", "Verstanden", "gold"),
     true,
   );
