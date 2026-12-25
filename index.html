@@ -106,12 +106,12 @@ const roles = [
 ];
 const gifts = [
   [
-    "Speerkämpfer haben 12 % mehr Leben.",
-    "Verbesserungen für Einheiten kosten 10 % weniger.",
+    "Speerkämpfer haben 15 % mehr Leben.",
+    "Verbesserungen für Einheiten kosten 12 % weniger.",
   ],
   [
     "Bogenschützen haben 6 % mehr Reichweite.",
-    "Das Grundeinkommen ist 8 % höher.",
+    "Das Grundeinkommen ist 16 % höher.",
   ],
 ];
 const powers = [
@@ -136,15 +136,15 @@ function powerText(p) {
           (passive ? 8 : 5) +
           " % mehr Waffenschaden.",
         "Trifft den Gegner mit dem meisten Leben auf deiner Linie für " +
-          (active ? 165 : 150) +
+          (active ? 160 : 150) +
           " Schaden.",
         "Zwei Blitzwellen treffen pro Linie je einen Gegner für jeweils " +
-          (ult ? 48 : 36) +
+          (ult ? 42 : 36) +
           " Schaden.",
       ];
 }
 const improvements = [
-  ["5 % → 8 % mehr Schaden", "150 → 165 Schaden", "36 → 48 Schaden pro Blitz"],
+  ["5 % → 8 % mehr Schaden", "150 → 160 Schaden", "36 → 42 Schaden pro Blitz"],
   ["5 % → 10 % weniger Schaden", "2 → 3 Skelette", "60 % → 80 % Leben"],
 ];
 const pathCosts = [60, 90, 120],
@@ -158,26 +158,26 @@ function pathPrice(p, id) {
 }
 function killReward(p, t) {
   return (
-    (p.f === 4 ? 1 : 0) + (t >= 6 ? 7 : 3) + (p.path === 2 ? 2 * p.faith : 0)
+    (p.f === 4 ? 0.7 : 0) + (t >= 6 ? 7 : 3) + (p.path === 2 ? 2 * p.faith : 0)
   );
 }
 const tributePerLevel = 5;
 function breakthrough(p, t, l) {
   return (
-    (p.f === 2 ? 2 : 0) +
+    (p.f === 2 ? 1 : 0) +
     (t === 3 ? (l === 4 ? 35 : l >= 2 ? 20 : 15) : 5) +
     (p.path === 1 ? tributePerLevel * p.faith : 0)
   );
 }
 
 function income(p, level = p.path === 0 ? p.faith : 0) {
-  return (p.f === 1 ? 1.08 : 1) + level * 0.25;
+  return (p.f === 1 ? 1.16 : 1) + level * 0.25;
 }
 function weapon(p, t) {
   return !p.f && t >= 6 ? (p.div[0] ? 1.08 : 1.05) : 1;
 }
 function upgradeCost(p, t, l) {
-  return round(upCost[+(t >= 6)][l] * (p.f ? 1 : 0.9));
+  return round(upCost[+(t >= 6)][l] * (p.f ? 1 : 0.88));
 }
 const prices = [0, 0, 0, 40, 60, 80, 85, 105, 130, 155],
   divCost = [80, 90, 120],
@@ -187,7 +187,7 @@ const prices = [0, 0, 0, 40, 60, 80, 85, 105, 130, 155],
   ];
 // Ausbildung, Leben, Treffer, Intervall, Tempo, Reichweite, Schutz Nah/Fern, Durchbruch
 const base = [
-  [4, 100, 19, 1, 47, 32, 10, 69, 2],
+  [4, 100, 19, 1, 47, 32, 10, 60, 2],
   [5, 118, 28, 1.4, 40, 60, 5, 0, 2],
   [6, 68, 18, 1.5, 38, 280, 0, 0, 3],
   [3, 36, 5, 1, 68, 26, 0, 0, 1],
@@ -202,7 +202,7 @@ const monsters = [
     [15, 395, 27, 1.6, 32, 72, 15, 12, 7],
   ],
   [
-    [5, 94, 20, 1.45, 34, 40, 15, 10, 2],
+    [5, 102, 22, 1.3, 39, 40, 15, 10, 2],
     [10, 259, 36, 1.4, 52, 52, 16, 18, 4],
     [11, 276, 41, 1.65, 44, 48, 19, 16, 5],
     [14, 369, 56, 1.9, 37, 100, 18, 20, 6],
@@ -368,8 +368,8 @@ names.push(
 );
 gifts.push(
   [
-    "Schwertkämpfer verursachen 8 % mehr Schaden.",
-    "Jeder Durchbruch bringt 2 Gunst mehr.",
+    "Schwertkämpfer verursachen 3 % mehr Schaden.",
+    "Jeder Durchbruch bringt 1 Gunst mehr.",
   ],
   [
     "Kavallerie reitet 18 % schneller.",
@@ -377,7 +377,7 @@ gifts.push(
   ],
   [
     "Schwere Infanterie greift 8 % schneller an.",
-    "Pro besiegtem Gegner 1 Gunst mehr.",
+    "Pro besiegtem Gegner 0,7 Gunst mehr.",
   ],
   [
     "Schützen haben +10 % Schaden und +5 % Reichweite.",
@@ -434,7 +434,7 @@ const signatureType = [1, 2, 0, 4, 5, 2];
 const signatureText = [
   "Phalanx: Mit einem Verbündeten in der Nähe 10 % weniger Waffenschaden.",
   "Totenwache: Hinter Untoten fliegt jeder dritte Pfeil doppelt.",
-  "Letztes Aufbäumen: Unter 40 % Leben sofort zuschlagen (einmal).",
+  "Letztes Aufbäumen: Unter 40 % Leben wird der nächste Angriff auf höchstens 0,4 s verkürzt (einmal).",
   "Morgenritt: Der Ansturm entfernt Gift und Verlangsamung.",
   "Sonnenopfer: Nach einem Opferritus 20 % Leben zurück.",
   "Jagd: +25 % Pfeilschaden gegen gefesselte oder betäubte Ziele.",
@@ -450,7 +450,7 @@ const creatureRoles = [
 const roleName = (f, t) => (t < 6 ? roles[t] : creatureRoles[f][t - 6]);
 
 improvements.push(
-  ["15 % → 25 %", "15 s und Schild mit 35 Leben", "70 % → 100 % Leben"],
+  ["10 % → 20 %", "15 s und Schild mit 35 Leben", "70 % → 100 % Leben"],
   ["5 % → 9 %", "40 → 55 %, Schild 32 → 40", "4 → 6 Sekunden"],
   ["15 % → 38 %", "40 % → 60 %", "10 → 14 s, Schild 40 → 85"],
   ["15 % → 30 %", "66 → 92 Schaden, 4 → 6 s", "10 → 14 Sekunden"],
@@ -459,7 +459,7 @@ function divineText(p) {
   let [a, b, c] = p.div;
   return [
     [
-      "Unter 40 % Leben greifen Truppen " + (a ? 25 : 15) + " % schneller an.",
+      "Unter 40 % Leben greifen Truppen " + (a ? 20 : 10) + " % schneller an.",
       "Die Einheiten der Linie greifen " +
         (b ? 15 : 10) +
         " s lang 40 % schneller an. Löst Fesseln und Verlangsamung.",
@@ -510,7 +510,7 @@ monsters.push(
     [11, 314, 49, 1.4, 79, 44, 13, 10, 5],
   ],
   [
-    [7, 222, 37, 1.35, 53, 48, 10, 10, 3],
+    [7, 236, 40.5, 1.35, 53, 48, 10, 10, 3],
     [6, 114, 21, 1.4, 57, 136, 8, 6, 2],
     [12, 332, 55, 1.65, 38, 53, 17, 12, 5],
     [13, 267, 45, 1.8, 56, 206, 12, 10, 6],
@@ -522,7 +522,7 @@ monsters.push(
     [12, 267, 46, 1.8, 57, 167, 15, 13, 5],
   ],
   [
-    [4.5, 122, 25, 1.35, 72, 36, 8, 8, 2],
+    [4.5, 130, 27.5, 1.35, 72, 36, 8, 8, 2],
     [9, 178, 32, 1.4, 49, 219, 5, 11, 4],
     [10, 266, 50, 1.6, 66, 45, 17, 16, 4],
     [15, 463, 65, 1.9, 31, 80, 22, 12, 7],
@@ -595,7 +595,7 @@ myth.push(
   [
     traits(
       6,
-      "Heilt sich um 35 % des Waffenschadens.",
+      "Heilt sich um 33 % des Waffenschadens.",
       "50 % Lebensraub.",
       "Heilt 10 % nach einem Abschuss.",
       "70 % Lebensraub. Überschuss wird zum Schild.",
@@ -1030,9 +1030,9 @@ function stats(f, t, l = 0) {
   l = clamp(l, 0, 4);
   let [time, h, d, rate, v, r, m, p, score] =
     t < 6 ? base[t] : monsters[f][t - 6];
-  if (!f && t === 1) h *= 1.12;
+  if (!f && t === 1) h *= 1.15;
   if (f === 1 && t === 2) r *= 1.06;
-  if (f === 2 && t === 0) d *= 1.08;
+  if (f === 2 && t === 0) d *= 1.03;
   if (f === 3 && t === 4) v *= 1.18;
   if (f === 4 && t === 5) rate /= 1.08;
   if (f === 5 && t === 2) {
@@ -1232,10 +1232,10 @@ function cast(G, s, k) {
         .sort((a, b) => b.hp - a.hp)[0];
       if (!u) return false;
       effect(G, u, "bolt", 0.6);
-      take(G, u, enhanced ? 165 : 150);
+      take(G, u, enhanced ? 160 : 150);
     } else
       for (let i = 0; i < 2; i++)
-        G.waves.push({ s, at: G.time + i * 1.5, n: enhanced ? 48 : 36 });
+        G.waves.push({ s, at: G.time + i * 1.5, n: enhanced ? 42 : 36 });
   } else if (!k) {
     for (let i = 0; i < (enhanced ? 3 : 2); i++)
       spawn(G, s, 0, p.lane, (s ? 990 : 10) + dir(s) * i * 22, "bone", 1);
@@ -1398,7 +1398,7 @@ function strike(G, u, targets) {
       }
       if (u.hits % 3 === 0) {
         if (perk(u, "break"))
-          b.stun = max(0.55 * (f === 5 ? (p.div[0] ? 1.3 : 1.15) : 1), b.stun);
+          b.stun = max(0.4 * (f === 5 ? (p.div[0] ? 1.3 : 1.15) : 1), b.stun);
         if (t === 2 && l >= 2) {
           b.poison = max(b.poison, 2);
           b.venom = u;
@@ -1415,7 +1415,7 @@ function strike(G, u, targets) {
     let drain = max(
       u.sun ? 0.6 : 0,
       f === 4 && t >= 6 ? (p.div[0] ? 0.38 : 0.15) : 0,
-      f === 4 && t === 6 ? (l === 4 ? 0.7 : l >= 2 ? 0.5 : 0.35) : 0,
+      f === 4 && t === 6 ? (l === 4 ? 0.7 : l >= 2 ? 0.5 : 0.33) : 0,
     );
     if (perk(u, "poisonFang")) restore(u, actual * 0.1);
     if (drain) {
@@ -1560,7 +1560,7 @@ const counters = [
 function ai(G, s = 1, dif = G.level) {
   const p = G.ps[s];
   if (G.time < (p.thinkAt ?? 0.5)) return;
-  p.thinkAt = G.time + [3.6, 1.65, 0.8][dif];
+  p.thinkAt = G.time + [3.6, 1.65, 1.45][dif];
   let en = G.units.filter((u) => u.s !== s),
     own = G.units.filter((u) => u.s === s);
   const elapsed = p.productionTicks / tickRate,
@@ -1585,7 +1585,7 @@ function ai(G, s = 1, dif = G.level) {
       : 3 - a * 0.78;
     if (q && !a && eta(q) < max(0.2, 4 - elapsed)) score -= 14;
     if (p.lane === i) score += 1;
-    score += Math.random() * [14, 5, 1.8][dif];
+    score += Math.random() * [14, 5, 4.5][dif];
     return { i, q, score, a, b, army, foes };
   });
   let ranked = lanes.slice().sort((a, b) => b.score - a.score),
@@ -1716,13 +1716,13 @@ function ai(G, s = 1, dif = G.level) {
     if (p.f === 0) {
       const target = v.foes.slice().sort((a, b) => b.hp - a.hp)[0];
       return target
-        ? min(target.hp, p.div[1] ? 165 : 150) *
+        ? min(target.hp, p.div[1] ? 160 : 150) *
             (target.hp <= 150 ? 1.3 : 1) *
             (engaged.length || near.length ? 1 : 0.45)
         : 0;
     }
     if (p.f === 1)
-      return v.q && eta(v.q) > 1 && eta(v.q) < 16 && v.b > v.a + 2
+      return v.q && eta(v.q) > 1 && eta(v.q) < 10 && v.b > v.a + 5
         ? 125 + min(55, v.b * 4)
         : 0;
     if (p.f === 2)
@@ -1822,7 +1822,7 @@ function ai(G, s = 1, dif = G.level) {
     (t) =>
       p.levels[t] * 1.3 + matchup(t) + (t === focus && focus !== 2 ? 0.6 : 0),
   );
-  if (q && dif === 2) {
+  if (q && dif === 2 && eta(q) < 7) {
     let timed = options.filter((j) => stats(p.f, j).time - elapsed < eta(q));
     if (timed.length) {
       t = select(
@@ -1842,7 +1842,7 @@ function ai(G, s = 1, dif = G.level) {
   if (
     specs.length &&
     Math.random() <
-      (p.f === 1 && specs.includes(6) && !swordPressure
+      (p.f === 1 && specs.includes(6)
         ? 0.55
         : lane.foes.length >= 2
           ? 0.67
@@ -1978,7 +1978,7 @@ function tick(G, bot = true) {
       u.hp > 0
     ) {
       u.lastStand = true;
-      u.cd = 0;
+      u.cd = min(u.cd, 0.4);
       effect(G, u, "magic");
     }
     if (u.t === 5 && u.l >= 3 && !u.enraged && u.hp < u.h * 0.5) {
@@ -2006,7 +2006,7 @@ function tick(G, bot = true) {
       (u.fury ? 1.4 : 1) *
       (u.sun ? 1.25 : 1) *
       (u.birds ? 0.68 : 1) *
-      (u.f === 2 && u.hp < u.h * 0.4 ? (G.ps[u.s].div[0] ? 1.25 : 1.15) : 1);
+      (u.f === 2 && u.hp < u.h * 0.4 ? (G.ps[u.s].div[0] ? 1.2 : 1.1) : 1);
     let d = dir(u.s),
       en = lanes[u.lane][1 - u.s]
         .filter((b) => !b.gone && b.hp > 0 && (b.x - u.x) * d >= 0)
@@ -2141,7 +2141,10 @@ let G = null,
   acc = 0,
   previous = 0;
 const roman = ["", "I", "II", "III", "IV"],
-  clock = (n) => String(floor(n / 60)).padStart(2, "0") + ":" + String(floor(n % 60)).padStart(2, "0");
+  clock = (n) =>
+    String(floor(n / 60)).padStart(2, "0") +
+    ":" +
+    String(floor(n % 60)).padStart(2, "0");
 function size() {
   scale = min(innerWidth / 1600, innerHeight / 900);
   app.style.transform = "scale(" + scale + ")";
@@ -2231,7 +2234,11 @@ function home() {
           "</b> · " +
           civDescriptions[f] +
           '</p><div class="choice">' +
-          factions.map((v, j) => btn("pick:" + i + ":" + j, v, j === f ? "selected" : "")).join("") +
+          factions
+            .map((v, j) =>
+              btn("pick:" + i + ":" + j, v, j === f ? "selected" : ""),
+            )
+            .join("") +
           "</div>" +
           btn("inspect:" + i, "Einheiten, Gott und Boni   ›", "details") +
           "</section>",
@@ -2312,7 +2319,13 @@ function start() {
   for (let k of [0, 1]) {
     let e = $("orb" + k);
     e.style.backgroundImage = "url(" + files.hero + ")";
-    e.style.backgroundPosition = f ? (k ? "85% 60%" : "83% 22%") : k ? "4% 71%" : "18% 26%";
+    e.style.backgroundPosition = f
+      ? k
+        ? "85% 60%"
+        : "83% 22%"
+      : k
+        ? "4% 71%"
+        : "18% 26%";
     if (f >= 2) {
       e.style.backgroundImage = "url(" + portraits[f] + ")";
       e.style.backgroundSize = "cover";
@@ -2337,7 +2350,10 @@ function hud() {
   setLabel("favor", floor(p.g + 1e-6));
   setLabel(
     "income",
-    (p.path < 0 ? "Ausbau" : paths[p.path] + " " + roman[p.faith]) + " · +" + fmt(income(p)) + "/s",
+    (p.path < 0 ? "Ausbau" : paths[p.path] + " " + roman[p.faith]) +
+      " · +" +
+      fmt(income(p)) +
+      "/s",
   );
   setLabel("time", clock(G.time) + (G.time >= overtime ? "   ×2" : ""));
   $("blue").style.width = G.bar + "%";
@@ -2347,24 +2363,44 @@ function hud() {
   $("progress").style.transform = "scaleX(" + produced / ft + ")";
   setLabel(
     "production",
-    names[p.f][t] + "   ·   " + (floor(produced * 10 + 1e-7) / 10).toFixed(1) + " / " + ft + " s",
+    names[p.f][t] +
+      "   ·   " +
+      (floor(produced * 10 + 1e-7) / 10).toFixed(1) +
+      " / " +
+      ft +
+      " s",
   );
   let key = [t, ...p.levels].join(":");
   if (key !== lastHud) {
     lastHud = key;
-    $("roster").innerHTML = p.levels.map((l, i) => card(p.f, i, l, t === i)).join("");
+    $("roster").innerHTML = p.levels
+      .map((l, i) => card(p.f, i, l, t === i))
+      .join("");
   }
   for (let i = 0; i < 2; i++) {
-    let txt = i && !p.ult ? "Freischalten" : p.cd[i] > 0 ? ceil(p.cd[i]) + " s" : (i ? 100 : 35) + " ☀";
+    let txt =
+      i && !p.ult
+        ? "Freischalten"
+        : p.cd[i] > 0
+          ? ceil(p.cd[i]) + " s"
+          : (i ? 100 : 35) + " ☀";
     setLabel("status" + i, txt);
-    $("orb" + i).parentElement.classList.toggle("cool", !!p.cd[i] || (i && !p.ult) || p.g < (i ? 100 : 35));
+    $("orb" + i).parentElement.classList.toggle(
+      "cool",
+      !!p.cd[i] || (i && !p.ult) || p.g < (i ? 100 : 35),
+    );
   }
 }
 function show(body, small = false) {
   document.activeElement.blur();
   $("tooltip").hidden = true;
   $("toast").hidden = true;
-  overlay.innerHTML = '<section class="steel ' + (small ? "small" : "") + '">' + body + "</section>";
+  overlay.innerHTML =
+    '<section class="steel ' +
+    (small ? "small" : "") +
+    '">' +
+    body +
+    "</section>";
   overlay.hidden = false;
 }
 function closePanel() {
@@ -2426,7 +2462,11 @@ function faith() {
   panel = "faith";
   const p = G.ps[0],
     chosen = p.path;
-  const captions = ["Mehr Gunst pro Sekunde", "Mehr Gunst pro Durchbruch", "Mehr Gunst pro Abschuss"];
+  const captions = [
+    "Mehr Gunst pro Sekunde",
+    "Mehr Gunst pro Durchbruch",
+    "Mehr Gunst pro Abschuss",
+  ];
   const explain = [
     "Lohnt sich auch ohne Kämpfe. Die erste Stufe zahlt sich nach " +
       (p.f === 5 ? "192 Sekunden" : "vier Minuten") +
@@ -2434,7 +2474,11 @@ function faith() {
     "Gilt auch für Plünderer. Jede Einheit zählt einmal, egal wie viel sie zum Sieg beiträgt.",
     "Gilt für reguläre Gegner und Kreaturen. Beschworene Truppen zählen nicht.",
   ];
-  const gains = ["+0,25 / Sekunde", "+" + tributePerLevel + " / Durchbruch", "+2 / Abschuss"];
+  const gains = [
+    "+0,25 / Sekunde",
+    "+" + tributePerLevel + " / Durchbruch",
+    "+2 / Abschuss",
+  ];
   const symbol = ["🏛︎", "➤", "⚔︎"];
   show(`<div class="row between"><div><div class="label">Partie pausiert</div><h2>Göttliche Gunst</h2></div><div class="row"><h3><b>☀ ${floor(p.g)} Gunst</b></h3>${btn("close", "Weiterspielen ×")}</div></div>
  <p style="margin:20px 0">${chosen < 0 ? "Wähle einen Weg für die gesamte Partie. Alle drei Wege haben je drei Stufen." : "Dein Weg ist für diese Partie festgelegt. Bisheriger Bonus: " + fmt(floor(p.bonus + 1e-6)) + " Gunst."}</p>
@@ -2449,7 +2493,7 @@ function faith() {
  </div>`;
    })
    .join("")}</div>
- <div class="foot row between"><p>Aktuell <b>+${fmt(income(p))}/s</b> · Durchbruch <b>+${breakthrough(p, 0, 0)}</b> · Abschuss <b>+${killReward(p, 0)}</b> / Kreatur <b>+${killReward(p, 6)}</b></p>${btn("upgrade", "Einheiten und Gott")}</div>`);
+ <div class="foot row between"><p>Aktuell <b>+${fmt(income(p))}/s</b> · Durchbruch <b>+${breakthrough(p, 0, 0)}</b> · Abschuss <b>+${fmt(killReward(p, 0))}</b> / Kreatur <b>+${fmt(killReward(p, 6))}</b></p>${btn("upgrade", "Einheiten und Gott")}</div>`);
 }
 function book(t = index) {
   index = t;
@@ -2513,7 +2557,11 @@ function book(t = index) {
       '</small></div></div><div class="stats">' +
       [
         ["Produktion", fmt(a.time) + " s"],
-        ["Laufzeit", (1000 / a.v / (f === 3 ? (p.div[0] ? 1.09 : 1.05) : 1)).toFixed(1) + " s"],
+        [
+          "Laufzeit",
+          (1000 / a.v / (f === 3 ? (p.div[0] ? 1.09 : 1.05) : 1)).toFixed(1) +
+            " s",
+        ],
         ["Leben", round(a.h)],
         ["Schaden", fmt(a.d * weapon(p, t))],
         ["Angriffe/Sek.", fmt(1 / a.rate)],
@@ -2527,7 +2575,9 @@ function book(t = index) {
       fmt(points(a, G?.time)) +
       " %</b><br>" +
       txt[0] +
-      (t === 3 ? " Aktuell +" + breakthrough(p, t, max(0, l)) + " Gunst." : "") +
+      (t === 3
+        ? " Aktuell +" + breakthrough(p, t, max(0, l)) + " Gunst."
+        : "") +
       (signatureType[f] === t ? "<br><b>" + gifts[f][0] + "</b>" : "") +
       '</p></div><div><div class="label">Verbesserungen</div>' +
       txt
@@ -2543,30 +2593,44 @@ function book(t = index) {
             " % Kampfwerte</span>" +
             v +
             "</p><b>" +
-            (l > j ? "✓" : j === 3 && locked(p, t) ? "Belegt" : upgradeCost(p, t, j) + " ☀") +
+            (l > j
+              ? "✓"
+              : j === 3 && locked(p, t)
+                ? "Belegt"
+                : upgradeCost(p, t, j) + " ☀") +
             "</b></div>",
         )
         .join("") +
       (!preview
         ? n === Infinity
           ? "<p>" +
-            (l === 4 ? "Legendäre Stufe erreicht." : "Legendäre Stufe dieser Kategorie bereits vergeben.") +
+            (l === 4
+              ? "Legendäre Stufe erreicht."
+              : "Legendäre Stufe dieser Kategorie bereits vergeben.") +
             "</p>"
           : btn(
               "buy:" + t,
-              (l < 0 ? "Freischalten" : l === 3 ? "Legendär verbessern" : "Stufe " + roman[l + 1]) +
+              (l < 0
+                ? "Freischalten"
+                : l === 3
+                  ? "Legendär verbessern"
+                  : "Stufe " + roman[l + 1]) +
                 " · " +
                 n +
                 " ☀",
               "gold",
               p.g < n,
-            ) + (p.g < n ? " <small>Noch " + ceil(n - p.g) + " Gunst</small>" : "")
+            ) +
+            (p.g < n ? " <small>Noch " + ceil(n - p.g) + " Gunst</small>" : "")
         : "") +
       "</div></div>";
   }
   body +=
     '<div class="row between foot"><small>Nur eine Basis- und eine Spezialeinheit können Stufe IV erreichen. Die Wahl gilt bis zum Ende der Partie.</small>' +
-    btn(t === 10 ? "unit:0" : "god", t === 10 ? "Einheiten ansehen" : "Gott und Boni") +
+    btn(
+      t === 10 ? "unit:0" : "god",
+      t === 10 ? "Einheiten ansehen" : "Gott und Boni",
+    ) +
     "</div>";
   show(body);
 }
@@ -2747,17 +2811,36 @@ $("hud").onpointerover = (e) => {
       "</p>";
   } else
     tt.innerHTML =
-      "<b>" + powers[p.f][k + 1] + " · " + (k ? "E" : "Q") + "</b><p>" + powerText(p)[k + 1] + "</p>";
+      "<b>" +
+      powers[p.f][k + 1] +
+      " · " +
+      (k ? "E" : "Q") +
+      "</b><p>" +
+      powerText(p)[k + 1] +
+      "</p>";
   tt.style.left =
-    clamp((b.getBoundingClientRect().left - app.getBoundingClientRect().left) / scale - 112, 12, 1228) + "px";
+    clamp(
+      (b.getBoundingClientRect().left - app.getBoundingClientRect().left) /
+        scale -
+        112,
+      12,
+      1228,
+    ) + "px";
   tt.hidden = false;
 };
 $("hud").onpointerout = (e) => {
-  if (!e.relatedTarget?.closest?.("[data-unit],[data-power]")) $("tooltip").hidden = true;
+  if (!e.relatedTarget?.closest?.("[data-unit],[data-power]"))
+    $("tooltip").hidden = true;
 };
 field.onpointerdown = (e) => {
   if (!panel && G) {
-    G.ps[0].lane = clamp(floor(((e.clientY - field.getBoundingClientRect().top) / scale - 156) / 69.7), 0, 6);
+    G.ps[0].lane = clamp(
+      floor(
+        ((e.clientY - field.getBoundingClientRect().top) / scale - 156) / 69.7,
+      ),
+      0,
+      6,
+    );
     beep(360);
   }
 };
