@@ -110,7 +110,7 @@ function simulate({group},send){
   buy=function(g,s,t){let p=g.ps[s],old=p.g,res=buy0(g,s,t);if(res){p.spend[t]+=old-p.g;p.purchase[t]++;if(t<10&&p.levels[t]===0)p.unlockAt[t]=g.time;}return res};
   death=function(g,u){death0(g,u);if(u.gone&&!u.summoned){let p=g.ps[u.s];p.deadN[u.t]++;if(u.killer&&!u.killer.summoned)g.ps[1-u.s].killsBy[u.killer.t]++;}};
   breakthrough=function(p,t,l){if(p.passN)p.passN[t]++;return break0(p,t,l)};
-  cast=function(g,s,k){let p=g.ps[s],r=cast0(g,s,k);if(r){p.spells[k]++;p.spend[k?18:17]+=k?(typeof ultimateCost==='undefined'?100:ultimateCost):35;}return r};
+  cast=function(g,s,k){let p=g.ps[s],r=cast0(g,s,k);if(r){p.spells[k]++;p.spend[k?18:17]+=typeof spellCost==='function'?spellCost(p.f,k):(k?(typeof ultimateCost==='undefined'?100:ultimateCost):35);}return r};
   let done=0;
   for(let {a,b,i,j,k,side,variant} of group){
     let seed=(739191+Math.imul(k+1,18229)+a*21391+b*3617+(variant==='gods'?0:i*16823)+j*27961+({mixed:0,control:911,paths:1777,late:2257,elite:9929,gods:5151}[variant]))>>>0;
@@ -148,7 +148,7 @@ function simulate({group},send){
 }
 
 function testUltimate(g,s){
-  let p=g.ps[s];if(!p.godTest||g.time<45||p.g<(typeof ultimateCost==='undefined'?100:ultimateCost)||p.cd[1]>0)return;
+  let p=g.ps[s];if(!p.godTest||g.time<45||p.g<(typeof spellCost==='function'?spellCost(p.f,1):(typeof ultimateCost==='undefined'?100:ultimateCost))||p.cd[1]>0)return;
   let own=g.units.filter(u=>u.s===s&&u.hp>0),en=g.units.filter(u=>u.s!==s&&u.hp>0);
   let threatened=new Set(en.map(u=>u.lane)),ownLanes=new Set(own.map(u=>u.lane));
   let should=[threatened.size>=4,p.fallen.filter(v=>g.time-v.at<90).length>=5,threatened.size>=3,own.filter(u=>en.some(v=>v.lane===u.lane)).length>=5,own.filter(u=>!u.summoned).length>=6,en.length>=7][p.f];

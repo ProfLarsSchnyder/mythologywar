@@ -1,0 +1,55 @@
+{
+  "controlBefore": {
+    "games": 600,
+    "finished": 598,
+    "medianSeconds": 283.3,
+    "winRates": {
+      "Griechen": 52.3,
+      "Ägypter": 45.3,
+      "Nordmänner": 43.8,
+      "Japaner": 49,
+      "Azteken": 46,
+      "Kelten": 63.8
+    }
+  },
+  "controlAfter": {
+    "games": 600,
+    "finished": 599,
+    "medianSeconds": 286.4,
+    "winRates": {
+      "Griechen": 61.8,
+      "Ägypter": 44.3,
+      "Nordmänner": 48.5,
+      "Japaner": 45,
+      "Azteken": 41.5,
+      "Kelten": 59
+    }
+  },
+  "mixedBefore": {
+    "games": 690,
+    "finished": 690,
+    "medianSeconds": 271.15,
+    "winRates": {
+      "Griechen": 57,
+      "Ägypter": 42.6,
+      "Nordmänner": 50.4,
+      "Japaner": 48.7,
+      "Azteken": 43,
+      "Kelten": 58.3
+    }
+  },
+  "mixedAfter": {
+    "games": 690,
+    "finished": 689,
+    "medianSeconds": 264.9,
+    "winRates": {
+      "Griechen": 62.8,
+      "Ägypter": 45.2,
+      "Nordmänner": 51.1,
+      "Japaner": 43.9,
+      "Azteken": 43.5,
+      "Kelten": 53.5
+    }
+  },
+  "note": "Draws count as half a win. Mixed strategies are AI-controlled test profiles, not human multiplayer."
+}

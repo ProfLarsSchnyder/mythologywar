@@ -7,7 +7,7 @@ if(isMainThread){
 }else{
  let newCode=fs.readFileSync(workerData.src,'utf8'),old=fs.readFileSync('before-rebalance.js','utf8').split('function ai(G, s = 1, dif = G.level) {')[1].split('\nconst tickRate')[0];
  old='function legacyAI(G, s = 1, dif = G.level) {'+old;
- old=old.replace(': 150\n          : p.div',': ultimateUnlockCost\n          : p.div').replace('(5 * p.passed)','(tributePerLevel * p.passed)').replace('100 + max(50, reserve)','ultimateCost + max(50, reserve)');
+ old=old.replace(': 150\n          : p.div',': ultimateUnlockCost\n          : p.div').replace('(5 * p.passed)','(tributePerLevel * p.passed)').replace('100 + max(50, reserve)','(typeof spellCost==="function"?spellCost(p.f,1):ultimateCost) + max(50, reserve)');
  parentPort.postMessage(new Function('input',newCode+'\n'+old+'\nreturn ('+run.toString()+')(input)')(workerData));
 }
 function run({group}){

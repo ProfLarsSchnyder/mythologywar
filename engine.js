@@ -105,7 +105,13 @@ function killReward(p, t) {
   );
 }
 const tributePerLevel = 6;
-const ultimateUnlockCost = 120, ultimateCost = 85, activeCost = 35;
+const ultimateUnlockCost = 120;
+// Faction powers have individual values, both sides use the same schedule.
+const spellCosts = [[35,85],[30,80],[35,80],[30,90],[25,90],[40,90]];
+const spellCooldowns = [[45,150],[40,145],[45,150],[45,155],[45,150],[50,155]];
+const spellCost = (f,k) => spellCosts[f][k];
+const spellCooldown = (f,k) => spellCooldowns[f][k];
+const japaneseSpeed = enhanced => enhanced ? 1.09 : 1.06;
 function breakthrough(p, t, l) {
   return (
     (p.f === 2 ? 1 : 0) +
@@ -140,7 +146,7 @@ const base = [
 ];
 const monsters = [
   [
-    [9, 275, 49, 1.6, 48, 43, 16, 15, 4],
+    [8, 275, 49, 1.6, 48, 43, 16, 15, 4],
     [8, 132, 28, 1.6, 40, 214, 5, 10, 3],
     [13, 263, 51, 2.7, 30, 270, 12, 15, 6],
     [15, 395, 27, 1.6, 32, 72, 15, 12, 7],
@@ -243,7 +249,7 @@ const myth = [
       "Vergiftet auch Gegner in der Nähe.",
     ],
     [
-      "Eigene und nahe verbündete Abschüsse beschwören ein Skelett (5 s Abklingzeit, maximal 3).",
+      "Eigene und nahe verbündete Abschüsse beschwören ein Skelett (4 s Abklingzeit, maximal 3).",
       "+20 % Schaden",
       "Skelette haben 50 % mehr Leben.",
       "Jede Beschwörung heilt 15 % Leben.",
@@ -324,7 +330,7 @@ gifts.push(
     "Pro besiegtem Gegner 0,9 Gunst mehr.",
   ],
   [
-    "Schützen haben +10 % Schaden und +5 % Reichweite.",
+    "Schützen haben +7 % Schaden und +5 % Reichweite.",
     "Gunstwege kosten 20 % weniger.",
   ],
 );
@@ -405,7 +411,7 @@ const roleName = (f, t) => (t < 6 ? roles[t] : creatureRoles[f][t - 6]);
 
 improvements.push(
   ["10 % → 20 %", "15 s und Schild mit 35 Leben", "70 % → 100 % Leben"],
-  ["5 % → 9 % Lauftempo", "40 → 55 %, Schild 32 → 40", "4 → 6 Sekunden"],
+  ["6 % → 9 % Lauftempo", "40 → 55 %, Schild 32 → 40", "4 → 6 Sekunden"],
   [
     "15 % → 38 % Kreaturen / 8 % → 18 % bedingt",
     "50 % → 70 %",
@@ -427,7 +433,7 @@ function divineText(p) {
     ],
     [
       "Truppen laufen " +
-        (a ? 9 : 5) +
+        (a ? 9 : 6) +
         " % schneller, nahe einer Illusion zusätzlich 3 %.",
       "Heilt Verbündete um " +
         (b ? 55 : 40) +
@@ -475,7 +481,7 @@ monsters.push(
   ],
   [
     [7, 236, 40.5, 1.35, 53, 48, 10, 10, 3],
-    [6, 126, 25, 1.4, 57, 150, 8, 6, 3],
+    [7, 126, 25, 1.4, 57, 150, 8, 6, 3],
     [12, 332, 55, 1.65, 38, 53, 17, 12, 5],
     [13, 267, 45, 1.8, 56, 206, 12, 10, 6],
   ],
@@ -553,7 +559,7 @@ myth.push(
       "Alle 6 s erfasst eine Flut Gegner rund um das Ziel.",
       "Flut alle 4 s.",
       "Der Sog bremst getroffene Gegner 4 s.",
-      "Flutet drei Linien und hinterlässt 5 s einen Strudel.",
+      "Flutet drei Linien und hinterlässt 3 s einen Strudel.",
     ),
   ],
   [
@@ -566,9 +572,9 @@ myth.push(
     ),
     traits(
       7,
-      "Getroffene Gegner erleiden 5 s lang 25 % mehr Schaden.",
+      "Getroffene Gegner erleiden 5 s lang 20 % mehr Schaden.",
       "Fluch dauert 8 s.",
-      "Fluch erhöht Schaden um 35 %.",
+      "Fluch erhöht Schaden um 30 %.",
       "Verfluchte Gegner explodieren beim Tod.",
     ),
     traits(
@@ -857,7 +863,7 @@ function specialHit(G, u, q, targets, hit, d) {
         if (perk(u, "tide")) b.x = clamp(b.x + dir(s) * 28, 1, 999);
         if (l >= 3) b.slow = max(b.slow, 4);
       }
-      if (l === 4) G.zones.push({ x: center, lane: q.lane, s, life: 5 });
+      if (l === 4) G.zones.push({ x: center, lane: q.lane, s, life: 3 });
       u.skill = l >= 2 ? 4 : 6;
       effect(G, u, "wave", 0.36, { end: center });
     }
@@ -866,7 +872,7 @@ function specialHit(G, u, q, targets, hit, d) {
   if (f === 4) {
     if (t === 7) {
       q.curse = l >= 2 ? 8 : 5;
-      q.mark = l >= 3 ? 1.35 : 1.25;
+      q.mark = l >= 3 ? 1.30 : 1.20;
       q.eclipse = perk(u, "eclipse") ? q.curse : 0;
       q.explode = l === 4;
     }
@@ -1022,7 +1028,7 @@ function stats(f, t, l = 0) {
   if (f === 3 && t === 4) v *= 1.18;
   if (f === 4 && t === 5) rate /= 1.08;
   if (f === 5 && t === 2) {
-    d *= 1.1;
+    d *= 1.07;
     r *= 1.05;
   }
   v *= t < 6 ? [0.72, 0.75, 0.77, 0.8, 0.8, 0.84][t] : 0.9;
@@ -1083,6 +1089,7 @@ function locked(p, t) {
   );
 }
 function unlockCost(p, t) {
+  if(p.f===4&&t===6)return 75;
   return round(
     (p.f === 3 && t === 7 ? 85 : prices[t]) * (t >= 6 && p.f === 3 ? 0.75 : 1),
   );
@@ -1208,7 +1215,7 @@ function take(G, u, n, src) {
 }
 function cast(G, s, k) {
   let p = G.ps[s],
-    cost = k ? ultimateCost : activeCost,
+    cost = spellCost(p.f,k),
     enhanced = p.div[k + 1];
   if (p.g < cost || p.cd[k] > 0 || (k && !p.ult)) return false;
   if (p.f >= 2) {
@@ -1240,7 +1247,7 @@ function cast(G, s, k) {
     p.fallen = [];
   }
   p.g -= cost;
-  p.cd[k] = k ? 150 : 45;
+  p.cd[k] = spellCooldown(p.f,k);
   return true;
 }
 function death(G, u) {
@@ -1302,8 +1309,8 @@ function death(G, u) {
           minion.parent=priest.id;
           if(perk(priest,"escort")) minion.shield=20;
         }
-        if(priest.l>=3) restore(priest,priest.h*0.15);
-        priest.raiseAt=G.time+5;
+        if(priest.l>=3 && live<cap) restore(priest,priest.h*0.15);
+        priest.raiseAt=G.time+4;
       }
 
     }
@@ -1730,7 +1737,7 @@ function ai(G, s = 1, dif = G.level) {
     const bank=p.ult&&p.cd[1]<=0&&G.time>125&&(p.f===1?p.fallen.length>=3:p.f===4?own.length>=4:en.length>=4);
     if(bank&&p.lastUltSave==null)p.lastUltSave=G.time;
     if(!bank)p.lastUltSave=null;
-    if(p.saveFor!=null&&(!bank||p.g>=research(p.saveFor)+ultimateCost||G.time-p.lastUltSave>25)&&buy(G,s,p.saveFor))p.saveFor=null;
+    if(p.saveFor!=null&&(!bank||p.g>=research(p.saveFor)+spellCost(p.f,1)||G.time-p.lastUltSave>25)&&buy(G,s,p.saveFor))p.saveFor=null;
   }
   const reserve = p.saveFor == null ? 60 : research(p.saveFor);
   const margin = s ? G.bar : 100 - G.bar;
@@ -1802,14 +1809,14 @@ function ai(G, s = 1, dif = G.level) {
     G.time >= (urgent ? 15 : 55) &&
     target.value >= (urgent ? 65 : 110) &&
     p.g >=
-      35 +
+      spellCost(p.f,0) +
         (urgent
           ? 0
           : decisive
-            ? max(0, min(50, reserve - 35))
+            ? max(0, min(50, reserve - spellCost(p.f,0)))
             : max(50, reserve)) &&
     (urgent || G.time >= (p.lastActive == null ? 0 : p.lastActive + 75))
-    && (urgent||!p.ult||p.cd[1]>0||p.g>=ultimateCost+activeCost)
+    && (urgent||!p.ult||p.cd[1]>0||p.g>=spellCost(p.f,1)+spellCost(p.f,0))
   ) {
     const prev = p.lane;
     p.lane = target.v.i;
@@ -1827,7 +1834,7 @@ function ai(G, s = 1, dif = G.level) {
     p.f===3?engagedCount>=3&&en.length>=4:
     p.f===4?own.length>=5&&engagedCount>=2:
     en.length>=6&&(engagedCount>=2||margin>=65);
-  if (p.ult && p.cd[1] <= 0 && ultValue && p.g >= ultimateCost &&
+  if (p.ult && p.cd[1] <= 0 && ultValue && p.g >= spellCost(p.f,1) &&
        (G.time>=130||margin>=75)) {
     if (cast(G,s,1)) {p.aiUlts=(p.aiUlts||0)+1;p.lastUltSave=null;}
   }
@@ -1949,6 +1956,34 @@ function ai(G, s = 1, dif = G.level) {
 
 }
 
+function synergyWeight(f,t,lane){
+  const own=lane.army.filter(u=>!u.gone&&u.hp>0);
+  const count=k=>own.filter(u=>u.t===k&&!u.summoned).length;
+  const enemy=lane.foes.filter(u=>!u.gone&&u.hp>0);
+  const norm=(want,have)=>Math.max(0,want-have);
+  if(f===1){
+    if(t===6)return Math.min(3,norm(count(2)+1,count(6)));
+    if(t===2)return Math.min(3,norm(count(6)*2,count(2)))+(own.some(undead)?1:0);
+    if(t===8&&enemy.length&&count(2)+count(6)>0)return count(8)?0:2;
+  }
+  if(f===2){
+    if(t===7)return Math.min(4,norm(count(6),count(7))*3);
+    if(t===6)return Math.min(3,norm(count(7)+1,count(6))*2);
+  }
+  if(f===4){
+    const melee=own.filter(u=>u.r<120&&!u.summoned&&u.t!==3).length;
+    const cursed=enemy.some(u=>u.curse>0);
+    if(t===7&&melee>=2&&!count(7))return 3;
+    if(cursed&&[0,4,5,6,8].includes(t))return 1.5;
+    if(t===8&&enemy.some(u=>u.r>=120))return 2;
+  }
+  if(f===5){
+    const control=count(6)+count(7)+count(9);
+    if(t===2)return Math.min(3,norm(control*2,count(2)))+(enemy.some(u=>u.root||u.stun)?1:0);
+    if([6,7,9].includes(t)&&count(2)>control&&!count(t))return 1.5;
+  }
+  return 0;
+}
 function plannedOrder(G,s,lanes,def,eta,i){
   const p=G.ps[s];
   const avail=t=>p.levels[t]>=0;
@@ -1964,7 +1999,7 @@ function plannedOrder(G,s,lanes,def,eta,i){
       if(stats(p.f,target).r>=120)return (v.q?4:1)+Math.min(16,v.a)*0.65-Math.max(0,v.a-v.b-8)*1.0;
       return (v.q?3:1)+Math.min(15,v.b)*0.35-Math.max(0,v.a-v.b-6)*1.1;
     };
-    pool=lanes.map(v=>({v,score:score(v)+Math.random()*5})).sort((a,b)=>b.score-a.score);
+    pool=lanes.map(v=>({v,score:score(v)+Math.min(2,synergyWeight(p.f,i>=5?i+1:i===3?2:0,v)*.5)+Math.random()*5})).sort((a,b)=>b.score-a.score);
     lane=pool[0].v;
   } else lane=def;
   const q=lane.q,front=lane.army.filter(u=>u.r<120&&!u.summoned).length,arch=lane.army.filter(u=>u.t===2).length;
@@ -1974,6 +2009,17 @@ function plannedOrder(G,s,lanes,def,eta,i){
   if(i===3)weighted=[[2,front>arch?8:1],[1,3],[0,3],[5,2]];
   if(i===4)weighted=[[5,6],[4,5],[0,2],[1,2],[2,1]];
   if(i>=5){let target=i+1; weighted=[[target,avail(target)?(front||stats(p.f,target).r<120?9:3):0],[0,3],[1,2],[2,stats(p.f,target).r<120?3:1],[4,1],[5,1]];}
+  // Complement an existing group, without buying/spawning locked units or overriding urgent counters.
+  if(!pressure&&i!==1){
+    for(let t=0;t<10;t++){
+      if(!avail(t))continue;
+      const extra=synergyWeight(p.f,t,lane);
+      if(!extra)continue;
+      const entry=weighted.find(([v])=>v===t);
+      if(entry)entry[1]+=extra;
+      else weighted.push([t,extra]);
+    }
+  }
   let candidates=weighted.filter(([t,w])=>avail(t)&&w>0);
   if(!candidates.length)return;
   if(q&&pressure){
@@ -2202,7 +2248,7 @@ function tick(G, bot = true) {
         slow *
         (1 + (u.feast || 0) * 0.1) *
         (u.f === 3
-          ? (G.ps[u.s].div[0] ? 1.09 : 1.05) *
+          ? japaneseSpeed(G.ps[u.s].div[0]) *
             (lanes[u.lane][u.s].some(
               (v) =>
                 v.kind === "shade" &&
