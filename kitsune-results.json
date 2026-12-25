@@ -1,0 +1,314 @@
+{
+  "method": "Forced first Japanese creature unlock to Kitsune (instead of Kappa) using normal AI and both sides, same seeds, against all six civilizations. Simulation of a chosen strategy, not intrinsic unit win probability.",
+  "before": {
+    "source": "before-kitsune.js",
+    "choice": "7",
+    "parties": 144,
+    "wins": 5,
+    "draws": 0,
+    "seconds": 279.08,
+    "spawned": 8.99,
+    "unlocked": 0.97,
+    "level": 0.85,
+    "civs": [
+      {
+        "f": 0,
+        "wins": 0,
+        "n": 24,
+        "spawned": 8.38
+      },
+      {
+        "f": 1,
+        "wins": 1,
+        "n": 24,
+        "spawned": 13
+      },
+      {
+        "f": 2,
+        "wins": 3,
+        "n": 24,
+        "spawned": 10.92
+      },
+      {
+        "f": 3,
+        "wins": 0,
+        "n": 24,
+        "spawned": 6.75
+      },
+      {
+        "f": 4,
+        "wins": 1,
+        "n": 24,
+        "spawned": 9.88
+      },
+      {
+        "f": 5,
+        "wins": 0,
+        "n": 24,
+        "spawned": 5.04
+      }
+    ]
+  },
+  "after": {
+    "source": "kitsune-d.js",
+    "choice": "7",
+    "parties": 144,
+    "wins": 45,
+    "draws": 0,
+    "seconds": 309.93,
+    "spawned": 16.01,
+    "unlocked": 0.99,
+    "level": 1.43,
+    "civs": [
+      {
+        "f": 0,
+        "wins": 5,
+        "n": 24,
+        "spawned": 18.29
+      },
+      {
+        "f": 1,
+        "wins": 19,
+        "n": 24,
+        "spawned": 14.79
+      },
+      {
+        "f": 2,
+        "wins": 11,
+        "n": 24,
+        "spawned": 19.04
+      },
+      {
+        "f": 3,
+        "wins": 1,
+        "n": 24,
+        "spawned": 16.54
+      },
+      {
+        "f": 4,
+        "wins": 5,
+        "n": 24,
+        "spawned": 14.75
+      },
+      {
+        "f": 5,
+        "wins": 4,
+        "n": 24,
+        "spawned": 12.63
+      }
+    ]
+  },
+  "normalRoundRobin": {
+    "games": 180,
+    "seconds": 12.8,
+    "medianGame": 327.95,
+    "finished": 180,
+    "finished5": 72,
+    "byCiv": [
+      {
+        "civ": "Griechen",
+        "games": 60,
+        "win": 48.3,
+        "lead5": 50.8,
+        "bar5": 53.1,
+        "matchups": [
+          null,
+          41.7,
+          66.7,
+          33.3,
+          66.7,
+          33.3
+        ],
+        "g": 56.1,
+        "kills": 41.4,
+        "passes": 11.8,
+        "up": 5.2,
+        "unlocks": 1,
+        "casts": 1.6,
+        "faith": 1.4,
+        "types": [
+          22,
+          9.3,
+          6.6,
+          0,
+          7.7,
+          0,
+          9.1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "civ": "Ägypter",
+        "games": 60,
+        "win": 60,
+        "lead5": 50,
+        "bar5": 48,
+        "matchups": [
+          58.3,
+          null,
+          33.3,
+          83.3,
+          58.3,
+          66.7
+        ],
+        "g": 92.5,
+        "kills": 42.6,
+        "passes": 15.9,
+        "up": 4.8,
+        "unlocks": 1,
+        "casts": 1.1,
+        "faith": 1.3,
+        "types": [
+          15.9,
+          4.4,
+          3.1,
+          0,
+          6.3,
+          0,
+          33,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "civ": "Nordmänner",
+        "games": 60,
+        "win": 51.7,
+        "lead5": 55.8,
+        "bar5": 59.3,
+        "matchups": [
+          33.3,
+          66.7,
+          null,
+          25,
+          75,
+          58.3
+        ],
+        "g": 65,
+        "kills": 41.5,
+        "passes": 12.7,
+        "up": 4.8,
+        "unlocks": 1,
+        "casts": 0.4,
+        "faith": 1,
+        "types": [
+          23.2,
+          10.9,
+          5.4,
+          0,
+          6.1,
+          0,
+          8.2,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "civ": "Japaner",
+        "games": 60,
+        "win": 56.7,
+        "lead5": 59.2,
+        "bar5": 53.9,
+        "matchups": [
+          66.7,
+          16.7,
+          75,
+          null,
+          50,
+          75
+        ],
+        "g": 62,
+        "kills": 43.3,
+        "passes": 14.5,
+        "up": 5.2,
+        "unlocks": 1,
+        "casts": 0.4,
+        "faith": 1.7,
+        "types": [
+          20.8,
+          6,
+          7.1,
+          0,
+          10.3,
+          0,
+          13.7,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "civ": "Azteken",
+        "games": 60,
+        "win": 45,
+        "lead5": 32.5,
+        "bar5": 35.4,
+        "matchups": [
+          33.3,
+          41.7,
+          25,
+          50,
+          null,
+          75
+        ],
+        "g": 58.2,
+        "kills": 41.8,
+        "passes": 11.7,
+        "up": 4.9,
+        "unlocks": 1,
+        "casts": 0,
+        "faith": 1.7,
+        "types": [
+          21,
+          7.1,
+          6.1,
+          0,
+          8.7,
+          1.1,
+          10.5,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "civ": "Kelten",
+        "games": 60,
+        "win": 38.3,
+        "lead5": 51.7,
+        "bar5": 50.4,
+        "matchups": [
+          66.7,
+          33.3,
+          41.7,
+          25,
+          25,
+          null
+        ],
+        "g": 55.1,
+        "kills": 41.4,
+        "passes": 15.3,
+        "up": 5.1,
+        "unlocks": 1,
+        "casts": 1.1,
+        "faith": 1.8,
+        "types": [
+          20.9,
+          9.5,
+          9.6,
+          0,
+          7.6,
+          0.1,
+          19.4,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}

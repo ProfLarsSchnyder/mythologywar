@@ -511,7 +511,7 @@ monsters.push(
   ],
   [
     [7, 236, 40.5, 1.35, 53, 48, 10, 10, 3],
-    [6, 114, 21, 1.4, 57, 136, 8, 6, 2],
+    [6, 126, 25, 1.4, 57, 150, 8, 6, 3],
     [12, 332, 55, 1.65, 38, 53, 17, 12, 5],
     [13, 267, 45, 1.8, 56, 206, 12, 10, 6],
   ],
@@ -572,10 +572,10 @@ myth.push(
     ),
     traits(
       7,
-      "Beschwört zwei Illusionen mit 30 % Leben und Schaden.",
-      "Illusionen haben 40 % Leben.",
+      "Beschwört beim Erscheinen zwei Vorhut-Illusionen mit 35 % Leben und 30 % Schaden.",
+      "Illusionen haben 45 % Leben.",
       "Illusionen verursachen 45 % Schaden.",
-      "Alle 8 s neue Illusionen, maximal vier pro Kitsune.",
+      "Im Kampf alle 8 s neue Illusionen, maximal vier pro Kitsune.",
     ),
     traits(
       8,
@@ -680,7 +680,11 @@ function conjure(G, u, t, n, cap, scale) {
     );
     v.l = 0;
     v.parent = u.id;
-    if (perk(u, "decoy")) {
+    if (u.f === 3 && u.t === 7 && t === 7) {
+      // Shades screen the real Kitsune instead of hiding behind her.
+      v.r = min(v.r, 86);
+      v.v *= 1.07;
+      if (perk(u, "decoy")) v.shield = 12;
       let gap = 45;
       for (const b of G.units)
         if (
@@ -777,6 +781,16 @@ function specialCast(G, p, s, k, enhanced) {
 }
 function creatureAura(G, u) {
   let { t, l, f, s } = u;
+  if (
+    f === 3 &&
+    t === 7 &&
+    !u.summoned &&
+    (!u.shadesCalled || (l === 4 && !u.skill && circle(G, u, 200).length))
+  ) {
+    conjure(G, u, 7, 2, 4, l >= 2 ? 0.45 : 0.35);
+    u.shadesCalled = true;
+    u.skill = 8;
+  }
   if (f === 2) {
     if (t === 6)
       restore(
@@ -858,10 +872,6 @@ function specialHit(G, u, q, targets, hit, d) {
       }
   }
   if (f === 3) {
-    if (t === 7 && !u.summoned && !u.skill) {
-      conjure(G, u, 7, 2, 4, l >= 2 ? 0.4 : 0.3);
-      u.skill = l === 4 ? 8 : 1e6;
-    }
     if (t === 8 && u.hits % 3 === 0) {
       for (let b of targets.filter(
         (b) => abs(b.x - q.x) < (l === 4 ? 170 : 40),
@@ -981,7 +991,7 @@ const perkText = {
   ward: "Heilung gewährt einen Schild von 15 Leben.",
   ice: "Der erste Hieb friert ein Ziel 1 s ein.",
   hunt: "Bei verwundeten Zielen unter halbem Leben +20 % Schaden.",
-  decoy: "Illusionen erscheinen vor der Kitsune und fangen Angriffe ab.",
+  decoy: "Illusionen erhalten einen Schild von 12 Leben.",
   fox: "Zerfallende Illusionen blenden nahe Feinde 1 s.",
   tide: "Die Flut schiebt ihre Ziele ein Stück zurück.",
   claw: "Der erste Biss hält das Ziel 1 s fest.",
@@ -1097,7 +1107,9 @@ function locked(p, t) {
   );
 }
 function unlockCost(p, t) {
-  return round(prices[t] * (t >= 6 && p.f === 3 ? 0.75 : 1));
+  return round(
+    (p.f === 3 && t === 7 ? 85 : prices[t]) * (t >= 6 && p.f === 3 ? 0.75 : 1),
+  );
 }
 function price(p, t) {
   let l = p.levels[t];
@@ -1844,14 +1856,17 @@ function ai(G, s = 1, dif = G.level) {
     Math.random() <
       (p.f === 1 && specs.includes(6)
         ? 0.55
-        : lane.foes.length >= 2
-          ? 0.67
-          : 0.3) &&
+        : p.f === 3 && specs.includes(7) && lane.q && lane.q.r < 120
+          ? 0.52
+          : lane.foes.length >= 2
+            ? 0.67
+            : 0.3) &&
     def.score < 17
   ) {
     const best = specs.filter((j) => {
       if (!q) return stats(p.f, j).v >= 43;
       if (p.f === 2 && j === 7) return lane.army.some((v) => v.hp < v.h);
+      if (p.f === 3 && j === 7) return lane.foes.some((v) => v.r < 120);
       if ((p.f === 4 && j === 8) || (p.f === 3 && j === 6))
         return lane.foes.some((v) => v.r >= 120);
       if (lane.foes.length > 1) return j >= 8 || (p.f === 0 && j === 6);
