@@ -20,9 +20,9 @@ Jeder Durchbruch verschiebt die Frontanzeige. Wer sie auf 100 % bringt, gewinnt.
 
 Die sechs Basistypen verwenden gemeinsame Werte. Unterschiede ergeben sich durch Volksboni, Götter und erworbene Verbesserungen. Jedes Volk hat vier eigene Kreaturen mit besonderen Fähigkeiten ab Freischaltung. Je nach Kreatur dauert die Produktion 4,5 bis 16 Sekunden. Lauftempo und Produktionszeit sind voneinander unabhängig. Schwere Infanterie verursacht 35 % mehr Schaden gegen Kreaturen.
 
-Jede der vier Stufen verbessert die Fähigkeiten der Einheit im Kampf. Zusätzlich steigen Leben, Schaden, Angriffe pro Sekunde, Lauftempo und Reichweite insgesamt um 4, 10, 18 und 28 Prozent. Beide Schutzwerte erhalten 1, 2,5, 4,5 und 7 Prozentpunkte. Durchbrüche bringen je nach Stufe 0,2, 0,5, 0,9 und 1,4 zusätzliche Punkte. Die Boni sind bereits in den angezeigten Werten enthalten. Die Produktionsdauer bleibt unverändert.
+Jede der vier Stufen verbessert die Fähigkeiten der Einheit im Kampf. Zusätzlich steigen Leben, Schaden, Angriffe pro Sekunde, Lauftempo und Reichweite insgesamt um 4, 10, 18 und 28 Prozent. Nahschutz, Fernschutz und Durchbruchspunkte bleiben bei allen vier Upgrades unverändert. Die Boni sind bereits in den angezeigten Werten enthalten. Die Produktionsdauer bleibt unverändert.
 
-Reguläre Abschüsse bringen 3 Gunst, Kreaturen 7. Beschworene Einheiten geben keine Abschussprämie und erzielen keine Durchbrüche. Der Tempel bringt je Stufe 0,25 Gunst pro Sekunde, Tribut 10 pro Durchbruch und Opfergabe 2 pro Abschuss. Ein Ausbau kostet 60, 90 und 120 Gunst, bei den Kelten jeweils 20 % weniger.
+Reguläre Abschüsse bringen 3 Gunst, Kreaturen 7. Beschworene Einheiten geben keine Abschussprämie und erzielen keine Durchbrüche. Der Tempel bringt je Stufe 0,25 Gunst pro Sekunde, Tribut 5 pro Durchbruch und Opfergabe 2 pro Abschuss. Ein Ausbau kostet 60, 90 und 120 Gunst, bei den Kelten jeweils 20 % weniger.
 
 Im Göttermenü kannst du die passive Fähigkeit, die aktive Fähigkeit und die ultimative Kraft getrennt ausbauen. Die ultimative Kraft muss vor dem ersten Gebrauch freigeschaltet werden.
 

@@ -48,7 +48,7 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .reverse .track i{background:linear-gradient(#f5754c,#932019)}
 #bank #income{padding:6px 4px;font:bold 16px Arial;width:100%;margin-top:6px;color:#ffda87}.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.paths .profile{padding:22px}.paths .level{padding:14px 0;border-top:1px solid #ffffff25;font:18px Arial}.paths .level:first-of-type{margin-top:10px}.paths .paid{color:#91dcb2}.paths button{width:100%;margin-top:14px}.paths .activePath{border-color:#ffd281}.paths .offPath{opacity:.56}.paths small{display:block;margin:12px 0}
 .pick .choice{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pick .choice button{font-size:18px;padding:7px 1px}.pick{top:430px;height:370px}.portrait{width:78px;height:78px;margin-left:auto;border-radius:12px;border:1px solid #ddbb77}.godName{font-size:12px}
-.boostHint{font:16px Arial;color:#c7d6ed;margin:6px 0}.boost{display:block;color:#ffde91;font:bold 15px Arial;margin-bottom:3px}#overlay .perk p{font:17px/1.18 Arial}.tier.perk{padding:8px 12px;margin:7px 0;min-height:65px}.stats div{font-size:16px}</style></head><body>
+.boost{display:block;color:#ffde91;font:bold 15px Arial;margin-bottom:3px}#overlay .perk p{font:17px/1.18 Arial}.tier.perk{padding:8px 12px;margin:7px 0;min-height:65px}.stats div{font-size:16px}</style></head><body>
 <div id="app">
 <div id="menu" hidden></div>
 <div id="battle" hidden>
@@ -145,11 +145,12 @@ function pathPrice(p, id) {
 function killReward(p, t) {
   return (p.f === 4 ? 1 : 0) + (t >= 6 ? 7 : 3) + (p.path === 2 ? 2 * p.faith : 0);
 }
+const tributePerLevel = 5;
 function breakthrough(p, t, l) {
   return (
     (p.f === 2 ? 2 : 0) +
     (t === 3 ? (l === 4 ? 35 : l >= 2 ? 20 : 15) : 5) +
-    (p.path === 1 ? 10 * p.faith : 0)
+    (p.path === 1 ? tributePerLevel * p.faith : 0)
   );
 }
 
@@ -834,9 +835,7 @@ function stats(f, t, l = 0) {
   rate /= gain;
   v *= gain;
   r *= gain;
-  m += boost / 4;
-  p += boost / 4;
-  score = score * 2 + boost / 20;
+  score *= 2;
   return { time, h, d, rate, v, r, m, p, score };
 }
 const overtime = 360;
@@ -1560,7 +1559,7 @@ function tick(G, bot = true) {
       u.gone = true;
       if (!u.summoned) {
         const gain = breakthrough(p, u.t, u.l);
-        if (p.path === 1) p.bonus += 10 * p.faith;
+        if (p.path === 1) p.bonus += tributePerLevel * p.faith;
         p.g += gain;
         p.passed++;
         if (u.t === 3 && u.l >= 2) p.relay = true;
@@ -1892,7 +1891,7 @@ function faith() {
     "Gilt auch für Plünderer. Jede Einheit zählt einmal, egal wie viel sie zum Sieg beiträgt.",
     "Gilt für reguläre Gegner und Kreaturen. Beschworene Truppen zählen nicht.",
   ];
-  const gains = ["+0,25 / Sekunde", "+10 / Durchbruch", "+2 / Abschuss"];
+  const gains = ["+0,25 / Sekunde", "+" + tributePerLevel + " / Durchbruch", "+2 / Abschuss"];
   const symbol = ["🏛︎", "➤", "⚔︎"];
   show(`<div class="row between"><div><div class="label">Partie pausiert</div><h2>Göttliche Gunst</h2></div><div class="row"><h3><b>☀ ${floor(p.g)} Gunst</b></h3>${btn("close", "Weiterspielen ×")}</div></div>
  <p style="margin:20px 0">${chosen < 0 ? "Wähle einen Weg für die gesamte Partie. Alle drei Wege haben je drei Stufen." : "Dein Weg ist für diese Partie festgelegt. Bisheriger Bonus: " + fmt(floor(p.bonus + 1e-6)) + " Gunst."}</p>
@@ -1984,8 +1983,8 @@ function book(t = index) {
       fmt(points(a, G?.time)) +
       " %</b><br>" +
       txt[0] +
-      (t === 3 && p.path === 1 ? " Tribut bringt zusätzlich " + 10 * p.faith + " Gunst." : "") +
-      '</p></div><div><div class="label">Verbesserungen</div><div class="boostHint">Gesamtbonus auf Leben, Schaden, Angriffstempo, Lauftempo und Reichweite</div>' +
+      (t === 3 && p.path === 1 ? " Tribut bringt zusätzlich " + tributePerLevel * p.faith + " Gunst." : "") +
+      '</p></div><div><div class="label">Verbesserungen</div>' +
       txt
         .slice(1)
         .map(
@@ -1994,13 +1993,9 @@ function book(t = index) {
             (l > j ? "done" : "") +
             '"><b>' +
             roman[j + 1] +
-            '</b><p><span class="boost">+' +
+            '</b><p><span class="boost" title="Gesamtbonus auf Leben, Schaden, Angriffstempo, Lauftempo und Reichweite">+' +
             bonuses[j + 1] +
-            " % &nbsp; · &nbsp; Schutz +" +
-            fmt(bonuses[j + 1] / 4) +
-            " Pkt. &nbsp; · &nbsp; Durchbruch +" +
-            fmt(bonuses[j + 1] / 20) +
-            " Pkt.</span>" +
+            " % Kampfwerte</span>" +
             v +
             "</p><b>" +
             (l > j ? "✓" : j === 3 && locked(p, t) ? "Belegt" : upgradeCost(p, t, j) + " ☀") +
