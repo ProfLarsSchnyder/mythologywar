@@ -1,78 +1,109 @@
-// Runs the same game logic as the browser. Each pairing plays on both sides.
+// node balance.cjs 18 58 1   (0 easy, 1 normal, 2 hard, 3 late-game stress)
+const { Worker, isMainThread, workerData, parentPort } = require("node:worker_threads");
 const fs = require("node:fs");
-const source = fs
+const code = fs
   .readFileSync(__dirname + "/index.html", "utf8")
   .split("<script>")[1]
   .split("const $ = (id)")[0];
-const input = process.argv.slice(2).map(Number);
-const run = new Function(
-  "argv",
-  source + "\n(" + simulate.toString() + ")(...argv)",
-);
-run(input);
-function simulate(repeats = 6, offset = 58, difficulty = 1) {
-  let results = [],
-    random = Math.random;
-  for (let a = 0; a < 6; a++)
-    for (let n = 0; n < repeats; n++)
-      for (let b = 0; b < 6; b++)
-        if (a !== b) {
-          let seed = 202612 + (offset + n) * 71 + a * 7 + b;
-          Math.random = () =>
-            (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
-          let g = match(a, b, difficulty);
-          g.ps[0].strategy = (n + a + b) % 3;
-          g.ps[1].strategy = (n + a + b + 1) % 3;
-          while (g.time < 1800 && g.winner < 0) {
-            ai(g, 0);
-            ai(g, 1);
-            tick(g, false);
-            g.fx.length = 0;
-            if (!Number.isFinite(g.bar + g.ps[0].g + g.ps[1].g))
-              throw Error("invalid");
-          }
-          results.push({
-            kills: g.ps[0].kills + g.ps[1].kills,
-            passes: g.ps[0].passed + g.ps[1].passed,
-            winner: g.winner,
-            seconds: g.time,
-            civ: [a, b],
-            path: g.ps.map((p) => p.path),
+const [rounds = 18, offset = 58, mode = 1] = process.argv.slice(2).map(Number);
+if (![rounds, offset, mode].every(Number.isInteger) || rounds < 1 || mode < 0 || mode > 3)
+  throw Error("Erwartet Wiederholungen, Startwert und Modus 0 bis 3");
+if (isMainThread) {
+  const labels = new Function(code + "\nreturn {factions,paths}")();
+  Promise.all(
+    Array.from(
+      { length: 5 },
+      (_, a) =>
+        new Promise((resolve, reject) => {
+          const worker = new Worker(__filename, { workerData: { a, rounds, offset, mode } });
+          worker.on("message", resolve);
+          worker.on("error", reject);
+          worker.on("exit", (n) => {
+            if (n) reject(Error("Simulation abgebrochen"));
           });
-        }
-  Math.random = random;
-  console.log(
-    results.length,
-    "Partien. Nach 30 Minuten noch offen",
-    results.filter((r) => r.winner < 0).length,
+        }),
+    ),
+  ).then((groups) => report(groups.flat(), labels));
+} else {
+  parentPort.postMessage(
+    new Function("input", code + "\nreturn (" + simulate.toString() + ")(input)")(workerData),
   );
-  const minutes = results.reduce((sum, r) => sum + r.seconds, 0) / 60;
-  if (minutes > 0)
-    for (let [key, label] of [
-      ["kills", "Abschüsse"],
-      ["passes", "Durchbrüche"],
-    ]) {
-      const events = results.reduce((sum, r) => sum + r[key], 0);
-      console.log(
-        label,
-        events,
-        "pro Seite und Minute",
-        (events / (2 * minutes)).toFixed(2),
-      );
-    }
-  for (let [key, labels] of [
+}
+function simulate({ a, rounds, offset, mode }) {
+  const rows = [];
+  for (let b = a + 1; b < 6; b++)
+    for (let n = 0; n < rounds; n++)
+      for (let flip = 0; flip < 2; flip++) {
+        let seed = 915357 + (n + offset) * 17839 + a * 21577 + b * 3169;
+        Math.random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+        let g = match(flip ? b : a, flip ? a : b, mode === 3 ? 1 : mode);
+        const paths2 = [n % 3, Math.floor(n / 3) % 3];
+        for (let i = 0; i < 2; i++) {
+          let p = g.ps[i ^ flip];
+          p.strategy = paths2[i];
+          if (mode === 3) {
+            p.levels.fill(2);
+            p.levels[6 + (n % 4)] = 4;
+            p.levels[n % 6] = 4;
+            p.buyAt = Infinity;
+            p.div.fill(true);
+            p.ult = true;
+          }
+        }
+        while (g.time < 1800 && g.winner < 0) {
+          ai(g, 0);
+          ai(g, 1);
+          tick(g, false);
+          g.fx.length = 0;
+          if (!Number.isFinite(g.bar + g.ps[0].g + g.ps[1].g)) throw Error("Ungültiger Spielstand");
+        }
+        rows.push({
+          civ: g.ps.map((p) => p.f),
+          path: g.ps.map((p) => p.path),
+          winner: g.winner,
+          time: g.time,
+          kills: g.ps[0].kills + g.ps[1].kills,
+          passes: g.ps[0].passed + g.ps[1].passed,
+          unlocks: g.ps.reduce((sum, p) => sum + p.levels.slice(6).filter((l) => l >= 0).length, 0),
+        });
+      }
+  return rows;
+}
+function report(rows, { factions, paths }) {
+  const times = rows.map((r) => r.time).sort((a, b) => a - b);
+  const minutes = times.reduce((a, b) => a + b, 0) / 60;
+  const sum = (k) => rows.reduce((n, r) => n + r[k], 0);
+  console.log(
+    "Partien",
+    rows.length,
+    "Median in Sekunden",
+    (times[rows.length / 2] + times[rows.length / 2 - 1]) / 2,
+    "offen",
+    rows.filter((r) => r.winner < 0).length,
+  );
+  console.log(
+    "Pro Seite und Minute",
+    sum("kills") / 2 / minutes,
+    "Abschüsse",
+    sum("passes") / 2 / minutes,
+    "Durchbrüche",
+  );
+  console.log("Kreaturen pro Seite", sum("unlocks") / 2 / rows.length);
+  for (const [k, labels] of [
     ["civ", factions],
     ["path", paths],
   ]) {
+    if (mode === 3 && k === "path") continue;
     console.table(
       labels.map((name, i) => {
-        let rows = results.filter((r) => r[key].includes(i));
-        return {
-          name,
-          Spiele: rows.length,
-          Siege: rows.filter((r) => r[key][r.winner] === i).length,
-          Offen: rows.filter((r) => r.winner < 0).length,
-        };
+        const all = rows.filter((r) => r[k].includes(i));
+        const count = (list) => list.filter((r) => r.winner >= 0 && r[k][r.winner] === i).length;
+        const rate = (list) => (list.length ? ((100 * count(list)) / list.length).toFixed(1) + " %" : "");
+        let line = { name, Spiele: all.length, Siege: count(all), Quote: rate(all) };
+        if (k === "civ")
+          for (let j = 0; j < 6; j++)
+            line[factions[j]] = i === j ? "" : rate(all.filter((r) => r.civ.includes(j)));
+        return line;
       }),
     );
   }
