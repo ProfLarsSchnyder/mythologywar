@@ -2696,7 +2696,7 @@ function book(t = index) {
     "</div>";
   if (t === 10) {
     const texts = powerText(p);
-    body += `<div class="content"><div class="profile"><div class="label">Volksboni</div>${gifts[f].map((x) => "<p>◆ " + x + "</p>").join("")}<p><b>Grundeinkommen</b><br>${fmt(income(p, 0))} Gunst pro Sekunde</p><p><b>Siegplan · ${doctrines[f][0]}</b><br>${doctrines[f][1]}</p><p><b>Volkslehre ab Stufe II</b><br>${doctrineUpgrades[f]}</p><p><b>Empfohlener Gunstweg</b><br>${doctrinePaths[f]} (alle drei bleiben wählbar)</p><p><b>Konter</b><br>${doctrines[f][2]}</p>${G ? "<p>" + btn("faith", "Gunstweg ansehen") + "</p>" : ""}</div>
+    body += `<div class="content"><div class="profile" style="align-self:start"><div class="label">Volksboni</div>${gifts[f].map((x) => "<p>◆ " + x + "</p>").join("")}</div>
  <div><div class="label">Kräfte von ${gods[f]}</div>${powers[f]
    .map((v, j) => {
      const unlock = j === 2 && !p.ult,
