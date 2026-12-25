@@ -2,26 +2,37 @@ const fs = require('fs');
 const {Worker,isMainThread,parentPort,workerData}=require('worker_threads');
 const profiles=['Adaptiv','Tempo und Durchbrüche','Infanterieformation','Fernkampf mit Front','Schwere Truppen','Kreatur I','Kreatur II','Kreatur III','Kreatur IV','Plündererwellen','Kavallerieangriff','Götterfokus'];
 if(isMainThread){
-  const [mode='full', output='strategy-results.raw.json', count='8',source='index.html',seedOffset='0']=process.argv.slice(2);
+  const [mode='full', output='strategy-results.raw.json', count='8',source='index.html',seedOffset='0', repetitions='1']=process.argv.slice(2);
   const jobs=[];
-  const add=(a,b,i,j,k,side,variant)=>jobs.push({a,b,i,j,k:k+(variant==='mixed'||variant==='late'||variant==='control'?+seedOffset:0),side,variant});
+  const add=(a,b,i,j,k,side,variant)=>jobs.push({a,b,i,j,k:k+(['mixed','late','control','elite'].includes(variant)?+seedOffset:0),side,variant});
   for(let a=0;a<6;a++) for(let b=a+1;b<6;b++){
-    if(mode==='pilot') {
+    if(mode==='unit'){
+      for(let k=0;k<+repetitions;k++)for(let t=0;t<10;t++)for(let side=0;side<2;side++){
+        add(a,b,12+t,0,k,side,'mixed');
+        add(a,b,0,12+t,k,side,'mixed');
+      }
+    } else if(mode==='screen'){
+      for(let i=0;i<profiles.length;i++)for(let side=0;side<2;side++){
+        add(a,b,i,0,2,side,'mixed');
+        if(i) add(a,b,0,i,2,side,'mixed');
+      }
+    } else if(mode==='pilot') {
       for(let i=0;i<9;i++) for(let side=0;side<2;side++) add(a,b,i,(i+3)%9,0,side,'mixed');
     } else if(mode==='gods'){
       for(let k=0;k<3;k++)for(let side=0;side<2;side++)for(let i=0;i<3;i++)add(a,b,i,0,k,side,'gods');
     } else if(mode==='late'||mode==='elite'){
-      for(let i=5;i<9;i++)for(let j=5;j<9;j++)for(let side=0;side<2;side++)add(a,b,i,j,0,side,mode);
+      for(let k=0;k<+repetitions;k++)for(let i=5;i<9;i++)for(let j=5;j<9;j++)for(let side=0;side<2;side++)add(a,b,i,j,k,side,mode);
     } else if(mode==='release'){
       for(let i=0;i<profiles.length;i++)for(let j=0;j<profiles.length;j++)if(i===0||j===0)for(let side=0;side<2;side++)add(a,b,i,j,5,side,'mixed');
     } else if(mode==='control'){
-      for(let k=0;k<20;k++)for(let side=0;side<2;side++)add(a,b,0,0,k,side,'control');
+      for(let k=0;k<20*+repetitions;k++)for(let side=0;side<2;side++)add(a,b,0,0,k,side,'control');
     } else if(mode==='paths'){
-      for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let side=0;side<2;side++)add(a,b,0,0,i*3+j,side,'paths');
+      for(let k=0;k<+repetitions;k++)for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let side=0;side<2;side++)add(a,b,0,0,k*9+i*3+j,side,'paths');
     } else {
-      for(let i=0;i<profiles.length;i++)for(let j=0;j<profiles.length;j++)for(let side=0;side<2;side++)add(a,b,i,j,1,side,'mixed');
+      for(let k=0;k<+repetitions;k++)for(let i=0;i<profiles.length;i++)for(let j=0;j<profiles.length;j++)for(let side=0;side<2;side++)add(a,b,i,j,k+1,side,'mixed');
     }
   }
+  if(mode==='mirror'){jobs.length=0;for(let f=0;f<6;f++)for(let k=0;k<40*+repetitions;k++)add(f,f,0,0,k,0,'control');}
   const groups=Array.from({length:+count},()=>[]);
   jobs.forEach((v,i)=>groups[i%groups.length].push(v));
   let finished=0; const started=Date.now();
@@ -47,6 +58,12 @@ if(isMainThread){
 }
 function policyResearch(p,t){
   let i=p.policy||0;if(!i)return 0;
+  if(i>=12){let target=i-12;
+    if(t===target)return p.levels[t]<0?70:p.levels[t]<2?50:p.levels[t]===2?40:24;
+    if(t===0||t===1||t===2)return p.levels[t]<1?12:0;
+    if(t>=6&&t<=9)return -35;
+    return t>=14&&p.faith===0?10:0;
+  }
   if(i===11)return t===10||t===11||t===12||t===13?55:t>=14?12:t>=6?-24:0;
   const primary=[-1,3,1,2,5,6,7,8,9,3,4][i];
   const second=[-1,4,0,1,4,0,0,0,0,4,0][i];
@@ -71,7 +88,8 @@ function policyOrder(G,s,lanes,def,eta,fallback){
       if(i===1||i===9)return (v.q?-12:10)-v.a*1.7 + (v.q?Math.min(10,eta(v.q))*0.2:0);
       if(i===2||i===3)return (v.q?5:1)+Math.min(16,v.a)*0.6-Math.max(0,v.a-v.b-6)*1.15;
       if(i===4||i===10||i===11)return (v.q?4:1)+Math.min(14,v.b)*0.45-Math.max(0,v.a-v.b-4)*0.9;
-      const target=i+1;
+      const target=i>=12?i-12:i+1;
+      if(i===15)return (v.q?-12:10)-v.a*1.7;
       if(stats(p.f,target).r>=120)return (v.q?4:1)+Math.min(16,v.a)*0.65-Math.max(0,v.a-v.b-8)*1.0;
       return (v.q?3:1)+Math.min(15,v.b)*0.35-Math.max(0,v.a-v.b-6)*1.1;
     };
@@ -87,6 +105,10 @@ function policyOrder(G,s,lanes,def,eta,fallback){
   if(i===9)weighted=q?[[4,4],[0,3],[1,1],[3,.1]]:[[3,12],[4,2],[0,1]];
   if(i===10)weighted=[[4,11],[0,3],[1,2],[2,1]];
   if(i===11)weighted=[[0,4],[1,3],[2,3],[4,2],[5,2]];
+  if(i>=12){
+    const t=i-12, target=stats(p.f,t), weight=t===3?(q?.2:13):target.r>=120?(front>arch?12:3):12;
+    weighted=[[t,weight],[0,t===0?0:3],[1,t===1?0:2],[2,t===2?0:2],[4,t===4?0:1],[5,t===5?0:1]];
+  }
   if(i>=5&&i<=8){let target=i+1; weighted=[[target,avail(target)?(front||stats(p.f,target).r<120?9:3):0],[0,3],[1,2],[2,stats(p.f,target).r<120?3:1],[4,1],[5,1]];}
   let candidates=weighted.filter(([t,w])=>avail(t)&&w>0);
   if(!candidates.length)return;
@@ -119,7 +141,7 @@ function simulate({group},send){
     for(let h=0;h<2;h++){
       const p=g.ps[h^side];
       p.policy=variant==='gods'?0:h?j:i; if(p.policy) p.aiPlan=0;
-      p.pathPlan=variant==='control'?-1:variant==='gods'?k:variant==='paths'?(h?k%3:Math.floor(k/3)):(a+b+i+j*2+k+h*2)%3;
+      p.pathPlan=variant==='control'?-1:variant==='gods'?k:variant==='paths'?(h?k%3:Math.floor(k/3)%3):(a+b+i+j*2+k+h*2)%3;
       if(p.pathPlan>=0)p.strategy=p.pathPlan;
       for(const prop of ['spawnN','spawnTime','spawnLvl','deadN','killsBy','passN'])p[prop]=Array(10).fill(0);
       p.spend=Array(19).fill(0);p.purchase=Array(17).fill(0);p.unlockAt=Array(10).fill(null);p.spells=[0,0];p.summons=0;

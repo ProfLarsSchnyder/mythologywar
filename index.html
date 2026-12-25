@@ -106,12 +106,12 @@ const roles = [
 ];
 const gifts = [
   [
-    "Speerkämpfer haben 15 % mehr Leben.",
-    "Verbesserungen für Einheiten kosten 12 % weniger.",
+    "Speerkämpfer haben 12 % mehr Leben.",
+    "Verbesserungen für Einheiten kosten 9 % weniger.",
   ],
   [
     "Bogenschützen haben 6 % mehr Reichweite.",
-    "Das Grundeinkommen ist 16 % höher.",
+    "Das Grundeinkommen ist 20 % höher.",
   ],
 ];
 const powers = [
@@ -124,7 +124,7 @@ function powerText(p) {
   return p.f
     ? [
         "Untote und Einheiten hinter einem Untoten erleiden " +
-          (passive ? 10 : 5) +
+          (passive ? 12 : 7) +
           " % weniger Waffenschaden (bis 180 Entfernung).",
         (active ? 3 : 2) + " Skelette erscheinen auf der gewählten Linie.",
         "Bis zu 8 gefallene Basiseinheiten der letzten 90 s kehren mit " +
@@ -133,7 +133,7 @@ function powerText(p) {
       ]
     : [
         "Truppen neben einer anderen regulären Einheit erleiden " +
-          (passive ? 12 : 8) +
+          (passive ? 11 : 7) +
           " % weniger Waffenschaden (bis 200 Entfernung).",
         "Trifft den Gegner mit dem meisten Leben auf deiner Linie für " +
           (active ? 160 : 150) +
@@ -147,11 +147,11 @@ function powerText(p) {
 }
 const improvements = [
   [
-    "8 % → 12 % Formationsschutz",
+    "7 % → 11 % Formationsschutz",
     "150 → 160 Schaden",
     "36 → 42 Schaden pro Blitz",
   ],
-  ["5 % → 10 % Schutz durch Untote", "2 → 3 Skelette", "60 % → 80 % Leben"],
+  ["7 % → 12 % Schutz durch Untote", "2 → 3 Skelette", "60 % → 80 % Leben"],
 ];
 const pathCosts = [60, 90, 120],
   paths = ["Tempel", "Tribut", "Opfergabe"];
@@ -159,12 +159,12 @@ function pathPrice(p, id) {
   return id >= 0 && id < 3 && (p.path === -1 || p.path === id)
     ? p.faith === 3
       ? Infinity
-      : round(pathCosts[p.faith] * (p.f === 5 ? 0.8 : 1))
+      : round(pathCosts[p.faith] * (p.f === 5 ? 0.9 : 1))
     : Infinity;
 }
 function killReward(p, t) {
   return (
-    (p.f === 4 ? 0.9 : 0) + (t >= 6 ? 7 : 3) + (p.path === 2 ? 2 * p.faith : 0)
+    (p.f === 4 ? 1.2 : 0) + (t >= 6 ? 7 : 3) + (p.path === 2 ? 2 * p.faith : 0)
   );
 }
 const tributePerLevel = 6;
@@ -174,7 +174,7 @@ const spellCosts = [[35,85],[30,80],[35,80],[30,90],[25,90],[40,90]];
 const spellCooldowns = [[45,150],[40,145],[45,150],[45,155],[45,150],[50,155]];
 const spellCost = (f,k) => spellCosts[f][k];
 const spellCooldown = (f,k) => spellCooldowns[f][k];
-const japaneseSpeed = enhanced => enhanced ? 1.09 : 1.06;
+const japaneseSpeed = enhanced => enhanced ? 1.13 : 1.1;
 function breakthrough(p, t, l) {
   return (
     (p.f === 2 ? 1 : 0) +
@@ -184,13 +184,13 @@ function breakthrough(p, t, l) {
 }
 
 function income(p, level = p.path === 0 ? p.faith : 0) {
-  return (p.f === 1 ? 1.16 : 1) + level * 0.25;
+  return (p.f === 1 ? 1.2 : 1) + level * 0.25;
 }
 function weapon(p, t) {
   return 1; // Conditional faction bonuses are resolved during combat, not in base stats.
 }
 function upgradeCost(p, t, l) {
-  return round(upCost[+(t >= 6)][l] * (p.f ? 1 : 0.88));
+  return round(upCost[+(t >= 6)][l] * (p.f ? 1 : 0.91));
 }
 const prices = [0, 0, 0, 40, 60, 80, 85, 105, 130, 155],
   divCost = [80, 90, 120],
@@ -209,7 +209,7 @@ const base = [
 ];
 const monsters = [
   [
-    [8, 275, 49, 1.6, 48, 43, 16, 15, 4],
+    [9, 275, 49, 1.6, 48, 43, 16, 15, 4],
     [8, 132, 28, 1.6, 40, 214, 5, 10, 3],
     [13, 263, 51, 2.7, 30, 270, 12, 15, 6],
     [15, 395, 27, 1.6, 32, 72, 15, 12, 7],
@@ -381,20 +381,20 @@ names.push(
 );
 gifts.push(
   [
-    "Schwertkämpfer verursachen 3 % mehr Schaden.",
+    "Schwertkämpfer verursachen 4 % mehr Schaden.",
     "Jeder Durchbruch bringt 1 Gunst mehr.",
   ],
   [
-    "Kavallerie reitet 18 % schneller.",
-    "Kreaturen kosten 25 % weniger zum Freischalten.",
+    "Kavallerie reitet 22 % schneller.",
+    "Kreaturen kosten 30 % weniger zum Freischalten (Kitsune: 64 Gunst).",
   ],
   [
     "Schwere Infanterie greift 8 % schneller an.",
-    "Pro besiegtem Gegner 0,9 Gunst mehr.",
+    "Pro besiegtem Gegner 1,2 Gunst mehr.",
   ],
   [
-    "Schützen haben +7 % Schaden und +5 % Reichweite.",
-    "Gunstwege kosten 20 % weniger.",
+    "Schützen haben +5 % Schaden und +5 % Reichweite.",
+    "Gunstwege kosten 10 % weniger.",
   ],
 );
 powers.push(
@@ -412,11 +412,11 @@ const civDescriptions = [
   "Kontrolliere Gegner mit Fesseln und Verlangsamung und gewinne mit gezielten Gegenangriffen.",
 ];
 const thirdGift = [
-  "Einheiten in Formation verursachen 4 % mehr Waffenschaden (Verbündeter in 200 Reichweite derselben Linie).",
-  "Untote und Einheiten hinter Untoten verursachen 8 % mehr Waffenschaden.",
-  "Einheiten unter 40 % Leben verursachen 8 % mehr Waffenschaden.",
-  "Einheiten verursachen 8 % mehr Waffenschaden gegen geblendete oder betäubte Feinde.",
-  "Nach einem regulären Abschuss heilt der Angreifer 8 % seines maximalen Lebens.",
+  "Einheiten in Formation verursachen 3 % mehr Waffenschaden (Verbündeter in 200 Reichweite derselben Linie).",
+  "Untote und Einheiten hinter Untoten verursachen 10 % mehr Waffenschaden.",
+  "Einheiten unter 40 % Leben verursachen 9 % mehr Waffenschaden.",
+  "Erster Treffer von Schwertkämpfern, Speerkämpfern und Bogenschützen +20 % Schaden. Gegen geblendete, betäubte, verlangsamte oder gefesselte Feinde +8 % Schaden (nicht kumulativ).",
+  "Nach einem regulären Abschuss heilt der Angreifer 10 % seines maximalen Lebens.",
   "Der erste Treffer einer Einheit verlangsamt den Gegner für 0,6 Sekunden.",
 ];
 for (let f = 0; f < gifts.length; f++) gifts[f].push(thirdGift[f]);
@@ -455,7 +455,7 @@ function undeadScreen(G, u) {
 const controlFactor = (p) => (p.f === 5 ? (p.div[0] ? 1.3 : 1.15) : 1);
 const signatureType = [1, 2, 0, 4, 5, 2];
 const signatureText = [
-  "Phalanx: Mit einem Verbündeten in der Nähe 10 % weniger Waffenschaden.",
+  "Phalanx: Mit einem Verbündeten in der Nähe 8 % weniger Waffenschaden.",
   "Totenwache: Hinter Untoten fliegt jeder dritte Pfeil doppelt.",
   "Letztes Aufbäumen: Unter 40 % Leben wird der nächste Angriff auf höchstens 0,4 s verkürzt (einmal).",
   "Morgenritt: Der Ansturm entfernt Gift und Verlangsamung.",
@@ -473,10 +473,10 @@ const creatureRoles = [
 const roleName = (f, t) => (t < 6 ? roles[t] : creatureRoles[f][t - 6]);
 
 improvements.push(
-  ["10 % → 20 %", "15 s und Schild mit 35 Leben", "70 % → 100 % Leben"],
-  ["6 % → 9 % Lauftempo", "40 → 55 %, Schild 32 → 40", "4 → 6 Sekunden"],
+  ["12 % → 22 %", "15 s und Schild mit 35 Leben", "70 % → 100 % Leben"],
+  ["10 % → 13 % Lauftempo", "40 → 55 %, Schild 32 → 40", "4 → 6 Sekunden"],
   [
-    "15 % → 38 % Kreaturen / 8 % → 18 % bedingt",
+    "19 % → 38 % Kreaturen / 8 % → 18 % bedingt",
     "50 % → 70 %",
     "10 → 14 s, Schild 40 → 85",
   ],
@@ -486,7 +486,7 @@ function divineText(p) {
   let [a, b, c] = p.div;
   return [
     [
-      "Unter 40 % Leben greifen Truppen " + (a ? 20 : 10) + " % schneller an.",
+      "Unter 40 % Leben greifen Truppen " + (a ? 22 : 12) + " % schneller an.",
       "Die Einheiten der Linie greifen " +
         (b ? 15 : 10) +
         " s lang 40 % schneller an. Löst Fesseln und Verlangsamung.",
@@ -496,7 +496,7 @@ function divineText(p) {
     ],
     [
       "Truppen laufen " +
-        (a ? 9 : 6) +
+        (a ? 13 : 10) +
         " % schneller, nahe einer Illusion zusätzlich 3 %.",
       "Heilt Verbündete um " +
         (b ? 55 : 40) +
@@ -507,7 +507,7 @@ function divineText(p) {
     ],
     [
       "Kreaturen haben " +
-        (a ? 38 : 15) +
+        (a ? 38 : 19) +
         " % Lebensraub. Reguläre Einheiten mit Opferritus oder gegen verfluchte Gegner haben " +
         (a ? 18 : 8) +
         " % Lebensraub.",
@@ -544,7 +544,7 @@ monsters.push(
   ],
   [
     [7, 236, 40.5, 1.35, 53, 48, 10, 10, 3],
-    [7, 126, 25, 1.4, 57, 150, 8, 6, 3],
+    [7, 137, 25, 1.4, 57, 150, 8, 6, 3],
     [12, 332, 55, 1.65, 38, 53, 17, 12, 5],
     [13, 267, 45, 1.8, 56, 206, 12, 10, 6],
   ],
@@ -658,8 +658,8 @@ myth.push(
   [
     traits(
       6,
-      "Weicht 30 % der Waffenangriffe aus.",
-      "35 % Ausweichchance. Verlangsamt beim Ausweichen den Angreifer für 1,5 s.",
+      "Weicht 25 % der Waffenangriffe aus.",
+      "30 % Ausweichchance. Verlangsamt beim Ausweichen den Angreifer für 1,5 s.",
       "Nach Ausweichen 2 s schneller angreifen.",
       "Nach jedem dritten Ausweichen hinter den Gegner springen und doppelten Schaden verursachen.",
     ),
@@ -1085,13 +1085,13 @@ function stats(f, t, l = 0) {
   l = clamp(l, 0, 4);
   let [time, h, d, rate, v, r, m, p, score] =
     t < 6 ? base[t] : monsters[f][t - 6];
-  if (!f && t === 1) h *= 1.15;
+  if (!f && t === 1) h *= 1.12;
   if (f === 1 && t === 2) r *= 1.06;
-  if (f === 2 && t === 0) d *= 1.03;
-  if (f === 3 && t === 4) v *= 1.18;
+  if (f === 2 && t === 0) d *= 1.04;
+  if (f === 3 && t === 4) v *= 1.22;
   if (f === 4 && t === 5) rate /= 1.08;
   if (f === 5 && t === 2) {
-    d *= 1.07;
+    d *= 1.05;
     r *= 1.05;
   }
   v *= t < 6 ? [0.72, 0.75, 0.77, 0.8, 0.8, 0.84][t] : 0.9;
@@ -1153,8 +1153,9 @@ function locked(p, t) {
 }
 function unlockCost(p, t) {
   if(p.f===4&&t===6)return 75;
+  if(p.f===3&&t===7)return 64; // Preserve the explicitly agreed Kitsune price.
   return round(
-    (p.f === 3 && t === 7 ? 85 : prices[t]) * (t >= 6 && p.f === 3 ? 0.75 : 1),
+    (prices[t] * (t >= 6 && p.f === 3 ? 70 : 100)) / 100,
   );
 }
 function price(p, t) {
@@ -1342,7 +1343,7 @@ function death(G, u) {
       for (let j of [-1, 1])
         spawn(G, u.s, 9, u.lane, clamp(u.x + j * 12, 1, 999), "child", 0.4);
     if (a && a.hp > 0) {
-      if (a.f === 4 && !a.summoned) restore(a, a.h * 0.08);
+      if (a.f === 4 && !a.summoned) restore(a, a.h * 0.1);
       if (perk(a, "heal")) restore(a, a.h * 0.15);
       if (a.t === 4 && a.l === 4) {
         a.first = true;
@@ -1399,21 +1400,24 @@ function strike(G, u, targets) {
   if (u.blood) d *= u.amp;
   if (u.fear) d *= 0.75;
   const trained = !u.summoned;
-  if (trained && f === 0 && adjacentAlly(G, u)) d *= 1.04;
-  if (trained && f === 1 && undeadScreen(G, u)) d *= 1.08;
-  if (trained && f === 2 && u.hp < u.h * 0.4) d *= 1.08;
+  if (trained && f === 0 && adjacentAlly(G, u)) d *= 1.03;
+  if (trained && f === 1 && undeadScreen(G, u)) d *= 1.1;
+  if (trained && f === 2 && u.hp < u.h * 0.4) d *= 1.09;
   let hit = (b, amount = d, ranged = false) => {
     if (u.hp <= 0 || b.hp <= 0) return;
-    if (trained && f === 3 && (b.stun > 0 || b.blind > 0)) amount *= 1.08;
+    if (trained && f === 3) {
+      if (first && t <= 2) amount *= 1.2;
+      else if (b.stun > 0 || b.blind > 0 || b.slow > 0 || b.root > 0) amount *= 1.08;
+    }
     if (b.f === 0 && adjacentAlly(G, b))
-      amount *= G.ps[b.s].div[0] ? 0.88 : 0.92;
+      amount *= G.ps[b.s].div[0] ? 0.89 : 0.93;
     if (b.f === 1 && undeadScreen(G, b))
-      amount *= G.ps[b.s].div[0] ? 0.9 : 0.95;
+      amount *= G.ps[b.s].div[0] ? 0.88 : 0.93;
     if (
       !(b.stun && b.petrified) &&
       b.f === 5 &&
       b.t === 6 &&
-      Math.random() < (b.l >= 2 ? 0.35 : 0.30)
+      Math.random() < (b.l >= 2 ? 0.30 : 0.25)
     ) {
       b.evades = (b.evades || 0) + 1;
       if (b.l >= 2) u.slow = max(u.slow, 1.5 * controlFactor(G.ps[b.s]));
@@ -1437,7 +1441,7 @@ function strike(G, u, targets) {
           abs(v.x - b.x) <= 115,
       )
     )
-      amount *= 0.9;
+      amount *= 0.92;
     if (f === 5 && t === 2 && l && (b.root || b.stun)) amount *= 1.25;
     if (b.curse) amount *= b.mark;
     if (
@@ -1486,7 +1490,7 @@ function strike(G, u, targets) {
     take(G, b, v, u);
     let drain = max(
       u.sun ? 0.6 : 0,
-      f === 4 && t >= 6 ? (p.div[0] ? 0.38 : 0.15) : 0,
+      f === 4 && t >= 6 ? (p.div[0] ? 0.38 : 0.19) : 0,
       f === 4 && t < 6 && !u.summoned && (u.blood || b.curse)
         ? p.div[0]
           ? 0.18
@@ -2242,7 +2246,7 @@ function tick(G, bot = true) {
       (u.fury ? 1.4 : 1) *
       (u.sun ? 1.25 : 1) *
       (u.birds ? 0.68 : 1) *
-      (u.f === 2 && u.hp < u.h * 0.4 ? (G.ps[u.s].div[0] ? 1.2 : 1.1) : 1);
+      (u.f === 2 && u.hp < u.h * 0.4 ? (G.ps[u.s].div[0] ? 1.22 : 1.12) : 1);
     let d = dir(u.s),
       en = lanes[u.lane][1 - u.s]
         .filter((b) => !b.gone && b.hp > 0 && (b.x - u.x) * d >= 0)
