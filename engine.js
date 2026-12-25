@@ -609,7 +609,7 @@ myth.push(
     ),
     traits(
       8,
-      "Richtet Gegner unter 22 % Leben hin.",
+      "Richtet Gegner sofort hin, auch wenn erst der aktuelle Treffer sie unter 22 % Leben bringt.",
       "Schwelle steigt auf 28 %.",
       "Heilt nach einer Hinrichtung 15 %.",
       "Richtet Basiseinheiten bereits unter 40 % hin.",
@@ -907,12 +907,21 @@ function specialHit(G, u, q, targets, hit, d) {
       u.skill = l >= 2 ? 5 : 7;
       effect(G, q, "magic");
     }
-    if (
-      t === 8 &&
-      q.hp / q.h < (l === 4 && q.t < 6 ? 0.4 : l >= 2 ? 0.28 : 0.22)
-    ) {
-      take(G, q, q.hp + q.shield, u);
-      if (l >= 3) restore(u, u.h * 0.15);
+    if (t === 8) {
+      const threshold = l === 4 && q.t < 6 ? 0.4 : l >= 2 ? 0.28 : 0.22;
+      // Check both before and after the actual weapon hit. Armour and shields
+      // are resolved first; executions bypass any remaining shield as before.
+      const execute = () => {
+        if (q.hp <= 0 || q.hp >= q.h * threshold) return false;
+        take(G, q, q.hp + q.shield, u);
+        effect(G, q, "magic", 0.35);
+        if (l >= 3) restore(u, u.h * 0.15);
+        return true;
+      };
+      if (!execute()) {
+        hit(q, d);
+        execute();
+      }
       return;
     }
     hit(q, d, t === 7);

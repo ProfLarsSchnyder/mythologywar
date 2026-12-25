@@ -566,3 +566,39 @@ for(const t of [0,1,2]){
  assert(Math.abs(d(true,false)/d(false,false)-1.2)<1e-8);
  assert.equal(d(true,false),d(true,true));
 }
+
+// Dullahan executes on the SAME attack that crosses the health threshold.
+// Test both sides and every upgrade level with normal and mythic targets.
+for (const side of [0,1]) for (const l of [0,1,2,3,4]) for (const t of [0,6]) {
+  const threshold=l===4&&t<6?.4:l>=2?.28:.22;
+  const trial=(start,damage,shield=0)=>{
+    const g=match(side?0:5,side?5:0);
+    const p=g.ps[side];p.levels[8]=l;
+    const u=spawn(g,side,8,3,side?530:470);
+    const b=spawn(g,1-side,t,3,side?500:500);
+    u.hp=u.h*.5;u.d=damage/(l>=1&&start<500?1.2:1);b.h=1000;b.hp=start;b.m=0;b.shield=shield;
+    strike(g,u,[b]);
+    return {g,u,b,p};
+  };
+  const line=1000*threshold;
+  for(const [start,dmg,shield] of [[line+10,20,0],[line-1,0,0],[line+10,25,10]]) {
+    const {g,u,b,p}=trial(start,dmg,shield);
+    assert(b.hp<=0,'Execution on this very attack');
+    assert.equal(b.killer,u);
+    assert.equal(u.hits,1);
+    assert(Math.abs(u.hp-u.h*(l>=3?.65:.5))<1e-8);
+    const before=p.g,kills=p.kills;
+    death(g,b);
+    assert.equal(p.kills,kills+1);
+    assert.equal(p.g,before+killReward(p,t));
+  }
+  for(const [start,dmg,shield] of [[line+30,20,0],[line+10,20,30],[line+10,10,0]]) {
+    const {u,b}=trial(start,dmg,shield);
+    assert(b.hp>0,'At/above threshold or shield absorbed must survive');
+    assert.equal(u.hp,u.h*.5);
+  }
+  const direct=trial(line+10,line+20);
+  assert(direct.b.hp<=0);
+  assert.equal(direct.u.hp,direct.u.h*.5,'Direct lethal hit does not double-trigger execution healing');
+}
+console.log("Dullahan: sofortige Hinrichtung, Schwellen, Schild, Heilung und Gunst geprüft");
