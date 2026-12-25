@@ -1,6 +1,6 @@
 # Mythology War
 
-Griechen und Ägypter im Echtzeitduell gegen die KI. Die Partie läuft im Browser, ohne Konto oder externe Dienste.
+Griechen, Ägypter, Nordmänner, Japaner, Azteken und Kelten im Echtzeitduell gegen die KI. Die Partie läuft im Browser, ohne Konto oder externe Dienste.
 
 [Direkt im Browser spielen](https://proflarsschnyder.github.io/mythologywar/)
 
@@ -11,10 +11,21 @@ Für eine lokale Partie das Repository herunterladen und die Datei `index.html` 
 * W und S oder die Pfeiltasten wählen eine der sieben Linien. Ein Klick auf das Feld funktioniert ebenfalls.
 * 1 bis 9 und 0 wählen den Truppentyp. Beim Wechsel bleiben die verstrichenen Sekunden erhalten. Reicht die Zeit für die neue Einheit bereits aus, erscheint nur eine Einheit und die Produktion beginnt wieder bei null.
 * U öffnet das pausierte Upgrade-Menü. Q und E aktivieren die Kräfte des Gottes.
+* G öffnet die Gunstwege. Der erste bestätigte Kauf legt den Weg für die laufende Partie fest. Jeder Weg hat drei Stufen.
 * Esc schliesst ein Menü oder pausiert das Spiel.
 
 Jeder Durchbruch verschiebt die Frontanzeige. Wer sie auf 100 % bringt, gewinnt. Nach 12 Minuten zählen alle Durchbrüche doppelt.
 
+## Einheiten und Gunst
+
+Die sechs Basistypen verwenden gemeinsame Werte. Unterschiede ergeben sich durch Volksboni, Götter und erworbene Verbesserungen. Jedes Volk hat vier eigene Kreaturen mit besonderen Fähigkeiten ab Freischaltung. Die Produktion dauert 10, 12, 14 oder 16 Sekunden. Schwere Infanterie verursacht 35 % mehr Schaden gegen Kreaturen.
+
+Reguläre Abschüsse bringen 3 Gunst, Kreaturen 7. Beschworene Einheiten geben keine Abschussprämie und erzielen keine Durchbrüche. Der Tempel bringt je Stufe 0,25 Gunst pro Sekunde, Tribut 10 pro Durchbruch und Opfergabe 2 pro Abschuss. Ein Ausbau kostet 60, 90 und 120 Gunst, bei den Kelten jeweils 20 % weniger.
+
+Im Göttermenü kannst du die passive Fähigkeit, die aktive Fähigkeit und die ultimative Kraft getrennt ausbauen. Die ultimative Kraft muss vor dem ersten Gebrauch freigeschaltet werden.
+
 ## Tests
 
-Mit `node test.cjs` lassen sich die Produktionszeiten und freien Laufzeiten aller Einheiten, die beiden Grenzen für legendäre Upgrades sowie zwei Belastungstests prüfen. Die Grafiken sind am Ende der HTML-Datei eingebettet.
+`node test.cjs` prüft Produktion, Laufzeiten, 1’200 Wechsel, legendäre Stufen, Gunst, göttliche Kräfte und grosse Gefechte.
+
+`node balance.cjs 18 58 1` simuliert 540 Partien. Die Parameter bestimmen die Zahl der Wiederholungen je geordneter Paarung, den Startwert für die Zufallsfolgen und die Schwierigkeit (0 leicht, 1 normal, 2 schwer). Die Völker spielen auf beiden Seiten mit rotierenden, jeweils unterschiedlichen Gunstwegen. Nach 30 simulierten Minuten noch offene Duelle zählen separat. Im Spiel selbst gibt es keine Zeitgrenze.
