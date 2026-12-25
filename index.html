@@ -115,7 +115,7 @@ const gifts = [
   ],
 ];
 const powers = [
-  ["Donnerfürst", "Zeusblitz", "Gewitter"],
+  ["Göttliche Phalanx", "Zeusblitz", "Gewitter"],
   ["Totenwächter", "Totenwache", "Auferstehung"],
 ];
 function powerText(p) {
@@ -123,29 +123,35 @@ function powerText(p) {
   const [passive, active, ult] = p.div;
   return p.f
     ? [
-        "Mythologische Einheiten erleiden " +
+        "Untote und Einheiten hinter einem Untoten erleiden " +
           (passive ? 10 : 5) +
-          " % weniger direkten Waffenschaden.",
+          " % weniger Waffenschaden (bis 180 Entfernung).",
         (active ? 3 : 2) + " Skelette erscheinen auf der gewählten Linie.",
         "Bis zu 8 gefallene Basiseinheiten der letzten 90 s kehren mit " +
           (ult ? 80 : 60) +
           " % Leben zurück.",
       ]
     : [
-        "Mythologische Einheiten verursachen " +
-          (passive ? 8 : 5) +
-          " % mehr Waffenschaden.",
+        "Truppen neben einer anderen regulären Einheit erleiden " +
+          (passive ? 12 : 8) +
+          " % weniger Waffenschaden (bis 200 Entfernung).",
         "Trifft den Gegner mit dem meisten Leben auf deiner Linie für " +
           (active ? 160 : 150) +
-          " Schaden.",
+          " Schaden. Weitere nahe Gegner werden " +
+          (active ? 2 : 1.5) +
+          " s verlangsamt.",
         "Zwei Blitzwellen treffen pro Linie je einen Gegner für jeweils " +
           (ult ? 42 : 36) +
           " Schaden.",
       ];
 }
 const improvements = [
-  ["5 % → 8 % mehr Schaden", "150 → 160 Schaden", "36 → 42 Schaden pro Blitz"],
-  ["5 % → 10 % weniger Schaden", "2 → 3 Skelette", "60 % → 80 % Leben"],
+  [
+    "8 % → 12 % Formationsschutz",
+    "150 → 160 Schaden",
+    "36 → 42 Schaden pro Blitz",
+  ],
+  ["5 % → 10 % Schutz durch Untote", "2 → 3 Skelette", "60 % → 80 % Leben"],
 ];
 const pathCosts = [60, 90, 120],
   paths = ["Tempel", "Tribut", "Opfergabe"];
@@ -158,7 +164,7 @@ function pathPrice(p, id) {
 }
 function killReward(p, t) {
   return (
-    (p.f === 4 ? 0.7 : 0) + (t >= 6 ? 7 : 3) + (p.path === 2 ? 2 * p.faith : 0)
+    (p.f === 4 ? 0.9 : 0) + (t >= 6 ? 7 : 3) + (p.path === 2 ? 2 * p.faith : 0)
   );
 }
 const tributePerLevel = 5;
@@ -174,7 +180,7 @@ function income(p, level = p.path === 0 ? p.faith : 0) {
   return (p.f === 1 ? 1.16 : 1) + level * 0.25;
 }
 function weapon(p, t) {
-  return !p.f && t >= 6 ? (p.div[0] ? 1.08 : 1.05) : 1;
+  return 1; // Conditional doctrine modifiers are resolved during combat, not in base stats.
 }
 function upgradeCost(p, t, l) {
   return round(upCost[+(t >= 6)][l] * (p.f ? 1 : 0.88));
@@ -196,7 +202,7 @@ const base = [
 ];
 const monsters = [
   [
-    [9, 249, 44, 1.6, 46, 43, 16, 15, 4],
+    [9, 259, 47, 1.6, 46, 43, 16, 15, 4],
     [8, 132, 28, 1.6, 40, 214, 5, 10, 3],
     [13, 263, 54, 2.7, 30, 280, 12, 15, 6],
     [15, 395, 27, 1.6, 32, 72, 15, 12, 7],
@@ -278,7 +284,7 @@ const myth = [
     [
       "Heilt 1,5 % pro Sekunde. Bei 75, 50 und 25 % Leben wächst je ein Kopf (+65 % Grundschaden).",
       "+20 % Leben",
-      "Heilt 3 % pro Sekunde.",
+      "Neue Köpfe schützen nahe Verbündete mit einem Schild von 18 Leben.",
       "Jeder Biss vergiftet sein Ziel.",
       "Zerfällt in zwei kleinere Hydras mit je 40 % Leben.",
     ],
@@ -377,7 +383,7 @@ gifts.push(
   ],
   [
     "Schwere Infanterie greift 8 % schneller an.",
-    "Pro besiegtem Gegner 0,7 Gunst mehr.",
+    "Pro besiegtem Gegner 0,9 Gunst mehr.",
   ],
   [
     "Schützen haben +10 % Schaden und +5 % Reichweite.",
@@ -391,45 +397,94 @@ powers.push(
   ["Schicksalsfäden", "Dornenhain", "Rabenschwarm"],
 );
 const civDescriptions = [
-  "Halte mit Hopliten die Linie und schlage mit Blitzen zu.",
-  "Binde die Front mit Mumien und rufe Gefallene zurück.",
-  "Brich mit Wikingern und Fenrir durch offene Linien.",
-  "Täusche mit Kitsune und rette deine Vorhut mit Licht.",
-  "Stärke deine Krieger mit Opfern und Lebensraub.",
-  "Fessle Gegner und lasse Waldläufer aus der Ferne treffen.",
+  "Formiere eine Armee, halte die Front und brich mit koordinierter Übermacht durch.",
+  "Nutze Untote als Schutzschild, gewinne den Abnutzungskampf und baue eine zweite Welle auf.",
+  "Erzwinge frühe Durchbrüche mit aggressiven Wellen und verwundeten Kriegern.",
+  "Täusche Gegner, schaffe kurze Gelegenheiten und nutze sie für schnelle Durchbrüche.",
+  "Verwandle Abschüsse, Opfer und Flüche in immer stärkeren Druck.",
+  "Kontrolliere Gegner mit Fesseln und Verlangsamung und gewinne mit gezielten Gegenangriffen.",
 ];
 const doctrines = [
   [
     "Phalanx",
-    "Hopliten decken Schützen. Medusa hält anstürmende Reiter auf.",
-    "Trenne ihre Formation mit Angriffen auf freien Linien.",
+    "Hopliten und andere reguläre Einheiten schützen sich gegenseitig. Minotauren öffnen die Front, Medusen halten Gegner fest und Zyklopen räumen Gruppen aus dem Weg. Hydra schützt ihre Gefährten beim Wachstum neuer Köpfe.",
+    "Greife auf mehreren Linien an; vereinzelt verlieren die Griechen ihren Formationsbonus.",
   ],
   [
-    "Totenwache",
-    "Mumien stehen wieder auf. Hinter ihnen schiessen die Bogenschützen vom Nil.",
-    "Umgehe die Wächter oder setze schwere Infanterie ein.",
+    "Totenheer",
+    "Mumien, Skelette und Wiedererweckte bilden die Schutzfront. Bogenschützen und Giftkämpfer dahinter profitieren vom Totenbund. Anubiskrieger erzeugen Nachschub, Sphinx bremst den Gegenangriff.",
+    "Schnelle Durchbrüche auf freien Linien oder schwere Infanterie gegen das Untotenheer.",
   ],
   [
     "Kampfrausch",
-    "Verwundete greifen schneller an. Walküren halten sie im Kampf.",
-    "Erledige Verwundete mit Schützen, bevor sie sich erholen.",
+    "Verwundete Krieger werden gefährlicher. Trolle und Walküren erhalten die Angriffswelle, Frostriesen halten Gegner fest und Fenrir nutzt Abschüsse für weitere Durchbrüche.",
+    "Schützen und starke Einzeltreffer, bevor die Verwundeten zuschlagen. Keine breiten offenen Linien lassen.",
   ],
   [
-    "Licht und Täuschung",
-    "Kitsune täuschen mit Doppelgängern. Kappa ziehen Schützen aus der Deckung.",
-    "Flächentreffer räumen Illusionen ab. Speere stoppen die Reiter.",
+    "Täuschung und Tempo",
+    "Kitsune eröffnen mit Illusionen, Kappa ziehen Schützen heran, Oni und Ryū unterbrechen die gegnerische Front. Geblendete und betäubte Gegner werden zum Zeitfenster für gezielte Schläge.",
+    "Flächenschaden gegen Illusionen; Speere stoppen Kavallerie. Verhindere einen koordinierten Gegenstoss.",
   ],
   [
     "Sonnenopfer",
-    "Adlerkrieger und Kreaturen nutzen die Opfer ihrer Gefährten.",
-    "Verteile den Kampf. Ohne Begleiter fehlt dem Opferritus ein Ziel.",
+    "Tzitzimitl und Quetzalcoatl markieren Gegner, die übrigen Einheiten nutzen den Blutbund. Ahuizotl hält sich durch Lebensraub im Kampf, Tzinacantli jagt verwundbare Schützen.",
+    "Druck auf mehreren Linien, keine grossen Gruppen für Flüche und Opferritus. Hoher Schaden stoppt Lebensraub.",
   ],
   [
-    "Flüche und Vorzeichen",
-    "Dornen halten Ziele fest. Banshees treiben sie in den Pfeilhagel zurück.",
-    "Schützen können auch gefesselt feuern. Vermeide dichte Gruppen.",
+    "Jagd und Fesseln",
+    "Púca und Banshees verlangsamen oder vertreiben Feinde. Baumgeister fesseln sie, Waldläufer schiessen auf festgesetzte Ziele und Dullahan beendet den Kampf.",
+    "Verteile Einheiten und setze Fernkämpfer ein, die auch gefesselt angreifen können.",
   ],
 ];
+const doctrinePaths = [
+  "Tempel",
+  "Tempel",
+  "Tribut",
+  "Tribut",
+  "Opfergabe",
+  "Opfergabe",
+];
+const doctrineUpgrades = [
+  "Phalanx: In Formation +8 % Waffenschaden.",
+  "Totenbund: Untote und Einheiten unmittelbar hinter Untoten verursachen +5 % Waffenschaden.",
+  "Kampfrausch: Unter 40 % Leben +5 % Waffenschaden.",
+  "Gelegenheit: +10 % Schaden gegen geblendete oder betäubte Gegner.",
+  "Blutbund: Während des Opferritus oder gegen verfluchte Ziele +8 % Waffenschaden.",
+  "Fesselwerk: Der erste Treffer verlangsamt das Ziel für 0,8 s (vor Götterbonus).",
+];
+// These conditions are shared by passive and upgrades to make the doctrine coherent.
+function adjacentAlly(G, u, range = 200) {
+  return G.units.some(
+    (v) =>
+      v !== u &&
+      v.s === u.s &&
+      !v.summoned &&
+      v.hp > 0 &&
+      !v.gone &&
+      v.lane === u.lane &&
+      abs(v.x - u.x) <= range,
+  );
+}
+function undead(u) {
+  return u.f === 1 && (u.t === 6 || u.kind === "bone" || u.kind === "reborn");
+}
+function undeadScreen(G, u) {
+  return (
+    undead(u) ||
+    G.units.some(
+      (v) =>
+        v !== u &&
+        v.s === u.s &&
+        v.hp > 0 &&
+        !v.gone &&
+        v.lane === u.lane &&
+        undead(v) &&
+        (v.x - u.x) * dir(u.s) > 0 &&
+        abs(v.x - u.x) <= 180,
+    )
+  );
+}
+const controlFactor = (p) => (p.f === 5 ? (p.div[0] ? 1.3 : 1.15) : 1);
 const signatureType = [1, 2, 0, 4, 5, 2];
 const signatureText = [
   "Phalanx: Mit einem Verbündeten in der Nähe 10 % weniger Waffenschaden.",
@@ -451,8 +506,12 @@ const roleName = (f, t) => (t < 6 ? roles[t] : creatureRoles[f][t - 6]);
 
 improvements.push(
   ["10 % → 20 %", "15 s und Schild mit 35 Leben", "70 % → 100 % Leben"],
-  ["5 % → 9 %", "40 → 55 %, Schild 32 → 40", "4 → 6 Sekunden"],
-  ["15 % → 38 %", "40 % → 60 %", "10 → 14 s, Schild 40 → 85"],
+  ["5 % → 9 % Lauftempo", "40 → 55 %, Schild 32 → 40", "4 → 6 Sekunden"],
+  [
+    "15 % → 38 % Kreaturen / 8 % → 18 % bedingt",
+    "40 % → 60 %",
+    "10 → 14 s, Schild 40 → 85",
+  ],
   ["15 % → 30 %", "66 → 92 Schaden, 4 → 6 s", "10 → 14 Sekunden"],
 );
 function divineText(p) {
@@ -468,7 +527,9 @@ function divineText(p) {
         " % Leben. Keine Durchbruchspunkte.",
     ],
     [
-      "Truppen laufen " + (a ? 9 : 5) + " % schneller.",
+      "Truppen laufen " +
+        (a ? 9 : 5) +
+        " % schneller, nahe einer Illusion zusätzlich 3 %.",
       "Heilt Verbündete um " +
         (b ? 55 : 40) +
         " %. Entfernt Gift und Verlangsamung, gibt " +
@@ -477,9 +538,11 @@ function divineText(p) {
       "Gegner können " + (c ? 6 : 4) + " s nicht angreifen.",
     ],
     [
-      "Deine Kreaturen heilen sich um " +
+      "Kreaturen haben " +
         (a ? 38 : 15) +
-        " % ihres Waffenschadens.",
+        " % Lebensraub. Reguläre Einheiten mit Opferritus oder gegen verfluchte Gegner haben " +
+        (a ? 18 : 8) +
+        " % Lebensraub.",
       "Opfert die schwächste Basiseinheit der Linie. Die übrigen verursachen 12 s lang " +
         (b ? 60 : 40) +
         " % mehr Schaden.",
@@ -490,7 +553,9 @@ function divineText(p) {
         ".",
     ],
     [
-      "Wurzeln und Betäubungen dauern " + (a ? 30 : 15) + " % länger.",
+      "Verlangsamungen, Wurzeln und Betäubungen dauern " +
+        (a ? 30 : 15) +
+        " % länger.",
       "Dornen treffen jeden Gegner der Linie für " +
         (b ? 92 : 66) +
         " Schaden und halten ihn " +
@@ -536,7 +601,7 @@ myth.push(
     traits(
       6,
       "Regeneriert 3 % Leben pro Sekunde.",
-      "Regeneriert 4 % pro Sekunde.",
+      "Regeneriert unter 50 % Leben 4,5 % pro Sekunde.",
       "Heilt 10 % nach einem Abschuss.",
       "Doppelte Regeneration im Kampf und 30 % Heilung pro Abschuss.",
     ),
@@ -618,15 +683,15 @@ myth.push(
       9,
       "Alle 6 s schleudert ein Wirbelsturm Gegner zurück.",
       "Sturm alle 4 s.",
-      "Zusätzlich 30 Sturmschaden.",
+      "20 Sturmschaden; der Sturm markiert Ziele 4 s lang (+15 % erlittener Schaden).",
       "Sturm erfasst auch die Nachbarlinien.",
     ),
   ],
   [
     traits(
       6,
-      "Weicht 35 % der Waffenangriffe aus.",
-      "40 % Ausweichchance.",
+      "Weicht 32 % der Waffenangriffe aus.",
+      "37 % Ausweichchance. Verlangsamt beim Ausweichen den Angreifer für 1,5 s.",
       "Nach Ausweichen 2 s schneller angreifen.",
       "Nach jedem dritten Ausweichen hinter den Gegner springen und doppelten Schaden verursachen.",
     ),
@@ -741,6 +806,7 @@ function specialCast(G, p, s, k, enhanced) {
         sacrifice.gone = true;
         G.units = G.units.filter((u) => u !== sacrifice);
         for (let b of allies) {
+          if (b === sacrifice) continue;
           if (b.t === 5 && b.l) restore(b, b.h * 0.2);
           b.blood = 12;
           b.amp = enhanced ? 1.6 : 1.4;
@@ -795,7 +861,10 @@ function creatureAura(G, u) {
     if (t === 6)
       restore(
         u,
-        u.h * (l >= 2 ? 0.04 : 0.03) * step * (l === 4 && u.cd > 0 ? 2 : 1),
+        u.h *
+          (l >= 2 && u.hp < u.h * 0.5 ? 0.045 : 0.03) *
+          step *
+          (l === 4 && u.cd > 0 ? 2 : 1),
       );
     if (t === 7) {
       if (!u.skill) {
@@ -907,7 +976,15 @@ function specialHit(G, u, q, targets, hit, d) {
         for (let friend of circle(G, u, 220, false, true)) friend.poison = 0;
       for (let b of circle(G, q, 87, l === 4, true)) {
         b.x = clamp(b.x + dir(s) * 55, 1, 999);
-        if (l >= 3) hit(b, 30);
+        if (l >= 3) {
+          hit(b, 20);
+          if (!b.curse || b.mark <= 1.15) {
+            b.curse = max(b.curse || 0, 4);
+            b.mark = 1.15;
+            b.eclipse = 0;
+            b.explode = false;
+          }
+        }
       }
       effect(G, q, "magic");
       u.skill = l >= 2 ? 4 : 6;
@@ -1026,6 +1103,7 @@ function info(f, t) {
   if (t < 6) {
     let row = common[t].slice();
     if (t === signatureType[f]) row[1] += " " + signatureText[f];
+    row[2] += " " + doctrineUpgrades[f];
     return row;
   }
   let row = myth[f][t - 6].slice();
@@ -1033,6 +1111,7 @@ function info(f, t) {
     (key, i) =>
       (row[i + 1] = (i === 0 ? "" : row[i + 1] + " ") + perkText[key]),
   );
+  row[2] += " " + doctrineUpgrades[f];
   return row;
 }
 const bonuses = [0, 4, 10, 18, 28];
@@ -1245,6 +1324,8 @@ function cast(G, s, k) {
       if (!u) return false;
       effect(G, u, "bolt", 0.6);
       take(G, u, enhanced ? 160 : 150);
+      for (const v of circle(G, u, 90, false, true))
+        if (v !== u) v.slow = max(v.slow, enhanced ? 2 : 1.5);
     } else
       for (let i = 0; i < 2; i++)
         G.waves.push({ s, at: G.time + i * 1.5, n: enhanced ? 42 : 36 });
@@ -1346,15 +1427,26 @@ function strike(G, u, targets) {
   if (perk(u, "hunt") && q.hp < q.h * 0.5) d *= 1.2;
   if (u.blood) d *= u.amp;
   if (u.fear) d *= 0.75;
+  const trained = l >= 2 && !u.summoned;
+  if (trained && f === 0 && adjacentAlly(G, u)) d *= 1.08;
+  if (trained && f === 1 && undeadScreen(G, u)) d *= 1.05;
+  if (trained && f === 2 && u.hp < u.h * 0.4) d *= 1.05;
   let hit = (b, amount = d, ranged = false) => {
     if (u.hp <= 0 || b.hp <= 0) return;
+    if (trained && f === 3 && (b.stun > 0 || b.blind > 0)) amount *= 1.1;
+    if (trained && f === 4 && (u.blood > 0 || b.curse > 0)) amount *= 1.08;
+    if (b.f === 0 && adjacentAlly(G, b))
+      amount *= G.ps[b.s].div[0] ? 0.88 : 0.92;
+    if (b.f === 1 && undeadScreen(G, b))
+      amount *= G.ps[b.s].div[0] ? 0.9 : 0.95;
     if (
       !(b.stun && b.petrified) &&
       b.f === 5 &&
       b.t === 6 &&
-      Math.random() < (b.l >= 2 ? 0.4 : 0.35)
+      Math.random() < (b.l >= 2 ? 0.37 : 0.32)
     ) {
       b.evades = (b.evades || 0) + 1;
+      if (b.l >= 2) u.slow = max(u.slow, 1.5 * controlFactor(G.ps[b.s]));
       if (b.l >= 3) b.rage = 2;
       if (!b.root && b.l === 4 && b.evades % 3 === 0) {
         take(G, u, b.d * 2, b);
@@ -1395,7 +1487,8 @@ function strike(G, u, targets) {
       if (first) {
         if (perk(u, "ice")) b.stun = max(b.stun, 1);
         if (perk(u, "claw")) b.root = max(b.root || 0, 1);
-        if (perk(u, "slow")) b.slow = max(b.slow, 2);
+        if (perk(u, "slow")) b.slow = max(b.slow, 2 * controlFactor(p));
+        if (trained && f === 5) b.slow = max(b.slow, 0.8 * controlFactor(p));
         if (perk(u, "blind")) b.blind = 1;
         if (perk(u, "venom")) {
           b.poison = max(b.poison, 2);
@@ -1417,16 +1510,18 @@ function strike(G, u, targets) {
         }
       }
     }
-    let v =
-      amount *
-      (b.f === 1 && b.t >= 6 ? (G.ps[b.s].div[0] ? 0.9 : 0.95) : 1) *
-      (1 - (ranged ? b.p : b.m) / 100);
+    let v = amount * (1 - (ranged ? b.p : b.m) / 100);
     if (ranged && t >= 6 && b.t === 4) v *= 0.72;
     let actual = min(max(0, b.hp), max(0, v - b.shield));
     take(G, b, v, u);
     let drain = max(
       u.sun ? 0.6 : 0,
       f === 4 && t >= 6 ? (p.div[0] ? 0.38 : 0.15) : 0,
+      f === 4 && t < 6 && !u.summoned && (u.blood || b.curse)
+        ? p.div[0]
+          ? 0.18
+          : 0.08
+        : 0,
       f === 4 && t === 6 ? (l === 4 ? 0.7 : l >= 2 ? 0.5 : 0.33) : 0,
     );
     if (perk(u, "poisonFang")) restore(u, actual * 0.1);
@@ -1747,11 +1842,24 @@ function ai(G, s = 1, dif = G.level) {
             (engaged.includes(u) ? 1.3 : 0.7),
         0,
       );
-    if (p.f === 4)
-      return engaged.length >= 3
-        ? engaged.reduce((n, u) => n + u.hp * 0.35, 0) -
-            min(...engaged.map((u) => u.hp))
+    if (p.f === 4) {
+      const sacrifice = v.army
+        .filter((u) => !u.summoned && u.t < 6)
+        .sort((a, b) => a.hp - b.hp)[0];
+      const beneficiaries = engaged.filter((u) => u !== sacrifice);
+      return sacrifice &&
+        (beneficiaries.length >= 2 ||
+          (beneficiaries.length === 1 && sacrifice.hp < sacrifice.h * 0.35))
+        ? max(
+            0,
+            beneficiaries.reduce(
+              (n, u) => n + ((6 * u.d) / u.rate) * 0.4 + min(100, u.hp) * 0.15,
+              0,
+            ) -
+              sacrifice.hp * 0.4,
+          )
         : 0;
+    }
     return v.foes.reduce(
       (n, u) =>
         n +
@@ -1766,7 +1874,7 @@ function ai(G, s = 1, dif = G.level) {
   const urgent = margin >= 77 && target.v.q && eta(target.v.q) < 8;
   const decisive =
     G.time >= (p.f === 1 ? 55 : 80) &&
-    target.value >= (p.f === 1 ? 120 : 145) &&
+    target.value >= (p.f === 1 ? 120 : p.f === 4 ? 100 : 145) &&
     p.levels.reduce((n, l) => n + max(0, l), 0) >= (p.f === 1 ? 1 : 2) &&
     G.time >= (p.lastActive == null ? 0 : p.lastActive + 95);
   if (
@@ -1810,7 +1918,21 @@ function ai(G, s = 1, dif = G.level) {
     return;
   }
   let lane =
-    open.length && def.score < 12 && Math.random() < 0.36 ? open[0] : def;
+    open.length && def.score < 12 && Math.random() < (p.f === 2 ? 0.42 : 0.36)
+      ? open[0]
+      : def;
+  if ((p.f === 0 || p.f === 4) && def.score < 9) {
+    const formation = ranked.filter(
+      (v) =>
+        v.q &&
+        v.army.some((u) => !u.summoned && u.hp > u.h * 0.35) &&
+        v.a >= 3 &&
+        v.a <= v.b + 6 &&
+        eta(v.q) > 6,
+    );
+    if (formation.length && Math.random() < (p.f === 0 ? 0.32 : 0.2))
+      lane = formation[0];
+  }
   let q = lane.q,
     options = (
       q
@@ -1827,8 +1949,22 @@ function ai(G, s = 1, dif = G.level) {
     pool
       .map((t) => ({ t, value: score(t) + Math.random() * 2 }))
       .sort((a, b) => b.value - a.value)[0].t;
-  const matchup = (t) =>
-    q?.t === 0 && t === 4 ? 3.8 : q?.t === 0 && t === 5 ? 2.8 : 0;
+  const matchup = (t) => {
+    let value = q?.t === 0 && t === 4 ? 3.8 : q?.t === 0 && t === 5 ? 2.8 : 0;
+    if (t === 2 && q && q.t !== 0 && p.f === 1 && lane.army.some(undead))
+      value += 1.4;
+    if (t === 2 && q && q.t !== 0 && p.f === 5 && (q.root || q.stun || q.slow))
+      value += 1.5;
+    if (
+      t === 1 &&
+      q &&
+      p.f === 0 &&
+      lane.army.length &&
+      (q.t === 4 || q.t === 5)
+    )
+      value += 1;
+    return value;
+  };
   let t = select(
     options,
     (t) =>
@@ -2009,9 +2145,14 @@ function tick(G, bot = true) {
     if (u.t === 9 && !u.f) {
       const oldHeads = u.heads;
       u.heads = max(u.heads, 5 - ceil((u.hp / u.h) * 4));
-      if (u.heads > oldHeads && perk(u, "hydra"))
-        restore(u, 0.05 * u.h * (u.heads - oldHeads));
-      u.hp = min(u.h, u.hp + u.h * dt * (u.l >= 2 ? 0.03 : 0.015));
+      if (u.heads > oldHeads) {
+        if (perk(u, "hydra")) restore(u, 0.05 * u.h * (u.heads - oldHeads));
+        if (u.l >= 2)
+          for (const ally of circle(G, u, 125, false, true))
+            if (ally !== u && !ally.summoned)
+              ally.shield = max(ally.shield, 18);
+      }
+      u.hp = min(u.h, u.hp + u.h * dt * 0.015);
     }
     let slow = u.slow ? 0.7 : 1;
     u.cd -=
@@ -2089,7 +2230,19 @@ function tick(G, bot = true) {
         dt *
         slow *
         (1 + (u.feast || 0) * 0.1) *
-        (u.f === 3 ? (G.ps[u.s].div[0] ? 1.09 : 1.05) : 1);
+        (u.f === 3
+          ? (G.ps[u.s].div[0] ? 1.09 : 1.05) *
+            (lanes[u.lane][u.s].some(
+              (v) =>
+                v.kind === "shade" &&
+                v !== u &&
+                !v.gone &&
+                v.hp > 0 &&
+                abs(v.x - u.x) <= 170,
+            )
+              ? 1.03
+              : 1)
+          : 1);
       if (
         (u.dash && u.age < u.dash) ||
         (perk(u, "sprint") && (u.s ? 1000 - u.x : u.x) > 666)
@@ -2543,7 +2696,7 @@ function book(t = index) {
     "</div>";
   if (t === 10) {
     const texts = powerText(p);
-    body += `<div class="content"><div class="profile"><div class="label">Volksboni</div>${gifts[f].map((x) => "<p>◆ " + x + "</p>").join("")}<p><b>Grundeinkommen</b><br>${fmt(income(p, 0))} Gunst pro Sekunde</p><p><b>${doctrines[f][0]}</b><br>${doctrines[f][1]}</p><p><b>Konter</b><br>${doctrines[f][2]}</p>${G ? "<p>" + btn("faith", "Gunstweg ansehen") + "</p>" : ""}</div>
+    body += `<div class="content"><div class="profile"><div class="label">Volksboni</div>${gifts[f].map((x) => "<p>◆ " + x + "</p>").join("")}<p><b>Grundeinkommen</b><br>${fmt(income(p, 0))} Gunst pro Sekunde</p><p><b>Siegplan · ${doctrines[f][0]}</b><br>${doctrines[f][1]}</p><p><b>Volkslehre ab Stufe II</b><br>${doctrineUpgrades[f]}</p><p><b>Empfohlener Gunstweg</b><br>${doctrinePaths[f]} (alle drei bleiben wählbar)</p><p><b>Konter</b><br>${doctrines[f][2]}</p>${G ? "<p>" + btn("faith", "Gunstweg ansehen") + "</p>" : ""}</div>
  <div><div class="label">Kräfte von ${gods[f]}</div>${powers[f]
    .map((v, j) => {
      const unlock = j === 2 && !p.ult,
