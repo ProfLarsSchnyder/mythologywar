@@ -105,8 +105,14 @@ const roles = [
   "Kreatur IV",
 ];
 const gifts = [
-  ["Speerkämpfer haben 12 % mehr Leben.", "Verbesserungen für Einheiten kosten 10 % weniger."],
-  ["Bogenschützen haben 6 % mehr Reichweite.", "Das Grundeinkommen ist 8 % höher."],
+  [
+    "Speerkämpfer haben 12 % mehr Leben.",
+    "Verbesserungen für Einheiten kosten 10 % weniger.",
+  ],
+  [
+    "Bogenschützen haben 6 % mehr Reichweite.",
+    "Das Grundeinkommen ist 8 % höher.",
+  ],
 ];
 const powers = [
   ["Donnerfürst", "Zeusblitz", "Gewitter"],
@@ -117,16 +123,24 @@ function powerText(p) {
   const [passive, active, ult] = p.div;
   return p.f
     ? [
-        "Mythologische Einheiten erleiden " + (passive ? 10 : 5) + " % weniger direkten Waffenschaden.",
+        "Mythologische Einheiten erleiden " +
+          (passive ? 10 : 5) +
+          " % weniger direkten Waffenschaden.",
         (active ? 3 : 2) + " Skelette erscheinen auf der gewählten Linie.",
         "Bis zu 8 gefallene Basiseinheiten der letzten 90 s kehren mit " +
           (ult ? 80 : 60) +
           " % Leben zurück.",
       ]
     : [
-        "Mythologische Einheiten verursachen " + (passive ? 8 : 5) + " % mehr Waffenschaden.",
-        "Trifft den Gegner mit dem meisten Leben auf deiner Linie für " + (active ? 165 : 150) + " Schaden.",
-        "Zwei Blitzwellen treffen pro Linie je einen Gegner für jeweils " + (ult ? 48 : 36) + " Schaden.",
+        "Mythologische Einheiten verursachen " +
+          (passive ? 8 : 5) +
+          " % mehr Waffenschaden.",
+        "Trifft den Gegner mit dem meisten Leben auf deiner Linie für " +
+          (active ? 165 : 150) +
+          " Schaden.",
+        "Zwei Blitzwellen treffen pro Linie je einen Gegner für jeweils " +
+          (ult ? 48 : 36) +
+          " Schaden.",
       ];
 }
 const improvements = [
@@ -143,7 +157,9 @@ function pathPrice(p, id) {
     : Infinity;
 }
 function killReward(p, t) {
-  return (p.f === 4 ? 1 : 0) + (t >= 6 ? 7 : 3) + (p.path === 2 ? 2 * p.faith : 0);
+  return (
+    (p.f === 4 ? 1 : 0) + (t >= 6 ? 7 : 3) + (p.path === 2 ? 2 * p.faith : 0)
+  );
 }
 const tributePerLevel = 5;
 function breakthrough(p, t, l) {
@@ -351,10 +367,22 @@ names.push(
   ],
 );
 gifts.push(
-  ["Schwertkämpfer verursachen 8 % mehr Schaden.", "Jeder Durchbruch bringt 2 Gunst mehr."],
-  ["Kavallerie reitet 18 % schneller.", "Kreaturen kosten 25 % weniger zum Freischalten."],
-  ["Schwere Infanterie greift 8 % schneller an.", "Pro besiegtem Gegner 1 Gunst mehr."],
-  ["Schützen haben +10 % Schaden und +5 % Reichweite.", "Gunstwege kosten 20 % weniger."],
+  [
+    "Schwertkämpfer verursachen 8 % mehr Schaden.",
+    "Jeder Durchbruch bringt 2 Gunst mehr.",
+  ],
+  [
+    "Kavallerie reitet 18 % schneller.",
+    "Kreaturen kosten 25 % weniger zum Freischalten.",
+  ],
+  [
+    "Schwere Infanterie greift 8 % schneller an.",
+    "Pro besiegtem Gegner 1 Gunst mehr.",
+  ],
+  [
+    "Schützen haben +10 % Schaden und +5 % Reichweite.",
+    "Gunstwege kosten 20 % weniger.",
+  ],
 );
 powers.push(
   ["Walvater", "Kampfrausch", "Einherjer"],
@@ -435,7 +463,9 @@ function divineText(p) {
       "Die Einheiten der Linie greifen " +
         (b ? 15 : 10) +
         " s lang 40 % schneller an. Löst Fesseln und Verlangsamung.",
-      "Ein Krieger pro Linie mit " + (c ? 100 : 70) + " % Leben. Keine Durchbruchspunkte.",
+      "Ein Krieger pro Linie mit " +
+        (c ? 100 : 70) +
+        " % Leben. Keine Durchbruchspunkte.",
     ],
     [
       "Truppen laufen " + (a ? 9 : 5) + " % schneller.",
@@ -447,7 +477,9 @@ function divineText(p) {
       "Gegner können " + (c ? 6 : 4) + " s nicht angreifen.",
     ],
     [
-      "Deine Kreaturen heilen sich um " + (a ? 38 : 15) + " % ihres Waffenschadens.",
+      "Deine Kreaturen heilen sich um " +
+        (a ? 38 : 15) +
+        " % ihres Waffenschadens.",
       "Opfert die schwächste Basiseinheit der Linie. Die übrigen verursachen 12 s lang " +
         (b ? 60 : 40) +
         " % mehr Schaden.",
@@ -627,21 +659,42 @@ function restore(u, n) {
 }
 function circle(G, u, r, wide = false, friendly = false) {
   return G.units.filter(
-    (b) => b.hp > 0 && (b.s === u.s) === friendly && abs(b.lane - u.lane) <= +wide && abs(b.x - u.x) <= r,
+    (b) =>
+      b.hp > 0 &&
+      (b.s === u.s) === friendly &&
+      abs(b.lane - u.lane) <= +wide &&
+      abs(b.x - u.x) <= r,
   );
 }
 function conjure(G, u, t, n, cap, scale) {
   let count = G.units.filter((b) => b.parent === u.id && b.hp > 0).length;
   for (let i = 0; i < min(n, cap - count); i++) {
-    let v = spawn(G, u.s, t, u.lane, clamp(u.x - dir(u.s) * (i + 1) * 20, 0, 1000), "shade", scale);
+    let v = spawn(
+      G,
+      u.s,
+      t,
+      u.lane,
+      clamp(u.x - dir(u.s) * (i + 1) * 20, 0, 1000),
+      "shade",
+      scale,
+    );
     v.l = 0;
     v.parent = u.id;
     if (perk(u, "decoy")) {
       let gap = 45;
       for (const b of G.units)
-        if (b.s !== u.s && b.lane === u.lane && b.hp > 0 && (b.x - u.x) * dir(u.s) >= 0)
+        if (
+          b.s !== u.s &&
+          b.lane === u.lane &&
+          b.hp > 0 &&
+          (b.x - u.x) * dir(u.s) >= 0
+        )
           gap = min(gap, (b.x - u.x) * dir(u.s));
-      v.x = v.prevX = clamp(u.x + dir(u.s) * min(gap * 0.6, 17 * (i + 1)), 1, 999);
+      v.x = v.prevX = clamp(
+        u.x + dir(u.s) * min(gap * 0.6, 17 * (i + 1)),
+        1,
+        999,
+      );
       v.fox = perk(u, "fox");
     }
     v.d *= u.t === 7 && u.l >= 3 ? 0.45 : 0.3;
@@ -677,7 +730,9 @@ function specialCast(G, p, s, k, enhanced) {
         }
       }
       if (p.f === 4) {
-        let sacrifice = allies.filter((u) => !u.summoned && u.t < 6).sort((a, b) => a.hp - b.hp)[0];
+        let sacrifice = allies
+          .filter((u) => !u.summoned && u.t < 6)
+          .sort((a, b) => a.hp - b.hp)[0];
         if (!sacrifice || allies.length < 2) return false;
         sacrifice.gone = true;
         G.units = G.units.filter((u) => u !== sacrifice);
@@ -690,7 +745,8 @@ function specialCast(G, p, s, k, enhanced) {
     }
   } else {
     if (p.f === 2) {
-      for (let lane = 0; lane < 7; lane++) spawn(G, s, 0, lane, s ? 990 : 10, "ghost", enhanced ? 1 : 0.7);
+      for (let lane = 0; lane < 7; lane++)
+        spawn(G, s, 0, lane, s ? 990 : 10, "ghost", enhanced ? 1 : 0.7);
     }
     if (p.f === 3) {
       if (!enemy.length) return false;
@@ -709,13 +765,24 @@ function specialCast(G, p, s, k, enhanced) {
       for (let b of enemy) b.birds = enhanced ? 14 : 10;
     }
   }
-  for (let b of k ? (p.f === 3 || p.f === 5 ? enemy : own) : p.f === 5 ? foes : allies) effect(G, b, "magic");
+  for (let b of k
+    ? p.f === 3 || p.f === 5
+      ? enemy
+      : own
+    : p.f === 5
+      ? foes
+      : allies)
+    effect(G, b, "magic");
   return true;
 }
 function creatureAura(G, u) {
   let { t, l, f, s } = u;
   if (f === 2) {
-    if (t === 6) restore(u, u.h * (l >= 2 ? 0.04 : 0.03) * step * (l === 4 && u.cd > 0 ? 2 : 1));
+    if (t === 6)
+      restore(
+        u,
+        u.h * (l >= 2 ? 0.04 : 0.03) * step * (l === 4 && u.cd > 0 ? 2 : 1),
+      );
     if (t === 7) {
       if (!u.skill) {
         let allies = circle(G, u, 200, false, true)
@@ -732,9 +799,18 @@ function creatureAura(G, u) {
       }
       if (l === 4 && !u.raise) {
         let p = G.ps[s],
-          i = p.fallen.findIndex((b) => b.lane === u.lane && G.time - b.at < 90);
+          i = p.fallen.findIndex(
+            (b) => b.lane === u.lane && G.time - b.at < 90,
+          );
         if (i >= 0) {
-          let v = spawn(G, s, p.fallen.splice(i, 1)[0].t, u.lane, u.x, "reborn");
+          let v = spawn(
+            G,
+            s,
+            p.fallen.splice(i, 1)[0].t,
+            u.lane,
+            u.x,
+            "reborn",
+          );
           v.hp *= 0.5;
           u.raise = 10;
         }
@@ -743,10 +819,15 @@ function creatureAura(G, u) {
   }
   if (f === 5 && t === 9 && !u.skill) {
     let nearby = circle(G, u, 140, l === 4),
-      friends = circle(G, u, 140, false, true).filter((b) => b !== u && b.hp < b.h);
+      friends = circle(G, u, 140, false, true).filter(
+        (b) => b !== u && b.hp < b.h,
+      );
     if (nearby.length || friends.length) {
       for (let b of nearby) {
-        b.root = max(b.root || 0, (l >= 2 ? 3 : 2) * (G.ps[s].div[0] ? 1.3 : 1.15));
+        b.root = max(
+          b.root || 0,
+          (l >= 2 ? 3 : 2) * (G.ps[s].div[0] ? 1.3 : 1.15),
+        );
         if (perk(u, "thorns")) take(G, b, 20, u);
       }
       for (let b of friends) {
@@ -782,7 +863,9 @@ function specialHit(G, u, q, targets, hit, d) {
       u.skill = l === 4 ? 8 : 1e6;
     }
     if (t === 8 && u.hits % 3 === 0) {
-      for (let b of targets.filter((b) => abs(b.x - q.x) < (l === 4 ? 170 : 40))) {
+      for (let b of targets.filter(
+        (b) => abs(b.x - q.x) < (l === 4 ? 170 : 40),
+      )) {
         hit(b, d * (l >= 3 ? 1.5 : 1));
         b.stun = l >= 2 ? 3 : 2;
       }
@@ -810,7 +893,8 @@ function specialHit(G, u, q, targets, hit, d) {
       q.explode = l === 4;
     }
     if (t === 9 && !u.skill) {
-      if (perk(u, "wind")) for (let friend of circle(G, u, 220, false, true)) friend.poison = 0;
+      if (perk(u, "wind"))
+        for (let friend of circle(G, u, 220, false, true)) friend.poison = 0;
       for (let b of circle(G, q, 87, l === 4, true)) {
         b.x = clamp(b.x + dir(s) * 55, 1, 999);
         if (l >= 3) hit(b, 30);
@@ -831,7 +915,10 @@ function specialHit(G, u, q, targets, hit, d) {
       u.skill = l >= 2 ? 5 : 7;
       effect(G, q, "magic");
     }
-    if (t === 8 && q.hp / q.h < (l === 4 && q.t < 6 ? 0.4 : l >= 2 ? 0.25 : 0.2)) {
+    if (
+      t === 8 &&
+      q.hp / q.h < (l === 4 && q.t < 6 ? 0.4 : l >= 2 ? 0.25 : 0.2)
+    ) {
       take(G, q, q.hp + q.shield, u);
       if (l >= 3) restore(u, u.h * 0.15);
       return;
@@ -932,13 +1019,17 @@ function info(f, t) {
     return row;
   }
   let row = myth[f][t - 6].slice();
-  giftsByTier[f][t - 6].forEach((key, i) => (row[i + 1] = (i === 0 ? "" : row[i + 1] + " ") + perkText[key]));
+  giftsByTier[f][t - 6].forEach(
+    (key, i) =>
+      (row[i + 1] = (i === 0 ? "" : row[i + 1] + " ") + perkText[key]),
+  );
   return row;
 }
 const bonuses = [0, 4, 10, 18, 28];
 function stats(f, t, l = 0) {
   l = clamp(l, 0, 4);
-  let [time, h, d, rate, v, r, m, p, score] = t < 6 ? base[t] : monsters[f][t - 6];
+  let [time, h, d, rate, v, r, m, p, score] =
+    t < 6 ? base[t] : monsters[f][t - 6];
   if (!f && t === 1) h *= 1.12;
   if (f === 1 && t === 2) r *= 1.06;
   if (f === 2 && t === 0) d *= 1.08;
@@ -960,7 +1051,8 @@ function stats(f, t, l = 0) {
   return { time, h, d, rate, v, r, m, p, score };
 }
 const overtime = 360;
-const points = (unit, seconds = 0) => round(unit.score * (seconds >= overtime ? 20 : 10)) / 10;
+const points = (unit, seconds = 0) =>
+  round(unit.score * (seconds >= overtime ? 20 : 10)) / 10;
 function player(f) {
   return {
     f,
@@ -999,14 +1091,21 @@ function match(a, b, level = 1) {
   };
 }
 function locked(p, t) {
-  return p.levels.slice(t < 6 ? 0 : 6, t < 6 ? 6 : 10).includes(4) && p.levels[t] !== 4;
+  return (
+    p.levels.slice(t < 6 ? 0 : 6, t < 6 ? 6 : 10).includes(4) &&
+    p.levels[t] !== 4
+  );
 }
 function unlockCost(p, t) {
   return round(prices[t] * (t >= 6 && p.f === 3 ? 0.75 : 1));
 }
 function price(p, t) {
   let l = p.levels[t];
-  return l < 0 ? unlockCost(p, t) : l === 4 || (l === 3 && locked(p, t)) ? Infinity : upgradeCost(p, t, l);
+  return l < 0
+    ? unlockCost(p, t)
+    : l === 4 || (l === 3 && locked(p, t))
+      ? Infinity
+      : upgradeCost(p, t, l);
 }
 function buy(G, s, t) {
   let p = G.ps[s],
@@ -1134,7 +1233,9 @@ function cast(G, s, k) {
       if (!u) return false;
       effect(G, u, "bolt", 0.6);
       take(G, u, enhanced ? 165 : 150);
-    } else for (let i = 0; i < 2; i++) G.waves.push({ s, at: G.time + i * 1.5, n: enhanced ? 48 : 36 });
+    } else
+      for (let i = 0; i < 2; i++)
+        G.waves.push({ s, at: G.time + i * 1.5, n: enhanced ? 48 : 36 });
   } else if (!k) {
     for (let i = 0; i < (enhanced ? 3 : 2); i++)
       spawn(G, s, 0, p.lane, (s ? 990 : 10) + dir(s) * i * 22, "bone", 1);
@@ -1159,7 +1260,8 @@ function death(G, u) {
   if (u.f === 1 && u.t === 6 && u.revives < (u.l === 4 ? 2 : 1)) {
     u.revives++;
     if (perk(u, "wrap")) u.root = u.slow = u.blind = 0;
-    if (perk(u, "burst")) for (let b of circle(G, u, 95)) b.slow = max(b.slow, 2);
+    if (perk(u, "burst"))
+      for (let b of circle(G, u, 95)) b.slow = max(b.slow, 2);
     u.hp = u.h * (u.l >= 2 ? 0.75 : 0.5);
     u.rage = u.l >= 3 ? 4 : 0;
     u.poison = 0;
@@ -1177,16 +1279,19 @@ function death(G, u) {
       if (p.fallen.length > 12) p.fallen.shift();
     }
     if (!u.f && u.t === 9 && u.l === 4)
-      for (let j of [-1, 1]) spawn(G, u.s, 9, u.lane, clamp(u.x + j * 12, 1, 999), "child", 0.4);
+      for (let j of [-1, 1])
+        spawn(G, u.s, 9, u.lane, clamp(u.x + j * 12, 1, 999), "child", 0.4);
     if (a && a.hp > 0) {
       if (perk(a, "heal")) restore(a, a.h * 0.15);
       if (a.t === 4 && a.l === 4) {
         a.first = true;
         a.hp = min(a.h, a.hp + a.h * 0.2);
       }
-      if (a.f === 2 && a.t === 6 && a.l >= 3) restore(a, a.h * (a.l === 4 ? 0.3 : 0.1));
+      if (a.f === 2 && a.t === 6 && a.l >= 3)
+        restore(a, a.h * (a.l === 4 ? 0.3 : 0.1));
       if (a.f === 2 && a.t === 9 && a.l >= 3) restore(a, a.h * 0.15);
-      if (a.f === 2 && a.t === 9) a.feast = min(a.l >= 2 ? 8 : 5, (a.feast || 0) + 1);
+      if (a.f === 2 && a.t === 9)
+        a.feast = min(a.l >= 2 ? 8 : 5, (a.feast || 0) + 1);
       if (a.f === 4 && a.t === 6 && a.l >= 3) restore(a, a.h * 0.1);
       if (a.f === 4 && a.t === 8 && a.l === 4) {
         a.leaped = false;
@@ -1210,7 +1315,8 @@ function death(G, u) {
     }
   }
   if (u.fox) for (let b of circle(G, u, 90)) b.blind = max(b.blind || 0, 1);
-  if (u.curse && u.explode) for (let b of circle(G, u, 90, false, true)) take(G, b, 50);
+  if (u.curse && u.explode)
+    for (let b of circle(G, u, 90, false, true)) take(G, b, 50);
   u.gone = true;
 }
 function strike(G, u, targets) {
@@ -1230,7 +1336,12 @@ function strike(G, u, targets) {
   if (u.fear) d *= 0.75;
   let hit = (b, amount = d, ranged = false) => {
     if (u.hp <= 0 || b.hp <= 0) return;
-    if (!(b.stun && b.petrified) && b.f === 5 && b.t === 6 && Math.random() < (b.l >= 2 ? 0.4 : 0.35)) {
+    if (
+      !(b.stun && b.petrified) &&
+      b.f === 5 &&
+      b.t === 6 &&
+      Math.random() < (b.l >= 2 ? 0.4 : 0.35)
+    ) {
       b.evades = (b.evades || 0) + 1;
       if (b.l >= 3) b.rage = 2;
       if (!b.root && b.l === 4 && b.evades % 3 === 0) {
@@ -1243,12 +1354,26 @@ function strike(G, u, targets) {
       b.f === 0 &&
       b.t === 1 &&
       b.l &&
-      G.units.some((v) => v !== b && v.hp > 0 && v.s === b.s && v.lane === b.lane && abs(v.x - b.x) <= 115)
+      G.units.some(
+        (v) =>
+          v !== b &&
+          v.hp > 0 &&
+          v.s === b.s &&
+          v.lane === b.lane &&
+          abs(v.x - b.x) <= 115,
+      )
     )
       amount *= 0.9;
     if (f === 5 && t === 2 && l && (b.root || b.stun)) amount *= 1.25;
     if (b.curse) amount *= b.mark;
-    if (!(b.stun && b.petrified) && t === 2 && b.t === 3 && b.l >= 3 && Math.random() < 0.4) return;
+    if (
+      !(b.stun && b.petrified) &&
+      t === 2 &&
+      b.t === 3 &&
+      b.l >= 3 &&
+      Math.random() < 0.4
+    )
+      return;
     if (perk(b, "guard") && !b.blocked) {
       amount *= 0.5;
       b.blocked = true;
@@ -1266,10 +1391,14 @@ function strike(G, u, targets) {
         }
         if (perk(u, "push")) b.x = clamp(b.x + dir(s) * 27, 1, 999);
         if (t === 1 && l >= 3 && b.t === 4)
-          b.root = max(b.root || 0, 2 * (f === 5 ? (p.div[0] ? 1.3 : 1.15) : 1));
+          b.root = max(
+            b.root || 0,
+            2 * (f === 5 ? (p.div[0] ? 1.3 : 1.15) : 1),
+          );
       }
       if (u.hits % 3 === 0) {
-        if (perk(u, "break")) b.stun = max(0.55 * (f === 5 ? (p.div[0] ? 1.3 : 1.15) : 1), b.stun);
+        if (perk(u, "break"))
+          b.stun = max(0.55 * (f === 5 ? (p.div[0] ? 1.3 : 1.15) : 1), b.stun);
         if (t === 2 && l >= 2) {
           b.poison = max(b.poison, 2);
           b.venom = u;
@@ -1291,7 +1420,10 @@ function strike(G, u, targets) {
     if (perk(u, "poisonFang")) restore(u, actual * 0.1);
     if (drain) {
       if (f === 4 && t === 6 && l === 4)
-        u.shield = min(u.h * 0.6, u.shield + max(0, u.hp + actual * drain - u.h));
+        u.shield = min(
+          u.h * 0.6,
+          u.shield + max(0, u.hp + actual * drain - u.h),
+        );
       restore(u, actual * drain);
     }
     if (!ranged && b.t === 1 && b.l === 4) take(G, u, v * 0.35, b);
@@ -1300,15 +1432,20 @@ function strike(G, u, targets) {
   if (perk(u, "cleave") && u.hits % 3 === 0)
     for (let v of targets.slice(1)) if (abs(v.x - q.x) < 64) hit(v, d * 0.5);
   if (t === 0) {
-    for (let b of l === 4 && u.hits % 3 === 0 ? targets.filter((b) => abs(b.x - u.x) <= u.r + 1e-7) : [q])
+    for (let b of l === 4 && u.hits % 3 === 0
+      ? targets.filter((b) => abs(b.x - u.x) <= u.r + 1e-7)
+      : [q])
       hit(b, d * (b.t === 1 ? 1.8 : 1) * (l === 4 && u.hits % 3 === 0 ? 2 : 1));
   }
   if (t === 1) {
     hit(q, d * ([4, 5].includes(q.t) ? 2.5 : 1));
-    if (l >= 2 && targets[1] && abs(targets[1].x - q.x) < 58) hit(targets[1], d * 0.55);
+    if (l >= 2 && targets[1] && abs(targets[1].x - q.x) < 58)
+      hit(targets[1], d * 0.55);
   }
   if (t === 2)
-    for (let b of targets.filter((b) => abs(b.x - u.x) <= u.r + 1e-7).slice(0, l === 4 ? 3 : 1)) {
+    for (let b of targets
+      .filter((b) => abs(b.x - u.x) <= u.r + 1e-7)
+      .slice(0, l === 4 ? 3 : 1)) {
       effect(G, u, "arrow", 0.27, { end: b.x });
       hit(b, d, true);
       if (
@@ -1339,7 +1476,8 @@ function strike(G, u, targets) {
         u.poison = u.slow = 0;
         effect(G, u, "magic");
       }
-      if (l >= 2 && targets[1] && abs(targets[1].x - q.x) < 65) hit(targets[1], d);
+      if (l >= 2 && targets[1] && abs(targets[1].x - q.x) < 65)
+        hit(targets[1], d);
       if (l >= 3) q.stun = max(q.stun, f === 5 ? (p.div[0] ? 1.3 : 1.15) : 1);
       q.x = clamp(q.x + dir(s) * 34, 1, 999);
     }
@@ -1364,7 +1502,9 @@ function strike(G, u, targets) {
       hit(q, d, true);
       effect(G, u, "ray", 0.32, { end: q.x });
       if (u.skill <= 0) {
-        for (let b of targets.filter((b) => abs(b.x - u.x) <= u.r + 1e-7).slice(0, l === 4 ? 4 : 1)) {
+        for (let b of targets
+          .filter((b) => abs(b.x - u.x) <= u.r + 1e-7)
+          .slice(0, l === 4 ? 4 : 1)) {
           if (b.stoneWard) continue;
           b.stoneWard = 5;
           b.stun = (l >= 2 ? 3 : 2) * (b.t >= 6 ? 0.65 : 1);
@@ -1429,12 +1569,19 @@ function ai(G, s = 1, dif = G.level) {
     let foes = en.filter((u) => u.lane === i).sort((a, b) => eta(a) - eta(b)),
       army = own.filter((u) => u.lane === i);
     const force = (n, u) =>
-      n + u.time * ((u.hp / u.h) * 0.7 + 0.3) * (1 + u.l * 0.12) * (u.summoned ? 0.48 : 1);
+      n +
+      u.time *
+        ((u.hp / u.h) * 0.7 + 0.3) *
+        (1 + u.l * 0.12) *
+        (u.summoned ? 0.48 : 1);
     let q = foes[0],
       a = army.reduce(force, 0),
       b = foes.reduce(force, 0);
     let score = q
-      ? b - a + max(0, 13 - eta(q)) * (a ? 0.23 : 0.94) + (q.t === 3 && !a ? 4 : 0)
+      ? b -
+        a +
+        max(0, 13 - eta(q)) * (a ? 0.23 : 0.94) +
+        (q.t === 3 && !a ? 4 : 0)
       : 3 - a * 0.78;
     if (q && !a && eta(q) < max(0.2, 4 - elapsed)) score -= 14;
     if (p.lane === i) score += 1;
@@ -1444,122 +1591,274 @@ function ai(G, s = 1, dif = G.level) {
   let ranked = lanes.slice().sort((a, b) => b.score - a.score),
     def = ranked[0];
   let open = ranked.filter((v) => !v.q && !v.a);
-  if (p.strategy == null) p.strategy = floor(Math.random() * 3);
+  const focus = signatureType[p.f];
+  // Choose an economic direction from actual performance, then commit to it.
+  if (p.strategy == null && (G.time >= 30 || p.g >= 65))
+    p.strategy = p.passed >= p.kills * 0.65 + 2 ? 1 : p.kills >= 5 ? 2 : 0;
+  const path = 14 + (p.path < 0 ? (p.strategy ?? 0) : p.path);
+  const swordPressure =
+    en.filter((u) => u.t === 0).length >= 3 &&
+    en.filter((u) => u.t === 0).length >= en.length * 0.48;
+  const primary = swordPressure && p.levels[4] >= 0 ? 4 : 0;
+  const research = (t) =>
+    t < 10
+      ? price(p, t)
+      : t >= 14
+        ? pathPrice(p, t - 14)
+        : t === 10
+          ? p.ult
+            ? Infinity
+            : 150
+          : p.div[t - 11] || (t === 13 && !p.ult)
+            ? Infinity
+            : divCost[t - 11];
+  // Upgrade a useful core before buying all the expensive unit unlocks.
+  // A single reserved purchase prevents spells from repeatedly resetting savings.
   if (G.time >= (p.buyAt || 0)) {
-    p.buyAt = G.time + 2.5;
-    if (!p.plan) {
-      const focus = signatureType[p.f],
-        path = 14 + p.strategy;
-      let order = [6, 7, 8, 9];
-      const first = Math.random();
-      const start = first < 0.38 ? 6 : first < 0.68 ? 7 : first < 0.88 ? 8 : 9;
-      order.splice(order.indexOf(start), 1);
-      let second = order.splice(floor(Math.random() * 3), 1)[0];
-
-      p.plan = [
-        path,
-        4,
-        5,
-        start,
-        focus,
-        second,
-        3,
-        path,
-        start,
-        10,
-        focus,
-        11,
-        ...order,
-        path,
-        12,
-        13,
-        start,
-        start,
-        start,
-        focus,
-        focus,
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-      ];
+    p.buyAt = G.time + 1.5;
+    const choices = [];
+    const add = (t, score) => {
+      if (Number.isFinite(research(t)))
+        choices.push({ t, score, cost: research(t) });
+    };
+    const spec = [6, 7, 8, 9].filter((t) => p.levels[t] >= 0);
+    const coreLevels = p.levels.slice(0, 6).reduce((n, l) => n + max(0, l), 0);
+    for (let t = 0; t < 10; t++) {
+      const l = p.levels[t];
+      const use = own.filter((u) => u.t === t && !u.summoned).length;
+      const suitable = en.filter(
+        (u) => u.t < 6 && counters[u.t].includes(t),
+      ).length;
+      if (l < 0) {
+        if (t === 3) add(t, 13 + (p.path === 1 ? 8 : 0));
+        if (t === 4)
+          add(
+            t,
+            45 +
+              min(30, suitable * 7) +
+              (focus === t ? 10 : 0) +
+              (swordPressure ? 38 : 0) +
+              (p.f === 1 && coreLevels >= 1 ? 26 : 0),
+          );
+        if (t === 5) add(t, 35 + min(15, suitable * 5) + (focus === t ? 9 : 0));
+        if (t >= 6)
+          add(
+            t,
+            (spec.length === 0
+              ? coreLevels >= (p.f === 1 ? 1 : 2)
+                ? 79
+                : 40
+              : 30) -
+              (t - 6) * 1.5 +
+              (t === 6 ? 5 : 0) -
+              research(t) * 0.12,
+          );
+      } else {
+        let value =
+          30 +
+          min(16, use * 5) +
+          min(12, suitable * 3) +
+          (t === primary ? 17 : 0) +
+          (t === focus && focus !== 2 ? 8 : 0);
+        if (t === 3) value -= 14;
+        if (t >= 6)
+          value += 18 + (l === 0 ? 12 : 0) + (p.f === 1 && t === 6 ? 10 : 0);
+        if (l === 1 || l === 2) value += 8;
+        if (t === 4 && swordPressure) value += 24;
+        if (l === 3) value += 13;
+        if (!use && t !== primary && t !== focus && t < 6) value -= 16;
+        add(t, value - research(t) * 0.12);
+      }
     }
-    let t = p.plan[p.orders];
-    if (t !== undefined) {
-      if (buy(G, s, t) || (t < 10 && price(p, t) === Infinity)) p.orders++;
-    } else {
-      let j = p.levels.findIndex((_, i) => price(p, i) <= p.g);
-      if (j >= 0) buy(G, s, j);
+    if (p.strategy != null && p.faith < 3) {
+      const reward = p.path < 0 ? p.strategy : p.path;
+      const future =
+        reward === 0
+          ? 0.25
+          : reward === 1
+            ? (5 * p.passed) / max(25, G.time)
+            : (2 * p.kills) / max(25, G.time);
+      add(
+        path,
+        58 +
+          min(27, future * 33) -
+          p.faith * 12 -
+          (G.time > 300 ? 18 : 0) +
+          (!p.faith && coreLevels >= 1 ? 33 : 0),
+      );
     }
+    add(
+      11,
+      (spec.length ? 42 : 18) + (p.f === 2 || p.f === 3 || p.f === 5 ? 10 : 0),
+    );
+    add(10, 36 + (G.time > 160 ? 10 : 0) + (p.f === 2 ? 13 : 0));
+    add(12, p.aiCasts >= 3 ? 37 : 10);
+    add(13, p.aiUlts >= 1 ? 43 : 12);
+    if (
+      !choices.some((c) => c.t === p.saveFor) ||
+      p.saveFor == null ||
+      (swordPressure && p.levels[4] < 0 && coreLevels > 0 && p.g >= price(p, 4))
+    ) {
+      choices.sort((a, b) => b.score - a.score);
+      if (coreLevels === 0 && p.g >= price(p, 0)) choices.unshift({ t: 0 });
+      p.saveFor = choices[0]?.t;
+    }
+    if (p.saveFor != null && buy(G, s, p.saveFor)) p.saveFor = null;
   }
-  // Don't spend the entire research budget on spells.
-  if (
-    p.ult &&
-    ((p.f === 1 && p.fallen.filter((v) => G.time - v.at < 90).length >= 6) ||
-      p.f === 2 ||
-      (p.f === 4 && own.length >= 2) ||
-      (![1, 2, 4].includes(p.f) && en.length >= 4))
-  )
-    cast(G, s, 1);
-  if (p.cd[0] <= 0 && p.g >= 35 && (p.g > 120 || def.b - def.a > 12 || (def.q && eta(def.q) < 6))) {
-    let best = def;
-    if (p.f === 5) {
-      best = lanes.find((v) => v.q && v.army.some((w) => w.r >= 120 && abs(w.x - v.q.x) < w.r)) || def;
+  const reserve = p.saveFor == null ? 60 : research(p.saveFor);
+  const margin = s ? G.bar : 100 - G.bar;
+  // Estimate the effective impact on living, engaged units, not just their count.
+  const impact = (v) => {
+    const engaged = v.army.filter((a) =>
+      v.foes.some((b) => abs(a.x - b.x) < max(a.r, b.r) + 170),
+    );
+    const near = v.foes.filter((b) => eta(b) < 8);
+    if (p.f === 0) {
+      const target = v.foes.slice().sort((a, b) => b.hp - a.hp)[0];
+      return target
+        ? min(target.hp, p.div[1] ? 165 : 150) *
+            (target.hp <= 150 ? 1.3 : 1) *
+            (engaged.length || near.length ? 1 : 0.45)
+        : 0;
     }
+    if (p.f === 1)
+      return v.q && eta(v.q) > 1 && eta(v.q) < 16 && v.b > v.a + 2
+        ? 125 + min(55, v.b * 4)
+        : 0;
+    if (p.f === 2)
+      return engaged.reduce((n, u) => n + min(u.hp, 100) * 0.85, 0);
     if (p.f === 3)
-      best = lanes
-        .slice()
-        .sort(
-          (a, b) => b.army.reduce((n, u) => n + u.h - u.hp, 0) - a.army.reduce((n, u) => n + u.h - u.hp, 0),
-        )[0];
-    if (p.f === 2) best = lanes.slice().sort((a, b) => min(b.a, b.b) - min(a.a, a.b))[0];
+      return v.army.reduce(
+        (n, u) =>
+          n +
+          min(u.h - u.hp, u.h * (p.div[1] ? 0.55 : 0.4)) *
+            (engaged.includes(u) ? 1.3 : 0.7),
+        0,
+      );
     if (p.f === 4)
-      best =
-        lanes
-          .filter((w) => w.army.length > 1 && w.army.some((v) => v.t < 6 && !v.summoned && v.hp < v.h * 0.55))
-          .sort((a, b) => b.a - a.a)[0] || {};
-    if ((best.q || best.a) && (p.f !== 3 || best.army.some((u) => u.h - u.hp >= 33))) {
-      let prev = p.lane;
-      p.lane = best.i;
-      cast(G, s, 0);
-      p.lane = prev;
+      return engaged.length >= 3
+        ? engaged.reduce((n, u) => n + u.hp * 0.35, 0) -
+            min(...engaged.map((u) => u.hp))
+        : 0;
+    return v.foes.reduce(
+      (n, u) =>
+        n +
+        min(u.hp, p.div[1] ? 92 : 66) *
+          (engaged.length || near.length ? 1.3 : 0.6),
+      0,
+    );
+  };
+  const target = lanes
+    .map((v) => ({ v, value: impact(v) }))
+    .sort((a, b) => b.value - a.value)[0];
+  const urgent = margin >= 77 && target.v.q && eta(target.v.q) < 8;
+  const decisive =
+    G.time >= (p.f === 1 ? 55 : 80) &&
+    target.value >= (p.f === 1 ? 120 : 145) &&
+    p.levels.reduce((n, l) => n + max(0, l), 0) >= (p.f === 1 ? 1 : 2) &&
+    G.time >= (p.lastActive == null ? 0 : p.lastActive + 95);
+  if (
+    p.cd[0] <= 0 &&
+    G.time >= (urgent ? 15 : 55) &&
+    target.value >= (urgent ? 65 : 110) &&
+    p.g >=
+      35 +
+        (urgent
+          ? 0
+          : decisive
+            ? max(0, min(50, reserve - 35))
+            : max(50, reserve)) &&
+    (urgent || G.time >= (p.lastActive == null ? 0 : p.lastActive + 75))
+  ) {
+    const prev = p.lane;
+    p.lane = target.v.i;
+    if (cast(G, s, 0)) {
+      p.lastActive = G.time;
+      p.aiCasts = (p.aiCasts || 0) + 1;
     }
+    p.lane = prev;
+  }
+  const ultValue =
+    p.f === 0
+      ? lanes.filter((v) => v.q).length >= 5
+      : p.f === 1
+        ? p.fallen.filter((v) => G.time - v.at < 90).length >= 7
+        : p.f === 2
+          ? lanes.filter((v) => !v.army.length || v.b > v.a).length >= 4
+          : p.f === 3
+            ? lanes.filter((v) => v.q && v.army.length).length >= 4
+            : p.f === 4
+              ? own.length >= 7
+              : en.length >= 8;
+  if (p.ult && p.cd[1] <= 0 && ultValue && p.g >= 100 + max(50, reserve)) {
+    if (cast(G, s, 1)) p.aiUlts = (p.aiUlts || 0) + 1;
   }
   if (p.t >= 6 && elapsed > 0) {
     if (!lanes[p.lane].q && def.b > 8) p.lane = def.i;
     return;
   }
-  let lane = open.length && def.score < 12 && Math.random() < 0.36 ? open[0] : def;
+  let lane =
+    open.length && def.score < 12 && Math.random() < 0.36 ? open[0] : def;
   let q = lane.q,
-    options = (q ? (q.t >= 6 ? (q.r >= 120 ? [4, 0, 5] : [5, 2]) : counters[q.t]) : [4, 3, 0, 2]).filter(
-      (t) => p.levels[t] >= 0,
-    );
+    options = (
+      q
+        ? q.t >= 6
+          ? q.r >= 120
+            ? [4, 0, 5]
+            : [5, 2]
+          : counters[q.t]
+        : [4, 3, 0, 2]
+    ).filter((t) => p.levels[t] >= 0);
   if (!options.length) options = [0, 1, 2];
-  const focus = signatureType[p.f];
   if (q && options.includes(focus) && focus !== 2) options.push(focus);
-  let t = options[floor(Math.random() * options.length)];
+  const select = (pool, score) =>
+    pool
+      .map((t) => ({ t, value: score(t) + Math.random() * 2 }))
+      .sort((a, b) => b.value - a.value)[0].t;
+  const matchup = (t) =>
+    q?.t === 0 && t === 4 ? 3.8 : q?.t === 0 && t === 5 ? 2.8 : 0;
+  let t = select(
+    options,
+    (t) =>
+      p.levels[t] * 1.3 + matchup(t) + (t === focus && focus !== 2 ? 0.6 : 0),
+  );
   if (q && dif === 2) {
     let timed = options.filter((j) => stats(p.f, j).time - elapsed < eta(q));
     if (timed.length) {
-      const pool = timed.flatMap((j) => Array(2 + p.levels[j]).fill(j));
-      t = pool[floor(Math.random() * pool.length)];
+      t = select(
+        timed,
+        (j) =>
+          p.levels[j] * 1.6 +
+          matchup(j) +
+          (j === focus && focus !== 2 ? 0.6 : 0),
+      );
     } else if (eta(q) < 5) t = 0;
   }
   let specs = [6, 7, 8, 9].filter(
-    (j) => p.levels[j] >= 0 && (!q || lane.a > 3 || stats(p.f, j).time - elapsed < eta(q) - 1),
+    (j) =>
+      p.levels[j] >= 0 &&
+      (!q || lane.a > 3 || stats(p.f, j).time - elapsed < eta(q) - 1),
   );
-  if (specs.length && Math.random() < (lane.foes.length >= 2 ? 0.64 : 0.21) && def.score < 17) {
+  if (
+    specs.length &&
+    Math.random() <
+      (p.f === 1 && specs.includes(6) && !swordPressure
+        ? 0.55
+        : lane.foes.length >= 2
+          ? 0.67
+          : 0.3) &&
+    def.score < 17
+  ) {
     const best = specs.filter((j) => {
       if (!q) return stats(p.f, j).v >= 43;
       if (p.f === 2 && j === 7) return lane.army.some((v) => v.hp < v.h);
-      if ((p.f === 4 && j === 8) || (p.f === 3 && j === 6)) return lane.foes.some((v) => v.r >= 120);
+      if ((p.f === 4 && j === 8) || (p.f === 3 && j === 6))
+        return lane.foes.some((v) => v.r >= 120);
       if (lane.foes.length > 1) return j >= 8 || (p.f === 0 && j === 6);
       return lane.a > 0 ? stats(p.f, j).r >= 120 : stats(p.f, j).r < 120;
     });
     const pool = best.length ? best : specs;
-    t = pool[floor(Math.random() * pool.length)];
+    t = select(pool, (t) => p.levels[t] * 1.4);
   }
 
   if (dif === 0 && Math.random() < 0.4) {
@@ -1619,7 +1918,8 @@ function tick(G, bot = true) {
   for (let z of G.zones) {
     z.life -= step;
     for (let b of G.units)
-      if (b.s !== z.s && abs(b.lane - z.lane) <= 1 && abs(b.x - z.x) < 112) take(G, b, step * 10);
+      if (b.s !== z.s && abs(b.lane - z.lane) <= 1 && abs(b.x - z.x) < 112)
+        take(G, b, step * 10);
   }
   G.zones = G.zones.filter((z) => z.life > 0);
   let lanes = Array.from({ length: 7 }, () => [[], []]);
@@ -1661,14 +1961,22 @@ function tick(G, bot = true) {
       if (u[key]) u[key] = max(0, u[key] - dt);
     if (u.birds) take(G, u, 4 * dt);
     u.walk = false;
-    for (let k of ["skill", "stun", "slow", "swing", "flash", "rage"]) u[k] = max(0, u[k] - dt);
+    for (let k of ["skill", "stun", "slow", "swing", "flash", "rage"])
+      u[k] = max(0, u[k] - dt);
     if (!u.stun) u.brittle = u.petrified = false;
     if (perk(u, "clean") && !u.cleansed && (u.poison > 0 || u.slow > 0)) {
       u.cleansed = true;
       u.poison = u.slow = 0;
       effect(G, u, "magic");
     }
-    if (u.f === 2 && u.t === 0 && u.l && !u.lastStand && u.hp < u.h * 0.4 && u.hp > 0) {
+    if (
+      u.f === 2 &&
+      u.t === 0 &&
+      u.l &&
+      !u.lastStand &&
+      u.hp < u.h * 0.4 &&
+      u.hp > 0
+    ) {
       u.lastStand = true;
       u.cd = 0;
       effect(G, u, "magic");
@@ -1686,7 +1994,8 @@ function tick(G, bot = true) {
     if (u.t === 9 && !u.f) {
       const oldHeads = u.heads;
       u.heads = max(u.heads, 5 - ceil((u.hp / u.h) * 4));
-      if (u.heads > oldHeads && perk(u, "hydra")) restore(u, 0.05 * u.h * (u.heads - oldHeads));
+      if (u.heads > oldHeads && perk(u, "hydra"))
+        restore(u, 0.05 * u.h * (u.heads - oldHeads));
       u.hp = min(u.h, u.hp + u.h * dt * (u.l >= 2 ? 0.03 : 0.015));
     }
     let slow = u.slow ? 0.7 : 1;
@@ -1705,14 +2014,25 @@ function tick(G, bot = true) {
       q = en[0];
     if (u.t === 2 && u.l >= 3 && q && abs(q.x - u.x) <= u.r + 1e-7) {
       en.sort(
-        (a, b) => (abs(a.x - u.x) > u.r + 1e-7) - (abs(b.x - u.x) > u.r + 1e-7) || a.hp / a.h - b.hp / b.h,
+        (a, b) =>
+          (abs(a.x - u.x) > u.r + 1e-7) - (abs(b.x - u.x) > u.r + 1e-7) ||
+          a.hp / a.h - b.hp / b.h,
       );
       q = en[0];
     }
-    if (!u.leaped && !u.root && ((u.t === 6 && u.f === 3) || (u.t === 8 && u.f === 4))) {
+    if (
+      !u.leaped &&
+      !u.root &&
+      ((u.t === 6 && u.f === 3) || (u.t === 8 && u.f === 4))
+    ) {
       let pull = u.f === 3;
       let victims = en
-        .filter((b) => b.r >= 120 && abs(b.x - u.x) < (pull ? (u.l >= 2 ? 280 : 210) : u.l >= 2 ? 250 : 195))
+        .filter(
+          (b) =>
+            b.r >= 120 &&
+            abs(b.x - u.x) <
+              (pull ? (u.l >= 2 ? 280 : 210) : u.l >= 2 ? 250 : 195),
+        )
         .slice(0, pull && u.l === 4 ? 3 : 1);
       for (let b of victims) {
         u.leaped = true;
@@ -1730,7 +2050,9 @@ function tick(G, bot = true) {
     }
     // Rebuild the front after a pull or leap. A second target may now be closer.
     if (u.justMoved) {
-      en = en.filter((b) => (b.x - u.x) * d >= 0).sort((a, b) => (a.x - b.x) * d || a.id - b.id);
+      en = en
+        .filter((b) => (b.x - u.x) * d >= 0)
+        .sort((a, b) => (a.x - b.x) * d || a.id - b.id);
       q = en[0];
       u.justMoved = false;
     }
@@ -1742,13 +2064,22 @@ function tick(G, bot = true) {
         else if (next) u.x = q.x;
         u.skipped = true;
         effect(G, u, "magic");
-      } else if (u.cd <= 0 && !u.blind) strike(G, u, q === en[0] ? en : [q, ...en.filter((b) => b !== q)]);
+      } else if (u.cd <= 0 && !u.blind)
+        strike(G, u, q === en[0] ? en : [q, ...en.filter((b) => b !== q)]);
     } else {
       if (u.root) continue;
       u.walk = true;
       let travel =
-        u.v * dt * slow * (1 + (u.feast || 0) * 0.1) * (u.f === 3 ? (G.ps[u.s].div[0] ? 1.09 : 1.05) : 1);
-      if ((u.dash && u.age < u.dash) || (perk(u, "sprint") && (u.s ? 1000 - u.x : u.x) > 666)) travel *= 1.35;
+        u.v *
+        dt *
+        slow *
+        (1 + (u.feast || 0) * 0.1) *
+        (u.f === 3 ? (G.ps[u.s].div[0] ? 1.09 : 1.05) : 1);
+      if (
+        (u.dash && u.age < u.dash) ||
+        (perk(u, "sprint") && (u.s ? 1000 - u.x : u.x) > 666)
+      )
+        travel *= 1.35;
       // Allies can pass freely, but never step through the nearest enemy.
       if (q) travel = min(travel, max(0, (q.x - u.x) * d - u.r));
       u.x += d * travel;
