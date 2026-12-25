@@ -10,7 +10,7 @@ function unit(g,t){const spawned=sum(g,p=>p.spawnN[t]),spent=sum(g,p=>p.spawnTim
 let result={};
 for(let [mode,d] of Object.entries(data)){
   const rows=d.rows,ps=flat(rows),sorted=rows.map(r=>r.time).sort((a,b)=>a-b);
-  const byCiv=civs.map((name,f)=>{const g=ps.filter(p=>p.f===f);return {name,...stat(g),matchups:civs.map((_,b)=>b===f?null:stat(g.filter(p=>p.opp.f===b)).wr),policies:d.profiles.map((policy,i)=>{const pp=g.filter(p=>p.policy===i);return pp.length?{policy,...stat(pp),focus:i>=5?unit(pp,i+1):null,units:Array.from({length:10},(_,t)=>unit(pp,t))}:null}),paths:[0,1,2].map(i=>{const pp=g.filter(p=>p.pathPlan===i);return pp.length?stat(pp):null}),units:Array.from({length:10},(_,t)=>unit(g,t))}});
+  const byCiv=civs.map((name,f)=>{const g=ps.filter(p=>p.f===f);return {name,...stat(g),matchups:civs.map((_,b)=>b===f?null:stat(g.filter(p=>p.opp.f===b)).wr),policies:d.profiles.map((policy,i)=>{const pp=g.filter(p=>p.policy===i);return pp.length?{policy,...stat(pp),focus:i>=5&&i<=8?unit(pp,i+1):null,units:Array.from({length:10},(_,t)=>unit(pp,t))}:null}),paths:[0,1,2].map(i=>{const pp=g.filter(p=>p.pathPlan===i);return pp.length?stat(pp):null}),units:Array.from({length:10},(_,t)=>unit(g,t))}});
   result[mode]={games:rows.length,elapsedCPUWall:d.seconds,simHours:round(sum(rows,r=>r.time)/3600),finished:rows.filter(r=>r.winner>=0).length,median:sorted[Math.floor(sorted.length/2)],p90:sorted[Math.floor(sorted.length*.9)],min:sorted[0],max:sorted.at(-1),fiveMin:rows.filter(r=>r.time<=300).length,side0:pct(sum(rows,r=>r.winner<0?.5:+(r.winner===0)),rows.length),byCiv,policies:d.profiles.map((policy,i)=>{let pp=ps.filter(p=>p.policy===i);return pp.length?{policy,...stat(pp),units:Array.from({length:10},(_,t)=>unit(pp,t)),vs:d.profiles.map((_,j)=>{let q=pp.filter(p=>p.opp.policy===j);return q.length?stat(q).wr:null})}:null}),paths:[0,1,2].map(i=>{let pp=ps.filter(p=>p.pathPlan===i);return pp.length?stat(pp):null})};
 }
 if(data.gods){
@@ -26,7 +26,7 @@ if(data.gods){
 fs.writeFileSync('strategy-report.json',JSON.stringify(result,null,2));
 for(let [mode,r] of Object.entries(result)){
  console.log('\n'+mode,JSON.stringify(Object.fromEntries(Object.entries(r).slice(0,10))));
- for(let c of r.byCiv) console.log(c.name,c.wr,'matchups',c.matchups,'policies',c.policies.map(p=>p?.wr??null),'paths',c.paths.map(p=>p?.wr??null),'spells',c.active,c.ultimate,'ult unlock',c.ultimateUnlocked,'focus',c.policies.slice(5).map(p=>p?{wr:p.wr,use:p.focus.use,n:p.focus.avg,l:p.focus.avgLevel,k:p.focus.killsPer,pass:p.focus.passesPer}:null));
+ for(let c of r.byCiv) console.log(c.name,c.wr,'matchups',c.matchups,'policies',c.policies.map(p=>p?.wr??null),'paths',c.paths.map(p=>p?.wr??null),'spells',c.active,c.ultimate,'ult unlock',c.ultimateUnlocked,'focus',c.policies.slice(5,9).map(p=>p&&p.focus?{wr:p.wr,use:p.focus.use,n:p.focus.avg,l:p.focus.avgLevel,k:p.focus.killsPer,pass:p.focus.passesPer}:null));
  console.log('strategies', r.policies.map(p=>p?{name:p.policy,wr:p.wr,n:p.n,units:p.units.map(u=>u.avg),prod:p.units.map(u=>u.productionShare)}:null));
  console.log('paths',r.paths.map(p=>p?{wr:p.wr,purchased:p.pathPurchased,n:p.n,faith:p.path}:null));
 }

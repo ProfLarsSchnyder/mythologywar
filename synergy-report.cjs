@@ -1,0 +1,6 @@
+const fs=require('fs'),d=JSON.parse(fs.readFileSync(process.argv[2]||'synergy-v3.raw.json')),names=["Griechen","Ägypter","Nordmänner","Japaner","Azteken","Kelten"],units=JSON.parse(fs.readFileSync('unit-summary.json')).data[0].units;
+let g=Array.from({length:6},()=>new Map);
+for(const [a,b,t,u,v,side,win,time,bar,trained,passes,kills] of d.rows){let k=t*10+u,r=g[a].get(k)||{t,u,n:0,w:0,bar:0,passes:0,kills:0,v:[[0,0],[0,0],[0,0]]};r.n++;r.w+=win;r.bar+=bar;r.passes+=passes;r.kills+=kills;r.v[v][0]+=win;r.v[v][1]++;g[a].set(k,r)}
+const pct=(a,b)=>Math.round(a/b*1000)/10;
+const result={games:d.games,simHours:d.rows.reduce((s,r)=>s+r[7],0)/3600,method:'Each of 45 two-unit compositions per faction, all five other factions, 3 standard opposing groups, mirrored sides, level II, 48 seconds alternating production budget, up to 95 seconds combat.',byCiv:g.map((m,f)=>({name:names[f],combos:[...m.values()].map(x=>({a:units[f*10+x.t].name,b:units[f*10+x.u].name,n:x.n,wr:pct(x.w,x.n),bar:Math.round(x.bar/x.n*10)/10,vs:x.v.map(([w,n])=>pct(w,n))})).sort((a,b)=>b.wr-a.wr||b.bar-a.bar)}))};
+fs.writeFileSync('synergy-summary.json',JSON.stringify(result));console.log(result.games,result.simHours);for(let c of result.byCiv)console.log(c.name,c.combos.slice(0,5).map(x=>x.a+' + '+x.b+' '+x.wr+'%').join(' | '));

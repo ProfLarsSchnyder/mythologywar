@@ -1,0 +1,2225 @@
+"use strict";
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
+  { min, max, abs, ceil, floor, round } = Math;
+const factions = ["Griechen", "Ägypter"],
+  gods = ["Zeus", "Anubis"];
+const names = [
+  [
+    "Myrmidone",
+    "Hoplit",
+    "Kretischer Bogenschütze",
+    "Olympischer Läufer",
+    "Hetairoi",
+    "Spartaner",
+    "Minotaurus",
+    "Medusa",
+    "Zyklop",
+    "Hydra",
+  ],
+  [
+    "Chepeschkrieger",
+    "Nilwache",
+    "Nubischer Bogenschütze",
+    "Grabräuber",
+    "Streitwagen",
+    "Pharaonenwache",
+    "Mumie",
+    "Selkets Wächter",
+    "Anubiskrieger",
+    "Sphinx",
+  ],
+];
+const roles = [
+  "Schwertkämpfer",
+  "Speerkämpfer",
+  "Bogenschütze",
+  "Plünderer",
+  "Kavallerie",
+  "Schwere Infanterie",
+  "Kreatur I",
+  "Kreatur II",
+  "Kreatur III",
+  "Kreatur IV",
+];
+const gifts = [
+  [
+    "Speerkämpfer haben 15 % mehr Leben.",
+    "Verbesserungen für Einheiten kosten 12 % weniger.",
+  ],
+  [
+    "Bogenschützen haben 6 % mehr Reichweite.",
+    "Das Grundeinkommen ist 16 % höher.",
+  ],
+];
+const powers = [
+  ["Göttliche Phalanx", "Zeusblitz", "Gewitter"],
+  ["Totenwächter", "Totenwache", "Auferstehung"],
+];
+function powerText(p) {
+  if (p.f >= 2) return divineText(p);
+  const [passive, active, ult] = p.div;
+  return p.f
+    ? [
+        "Untote und Einheiten hinter einem Untoten erleiden " +
+          (passive ? 10 : 5) +
+          " % weniger Waffenschaden (bis 180 Entfernung).",
+        (active ? 3 : 2) + " Skelette erscheinen auf der gewählten Linie.",
+        "Bis zu 8 gefallene Basiseinheiten der letzten 90 s kehren mit " +
+          (ult ? 80 : 60) +
+          " % Leben zurück.",
+      ]
+    : [
+        "Truppen neben einer anderen regulären Einheit erleiden " +
+          (passive ? 12 : 8) +
+          " % weniger Waffenschaden (bis 200 Entfernung).",
+        "Trifft den Gegner mit dem meisten Leben auf deiner Linie für " +
+          (active ? 160 : 150) +
+          " Schaden. Weitere nahe Gegner werden " +
+          (active ? 2 : 1.5) +
+          " s verlangsamt.",
+        "Zwei Blitzwellen treffen pro Linie je einen Gegner für jeweils " +
+          (ult ? 42 : 36) +
+          " Schaden.",
+      ];
+}
+const improvements = [
+  [
+    "8 % → 12 % Formationsschutz",
+    "150 → 160 Schaden",
+    "36 → 42 Schaden pro Blitz",
+  ],
+  ["5 % → 10 % Schutz durch Untote", "2 → 3 Skelette", "60 % → 80 % Leben"],
+];
+const pathCosts = [60, 90, 120],
+  paths = ["Tempel", "Tribut", "Opfergabe"];
+function pathPrice(p, id) {
+  return id >= 0 && id < 3 && (p.path === -1 || p.path === id)
+    ? p.faith === 3
+      ? Infinity
+      : round(pathCosts[p.faith] * (p.f === 5 ? 0.8 : 1))
+    : Infinity;
+}
+function killReward(p, t) {
+  return (
+    (p.f === 4 ? 0.9 : 0) + (t >= 6 ? 7 : 3) + (p.path === 2 ? 2 * p.faith : 0)
+  );
+}
+const tributePerLevel = 5;
+function breakthrough(p, t, l) {
+  return (
+    (p.f === 2 ? 1 : 0) +
+    (t === 3 ? (l === 4 ? 35 : l >= 2 ? 20 : 15) : 5) +
+    (p.path === 1 ? tributePerLevel * p.faith : 0)
+  );
+}
+
+function income(p, level = p.path === 0 ? p.faith : 0) {
+  return (p.f === 1 ? 1.16 : 1) + level * 0.25;
+}
+function weapon(p, t) {
+  return 1; // Conditional doctrine modifiers are resolved during combat, not in base stats.
+}
+function upgradeCost(p, t, l) {
+  return round(upCost[+(t >= 6)][l] * (p.f ? 1 : 0.88));
+}
+const prices = [0, 0, 0, 40, 60, 80, 85, 105, 130, 155],
+  divCost = [80, 90, 120],
+  upCost = [
+    [30, 60, 100, 200],
+    [50, 90, 150, 300],
+  ];
+// Ausbildung, Leben, Treffer, Intervall, Tempo, Reichweite, Schutz Nah/Fern, Durchbruch
+const base = [
+  [4, 100, 19, 1, 47, 32, 10, 60, 2],
+  [5, 118, 28, 1.4, 40, 60, 5, 0, 2],
+  [6, 68, 18, 1.5, 38, 280, 0, 0, 3],
+  [3, 36, 5, 1, 68, 26, 0, 0, 1],
+  [8, 210, 36, 1.2, 78, 35, 24, 10, 4],
+  [10, 310, 55, 1.6, 26, 36, 35, 15, 5],
+];
+const monsters = [
+  [
+    [9, 259, 47, 1.6, 46, 43, 16, 15, 4],
+    [8, 132, 28, 1.6, 40, 214, 5, 10, 3],
+    [13, 263, 54, 2.7, 30, 280, 12, 15, 6],
+    [15, 395, 27, 1.6, 32, 72, 15, 12, 7],
+  ],
+  [
+    [5, 102, 22, 1.3, 39, 40, 15, 10, 2],
+    [10, 259, 36, 1.4, 52, 52, 16, 18, 4],
+    [11, 276, 41, 1.65, 44, 48, 19, 16, 5],
+    [14, 369, 56, 1.9, 37, 100, 18, 20, 6],
+  ],
+];
+const common = [
+  [
+    "Schild gegen Pfeile. +80 % Schaden gegen Speere.",
+    "Blockt die Hälfte des ersten Waffentreffers.",
+    "Jeder dritte Hieb betäubt kurz.",
+    "Heilt sich nach jedem Abschuss um 15 %.",
+    "Jeder dritte Hieb trifft alle Gegner in Reichweite doppelt.",
+  ],
+  [
+    "2,5-facher Schaden gegen Reiter und schwere Infanterie. Stoppt den Ansturm.",
+    "Erster Stich bremst 2 s.",
+    "Durchsticht das Ziel und trifft den Gegner dahinter.",
+    "Hält anstürmende Reiter beim ersten Stich fest.",
+    "Wirft 35 % erlittenen Nahkampfschadens zurück.",
+  ],
+  [
+    "Schiesst über Verbündete hinweg. Stark gegen Speere und schwere Infanterie.",
+    "Erster Pfeil bremst 2 s.",
+    "Jeder dritte Pfeil vergiftet das Ziel für 2 s.",
+    "Bevorzugt verwundete Gegner in Reichweite.",
+    "Salve gegen bis zu drei verschiedene Ziele.",
+  ],
+  [
+    "Schwach im Kampf. Ein Durchbruch bringt 15 Gunst statt 5.",
+    "Sprintet auf dem letzten Drittel der Linie.",
+    "Nach einem Durchbruch startet der nächste Plünderer im Sprint. +5 Gunst.",
+    "Weicht 40 % der Pfeile aus.",
+    "Umgeht den ersten Feind und bringt 35 Gunst.",
+  ],
+  [
+    "Erster Treffer doppelt stark, ausser gegen Speere. 28 % weniger Schaden durch Fernangriffe von Kreaturen.",
+    "Der Ansturm stösst Gegner ausser Speeren zurück.",
+    "Der Ansturm trifft auch einen zweiten Gegner.",
+    "Der Ansturm betäubt und verursacht 40 % mehr Schaden.",
+    "Nach jedem Abschuss neuer Ansturm und 20 % Heilung.",
+  ],
+  [
+    "Hoher Nahkampfschutz. +35 % Schaden gegen Kreaturen.",
+    "Blockt die Hälfte des ersten Waffentreffers.",
+    "Jeder dritte Schlag trifft nahe Gegner mit.",
+    "Unter halbem Leben gerät die Einheit einmal in Raserei.",
+    "Unter 40 % Leben einmalig ein Schild über 80 % des maximalen Lebens.",
+  ],
+];
+const myth = [
+  [
+    [
+      "Beim ersten Kontakt stösst er bis zu drei Feinde zurück.",
+      "+20 % Leben",
+      "Stösst Feinde doppelt so weit zurück.",
+      "+30 % Schaden beim ersten Ansturm",
+      "Erdbeben betäubt getroffene Gegner für 3 s.",
+    ],
+    [
+      "Versteinert alle 7 s ein Ziel für 2 s. Pro Ziel nur einmal in 5 s.",
+      "+20 % Leben",
+      "Versteinerung dauert 3 s.",
+      "Versteinerte Gegner erleiden 40 % mehr Schaden.",
+      "Versteinert bis zu vier Gegner gleichzeitig.",
+    ],
+    [
+      "Felsbrocken treffen eine ganze Gruppe.",
+      "+20 % Schaden",
+      "50 % grösserer Einschlag",
+      "Einschlag verlangsamt 3 s.",
+      "Rollende Felsen treffen auch die zweite Reihe.",
+    ],
+    [
+      "Heilt 1,5 % pro Sekunde. Bei 75, 50 und 25 % Leben wächst je ein Kopf (+65 % Grundschaden).",
+      "+20 % Leben",
+      "Neue Köpfe schützen nahe Verbündete mit einem Schild von 18 Leben.",
+      "Jeder Biss vergiftet sein Ziel.",
+      "Zerfällt in zwei kleinere Hydras mit je 40 % Leben.",
+    ],
+  ],
+  [
+    [
+      "Steht einmal mit 50 % Leben wieder auf.",
+      "+15 % Schaden",
+      "Wiederkehr mit 75 % Leben",
+      "Nach Wiederkehr 4 s doppeltes Angriffstempo",
+      "Zweite Wiederkehr mit 75 % Leben.",
+    ],
+    [
+      "Gift verursacht 5 s lang 9 direkten Schaden pro Sekunde.",
+      "+20 % Leben",
+      "Gift wirkt 7 s.",
+      "Gift verlangsamt zusätzlich.",
+      "Vergiftet auch Gegner in der Nähe.",
+    ],
+    [
+      "Jeder Abschuss einer regulären Einheit beschwört ein Skelett.",
+      "+20 % Schaden",
+      "Skelette haben 50 % mehr Leben.",
+      "Jede Beschwörung heilt 15 % Leben.",
+      "Zwei Skelette pro Abschuss.",
+    ],
+    [
+      "Sandsturm bremst Gegner im Umkreis um 30 % und senkt ihr Angriffstempo.",
+      "+20 % Leben",
+      "Grösserer Sandsturm",
+      "Sturm schwächt Angriffsschaden um 20 %.",
+      "Sturm trifft auch Nachbarlinien und verursacht 8 Schaden pro Sekunde.",
+    ],
+  ],
+];
+factions.push("Nordmänner", "Japaner", "Azteken", "Kelten");
+gods.push("Odin", "Amaterasu", "Huitzilopochtli", "Morrígan");
+names.push(
+  [
+    "Wikinger",
+    "Speerwache",
+    "Nordischer Jäger",
+    "Räuber",
+    "Nordischer Reiter",
+    "Berserker",
+    "Troll",
+    "Walküre",
+    "Frostriese",
+    "Fenrir",
+  ],
+  [
+    "Samurai",
+    "Yari-Ashigaru",
+    "Yumi-Schütze",
+    "Shinobi",
+    "Samurai-Reiter",
+    "Kanabō-Krieger",
+    "Kappa",
+    "Kitsune",
+    "Oni",
+    "Ryū",
+  ],
+  [
+    "Macuahuitl-Krieger",
+    "Tempelwache",
+    "Dschungelschütze",
+    "Goldjäger",
+    "Jaguarläufer",
+    "Adlerkrieger",
+    "Ahuizotl",
+    "Tzitzimitl",
+    "Tzinacantli",
+    "Quetzalcoatl",
+  ],
+  [
+    "Clan-Krieger",
+    "Stammeswache",
+    "Waldläufer",
+    "Kundschafter",
+    "Clan-Reiter",
+    "Clanwächter",
+    "Púca",
+    "Banshee",
+    "Dullahan",
+    "Baumgeist",
+  ],
+);
+gifts.push(
+  [
+    "Schwertkämpfer verursachen 3 % mehr Schaden.",
+    "Jeder Durchbruch bringt 1 Gunst mehr.",
+  ],
+  [
+    "Kavallerie reitet 18 % schneller.",
+    "Kreaturen kosten 25 % weniger zum Freischalten.",
+  ],
+  [
+    "Schwere Infanterie greift 8 % schneller an.",
+    "Pro besiegtem Gegner 0,9 Gunst mehr.",
+  ],
+  [
+    "Schützen haben +10 % Schaden und +5 % Reichweite.",
+    "Gunstwege kosten 20 % weniger.",
+  ],
+);
+powers.push(
+  ["Walvater", "Kampfrausch", "Einherjer"],
+  ["Morgenlicht", "Sonnensegen", "Himmelsgrotte"],
+  ["Blutbund", "Opferritus", "Blutsonne"],
+  ["Schicksalsfäden", "Dornenhain", "Rabenschwarm"],
+);
+const civDescriptions = [
+  "Formiere eine Armee, halte die Front und brich mit koordinierter Übermacht durch.",
+  "Nutze Untote als Schutzschild, gewinne den Abnutzungskampf und baue eine zweite Welle auf.",
+  "Erzwinge frühe Durchbrüche mit aggressiven Wellen und verwundeten Kriegern.",
+  "Täusche Gegner, schaffe kurze Gelegenheiten und nutze sie für schnelle Durchbrüche.",
+  "Verwandle Abschüsse, Opfer und Flüche in immer stärkeren Druck.",
+  "Kontrolliere Gegner mit Fesseln und Verlangsamung und gewinne mit gezielten Gegenangriffen.",
+];
+const doctrines = [
+  [
+    "Phalanx",
+    "Hopliten und andere reguläre Einheiten schützen sich gegenseitig. Minotauren öffnen die Front, Medusen halten Gegner fest und Zyklopen räumen Gruppen aus dem Weg. Hydra schützt ihre Gefährten beim Wachstum neuer Köpfe.",
+    "Greife auf mehreren Linien an; vereinzelt verlieren die Griechen ihren Formationsbonus.",
+  ],
+  [
+    "Totenheer",
+    "Mumien, Skelette und Wiedererweckte bilden die Schutzfront. Bogenschützen und Giftkämpfer dahinter profitieren vom Totenbund. Anubiskrieger erzeugen Nachschub, Sphinx bremst den Gegenangriff.",
+    "Schnelle Durchbrüche auf freien Linien oder schwere Infanterie gegen das Untotenheer.",
+  ],
+  [
+    "Kampfrausch",
+    "Verwundete Krieger werden gefährlicher. Trolle und Walküren erhalten die Angriffswelle, Frostriesen halten Gegner fest und Fenrir nutzt Abschüsse für weitere Durchbrüche.",
+    "Schützen und starke Einzeltreffer, bevor die Verwundeten zuschlagen. Keine breiten offenen Linien lassen.",
+  ],
+  [
+    "Täuschung und Tempo",
+    "Kitsune eröffnen mit Illusionen, Kappa ziehen Schützen heran, Oni und Ryū unterbrechen die gegnerische Front. Geblendete und betäubte Gegner werden zum Zeitfenster für gezielte Schläge.",
+    "Flächenschaden gegen Illusionen; Speere stoppen Kavallerie. Verhindere einen koordinierten Gegenstoss.",
+  ],
+  [
+    "Sonnenopfer",
+    "Tzitzimitl und Quetzalcoatl markieren Gegner, die übrigen Einheiten nutzen den Blutbund. Ahuizotl hält sich durch Lebensraub im Kampf, Tzinacantli jagt verwundbare Schützen.",
+    "Druck auf mehreren Linien, keine grossen Gruppen für Flüche und Opferritus. Hoher Schaden stoppt Lebensraub.",
+  ],
+  [
+    "Jagd und Fesseln",
+    "Púca und Banshees verlangsamen oder vertreiben Feinde. Baumgeister fesseln sie, Waldläufer schiessen auf festgesetzte Ziele und Dullahan beendet den Kampf.",
+    "Verteile Einheiten und setze Fernkämpfer ein, die auch gefesselt angreifen können.",
+  ],
+];
+const doctrinePaths = [
+  "Tempel",
+  "Tempel",
+  "Tribut",
+  "Tribut",
+  "Opfergabe",
+  "Opfergabe",
+];
+const doctrineUpgrades = [
+  "Phalanx: In Formation +8 % Waffenschaden.",
+  "Totenbund: Untote und Einheiten unmittelbar hinter Untoten verursachen +5 % Waffenschaden.",
+  "Kampfrausch: Unter 40 % Leben +5 % Waffenschaden.",
+  "Gelegenheit: +10 % Schaden gegen geblendete oder betäubte Gegner.",
+  "Blutbund: Während des Opferritus oder gegen verfluchte Ziele +8 % Waffenschaden.",
+  "Fesselwerk: Der erste Treffer verlangsamt das Ziel für 0,8 s (vor Götterbonus).",
+];
+// These conditions are shared by passive and upgrades to make the doctrine coherent.
+function adjacentAlly(G, u, range = 200) {
+  return G.units.some(
+    (v) =>
+      v !== u &&
+      v.s === u.s &&
+      !v.summoned &&
+      v.hp > 0 &&
+      !v.gone &&
+      v.lane === u.lane &&
+      abs(v.x - u.x) <= range,
+  );
+}
+function undead(u) {
+  return u.f === 1 && (u.t === 6 || u.kind === "bone" || u.kind === "reborn");
+}
+function undeadScreen(G, u) {
+  return (
+    undead(u) ||
+    G.units.some(
+      (v) =>
+        v !== u &&
+        v.s === u.s &&
+        v.hp > 0 &&
+        !v.gone &&
+        v.lane === u.lane &&
+        undead(v) &&
+        (v.x - u.x) * dir(u.s) > 0 &&
+        abs(v.x - u.x) <= 180,
+    )
+  );
+}
+const controlFactor = (p) => (p.f === 5 ? (p.div[0] ? 1.3 : 1.15) : 1);
+const signatureType = [1, 2, 0, 4, 5, 2];
+const signatureText = [
+  "Phalanx: Mit einem Verbündeten in der Nähe 10 % weniger Waffenschaden.",
+  "Totenwache: Hinter Untoten fliegt jeder dritte Pfeil doppelt.",
+  "Letztes Aufbäumen: Unter 40 % Leben wird der nächste Angriff auf höchstens 0,4 s verkürzt (einmal).",
+  "Morgenritt: Der Ansturm entfernt Gift und Verlangsamung.",
+  "Sonnenopfer: Nach einem Opferritus 20 % Leben zurück.",
+  "Jagd: +25 % Pfeilschaden gegen gefesselte oder betäubte Ziele.",
+];
+const creatureRoles = [
+  ["Frontbrecher", "Versteinerung", "Belagerung", "Regeneration"],
+  ["Wiederkehr", "Giftstachel", "Totenbeschwörung", "Sandsturm"],
+  ["Regeneration", "Heilung", "Frost", "Verfolgung"],
+  ["Hinterhalt", "Illusionen", "Betäubung", "Gezeiten"],
+  ["Lebensraub", "Fluch", "Schützenjagd", "Wirbelsturm"],
+  ["Ausweichen", "Schreckensruf", "Hinrichtung", "Wurzeln"],
+];
+const roleName = (f, t) => (t < 6 ? roles[t] : creatureRoles[f][t - 6]);
+
+improvements.push(
+  ["10 % → 20 %", "15 s und Schild mit 35 Leben", "70 % → 100 % Leben"],
+  ["5 % → 9 % Lauftempo", "40 → 55 %, Schild 32 → 40", "4 → 6 Sekunden"],
+  [
+    "15 % → 38 % Kreaturen / 8 % → 18 % bedingt",
+    "40 % → 60 %",
+    "10 → 14 s, Schild 40 → 85",
+  ],
+  ["15 % → 30 %", "66 → 92 Schaden, 4 → 6 s", "10 → 14 Sekunden"],
+);
+function divineText(p) {
+  let [a, b, c] = p.div;
+  return [
+    [
+      "Unter 40 % Leben greifen Truppen " + (a ? 20 : 10) + " % schneller an.",
+      "Die Einheiten der Linie greifen " +
+        (b ? 15 : 10) +
+        " s lang 40 % schneller an. Löst Fesseln und Verlangsamung.",
+      "Ein Krieger pro Linie mit " +
+        (c ? 100 : 70) +
+        " % Leben. Keine Durchbruchspunkte.",
+    ],
+    [
+      "Truppen laufen " +
+        (a ? 9 : 5) +
+        " % schneller, nahe einer Illusion zusätzlich 3 %.",
+      "Heilt Verbündete um " +
+        (b ? 55 : 40) +
+        " %. Entfernt Gift und Verlangsamung, gibt " +
+        (b ? 40 : 32) +
+        " Schildpunkte.",
+      "Gegner können " + (c ? 6 : 4) + " s nicht angreifen.",
+    ],
+    [
+      "Kreaturen haben " +
+        (a ? 38 : 15) +
+        " % Lebensraub. Reguläre Einheiten mit Opferritus oder gegen verfluchte Gegner haben " +
+        (a ? 18 : 8) +
+        " % Lebensraub.",
+      "Opfert die schwächste Basiseinheit der Linie. Die übrigen verursachen 12 s lang " +
+        (b ? 60 : 40) +
+        " % mehr Schaden.",
+      "Auch neue Truppen erhalten für den Rest der Blutsonne 60 % Lebensraub und +25 % Angriffstempo. Dauer " +
+        (c ? 14 : 10) +
+        " s. Schild " +
+        (c ? 85 : 40) +
+        ".",
+    ],
+    [
+      "Verlangsamungen, Wurzeln und Betäubungen dauern " +
+        (a ? 30 : 15) +
+        " % länger.",
+      "Dornen treffen jeden Gegner der Linie für " +
+        (b ? 92 : 66) +
+        " Schaden und halten ihn " +
+        (b ? 6 : 4) +
+        " s fest.",
+      "Für " +
+        (c ? 14 : 10) +
+        " s ziehen Raben Gegnern 4 Leben pro Sekunde ab und senken ihr Angriffstempo um 32 %.",
+    ],
+  ][p.f - 2];
+}
+monsters.push(
+  [
+    [10, 217, 37, 1.4, 36, 42, 12, 12, 4],
+    [7, 140, 22, 1.45, 62, 195, 7, 8, 3],
+    [15, 407, 65, 2, 27, 59, 17, 15, 7],
+    [11, 314, 49, 1.4, 79, 44, 13, 10, 5],
+  ],
+  [
+    [7, 236, 40.5, 1.35, 53, 48, 10, 10, 3],
+    [6, 126, 25, 1.4, 57, 150, 8, 6, 3],
+    [12, 332, 55, 1.65, 38, 53, 17, 12, 5],
+    [13, 267, 45, 1.8, 56, 206, 12, 10, 6],
+  ],
+  [
+    [8, 214, 36, 1.4, 60, 40, 8, 10, 3],
+    [9, 155, 29, 1.5, 40, 227, 6, 9, 4],
+    [7, 174, 35, 1.4, 76, 55, 10, 13, 3],
+    [12, 267, 46, 1.8, 57, 167, 15, 13, 5],
+  ],
+  [
+    [4.5, 130, 27.5, 1.35, 72, 36, 8, 8, 2],
+    [9, 178, 32, 1.4, 49, 219, 5, 11, 4],
+    [10, 266, 50, 1.6, 66, 45, 17, 16, 4],
+    [15, 463, 65, 1.9, 31, 80, 22, 12, 7],
+  ],
+);
+function traits(i, base, second, third, last) {
+  return [base, "", second, third, last];
+}
+myth.push(
+  [
+    traits(
+      6,
+      "Regeneriert 3 % Leben pro Sekunde.",
+      "Regeneriert unter 50 % Leben 4,5 % pro Sekunde.",
+      "Heilt 10 % nach einem Abschuss.",
+      "Doppelte Regeneration im Kampf und 30 % Heilung pro Abschuss.",
+    ),
+    traits(
+      7,
+      "Heilt alle 4 s einen Verbündeten in der Nähe um 35.",
+      "Heilt 50 Leben.",
+      "Heilt zwei Ziele.",
+      "Belebt alle 10 s einen gefallenen Krieger dieser Linie mit halbem Leben.",
+    ),
+    traits(
+      8,
+      "Treffer bremsen nahe Gegner 3 s.",
+      "Bremst für 5 s.",
+      "Trifft umstehende Gegner mit 35 % Schaden.",
+      "Jeder dritte Hieb friert Gegner für 3 s ein.",
+    ),
+    traits(
+      9,
+      "Jeder Abschuss erhöht Tempo und Schaden um 10 %, bis zu fünfmal.",
+      "Bis zu acht Verstärkungen.",
+      "15 % Heilung pro Abschuss.",
+      "Verschlingt alle 8 s einen Basiskrieger im Nahkampf.",
+    ),
+  ],
+  [
+    traits(
+      6,
+      "Zieht bei Kontakt einen Fernkämpfer aus bis zu 210 Entfernung heran.",
+      "Reichweite 280.",
+      "Betäubt für 1 s.",
+      "Zieht drei Schützen heran und betäubt sie 2 s.",
+    ),
+    traits(
+      7,
+      "Beschwört beim Erscheinen zwei Vorhut-Illusionen mit 35 % Leben und 30 % Schaden.",
+      "Illusionen haben 45 % Leben.",
+      "Illusionen verursachen 45 % Schaden.",
+      "Im Kampf alle 8 s neue Illusionen, maximal vier pro Kitsune.",
+    ),
+    traits(
+      8,
+      "Jeder dritte Schlag betäubt 2 s.",
+      "Betäubung dauert 3 s.",
+      "Dritter Treffer verursacht 50 % mehr Schaden.",
+      "Schockwelle trifft eine ganze Gruppe.",
+    ),
+    traits(
+      9,
+      "Alle 6 s erfasst eine Flut Gegner rund um das Ziel.",
+      "Flut alle 4 s.",
+      "Der Sog bremst getroffene Gegner 4 s.",
+      "Flutet drei Linien und hinterlässt 5 s einen Strudel.",
+    ),
+  ],
+  [
+    traits(
+      6,
+      "Heilt sich um 33 % des Waffenschadens.",
+      "50 % Lebensraub.",
+      "Heilt 10 % nach einem Abschuss.",
+      "70 % Lebensraub. Überschuss wird zum Schild.",
+    ),
+    traits(
+      7,
+      "Getroffene Gegner erleiden 5 s lang 25 % mehr Schaden.",
+      "Fluch dauert 8 s.",
+      "Fluch erhöht Schaden um 35 %.",
+      "Verfluchte Gegner explodieren beim Tod.",
+    ),
+    traits(
+      8,
+      "Springt bis zu 195 weit auf einen Fernkämpfer.",
+      "Sprungweite 250.",
+      "Erster Sprungtreffer doppelt stark.",
+      "Springt nach jedem Abschuss erneut und heilt 20 %.",
+    ),
+    traits(
+      9,
+      "Alle 6 s schleudert ein Wirbelsturm Gegner zurück.",
+      "Sturm alle 4 s.",
+      "20 Sturmschaden; der Sturm markiert Ziele 4 s lang (+15 % erlittener Schaden).",
+      "Sturm erfasst auch die Nachbarlinien.",
+    ),
+  ],
+  [
+    traits(
+      6,
+      "Weicht 32 % der Waffenangriffe aus.",
+      "37 % Ausweichchance. Verlangsamt beim Ausweichen den Angreifer für 1,5 s.",
+      "Nach Ausweichen 2 s schneller angreifen.",
+      "Nach jedem dritten Ausweichen hinter den Gegner springen und doppelten Schaden verursachen.",
+    ),
+    traits(
+      7,
+      "Schrei treibt nahe Gegner alle 7 s zurück.",
+      "Alle 5 s ein Schrei.",
+      "Betäubt zusätzlich 1 s.",
+      "Schrei auf drei Linien senkt 5 s den Schaden.",
+    ),
+    traits(
+      8,
+      "Richtet Gegner unter 20 % Leben hin.",
+      "Schwelle steigt auf 25 %.",
+      "Heilt nach einer Hinrichtung 15 %.",
+      "Richtet Basiseinheiten bereits unter 40 % hin.",
+    ),
+    traits(
+      9,
+      "Verwurzelt Gegner alle 6 s für 2 s und heilt nahe Verbündete um 25.",
+      "Bindet für 3 s.",
+      "Heilt 45 Leben.",
+      "Bindet drei Linien und beschwört zwei Baumwesen, maximal vier gleichzeitig.",
+    ),
+  ],
+);
+
+function restore(u, n) {
+  if (u.hp > 0) u.hp = min(u.h, u.hp + n);
+}
+function circle(G, u, r, wide = false, friendly = false) {
+  return G.units.filter(
+    (b) =>
+      b.hp > 0 &&
+      (b.s === u.s) === friendly &&
+      abs(b.lane - u.lane) <= +wide &&
+      abs(b.x - u.x) <= r,
+  );
+}
+function conjure(G, u, t, n, cap, scale) {
+  let count = G.units.filter((b) => b.parent === u.id && b.hp > 0).length;
+  for (let i = 0; i < min(n, cap - count); i++) {
+    let v = spawn(
+      G,
+      u.s,
+      t,
+      u.lane,
+      clamp(u.x - dir(u.s) * (i + 1) * 20, 0, 1000),
+      "shade",
+      scale,
+    );
+    v.l = 0;
+    v.parent = u.id;
+    if (u.f === 3 && u.t === 7 && t === 7) {
+      // Shades screen the real Kitsune instead of hiding behind her.
+      v.r = min(v.r, 86);
+      v.v *= 1.07;
+      if (perk(u, "decoy")) v.shield = 12;
+      let gap = 45;
+      for (const b of G.units)
+        if (
+          b.s !== u.s &&
+          b.lane === u.lane &&
+          b.hp > 0 &&
+          (b.x - u.x) * dir(u.s) >= 0
+        )
+          gap = min(gap, (b.x - u.x) * dir(u.s));
+      v.x = v.prevX = clamp(
+        u.x + dir(u.s) * min(gap * 0.6, 17 * (i + 1)),
+        1,
+        999,
+      );
+      v.fox = perk(u, "fox");
+    }
+    v.d *= u.t === 7 && u.l >= 3 ? 0.45 : 0.3;
+  }
+}
+function specialCast(G, p, s, k, enhanced) {
+  let own = G.units.filter((u) => u.s === s && u.hp > 0),
+    enemy = G.units.filter((u) => u.s !== s && u.hp > 0),
+    allies = own.filter((u) => u.lane === p.lane),
+    foes = enemy.filter((u) => u.lane === p.lane);
+  if (!k) {
+    if (p.f === 5) {
+      if (!foes.length) return false;
+      for (let b of foes) {
+        b.root = max(b.root || 0, (enhanced ? 6 : 4) * (p.div[0] ? 1.3 : 1.15));
+        take(G, b, enhanced ? 92 : 66);
+      }
+    } else {
+      if (!allies.length) return false;
+      if (p.f === 2)
+        for (let b of allies) {
+          b.fury = enhanced ? 15 : 10;
+          b.slow = b.root = 0;
+          if (enhanced) b.shield = max(35, b.shield);
+        }
+      if (p.f === 3) {
+        if (!allies.some((b) => b.hp < b.h || b.poison || b.slow)) return false;
+        for (let b of allies) {
+          restore(b, b.h * (enhanced ? 0.55 : 0.4));
+          b.poison = 0;
+          b.slow = 0;
+          b.shield = max(b.shield, enhanced ? 40 : 32);
+        }
+      }
+      if (p.f === 4) {
+        let sacrifice = allies
+          .filter((u) => !u.summoned && u.t < 6)
+          .sort((a, b) => a.hp - b.hp)[0];
+        if (!sacrifice || allies.length < 2) return false;
+        sacrifice.gone = true;
+        G.units = G.units.filter((u) => u !== sacrifice);
+        for (let b of allies) {
+          if (b === sacrifice) continue;
+          if (b.t === 5 && b.l) restore(b, b.h * 0.2);
+          b.blood = 12;
+          b.amp = enhanced ? 1.6 : 1.4;
+        }
+      }
+    }
+  } else {
+    if (p.f === 2) {
+      for (let lane = 0; lane < 7; lane++)
+        spawn(G, s, 0, lane, s ? 990 : 10, "ghost", enhanced ? 1 : 0.7);
+    }
+    if (p.f === 3) {
+      if (!enemy.length) return false;
+      for (let b of enemy) b.blind = enhanced ? 6 : 4;
+    }
+    if (p.f === 4) {
+      if (!own.length) return false;
+      for (let b of own) {
+        b.sun = enhanced ? 14 : 10;
+        b.shield = max(b.shield, enhanced ? 85 : 40);
+      }
+      p.sunUntil = G.time + (enhanced ? 14 : 10);
+    }
+    if (p.f === 5) {
+      if (!enemy.length) return false;
+      for (let b of enemy) b.birds = enhanced ? 14 : 10;
+    }
+  }
+  for (let b of k
+    ? p.f === 3 || p.f === 5
+      ? enemy
+      : own
+    : p.f === 5
+      ? foes
+      : allies)
+    effect(G, b, "magic");
+  return true;
+}
+function creatureAura(G, u) {
+  let { t, l, f, s } = u;
+  if (
+    f === 3 &&
+    t === 7 &&
+    !u.summoned &&
+    (!u.shadesCalled || (l === 4 && !u.skill && circle(G, u, 200).length))
+  ) {
+    conjure(G, u, 7, 2, 4, l >= 2 ? 0.45 : 0.35);
+    u.shadesCalled = true;
+    u.skill = 8;
+  }
+  if (f === 2) {
+    if (t === 6)
+      restore(
+        u,
+        u.h *
+          (l >= 2 && u.hp < u.h * 0.5 ? 0.045 : 0.03) *
+          step *
+          (l === 4 && u.cd > 0 ? 2 : 1),
+      );
+    if (t === 7) {
+      if (!u.skill) {
+        let allies = circle(G, u, 200, false, true)
+          .filter((b) => b !== u && b.hp < b.h)
+          .sort((a, b) => a.hp / a.h - b.hp / b.h)
+          .slice(0, l >= 3 ? 2 : 1);
+        for (let b of allies) {
+          restore(b, l >= 2 ? 50 : 35);
+          if (perk(u, "purify")) b.poison = 0;
+          if (perk(u, "ward")) b.shield = max(15, b.shield);
+          effect(G, b, "magic");
+        }
+        if (allies.length) u.skill = 4;
+      }
+      if (l === 4 && !u.raise) {
+        let p = G.ps[s],
+          i = p.fallen.findIndex(
+            (b) => b.lane === u.lane && G.time - b.at < 90,
+          );
+        if (i >= 0) {
+          let v = spawn(
+            G,
+            s,
+            p.fallen.splice(i, 1)[0].t,
+            u.lane,
+            u.x,
+            "reborn",
+          );
+          v.hp *= 0.5;
+          u.raise = 10;
+        }
+      }
+    }
+  }
+  if (f === 5 && t === 9 && !u.skill) {
+    let nearby = circle(G, u, 140, l === 4),
+      friends = circle(G, u, 140, false, true).filter(
+        (b) => b !== u && b.hp < b.h,
+      );
+    if (nearby.length || friends.length) {
+      for (let b of nearby) {
+        b.root = max(
+          b.root || 0,
+          (l >= 2 ? 3 : 2) * (G.ps[s].div[0] ? 1.3 : 1.15),
+        );
+        if (perk(u, "thorns")) take(G, b, 20, u);
+      }
+      for (let b of friends) {
+        restore(b, l >= 3 ? 45 : 25);
+        if (perk(u, "grove")) b.slow = 0;
+      }
+      if (l === 4) conjure(G, u, 5, 2, 4, 0.35);
+      u.skill = 6;
+      effect(G, u, "magic");
+    }
+  }
+}
+function specialHit(G, u, q, targets, hit, d) {
+  let { f, t, l, s } = u;
+  if (f === 2) {
+    if (t === 9 && l === 4 && q.t < 6 && !u.skill) {
+      take(G, q, q.hp + q.shield, u);
+      restore(u, u.h * 0.15);
+      u.skill = 8;
+      return;
+    }
+    hit(q, d * (1 + (u.feast || 0) * 0.1), t === 7);
+    if (t === 8)
+      for (let b of circle(G, q, 90, false, true)) {
+        b.slow = l >= 2 ? 5 : 3;
+        if (b !== q && l >= 3) hit(b, d * 0.35);
+        if (l === 4 && u.hits % 3 === 0) b.stun = 3;
+      }
+  }
+  if (f === 3) {
+    if (t === 8 && u.hits % 3 === 0) {
+      for (let b of targets.filter(
+        (b) => abs(b.x - q.x) < (l === 4 ? 170 : 40),
+      )) {
+        hit(b, d * (l >= 3 ? 1.5 : 1));
+        b.stun = l >= 2 ? 3 : 2;
+      }
+      effect(G, q, "magic");
+      return;
+    }
+    if (t === 9 && !u.skill) {
+      const center = q.x;
+      for (let b of circle(G, q, 105, l === 4, true)) {
+        if (b !== q) hit(b, d * 0.65, true);
+        if (perk(u, "tide")) b.x = clamp(b.x + dir(s) * 28, 1, 999);
+        if (l >= 3) b.slow = max(b.slow, 4);
+      }
+      if (l === 4) G.zones.push({ x: center, lane: q.lane, s, life: 5 });
+      u.skill = l >= 2 ? 4 : 6;
+      effect(G, u, "wave", 0.36, { end: center });
+    }
+    hit(q, d, t === 7 || t === 9);
+  }
+  if (f === 4) {
+    if (t === 7) {
+      q.curse = l >= 2 ? 8 : 5;
+      q.mark = l >= 3 ? 1.35 : 1.25;
+      q.eclipse = perk(u, "eclipse") ? q.curse : 0;
+      q.explode = l === 4;
+    }
+    if (t === 9 && !u.skill) {
+      if (perk(u, "wind"))
+        for (let friend of circle(G, u, 220, false, true)) friend.poison = 0;
+      for (let b of circle(G, q, 87, l === 4, true)) {
+        b.x = clamp(b.x + dir(s) * 55, 1, 999);
+        if (l >= 3) {
+          hit(b, 20);
+          if (!b.curse || b.mark <= 1.15) {
+            b.curse = max(b.curse || 0, 4);
+            b.mark = 1.15;
+            b.eclipse = 0;
+            b.explode = false;
+          }
+        }
+      }
+      effect(G, q, "magic");
+      u.skill = l >= 2 ? 4 : 6;
+    }
+    hit(q, u.jumped && l >= 3 ? 2 * d : d, t === 7 || t === 9);
+    u.jumped = false;
+  }
+  if (f === 5) {
+    if (t === 7 && !u.skill) {
+      for (let b of circle(G, q, 94, l === 4, true)) {
+        b.x = clamp(b.x + dir(s) * 54, 1, 999);
+        if (l >= 3) b.stun = G.ps[s].div[0] ? 1.3 : 1.15;
+        if (perk(u, "wail")) b.fear = l === 4 ? 5 : 2;
+      }
+      u.skill = l >= 2 ? 5 : 7;
+      effect(G, q, "magic");
+    }
+    if (
+      t === 8 &&
+      q.hp / q.h < (l === 4 && q.t < 6 ? 0.4 : l >= 2 ? 0.25 : 0.2)
+    ) {
+      take(G, q, q.hp + q.shield, u);
+      if (l >= 3) restore(u, u.h * 0.15);
+      return;
+    }
+    hit(q, d, t === 7);
+  }
+}
+
+// Reusable combat triggers for creature tiers. An empty slot already has
+// a dedicated event in the creature's own attack, aura or death handler.
+const giftsByTier = [
+  [
+    ["guard", "slow", "cleave"],
+    ["venom", "gaze"],
+    ["push", "break"],
+    ["hydra", "clean"],
+  ],
+  [
+    ["wrap", "burst"],
+    ["poisonFang", "break"],
+    ["guard", "escort"],
+    ["push", "guard"],
+  ],
+  [
+    ["guard", "clean"],
+    ["purify", "ward"],
+    ["ice", "push"],
+    ["hunt", "sprint"],
+  ],
+  [
+    ["slow", "guard"],
+    ["decoy", "blind", "fox"],
+    ["guard", "push", "cleave"],
+    ["tide", "break"],
+  ],
+  [
+    ["claw", "guard"],
+    ["eclipse", "slow", "blind"],
+    ["blind", "guard", "break"],
+    ["wind", "slow"],
+  ],
+  [
+    ["sprint", "slow"],
+    ["wail", "blind"],
+    ["hunt", "sprint"],
+    ["guard", "thorns", "grove"],
+  ],
+];
+const perkText = {
+  guard: "Halbiert den ersten Waffentreffer.",
+  slow: "Erster Treffer bremst 2 s.",
+  cleave: "Jeder dritte Schlag trifft Umstehende.",
+  venom: "Schlangengift wirkt beim ersten Treffer 2 s.",
+  gaze: "Versteinerte können nicht ausweichen.",
+  hydra: "Jeder neue Kopf heilt sofort 5 % Leben.",
+  wrap: "Beim Aufstehen einmalig alle Fesseln abstreifen.",
+  poisonFang: "Giftige Stiche heilen den Wächter um 10 % des Schadens.",
+  escort: "Neue Skelette starten mit einem Schild von 20 Leben.",
+  purify: "Heilung entfernt Gift.",
+  ward: "Heilung gewährt einen Schild von 15 Leben.",
+  ice: "Der erste Hieb friert ein Ziel 1 s ein.",
+  hunt: "Bei verwundeten Zielen unter halbem Leben +20 % Schaden.",
+  decoy: "Illusionen erhalten einen Schild von 12 Leben.",
+  fox: "Zerfallende Illusionen blenden nahe Feinde 1 s.",
+  tide: "Die Flut schiebt ihre Ziele ein Stück zurück.",
+  claw: "Der erste Biss hält das Ziel 1 s fest.",
+  eclipse: "Verfluchte Gegner verursachen 15 % weniger Waffenschaden.",
+  wind: "Der Sturm entfernt Gift bei nahen Verbündeten.",
+  wail: "Der Schrei schwächt Angriffe 2 s lang um 25 %.",
+  thorns: "Wurzeln verursachen 20 Schaden.",
+  grove: "Die Heilung entfernt Verlangsamung.",
+  push: "Stösst das erste Ziel zurück.",
+  break: "Jeder dritte Treffer betäubt kurz.",
+  clean: "Reinigt sich einmal von Gift oder Verlangsamung.",
+  burst: "Verlangsamt bei Wiederkehr nahe Feinde.",
+  sprint: "Sprint im letzten Liniendrittel.",
+  heal: "Heilt sich nach einem Abschuss um 15 %.",
+  blind: "Erster Treffer blendet 1 s.",
+};
+function perk(u, key) {
+  if (!u.l) return false;
+  if (u.t < 6)
+    return (
+      (key === "guard" && (u.t === 0 || u.t === 5)) ||
+      (key === "slow" && (u.t === 1 || u.t === 2)) ||
+      (key === "sprint" && u.t === 3) ||
+      (key === "heal" && u.t === 0 && u.l >= 3) ||
+      (key === "break" && u.t === 0 && u.l >= 2) ||
+      (key === "cleave" && u.t === 5 && u.l >= 2)
+    );
+  let i = giftsByTier[u.f][u.t - 6].indexOf(key);
+  return i >= 0 && u.l > i;
+}
+function info(f, t) {
+  if (t < 6) {
+    let row = common[t].slice();
+    if (t === signatureType[f]) row[1] += " " + signatureText[f];
+    row[2] += " " + doctrineUpgrades[f];
+    return row;
+  }
+  let row = myth[f][t - 6].slice();
+  giftsByTier[f][t - 6].forEach(
+    (key, i) =>
+      (row[i + 1] = (i === 0 ? "" : row[i + 1] + " ") + perkText[key]),
+  );
+  row[2] += " " + doctrineUpgrades[f];
+  return row;
+}
+const bonuses = [0, 4, 10, 18, 28];
+function stats(f, t, l = 0) {
+  l = clamp(l, 0, 4);
+  let [time, h, d, rate, v, r, m, p, score] =
+    t < 6 ? base[t] : monsters[f][t - 6];
+  if (!f && t === 1) h *= 1.15;
+  if (f === 1 && t === 2) r *= 1.06;
+  if (f === 2 && t === 0) d *= 1.03;
+  if (f === 3 && t === 4) v *= 1.18;
+  if (f === 4 && t === 5) rate /= 1.08;
+  if (f === 5 && t === 2) {
+    d *= 1.1;
+    r *= 1.05;
+  }
+  v *= t < 6 ? [0.72, 0.75, 0.77, 0.8, 0.8, 0.84][t] : 0.9;
+  const boost = bonuses[l];
+  const gain = 1 + boost / 100;
+  h *= gain;
+  d *= gain;
+  rate /= gain;
+  v *= gain;
+  r *= gain;
+  score *= 2;
+  return { time, h, d, rate, v, r, m, p, score };
+}
+const overtime = 360;
+const points = (unit, seconds = 0) =>
+  round(unit.score * (seconds >= overtime ? 20 : 10)) / 10;
+function player(f) {
+  return {
+    f,
+    g: 30,
+    levels: prices.map((v) => (v ? -1 : 0)),
+    path: -1,
+    faith: 0,
+    bonus: 0,
+    div: [false, false, false],
+    ult: false,
+    cd: [0, 0],
+    lane: 3,
+    t: 0,
+    productionTicks: 0,
+    fallen: [],
+    kills: 0,
+    passed: 0,
+    orders: 0,
+  };
+}
+function match(a, b, level = 1) {
+  return {
+    ps: [player(a), player(b)],
+    time: 0,
+    ticks: 0,
+    units: [],
+    bar: 50,
+    fx: [],
+    zones: [],
+    waves: [],
+    winner: -1,
+    level,
+    think: 1,
+    buy: 4,
+    id: 0,
+  };
+}
+function locked(p, t) {
+  return (
+    p.levels.slice(t < 6 ? 0 : 6, t < 6 ? 6 : 10).includes(4) &&
+    p.levels[t] !== 4
+  );
+}
+function unlockCost(p, t) {
+  return round(
+    (p.f === 3 && t === 7 ? 85 : prices[t]) * (t >= 6 && p.f === 3 ? 0.75 : 1),
+  );
+}
+function price(p, t) {
+  let l = p.levels[t];
+  return l < 0
+    ? unlockCost(p, t)
+    : l === 4 || (l === 3 && locked(p, t))
+      ? Infinity
+      : upgradeCost(p, t, l);
+}
+function buy(G, s, t) {
+  let p = G.ps[s],
+    n =
+      t >= 14
+        ? pathPrice(p, t - 14)
+        : t === 13 && !p.ult
+          ? Infinity
+          : t < 10
+            ? price(p, t)
+            : t === 10
+              ? p.ult
+                ? Infinity
+                : 150
+              : p.div[t - 11]
+                ? Infinity
+                : divCost[t - 11];
+  if (!Number.isFinite(n) || p.g < n) return false;
+  p.g -= n;
+  if (t >= 14) {
+    p.path = t - 14;
+    p.faith++;
+  } else if (t === 10) p.ult = true;
+  else if (t > 10) p.div[t - 11] = true;
+  else {
+    let l = ++p.levels[t];
+    for (let u of G.units)
+      if (u.s === s && u.t === t && !u.summoned) {
+        let a = stats(p.f, t, l);
+        u.hp *= a.h / u.h;
+        u.cd *= a.rate / u.rate;
+        Object.assign(u, a, { l });
+      }
+  }
+  return true;
+}
+const dir = (s) => (s ? -1 : 1);
+function spawn(G, s, t, lane, x = s ? 1000 : 0, kind = "", mult = 1) {
+  let p = G.ps[s],
+    l = kind === "bone" ? 0 : max(0, p.levels[t]),
+    a = stats(p.f, t, l);
+  if (kind === "bone") Object.assign(a, { h: 50, d: 12, r: 32, v: 45, p: 10 });
+  if (kind === "child") {
+    a.d *= 0.6;
+    l = 0;
+  }
+  a.h *= mult;
+  let u = {
+    ...a,
+    t,
+    s,
+    l,
+    f: p.f,
+    id: ++G.id,
+    lane,
+    x,
+    hp: a.h,
+    kind,
+    summoned: !!kind,
+    cd: 0,
+    shield: 0,
+    first: true,
+    hits: 0,
+    heads: 1,
+    stun: 0,
+    slow: 0,
+    poison: 0,
+    skill: 0,
+    flash: 0,
+    revives: 0,
+    swing: 0,
+    rage: 0,
+    age: 0,
+    prevX: x,
+    distance: 0,
+    prevDistance: 0,
+  };
+  if (t === 3 && !kind && p.relay) {
+    u.dash = 5;
+    p.relay = false;
+  }
+  if (p.sunUntil > G.time && !u.summoned) {
+    u.sun = p.sunUntil - G.time;
+    u.shield = p.div[2] ? 85 : 40;
+  }
+  G.units.push(u);
+  return u;
+}
+function effect(G, u, type, life = 0.45, extra = {}) {
+  G.fx.push({
+    type,
+    x: u.x,
+    lane: u.lane,
+    s: u.s,
+    life,
+    total: life,
+    ...extra,
+  });
+}
+function take(G, u, n, src) {
+  if (u.hp <= 0) return;
+  if (u.stun > 0 && u.brittle) n *= 1.4;
+  let block = min(u.shield, n);
+  u.shield -= block;
+  u.hp -= n - block;
+  if (n > 2) u.flash = 0.1;
+  if (u.t === 5 && u.l === 4 && !u.saved && u.hp > 0 && u.hp < u.h * 0.4) {
+    u.shield = 0.8 * u.h;
+    u.saved = true;
+  }
+  if (u.hp <= 0) u.killer = src;
+}
+function cast(G, s, k) {
+  let p = G.ps[s],
+    cost = k ? 100 : 35,
+    enhanced = p.div[k + 1];
+  if (p.g < cost || p.cd[k] > 0 || (k && !p.ult)) return false;
+  if (p.f >= 2) {
+    if (!specialCast(G, p, s, k, enhanced)) return false;
+  } else if (!p.f) {
+    if (!k) {
+      let u = G.units
+        .filter((u) => u.s !== s && u.lane === p.lane && u.hp > 0)
+        .sort((a, b) => b.hp - a.hp)[0];
+      if (!u) return false;
+      effect(G, u, "bolt", 0.6);
+      take(G, u, enhanced ? 160 : 150);
+      for (const v of circle(G, u, 90, false, true))
+        if (v !== u) v.slow = max(v.slow, enhanced ? 2 : 1.5);
+    } else
+      for (let i = 0; i < 2; i++)
+        G.waves.push({ s, at: G.time + i * 1.5, n: enhanced ? 42 : 36 });
+  } else if (!k) {
+    for (let i = 0; i < (enhanced ? 3 : 2); i++)
+      spawn(G, s, 0, p.lane, (s ? 990 : 10) + dir(s) * i * 22, "bone", 1);
+  } else {
+    let dead = p.fallen.filter((b) => G.time - b.at < 90).slice(-8);
+    if (!dead.length) return false;
+    for (let b of dead) {
+      let u = spawn(G, s, b.t, b.lane, s ? 990 : 10, "reborn");
+      u.hp *= enhanced ? 0.8 : 0.6;
+      effect(G, u, "magic");
+    }
+    p.fallen = [];
+  }
+  p.g -= cost;
+  p.cd[k] = k ? 150 : 45;
+  return true;
+}
+function death(G, u) {
+  let p = G.ps[u.s],
+    enemy = G.ps[1 - u.s],
+    a = u.killer;
+  if (u.f === 1 && u.t === 6 && u.revives < (u.l === 4 ? 2 : 1)) {
+    u.revives++;
+    if (perk(u, "wrap")) u.root = u.slow = u.blind = 0;
+    if (perk(u, "burst"))
+      for (let b of circle(G, u, 95)) b.slow = max(b.slow, 2);
+    u.hp = u.h * (u.l >= 2 ? 0.75 : 0.5);
+    u.rage = u.l >= 3 ? 4 : 0;
+    u.poison = 0;
+    u.stun = 0;
+    effect(G, u, "magic");
+    return;
+  }
+  effect(G, u, "fall", 0.5, { t: u.t, f: u.f, kind: u.kind });
+  if (!u.summoned) {
+    enemy.g += killReward(enemy, u.t);
+    if (enemy.path === 2) enemy.bonus += 2 * enemy.faith;
+    enemy.kills++;
+    if (u.t < 6) {
+      p.fallen.push({ t: u.t, lane: u.lane, at: G.time });
+      if (p.fallen.length > 12) p.fallen.shift();
+    }
+    if (!u.f && u.t === 9 && u.l === 4)
+      for (let j of [-1, 1])
+        spawn(G, u.s, 9, u.lane, clamp(u.x + j * 12, 1, 999), "child", 0.4);
+    if (a && a.hp > 0) {
+      if (perk(a, "heal")) restore(a, a.h * 0.15);
+      if (a.t === 4 && a.l === 4) {
+        a.first = true;
+        a.hp = min(a.h, a.hp + a.h * 0.2);
+      }
+      if (a.f === 2 && a.t === 6 && a.l >= 3)
+        restore(a, a.h * (a.l === 4 ? 0.3 : 0.1));
+      if (a.f === 2 && a.t === 9 && a.l >= 3) restore(a, a.h * 0.15);
+      if (a.f === 2 && a.t === 9)
+        a.feast = min(a.l >= 2 ? 8 : 5, (a.feast || 0) + 1);
+      if (a.f === 4 && a.t === 6 && a.l >= 3) restore(a, a.h * 0.1);
+      if (a.f === 4 && a.t === 8 && a.l === 4) {
+        a.leaped = false;
+        restore(a, a.h * 0.2);
+      }
+      if (a.f === 1 && a.t === 8) {
+        for (let j = 0; j < (a.l === 4 ? 2 : 1); j++) {
+          const minion = spawn(
+            G,
+            a.s,
+            0,
+            a.lane,
+            clamp(a.x - j * 20 * dir(a.s), 1, 999),
+            "bone",
+            a.l >= 2 ? 1.5 : 1,
+          );
+          if (perk(a, "escort")) minion.shield = 20;
+        }
+        if (a.l >= 3) a.hp = min(a.h, a.hp + a.h * 0.15);
+      }
+    }
+  }
+  if (u.fox) for (let b of circle(G, u, 90)) b.blind = max(b.blind || 0, 1);
+  if (u.curse && u.explode)
+    for (let b of circle(G, u, 90, false, true)) take(G, b, 50);
+  u.gone = true;
+}
+function strike(G, u, targets) {
+  let { s, l, t, f } = u,
+    q = targets[0],
+    p = G.ps[s],
+    first = u.first;
+  u.first = false;
+  u.hits++;
+  u.swing = 0.32;
+  u.aim = q.x;
+  u.cd = u.rate;
+  let d = u.d * weapon(p, t) * (u.weak ? 0.8 : 1);
+  if (u.eclipse) d *= 0.85;
+  if (perk(u, "hunt") && q.hp < q.h * 0.5) d *= 1.2;
+  if (u.blood) d *= u.amp;
+  if (u.fear) d *= 0.75;
+  const trained = l >= 2 && !u.summoned;
+  if (trained && f === 0 && adjacentAlly(G, u)) d *= 1.08;
+  if (trained && f === 1 && undeadScreen(G, u)) d *= 1.05;
+  if (trained && f === 2 && u.hp < u.h * 0.4) d *= 1.05;
+  let hit = (b, amount = d, ranged = false) => {
+    if (u.hp <= 0 || b.hp <= 0) return;
+    if (trained && f === 3 && (b.stun > 0 || b.blind > 0)) amount *= 1.1;
+    if (trained && f === 4 && (u.blood > 0 || b.curse > 0)) amount *= 1.08;
+    if (b.f === 0 && adjacentAlly(G, b))
+      amount *= G.ps[b.s].div[0] ? 0.88 : 0.92;
+    if (b.f === 1 && undeadScreen(G, b))
+      amount *= G.ps[b.s].div[0] ? 0.9 : 0.95;
+    if (
+      !(b.stun && b.petrified) &&
+      b.f === 5 &&
+      b.t === 6 &&
+      Math.random() < (b.l >= 2 ? 0.37 : 0.32)
+    ) {
+      b.evades = (b.evades || 0) + 1;
+      if (b.l >= 2) u.slow = max(u.slow, 1.5 * controlFactor(G.ps[b.s]));
+      if (b.l >= 3) b.rage = 2;
+      if (!b.root && b.l === 4 && b.evades % 3 === 0) {
+        take(G, u, b.d * 2, b);
+        b.x = clamp(u.x + dir(b.s) * 10, 1, 999);
+      }
+      return;
+    }
+    if (
+      b.f === 0 &&
+      b.t === 1 &&
+      b.l &&
+      G.units.some(
+        (v) =>
+          v !== b &&
+          v.hp > 0 &&
+          v.s === b.s &&
+          v.lane === b.lane &&
+          abs(v.x - b.x) <= 115,
+      )
+    )
+      amount *= 0.9;
+    if (f === 5 && t === 2 && l && (b.root || b.stun)) amount *= 1.25;
+    if (b.curse) amount *= b.mark;
+    if (
+      !(b.stun && b.petrified) &&
+      t === 2 &&
+      b.t === 3 &&
+      b.l >= 3 &&
+      Math.random() < 0.4
+    )
+      return;
+    if (perk(b, "guard") && !b.blocked) {
+      amount *= 0.5;
+      b.blocked = true;
+      effect(G, b, "magic", 0.22);
+    }
+    if (b === q) {
+      if (first) {
+        if (perk(u, "ice")) b.stun = max(b.stun, 1);
+        if (perk(u, "claw")) b.root = max(b.root || 0, 1);
+        if (perk(u, "slow")) b.slow = max(b.slow, 2 * controlFactor(p));
+        if (trained && f === 5) b.slow = max(b.slow, 0.8 * controlFactor(p));
+        if (perk(u, "blind")) b.blind = 1;
+        if (perk(u, "venom")) {
+          b.poison = max(b.poison, 2);
+          b.venom = u;
+        }
+        if (perk(u, "push")) b.x = clamp(b.x + dir(s) * 27, 1, 999);
+        if (t === 1 && l >= 3 && b.t === 4)
+          b.root = max(
+            b.root || 0,
+            2 * (f === 5 ? (p.div[0] ? 1.3 : 1.15) : 1),
+          );
+      }
+      if (u.hits % 3 === 0) {
+        if (perk(u, "break"))
+          b.stun = max(0.4 * (f === 5 ? (p.div[0] ? 1.3 : 1.15) : 1), b.stun);
+        if (t === 2 && l >= 2) {
+          b.poison = max(b.poison, 2);
+          b.venom = u;
+        }
+      }
+    }
+    let v = amount * (1 - (ranged ? b.p : b.m) / 100);
+    if (ranged && t >= 6 && b.t === 4) v *= 0.72;
+    let actual = min(max(0, b.hp), max(0, v - b.shield));
+    take(G, b, v, u);
+    let drain = max(
+      u.sun ? 0.6 : 0,
+      f === 4 && t >= 6 ? (p.div[0] ? 0.38 : 0.15) : 0,
+      f === 4 && t < 6 && !u.summoned && (u.blood || b.curse)
+        ? p.div[0]
+          ? 0.18
+          : 0.08
+        : 0,
+      f === 4 && t === 6 ? (l === 4 ? 0.7 : l >= 2 ? 0.5 : 0.33) : 0,
+    );
+    if (perk(u, "poisonFang")) restore(u, actual * 0.1);
+    if (drain) {
+      if (f === 4 && t === 6 && l === 4)
+        u.shield = min(
+          u.h * 0.6,
+          u.shield + max(0, u.hp + actual * drain - u.h),
+        );
+      restore(u, actual * drain);
+    }
+    if (!ranged && b.t === 1 && b.l === 4) take(G, u, v * 0.35, b);
+    effect(G, b, "hit", 0.24);
+  };
+  if (perk(u, "cleave") && u.hits % 3 === 0)
+    for (let v of targets.slice(1)) if (abs(v.x - q.x) < 64) hit(v, d * 0.5);
+  if (t === 0) {
+    for (let b of l === 4 && u.hits % 3 === 0
+      ? targets.filter((b) => abs(b.x - u.x) <= u.r + 1e-7)
+      : [q])
+      hit(b, d * (b.t === 1 ? 1.8 : 1) * (l === 4 && u.hits % 3 === 0 ? 2 : 1));
+  }
+  if (t === 1) {
+    hit(q, d * ([4, 5].includes(q.t) ? 2.5 : 1));
+    if (l >= 2 && targets[1] && abs(targets[1].x - q.x) < 58)
+      hit(targets[1], d * 0.55);
+  }
+  if (t === 2)
+    for (let b of targets
+      .filter((b) => abs(b.x - u.x) <= u.r + 1e-7)
+      .slice(0, l === 4 ? 3 : 1)) {
+      effect(G, u, "arrow", 0.27, { end: b.x });
+      hit(b, d, true);
+      if (
+        f === 1 &&
+        l &&
+        u.hits % 3 === 0 &&
+        b.hp > 0 &&
+        G.units.some(
+          (v) =>
+            v.hp > 0 &&
+            v.lane === u.lane &&
+            v.s === s &&
+            (v.summoned || v.t === 6) &&
+            (v.x - u.x) * dir(s) > 0 &&
+            (b.x - v.x) * dir(s) >= 0,
+        )
+      ) {
+        effect(G, u, "arrow", 0.38, { end: b.x });
+        hit(b, d, true);
+      }
+    }
+  if (t === 3 || t === 5) hit(q, t === 5 && q.t >= 6 ? d * 1.35 : d);
+  if (t === 4) {
+    let charge = first && q.t !== 1;
+    hit(q, d * (charge ? (l >= 3 ? 2.8 : 2) : 1));
+    if (l && charge) {
+      if (f === 3) {
+        u.poison = u.slow = 0;
+        effect(G, u, "magic");
+      }
+      if (l >= 2 && targets[1] && abs(targets[1].x - q.x) < 65)
+        hit(targets[1], d);
+      if (l >= 3) q.stun = max(q.stun, f === 5 ? (p.div[0] ? 1.3 : 1.15) : 1);
+      q.x = clamp(q.x + dir(s) * 34, 1, 999);
+    }
+  }
+  if (t < 6) return;
+  if (f >= 2) {
+    specialHit(G, u, q, targets, hit, d);
+    return;
+  }
+  if (!f) {
+    if (t === 6) {
+      if (first) {
+        for (let b of targets.filter((b) => abs(b.x - q.x) < 100).slice(0, 3)) {
+          hit(b, d * (l >= 3 ? 1.3 : 1));
+          b.x = clamp(b.x + dir(s) * (l >= 2 ? 96 : 48), 2, 998);
+          if (l === 4) b.stun = 3;
+        }
+        effect(G, q, "magic");
+      } else hit(q);
+    }
+    if (t === 7) {
+      hit(q, d, true);
+      effect(G, u, "ray", 0.32, { end: q.x });
+      if (u.skill <= 0) {
+        for (let b of targets
+          .filter((b) => abs(b.x - u.x) <= u.r + 1e-7)
+          .slice(0, l === 4 ? 4 : 1)) {
+          if (b.stoneWard) continue;
+          b.stoneWard = 5;
+          b.stun = (l >= 2 ? 3 : 2) * (b.t >= 6 ? 0.65 : 1);
+          b.brittle = l >= 3;
+          b.petrified = l >= 2;
+        }
+        u.skill = 7;
+      }
+    }
+    if (t === 8) {
+      effect(G, u, "rock", 0.45, { end: q.x });
+      for (let b of targets)
+        if (abs(b.x - q.x) < (l === 4 ? 200 : l >= 2 ? 96 : 64)) {
+          hit(b, d, true);
+          if (l >= 3) b.slow = 3;
+        }
+    }
+    if (t === 9) {
+      hit(q, d * (1 + 0.65 * (u.heads - 1)));
+      if (l >= 3) {
+        q.poison = 4;
+        q.venom = u;
+      }
+    }
+  } else {
+    if (t === 6 || t === 8 || t === 9) hit(q);
+    if (t === 7) {
+      hit(q);
+      for (let b of targets)
+        if (b === q || (l === 4 && abs(b.x - q.x) < 95)) {
+          b.poison = l >= 2 ? 7 : 5;
+          b.venom = u;
+          if (l >= 3) b.slow = max(b.slow, b.poison);
+        }
+    }
+  }
+}
+
+// The AI sees only deployed units. Score each route by expected time to contact,
+// remaining health, counter units and the chance to get there before a breach.
+const counters = [
+  [5, 4, 0],
+  [0, 2],
+  [4, 0],
+  [0, 2],
+  [1, 5],
+  [1, 2],
+  [5, 2],
+  [4, 5],
+  [5, 4],
+  [5, 2],
+];
+function ai(G, s = 1, dif = G.level) {
+  const p = G.ps[s];
+  if (G.time < (p.thinkAt ?? 0.5)) return;
+  p.thinkAt = G.time + [3.6, 1.65, 1.45][dif];
+  let en = G.units.filter((u) => u.s !== s),
+    own = G.units.filter((u) => u.s === s);
+  const elapsed = p.productionTicks / tickRate,
+    eta = (u) => (s ? 1000 - u.x : u.x) / u.v;
+  let lanes = Array.from({ length: 7 }, (_, i) => {
+    let foes = en.filter((u) => u.lane === i).sort((a, b) => eta(a) - eta(b)),
+      army = own.filter((u) => u.lane === i);
+    const force = (n, u) =>
+      n +
+      u.time *
+        ((u.hp / u.h) * 0.7 + 0.3) *
+        (1 + u.l * 0.12) *
+        (u.summoned ? 0.48 : 1);
+    let q = foes[0],
+      a = army.reduce(force, 0),
+      b = foes.reduce(force, 0);
+    let score = q
+      ? b -
+        a +
+        max(0, 13 - eta(q)) * (a ? 0.23 : 0.94) +
+        (q.t === 3 && !a ? 4 : 0)
+      : 3 - a * 0.78;
+    if (q && !a && eta(q) < max(0.2, 4 - elapsed)) score -= 14;
+    if (p.lane === i) score += 1;
+    score += Math.random() * [14, 5, 4.5][dif];
+    return { i, q, score, a, b, army, foes };
+  });
+  let ranked = lanes.slice().sort((a, b) => b.score - a.score),
+    def = ranked[0];
+  let open = ranked.filter((v) => !v.q && !v.a);
+  const focus = signatureType[p.f];
+  // Choose an economic direction from actual performance, then commit to it.
+  if (p.strategy == null && (G.time >= 30 || p.g >= 65))
+    p.strategy = p.passed >= p.kills * 0.65 + 2 ? 1 : p.kills >= 5 ? 2 : 0;
+  const path = 14 + (p.path < 0 ? (p.strategy ?? 0) : p.path);
+  const swordPressure =
+    en.filter((u) => u.t === 0).length >= 3 &&
+    en.filter((u) => u.t === 0).length >= en.length * 0.48;
+  const primary = swordPressure && p.levels[4] >= 0 ? 4 : 0;
+  const research = (t) =>
+    t < 10
+      ? price(p, t)
+      : t >= 14
+        ? pathPrice(p, t - 14)
+        : t === 10
+          ? p.ult
+            ? Infinity
+            : 150
+          : p.div[t - 11] || (t === 13 && !p.ult)
+            ? Infinity
+            : divCost[t - 11];
+  // Upgrade a useful core before buying all the expensive unit unlocks.
+  // A single reserved purchase prevents spells from repeatedly resetting savings.
+  if (G.time >= (p.buyAt || 0)) {
+    p.buyAt = G.time + 1.5;
+    const choices = [];
+    const add = (t, score) => {
+      if (Number.isFinite(research(t)))
+        choices.push({ t, score, cost: research(t) });
+    };
+    const spec = [6, 7, 8, 9].filter((t) => p.levels[t] >= 0);
+    const coreLevels = p.levels.slice(0, 6).reduce((n, l) => n + max(0, l), 0);
+    for (let t = 0; t < 10; t++) {
+      const l = p.levels[t];
+      const use = own.filter((u) => u.t === t && !u.summoned).length;
+      const suitable = en.filter(
+        (u) => u.t < 6 && counters[u.t].includes(t),
+      ).length;
+      if (l < 0) {
+        if (t === 3) add(t, 13 + (p.path === 1 ? 8 : 0));
+        if (t === 4)
+          add(
+            t,
+            45 +
+              min(30, suitable * 7) +
+              (focus === t ? 10 : 0) +
+              (swordPressure ? 38 : 0) +
+              (p.f === 1 && coreLevels >= 1 ? 26 : 0),
+          );
+        if (t === 5) add(t, 35 + min(15, suitable * 5) + (focus === t ? 9 : 0));
+        if (t >= 6)
+          add(
+            t,
+            (spec.length === 0
+              ? coreLevels >= (p.f === 1 ? 1 : 2)
+                ? 79
+                : 40
+              : 30) -
+              (t - 6) * 1.5 +
+              (t === 6 ? 5 : 0) -
+              research(t) * 0.12,
+          );
+      } else {
+        let value =
+          30 +
+          min(16, use * 5) +
+          min(12, suitable * 3) +
+          (t === primary ? 17 : 0) +
+          (t === focus && focus !== 2 ? 8 : 0);
+        if (t === 3) value -= 14;
+        if (t >= 6)
+          value += 18 + (l === 0 ? 12 : 0) + (p.f === 1 && t === 6 ? 10 : 0);
+        if (l === 1 || l === 2) value += 8;
+        if (t === 4 && swordPressure) value += 24;
+        if (l === 3) value += 13;
+        if (!use && t !== primary && t !== focus && t < 6) value -= 16;
+        add(t, value - research(t) * 0.12);
+      }
+    }
+    if (p.strategy != null && p.faith < 3) {
+      const reward = p.path < 0 ? p.strategy : p.path;
+      const future =
+        reward === 0
+          ? 0.25
+          : reward === 1
+            ? (5 * p.passed) / max(25, G.time)
+            : (2 * p.kills) / max(25, G.time);
+      add(
+        path,
+        58 +
+          min(27, future * 33) -
+          p.faith * 12 -
+          (G.time > 300 ? 18 : 0) +
+          (!p.faith && coreLevels >= 1 ? 33 : 0),
+      );
+    }
+    add(
+      11,
+      (spec.length ? 42 : 18) + (p.f === 2 || p.f === 3 || p.f === 5 ? 10 : 0),
+    );
+    add(10, 36 + (G.time > 160 ? 10 : 0) + (p.f === 2 ? 13 : 0));
+    add(12, p.aiCasts >= 3 ? 37 : 10);
+    add(13, p.aiUlts >= 1 ? 43 : 12);
+    if (
+      !choices.some((c) => c.t === p.saveFor) ||
+      p.saveFor == null ||
+      (swordPressure && p.levels[4] < 0 && coreLevels > 0 && p.g >= price(p, 4))
+    ) {
+      choices.sort((a, b) => b.score - a.score);
+      if (coreLevels === 0 && p.g >= price(p, 0)) choices.unshift({ t: 0 });
+      p.saveFor = choices[0]?.t;
+    }
+    if (p.saveFor != null && buy(G, s, p.saveFor)) p.saveFor = null;
+  }
+  const reserve = p.saveFor == null ? 60 : research(p.saveFor);
+  const margin = s ? G.bar : 100 - G.bar;
+  // Estimate the effective impact on living, engaged units, not just their count.
+  const impact = (v) => {
+    const engaged = v.army.filter((a) =>
+      v.foes.some((b) => abs(a.x - b.x) < max(a.r, b.r) + 170),
+    );
+    const near = v.foes.filter((b) => eta(b) < 8);
+    if (p.f === 0) {
+      const target = v.foes.slice().sort((a, b) => b.hp - a.hp)[0];
+      return target
+        ? min(target.hp, p.div[1] ? 160 : 150) *
+            (target.hp <= 150 ? 1.3 : 1) *
+            (engaged.length || near.length ? 1 : 0.45)
+        : 0;
+    }
+    if (p.f === 1)
+      return v.q && eta(v.q) > 1 && eta(v.q) < 10 && v.b > v.a + 5
+        ? 125 + min(55, v.b * 4)
+        : 0;
+    if (p.f === 2)
+      return engaged.reduce((n, u) => n + min(u.hp, 100) * 0.85, 0);
+    if (p.f === 3)
+      return v.army.reduce(
+        (n, u) =>
+          n +
+          min(u.h - u.hp, u.h * (p.div[1] ? 0.55 : 0.4)) *
+            (engaged.includes(u) ? 1.3 : 0.7),
+        0,
+      );
+    if (p.f === 4) {
+      const sacrifice = v.army
+        .filter((u) => !u.summoned && u.t < 6)
+        .sort((a, b) => a.hp - b.hp)[0];
+      const beneficiaries = engaged.filter((u) => u !== sacrifice);
+      return sacrifice &&
+        (beneficiaries.length >= 2 ||
+          (beneficiaries.length === 1 && sacrifice.hp < sacrifice.h * 0.35))
+        ? max(
+            0,
+            beneficiaries.reduce(
+              (n, u) => n + ((6 * u.d) / u.rate) * 0.4 + min(100, u.hp) * 0.15,
+              0,
+            ) -
+              sacrifice.hp * 0.4,
+          )
+        : 0;
+    }
+    return v.foes.reduce(
+      (n, u) =>
+        n +
+        min(u.hp, p.div[1] ? 92 : 66) *
+          (engaged.length || near.length ? 1.3 : 0.6),
+      0,
+    );
+  };
+  const target = lanes
+    .map((v) => ({ v, value: impact(v) }))
+    .sort((a, b) => b.value - a.value)[0];
+  const urgent = margin >= 77 && target.v.q && eta(target.v.q) < 8;
+  const decisive =
+    G.time >= (p.f === 1 ? 55 : 80) &&
+    target.value >= (p.f === 1 ? 120 : p.f === 4 ? 100 : 145) &&
+    p.levels.reduce((n, l) => n + max(0, l), 0) >= (p.f === 1 ? 1 : 2) &&
+    G.time >= (p.lastActive == null ? 0 : p.lastActive + 95);
+  if (
+    p.cd[0] <= 0 &&
+    G.time >= (urgent ? 15 : 55) &&
+    target.value >= (urgent ? 65 : 110) &&
+    p.g >=
+      35 +
+        (urgent
+          ? 0
+          : decisive
+            ? max(0, min(50, reserve - 35))
+            : max(50, reserve)) &&
+    (urgent || G.time >= (p.lastActive == null ? 0 : p.lastActive + 75))
+  ) {
+    const prev = p.lane;
+    p.lane = target.v.i;
+    if (cast(G, s, 0)) {
+      p.lastActive = G.time;
+      p.aiCasts = (p.aiCasts || 0) + 1;
+    }
+    p.lane = prev;
+  }
+  const ultValue =
+    p.f === 0
+      ? lanes.filter((v) => v.q).length >= 5
+      : p.f === 1
+        ? p.fallen.filter((v) => G.time - v.at < 90).length >= 7
+        : p.f === 2
+          ? lanes.filter((v) => !v.army.length || v.b > v.a).length >= 4
+          : p.f === 3
+            ? lanes.filter((v) => v.q && v.army.length).length >= 4
+            : p.f === 4
+              ? own.length >= 7
+              : en.length >= 8;
+  if (p.ult && p.cd[1] <= 0 && ultValue && p.g >= 100 + max(50, reserve)) {
+    if (cast(G, s, 1)) p.aiUlts = (p.aiUlts || 0) + 1;
+  }
+  if (p.t >= 6 && elapsed > 0) {
+    if (!lanes[p.lane].q && def.b > 8) p.lane = def.i;
+    return;
+  }
+  let lane =
+    open.length && def.score < 12 && Math.random() < (p.f === 2 ? 0.42 : 0.36)
+      ? open[0]
+      : def;
+  if ((p.f === 0 || p.f === 4) && def.score < 9) {
+    const formation = ranked.filter(
+      (v) =>
+        v.q &&
+        v.army.some((u) => !u.summoned && u.hp > u.h * 0.35) &&
+        v.a >= 3 &&
+        v.a <= v.b + 6 &&
+        eta(v.q) > 6,
+    );
+    if (formation.length && Math.random() < (p.f === 0 ? 0.32 : 0.2))
+      lane = formation[0];
+  }
+  let q = lane.q,
+    options = (
+      q
+        ? q.t >= 6
+          ? q.r >= 120
+            ? [4, 0, 5]
+            : [5, 2]
+          : counters[q.t]
+        : [4, 3, 0, 2]
+    ).filter((t) => p.levels[t] >= 0);
+  if (!options.length) options = [0, 1, 2];
+  if (q && options.includes(focus) && focus !== 2) options.push(focus);
+  const select = (pool, score) =>
+    pool
+      .map((t) => ({ t, value: score(t) + Math.random() * 2 }))
+      .sort((a, b) => b.value - a.value)[0].t;
+  const matchup = (t) => {
+    let value = q?.t === 0 && t === 4 ? 3.8 : q?.t === 0 && t === 5 ? 2.8 : 0;
+    if (t === 2 && q && q.t !== 0 && p.f === 1 && lane.army.some(undead))
+      value += 1.4;
+    if (t === 2 && q && q.t !== 0 && p.f === 5 && (q.root || q.stun || q.slow))
+      value += 1.5;
+    if (
+      t === 1 &&
+      q &&
+      p.f === 0 &&
+      lane.army.length &&
+      (q.t === 4 || q.t === 5)
+    )
+      value += 1;
+    return value;
+  };
+  let t = select(
+    options,
+    (t) =>
+      p.levels[t] * 1.3 + matchup(t) + (t === focus && focus !== 2 ? 0.6 : 0),
+  );
+  if (q && dif === 2 && eta(q) < 7) {
+    let timed = options.filter((j) => stats(p.f, j).time - elapsed < eta(q));
+    if (timed.length) {
+      t = select(
+        timed,
+        (j) =>
+          p.levels[j] * 1.6 +
+          matchup(j) +
+          (j === focus && focus !== 2 ? 0.6 : 0),
+      );
+    } else if (eta(q) < 5) t = 0;
+  }
+  let specs = [6, 7, 8, 9].filter(
+    (j) =>
+      p.levels[j] >= 0 &&
+      (!q || lane.a > 3 || stats(p.f, j).time - elapsed < eta(q) - 1),
+  );
+  if (
+    specs.length &&
+    Math.random() <
+      (p.f === 1 && specs.includes(6)
+        ? 0.55
+        : p.f === 3 && specs.includes(7) && lane.q && lane.q.r < 120
+          ? 0.52
+          : lane.foes.length >= 2
+            ? 0.67
+            : 0.3) &&
+    def.score < 17
+  ) {
+    const best = specs.filter((j) => {
+      if (!q) return stats(p.f, j).v >= 43;
+      if (p.f === 2 && j === 7) return lane.army.some((v) => v.hp < v.h);
+      if (p.f === 3 && j === 7) return lane.foes.some((v) => v.r < 120);
+      if ((p.f === 4 && j === 8) || (p.f === 3 && j === 6))
+        return lane.foes.some((v) => v.r >= 120);
+      if (lane.foes.length > 1) return j >= 8 || (p.f === 0 && j === 6);
+      return lane.a > 0 ? stats(p.f, j).r >= 120 : stats(p.f, j).r < 120;
+    });
+    const pool = best.length ? best : specs;
+    t = select(pool, (t) => p.levels[t] * 1.4);
+  }
+
+  if (dif === 0 && Math.random() < 0.4) {
+    t = floor(Math.random() * 3);
+    lane = lanes[floor(Math.random() * 7)];
+  }
+  p.lane = lane.i;
+  if (elapsed < 3.8 || (q && eta(q) < 5) || (p.t === 3 && q)) p.t = t;
+}
+
+const tickRate = 20,
+  step = 1 / tickRate;
+// Retain elapsed time between frames. A long stall can take multiple frames to catch up.
+function advance(g, seconds, bot = true) {
+  g.remainder = (g.remainder || 0) + seconds;
+  const count = min(40, floor((g.remainder + 1e-9) * tickRate));
+  for (let i = 0; i < count && g.winner < 0; i++) tick(g, bot);
+  g.remainder = max(0, g.remainder - count * step);
+  return min(step, g.remainder);
+}
+// One elapsed clock per side. Switching units changes only the target duration.
+function productionDuration(p) {
+  return round(stats(p.f, p.t).time * tickRate);
+}
+function tick(G, bot = true) {
+  if (G.winner >= 0) return;
+  let dt = step;
+  G.time = ++G.ticks / tickRate;
+  for (const u of G.units) {
+    u.prevX = u.x;
+    u.prevDistance = u.distance;
+  }
+  if (bot) ai(G);
+  G.fx = G.fx.filter((e) => (e.life -= dt) > 0);
+  for (let s = 0; s < 2; s++) {
+    let p = G.ps[s];
+    p.g = round((p.g + dt * income(p)) * 10000) / 10000;
+    if (p.path === 0) p.bonus += dt * 0.25 * p.faith;
+    p.cd = p.cd.map((x) => max(0, round((x - dt) * 1000) / 1000));
+    if (++p.productionTicks >= productionDuration(p)) {
+      spawn(G, s, p.t, p.lane);
+      if (p.t >= 6) p.thinkAt = G.time;
+      p.productionTicks = 0;
+    }
+  }
+  for (let w of G.waves)
+    if (G.time >= w.at) {
+      for (let i = 0; i < 7; i++) {
+        let u = G.units.find((b) => b.s !== w.s && b.lane === i && b.hp > 0);
+        if (u) {
+          effect(G, u, "bolt", 0.55);
+          take(G, u, w.n);
+        }
+      }
+    }
+  G.waves = G.waves.filter((w) => w.at > G.time);
+  for (let z of G.zones) {
+    z.life -= step;
+    for (let b of G.units)
+      if (b.s !== z.s && abs(b.lane - z.lane) <= 1 && abs(b.x - z.x) < 112)
+        take(G, b, step * 10);
+  }
+  G.zones = G.zones.filter((z) => z.life > 0);
+  let lanes = Array.from({ length: 7 }, () => [[], []]);
+  for (let u of G.units) {
+    u.weak = false;
+    u.storm = false;
+    lanes[u.lane][u.s].push(u);
+  }
+  for (let u of G.units)
+    if (u.hp > 0 && u.f === 1 && u.t === 9 && !u.stun) {
+      for (let b of G.units)
+        if (
+          b.s !== u.s &&
+          abs(b.lane - u.lane) <= (u.l === 4 ? 1 : 0) &&
+          abs(b.x - u.x) < (u.l >= 2 ? 205 : 140)
+        ) {
+          b.slow = max(b.slow, 0.15);
+          b.weak ||= u.l >= 3;
+          b.storm = true;
+          if (u.l === 4) take(G, b, 8 * dt, u);
+        }
+    }
+  // Summons enter combat on the next tick, when they are also targetable.
+  for (let u of G.units.slice()) {
+    u.age += dt;
+    for (let key of [
+      "fury",
+      "root",
+      "raise",
+      "stoneWard",
+      "curse",
+      "eclipse",
+      "fear",
+      "blood",
+      "sun",
+      "birds",
+      "blind",
+    ])
+      if (u[key]) u[key] = max(0, u[key] - dt);
+    if (u.birds) take(G, u, 4 * dt);
+    u.walk = false;
+    for (let k of ["skill", "stun", "slow", "swing", "flash", "rage"])
+      u[k] = max(0, u[k] - dt);
+    if (!u.stun) u.brittle = u.petrified = false;
+    if (perk(u, "clean") && !u.cleansed && (u.poison > 0 || u.slow > 0)) {
+      u.cleansed = true;
+      u.poison = u.slow = 0;
+      effect(G, u, "magic");
+    }
+    if (
+      u.f === 2 &&
+      u.t === 0 &&
+      u.l &&
+      !u.lastStand &&
+      u.hp < u.h * 0.4 &&
+      u.hp > 0
+    ) {
+      u.lastStand = true;
+      u.cd = min(u.cd, 0.4);
+      effect(G, u, "magic");
+    }
+    if (u.t === 5 && u.l >= 3 && !u.enraged && u.hp < u.h * 0.5) {
+      u.rage = 3;
+      u.enraged = true;
+    }
+    if (u.poison > 0) {
+      u.poison -= dt;
+      take(G, u, dt * 9, u.venom);
+    }
+    if (u.hp <= 0 || u.stun) continue;
+    if (u.f >= 2 && u.t >= 6) creatureAura(G, u);
+    if (u.t === 9 && !u.f) {
+      const oldHeads = u.heads;
+      u.heads = max(u.heads, 5 - ceil((u.hp / u.h) * 4));
+      if (u.heads > oldHeads) {
+        if (perk(u, "hydra")) restore(u, 0.05 * u.h * (u.heads - oldHeads));
+        if (u.l >= 2)
+          for (const ally of circle(G, u, 125, false, true))
+            if (ally !== u && !ally.summoned)
+              ally.shield = max(ally.shield, 18);
+      }
+      u.hp = min(u.h, u.hp + u.h * dt * 0.015);
+    }
+    let slow = u.slow ? 0.7 : 1;
+    u.cd -=
+      dt *
+      slow *
+      (u.rage ? 2 : 1) *
+      (u.fury ? 1.4 : 1) *
+      (u.sun ? 1.25 : 1) *
+      (u.birds ? 0.68 : 1) *
+      (u.f === 2 && u.hp < u.h * 0.4 ? (G.ps[u.s].div[0] ? 1.2 : 1.1) : 1);
+    let d = dir(u.s),
+      en = lanes[u.lane][1 - u.s]
+        .filter((b) => !b.gone && b.hp > 0 && (b.x - u.x) * d >= 0)
+        .sort((a, b) => (a.x - b.x) * d),
+      q = en[0];
+    if (u.t === 2 && u.l >= 3 && q && abs(q.x - u.x) <= u.r + 1e-7) {
+      en.sort(
+        (a, b) =>
+          (abs(a.x - u.x) > u.r + 1e-7) - (abs(b.x - u.x) > u.r + 1e-7) ||
+          a.hp / a.h - b.hp / b.h,
+      );
+      q = en[0];
+    }
+    if (
+      !u.leaped &&
+      !u.root &&
+      ((u.t === 6 && u.f === 3) || (u.t === 8 && u.f === 4))
+    ) {
+      let pull = u.f === 3;
+      let victims = en
+        .filter(
+          (b) =>
+            b.r >= 120 &&
+            abs(b.x - u.x) <
+              (pull ? (u.l >= 2 ? 280 : 210) : u.l >= 2 ? 250 : 195),
+        )
+        .slice(0, pull && u.l === 4 ? 3 : 1);
+      for (let b of victims) {
+        u.leaped = true;
+        u.justMoved = true;
+        effect(G, b, "magic");
+        if (pull) {
+          b.x = clamp(u.x + d * 26, 1, 999);
+          if (u.l >= 3) b.stun = u.l === 4 ? 2 : 1;
+        } else {
+          u.x = clamp(b.x - d * 26, 1, 999);
+          u.jumped = true;
+        }
+        q = b;
+      }
+    }
+    // Rebuild the front after a pull or leap. A second target may now be closer.
+    if (u.justMoved) {
+      en = en
+        .filter((b) => (b.x - u.x) * d >= 0)
+        .sort((a, b) => (a.x - b.x) * d || a.id - b.id);
+      q = en[0];
+      u.justMoved = false;
+    }
+    if (q && abs(q.x - u.x) <= u.r + 1e-7) {
+      if (u.t === 3 && u.l === 4 && !u.skipped && !u.root) {
+        const next = en[1];
+        const gap = next ? (next.x - q.x) * d : Infinity;
+        if (gap > 1) u.x = q.x + d * min(8, gap / 2);
+        else if (next) u.x = q.x;
+        u.skipped = true;
+        effect(G, u, "magic");
+      } else if (u.cd <= 0 && !u.blind)
+        strike(G, u, q === en[0] ? en : [q, ...en.filter((b) => b !== q)]);
+    } else {
+      if (u.root) continue;
+      u.walk = true;
+      let travel =
+        u.v *
+        dt *
+        slow *
+        (1 + (u.feast || 0) * 0.1) *
+        (u.f === 3
+          ? (G.ps[u.s].div[0] ? 1.09 : 1.05) *
+            (lanes[u.lane][u.s].some(
+              (v) =>
+                v.kind === "shade" &&
+                v !== u &&
+                !v.gone &&
+                v.hp > 0 &&
+                abs(v.x - u.x) <= 170,
+            )
+              ? 1.03
+              : 1)
+          : 1);
+      if (
+        (u.dash && u.age < u.dash) ||
+        (perk(u, "sprint") && (u.s ? 1000 - u.x : u.x) > 666)
+      )
+        travel *= 1.35;
+      // Allies can pass freely, but never step through the nearest enemy.
+      if (q) travel = min(travel, max(0, (q.x - u.x) * d - u.r));
+      u.x += d * travel;
+      u.distance += travel;
+    }
+  }
+  // Explosions can kill units already visited. Resolve each death once before scoring.
+  let pending;
+  do {
+    pending = false;
+    for (let u of G.units)
+      if (u.hp <= 0 && !u.gone) {
+        death(G, u);
+        pending = true;
+      }
+  } while (pending);
+  for (let u of G.units) {
+    if (!u.gone && u.hp > 0 && (u.s ? u.x <= 0 : u.x >= 1000)) {
+      let p = G.ps[u.s];
+      u.gone = true;
+      if (!u.summoned) {
+        const gain = breakthrough(p, u.t, u.l);
+        if (p.path === 1) p.bonus += tributePerLevel * p.faith;
+        p.g += gain;
+        p.passed++;
+        if (u.t === 3 && u.l >= 2) p.relay = true;
+        let score = points(u, G.time);
+        G.bar += dir(u.s) * score;
+        effect(G, u, "score", 1.15, {
+          text: "+" + score + " %" + (u.s ? "" : "   +" + gain + " ☀"),
+        });
+      }
+    }
+  }
+  G.units = G.units.filter((u) => !u.gone);
+  G.bar = clamp(round(G.bar * 10) / 10, 0, 100);
+  if (!G.bar || G.bar === 100) G.winner = G.bar === 100 ? 0 : 1;
+}
