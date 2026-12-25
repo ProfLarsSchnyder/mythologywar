@@ -1,0 +1,3299 @@
+{
+  "commit": "384fe814080c642bc6af26144bf1e2d8f659ea58",
+  "notes": "Headless actual 20 Hz game engine, mirrored sides, seeded. Mixed uses nine test-only AI profiles and rotating favor plans. Control uses unchanged AI, normal/hard. Paths isolates forced favor plans with unchanged AI. Late starts all units unlocked at II, focus creature III, faction core III, passive upgraded and favor II (not actual progressed matches). Gods tests pre-unlocked ultimate with conditional casts against paired no-ultimate control; limited sample. Draw at 900s counts half. Strategy win rate is not a unit duel result. No balance changes.",
+  "results": {
+    "full": {
+      "games": 2430,
+      "simHours": 191.7,
+      "finished": 2424,
+      "medianGame": 264.55,
+      "p90": 426.05,
+      "finished5": 1477,
+      "side0": 49.2,
+      "byCiv": [
+        {
+          "name": "Griechen",
+          "wr": 61.2,
+          "matchups": [
+            null,
+            63,
+            62.3,
+            58.6,
+            69.4,
+            52.5
+          ],
+          "upgrades": 5.1,
+          "unlocks": 0.5,
+          "active": 1.55,
+          "ultimate": 0,
+          "ultimateUnlocked": 4.3,
+          "passiveUp": 1.6,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 45.6,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Tempo und Durchbrüche",
+              "wr": 46.7,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Infanterieformation",
+              "wr": 63.3,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Fernkampf mit Front",
+              "wr": 86.7,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Schwere Truppen",
+              "wr": 60.6,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Kreatur I",
+              "wr": 47.8,
+              "n": 90,
+              "focus": {
+                "use": 95.6,
+                "unlocked": 97.8,
+                "avg": 9.6,
+                "productionShare": 34.8,
+                "killsPer": 1.33,
+                "passesPer": 32.8,
+                "avgLevel": 1.7,
+                "unlockMin": 1.53
+              }
+            },
+            {
+              "policy": "Kreatur II",
+              "wr": 74.4,
+              "n": 90,
+              "focus": {
+                "use": 92.2,
+                "unlocked": 94.4,
+                "avg": 10.3,
+                "productionShare": 31.1,
+                "killsPer": 1.45,
+                "passesPer": 27.8,
+                "avgLevel": 1.7,
+                "unlockMin": 2.05
+              }
+            },
+            {
+              "policy": "Kreatur III",
+              "wr": 65.6,
+              "n": 90,
+              "focus": {
+                "use": 86.7,
+                "unlocked": 94.4,
+                "avg": 7.1,
+                "productionShare": 32,
+                "killsPer": 2.15,
+                "passesPer": 24.5,
+                "avgLevel": 1.8,
+                "unlockMin": 2.46
+              }
+            },
+            {
+              "policy": "Kreatur IV",
+              "wr": 60,
+              "n": 90,
+              "focus": {
+                "use": 76.7,
+                "unlocked": 84.4,
+                "avg": 5.4,
+                "productionShare": 28.5,
+                "killsPer": 2.18,
+                "passesPer": 34.9,
+                "avgLevel": 1.6,
+                "unlockMin": 2.83
+              }
+            }
+          ],
+          "paths": [
+            {
+              "wr": 59.6,
+              "n": 270
+            },
+            {
+              "wr": 62.8,
+              "n": 270
+            },
+            {
+              "wr": 61.1,
+              "n": 270
+            }
+          ]
+        },
+        {
+          "name": "Ägypter",
+          "wr": 44.3,
+          "matchups": [
+            37,
+            null,
+            45.7,
+            46.3,
+            54.9,
+            37.7
+          ],
+          "upgrades": 4.5,
+          "unlocks": 0.6,
+          "active": 1.46,
+          "ultimate": 0,
+          "ultimateUnlocked": 5.7,
+          "passiveUp": 1.9,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 33.3,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Tempo und Durchbrüche",
+              "wr": 34.4,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Infanterieformation",
+              "wr": 37.8,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Fernkampf mit Front",
+              "wr": 66.7,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Schwere Truppen",
+              "wr": 51.1,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Kreatur I",
+              "wr": 24.4,
+              "n": 90,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 18.4,
+                "productionShare": 35,
+                "killsPer": 0.55,
+                "passesPer": 21.6,
+                "avgLevel": 1.4,
+                "unlockMin": 0.94
+              }
+            },
+            {
+              "policy": "Kreatur II",
+              "wr": 64.4,
+              "n": 90,
+              "focus": {
+                "use": 97.8,
+                "unlocked": 100,
+                "avg": 10.5,
+                "productionShare": 41.9,
+                "killsPer": 1.62,
+                "passesPer": 45.3,
+                "avgLevel": 1.2,
+                "unlockMin": 1.24
+              }
+            },
+            {
+              "policy": "Kreatur III",
+              "wr": 38.9,
+              "n": 90,
+              "focus": {
+                "use": 95.6,
+                "unlocked": 98.9,
+                "avg": 6.7,
+                "productionShare": 32.9,
+                "killsPer": 1.35,
+                "passesPer": 29.8,
+                "avgLevel": 0.9,
+                "unlockMin": 1.53
+              }
+            },
+            {
+              "policy": "Kreatur IV",
+              "wr": 47.8,
+              "n": 90,
+              "focus": {
+                "use": 75.6,
+                "unlocked": 82.2,
+                "avg": 5,
+                "productionShare": 28.3,
+                "killsPer": 2.06,
+                "passesPer": 35.9,
+                "avgLevel": 1.2,
+                "unlockMin": 2.23
+              }
+            }
+          ],
+          "paths": [
+            {
+              "wr": 39.8,
+              "n": 270
+            },
+            {
+              "wr": 43.5,
+              "n": 270
+            },
+            {
+              "wr": 49.6,
+              "n": 270
+            }
+          ]
+        },
+        {
+          "name": "Nordmänner",
+          "wr": 46.2,
+          "matchups": [
+            37.7,
+            54.3,
+            null,
+            45.7,
+            57.1,
+            36.1
+          ],
+          "upgrades": 4.6,
+          "unlocks": 0.5,
+          "active": 1.39,
+          "ultimate": 0,
+          "ultimateUnlocked": 12.1,
+          "passiveUp": 3,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 46.1,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Tempo und Durchbrüche",
+              "wr": 56.7,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Infanterieformation",
+              "wr": 51.1,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Fernkampf mit Front",
+              "wr": 54.4,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Schwere Truppen",
+              "wr": 38.3,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Kreatur I",
+              "wr": 35.6,
+              "n": 90,
+              "focus": {
+                "use": 94.4,
+                "unlocked": 97.8,
+                "avg": 10.3,
+                "productionShare": 35.7,
+                "killsPer": 1.29,
+                "passesPer": 29,
+                "avgLevel": 1.6,
+                "unlockMin": 1.78
+              }
+            },
+            {
+              "policy": "Kreatur II",
+              "wr": 58.9,
+              "n": 90,
+              "focus": {
+                "use": 88.9,
+                "unlocked": 93.3,
+                "avg": 9.5,
+                "productionShare": 25.5,
+                "killsPer": 0.96,
+                "passesPer": 30.3,
+                "avgLevel": 1.5,
+                "unlockMin": 2.35
+              }
+            },
+            {
+              "policy": "Kreatur III",
+              "wr": 40,
+              "n": 90,
+              "focus": {
+                "use": 84.4,
+                "unlocked": 90,
+                "avg": 6.3,
+                "productionShare": 30.7,
+                "killsPer": 2.02,
+                "passesPer": 25.6,
+                "avgLevel": 1.6,
+                "unlockMin": 2.69
+              }
+            },
+            {
+              "policy": "Kreatur IV",
+              "wr": 34.4,
+              "n": 90,
+              "focus": {
+                "use": 77.8,
+                "unlocked": 83.3,
+                "avg": 5.6,
+                "productionShare": 21.2,
+                "killsPer": 1.44,
+                "passesPer": 31.7,
+                "avgLevel": 1.5,
+                "unlockMin": 2.84
+              }
+            }
+          ],
+          "paths": [
+            {
+              "wr": 40.2,
+              "n": 270
+            },
+            {
+              "wr": 43.7,
+              "n": 270
+            },
+            {
+              "wr": 54.6,
+              "n": 270
+            }
+          ]
+        },
+        {
+          "name": "Japaner",
+          "wr": 52.3,
+          "matchups": [
+            41.4,
+            53.7,
+            54.3,
+            null,
+            62.3,
+            49.7
+          ],
+          "upgrades": 4.7,
+          "unlocks": 0.5,
+          "active": 0.54,
+          "ultimate": 0,
+          "ultimateUnlocked": 5.6,
+          "passiveUp": 4.6,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 68.3,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Tempo und Durchbrüche",
+              "wr": 43.3,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Infanterieformation",
+              "wr": 23.3,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Fernkampf mit Front",
+              "wr": 61.1,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Schwere Truppen",
+              "wr": 41.1,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Kreatur I",
+              "wr": 67.8,
+              "n": 90,
+              "focus": {
+                "use": 94.4,
+                "unlocked": 96.7,
+                "avg": 12.1,
+                "productionShare": 36.2,
+                "killsPer": 1.35,
+                "passesPer": 44.1,
+                "avgLevel": 1.5,
+                "unlockMin": 1.43
+              }
+            },
+            {
+              "policy": "Kreatur II",
+              "wr": 71.1,
+              "n": 90,
+              "focus": {
+                "use": 91.1,
+                "unlocked": 98.9,
+                "avg": 11.4,
+                "productionShare": 28.5,
+                "killsPer": 0.98,
+                "passesPer": 37.2,
+                "avgLevel": 1.6,
+                "unlockMin": 1.67
+              }
+            },
+            {
+              "policy": "Kreatur III",
+              "wr": 51.1,
+              "n": 90,
+              "focus": {
+                "use": 82.2,
+                "unlocked": 95.6,
+                "avg": 6.5,
+                "productionShare": 30.2,
+                "killsPer": 1.9,
+                "passesPer": 46.7,
+                "avgLevel": 1.5,
+                "unlockMin": 2.27
+              }
+            },
+            {
+              "policy": "Kreatur IV",
+              "wr": 43.3,
+              "n": 90,
+              "focus": {
+                "use": 75.6,
+                "unlocked": 85.6,
+                "avg": 5.8,
+                "productionShare": 27.1,
+                "killsPer": 2.44,
+                "passesPer": 29,
+                "avgLevel": 1.6,
+                "unlockMin": 2.52
+              }
+            }
+          ],
+          "paths": [
+            {
+              "wr": 50.2,
+              "n": 270
+            },
+            {
+              "wr": 50.4,
+              "n": 270
+            },
+            {
+              "wr": 56.3,
+              "n": 270
+            }
+          ]
+        },
+        {
+          "name": "Azteken",
+          "wr": 38.4,
+          "matchups": [
+            30.6,
+            45.1,
+            42.9,
+            37.7,
+            null,
+            35.8
+          ],
+          "upgrades": 4.8,
+          "unlocks": 0.5,
+          "active": 0.61,
+          "ultimate": 0,
+          "ultimateUnlocked": 5.3,
+          "passiveUp": 2.6,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 38.9,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Tempo und Durchbrüche",
+              "wr": 32.2,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Infanterieformation",
+              "wr": 24.4,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Fernkampf mit Front",
+              "wr": 55.6,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Schwere Truppen",
+              "wr": 40,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Kreatur I",
+              "wr": 37.8,
+              "n": 90,
+              "focus": {
+                "use": 94.4,
+                "unlocked": 97.8,
+                "avg": 9.9,
+                "productionShare": 32.9,
+                "killsPer": 1.2,
+                "passesPer": 41.7,
+                "avgLevel": 1.7,
+                "unlockMin": 1.49
+              }
+            },
+            {
+              "policy": "Kreatur II",
+              "wr": 50,
+              "n": 90,
+              "focus": {
+                "use": 80,
+                "unlocked": 93.3,
+                "avg": 7.6,
+                "productionShare": 27.2,
+                "killsPer": 1.59,
+                "passesPer": 31.7,
+                "avgLevel": 1.7,
+                "unlockMin": 2.19
+              }
+            },
+            {
+              "policy": "Kreatur III",
+              "wr": 31.1,
+              "n": 90,
+              "focus": {
+                "use": 71.1,
+                "unlocked": 86.7,
+                "avg": 7.3,
+                "productionShare": 20.2,
+                "killsPer": 1.07,
+                "passesPer": 34.3,
+                "avgLevel": 1.8,
+                "unlockMin": 2.51
+              }
+            },
+            {
+              "policy": "Kreatur IV",
+              "wr": 35.6,
+              "n": 90,
+              "focus": {
+                "use": 72.2,
+                "unlocked": 81.1,
+                "avg": 5.7,
+                "productionShare": 24.7,
+                "killsPer": 2.02,
+                "passesPer": 29,
+                "avgLevel": 1.8,
+                "unlockMin": 2.72
+              }
+            }
+          ],
+          "paths": [
+            {
+              "wr": 37.6,
+              "n": 270
+            },
+            {
+              "wr": 29.3,
+              "n": 270
+            },
+            {
+              "wr": 48.3,
+              "n": 270
+            }
+          ]
+        },
+        {
+          "name": "Kelten",
+          "wr": 57.7,
+          "matchups": [
+            47.5,
+            62.3,
+            63.9,
+            50.3,
+            64.2,
+            null
+          ],
+          "upgrades": 4.7,
+          "unlocks": 0.5,
+          "active": 1.48,
+          "ultimate": 0,
+          "ultimateUnlocked": 4.1,
+          "passiveUp": 4.6,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 53.3,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Tempo und Durchbrüche",
+              "wr": 39.4,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Infanterieformation",
+              "wr": 65.6,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Fernkampf mit Front",
+              "wr": 82.8,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Schwere Truppen",
+              "wr": 46.7,
+              "n": 90,
+              "focus": null
+            },
+            {
+              "policy": "Kreatur I",
+              "wr": 71.1,
+              "n": 90,
+              "focus": {
+                "use": 98.9,
+                "unlocked": 98.9,
+                "avg": 17.1,
+                "productionShare": 32.6,
+                "killsPer": 0.65,
+                "passesPer": 47.8,
+                "avgLevel": 1.5,
+                "unlockMin": 1.42
+              }
+            },
+            {
+              "policy": "Kreatur II",
+              "wr": 58.9,
+              "n": 90,
+              "focus": {
+                "use": 90,
+                "unlocked": 94.4,
+                "avg": 8.2,
+                "productionShare": 29.4,
+                "killsPer": 1.58,
+                "passesPer": 27,
+                "avgLevel": 1.4,
+                "unlockMin": 2.17
+              }
+            },
+            {
+              "policy": "Kreatur III",
+              "wr": 43.3,
+              "n": 90,
+              "focus": {
+                "use": 81.1,
+                "unlocked": 82.2,
+                "avg": 5.7,
+                "productionShare": 22.9,
+                "killsPer": 1.25,
+                "passesPer": 32.8,
+                "avgLevel": 1.4,
+                "unlockMin": 2.5
+              }
+            },
+            {
+              "policy": "Kreatur IV",
+              "wr": 57.8,
+              "n": 90,
+              "focus": {
+                "use": 70,
+                "unlocked": 76.7,
+                "avg": 4.2,
+                "productionShare": 24.9,
+                "killsPer": 2.04,
+                "passesPer": 33.8,
+                "avgLevel": 1.4,
+                "unlockMin": 2.73
+              }
+            }
+          ],
+          "paths": [
+            {
+              "wr": 58.5,
+              "n": 270
+            },
+            {
+              "wr": 53.3,
+              "n": 270
+            },
+            {
+              "wr": 61.1,
+              "n": 270
+            }
+          ]
+        }
+      ],
+      "policies": [
+        {
+          "policy": "Adaptiv",
+          "wr": 47.6,
+          "n": 540,
+          "vs": [
+            50,
+            90,
+            54.2,
+            14.2,
+            25,
+            56.7,
+            16.7,
+            66.7,
+            55
+          ],
+          "units": [
+            {
+              "use": 100,
+              "productionShare": 45.3
+            },
+            {
+              "use": 44.4,
+              "productionShare": 6.4
+            },
+            {
+              "use": 53.1,
+              "productionShare": 4.9
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 90.6,
+              "productionShare": 16.2
+            },
+            {
+              "use": 1.9,
+              "productionShare": 0.2
+            },
+            {
+              "use": 83.3,
+              "productionShare": 27
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            }
+          ]
+        },
+        {
+          "policy": "Tempo und Durchbrüche",
+          "wr": 42.1,
+          "n": 540,
+          "vs": [
+            10,
+            50,
+            24.2,
+            88.3,
+            16.7,
+            31.7,
+            48.3,
+            55,
+            55
+          ],
+          "units": [
+            {
+              "use": 100,
+              "productionShare": 41.8
+            },
+            {
+              "use": 63.5,
+              "productionShare": 4.7
+            },
+            {
+              "use": 35.4,
+              "productionShare": 3.7
+            },
+            {
+              "use": 93.3,
+              "productionShare": 14.6
+            },
+            {
+              "use": 98,
+              "productionShare": 35.1
+            },
+            {
+              "use": 0.2,
+              "productionShare": 0
+            },
+            {
+              "use": 4.3,
+              "productionShare": 0.2
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            }
+          ]
+        },
+        {
+          "policy": "Infanterieformation",
+          "wr": 44.3,
+          "n": 540,
+          "vs": [
+            45.8,
+            75.8,
+            50,
+            20,
+            86.7,
+            30,
+            33.3,
+            28.3,
+            28.3
+          ],
+          "units": [
+            {
+              "use": 100,
+              "productionShare": 44
+            },
+            {
+              "use": 100,
+              "productionShare": 32.2
+            },
+            {
+              "use": 100,
+              "productionShare": 22.7
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 17.8,
+              "productionShare": 1
+            },
+            {
+              "use": 0.2,
+              "productionShare": 0
+            },
+            {
+              "use": 2,
+              "productionShare": 0.1
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            }
+          ]
+        },
+        {
+          "policy": "Fernkampf mit Front",
+          "wr": 67.9,
+          "n": 540,
+          "vs": [
+            85.8,
+            11.7,
+            80,
+            50,
+            96.7,
+            68.3,
+            65,
+            81.7,
+            71.7
+          ],
+          "units": [
+            {
+              "use": 100,
+              "productionShare": 36.5
+            },
+            {
+              "use": 100,
+              "productionShare": 27.3
+            },
+            {
+              "use": 100,
+              "productionShare": 34.4
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 22.4,
+              "productionShare": 1.8
+            },
+            {
+              "use": 0.6,
+              "productionShare": 0
+            },
+            {
+              "use": 0.6,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            }
+          ]
+        },
+        {
+          "policy": "Schwere Truppen",
+          "wr": 46.3,
+          "n": 540,
+          "vs": [
+            75,
+            83.3,
+            13.3,
+            3.3,
+            50,
+            71.7,
+            20,
+            53.3,
+            46.7
+          ],
+          "units": [
+            {
+              "use": 100,
+              "productionShare": 33
+            },
+            {
+              "use": 99.8,
+              "productionShare": 15
+            },
+            {
+              "use": 95.2,
+              "productionShare": 8.4
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 91.1,
+              "productionShare": 18.2
+            },
+            {
+              "use": 91.3,
+              "productionShare": 25.4
+            },
+            {
+              "use": 0.6,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            }
+          ]
+        },
+        {
+          "policy": "Kreatur I",
+          "wr": 47.4,
+          "n": 540,
+          "vs": [
+            43.3,
+            68.3,
+            70,
+            31.7,
+            28.3,
+            50,
+            38.3,
+            48.3,
+            48.3
+          ],
+          "units": [
+            {
+              "use": 100,
+              "productionShare": 31.2
+            },
+            {
+              "use": 99.6,
+              "productionShare": 13.1
+            },
+            {
+              "use": 100,
+              "productionShare": 20.1
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 19.1,
+              "productionShare": 1
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 96.3,
+              "productionShare": 34.6
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            }
+          ]
+        },
+        {
+          "policy": "Kreatur II",
+          "wr": 63,
+          "n": 540,
+          "vs": [
+            83.3,
+            51.7,
+            66.7,
+            35,
+            80,
+            61.7,
+            50,
+            70,
+            68.3
+          ],
+          "units": [
+            {
+              "use": 100,
+              "productionShare": 37
+            },
+            {
+              "use": 100,
+              "productionShare": 18.1
+            },
+            {
+              "use": 98.7,
+              "productionShare": 12.6
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 27,
+              "productionShare": 1.8
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 90,
+              "productionShare": 30.6
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            }
+          ]
+        },
+        {
+          "policy": "Kreatur III",
+          "wr": 45,
+          "n": 540,
+          "vs": [
+            33.3,
+            45,
+            71.7,
+            18.3,
+            46.7,
+            51.7,
+            30,
+            50,
+            58.3
+          ],
+          "units": [
+            {
+              "use": 100,
+              "productionShare": 34.4
+            },
+            {
+              "use": 100,
+              "productionShare": 15.1
+            },
+            {
+              "use": 99.8,
+              "productionShare": 20.4
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 32,
+              "productionShare": 1.8
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 83.5,
+              "productionShare": 28.3
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            }
+          ]
+        },
+        {
+          "policy": "Kreatur IV",
+          "wr": 46.5,
+          "n": 540,
+          "vs": [
+            45,
+            45,
+            71.7,
+            28.3,
+            53.3,
+            51.7,
+            31.7,
+            41.7,
+            50
+          ],
+          "units": [
+            {
+              "use": 100,
+              "productionShare": 35.4
+            },
+            {
+              "use": 100,
+              "productionShare": 16.8
+            },
+            {
+              "use": 99.8,
+              "productionShare": 19.4
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 38.3,
+              "productionShare": 2.6
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 74.6,
+              "productionShare": 25.7
+            }
+          ]
+        }
+      ],
+      "paths": [
+        {
+          "wr": 47.7,
+          "n": 1620,
+          "pathPurchased": 98
+        },
+        {
+          "wr": 47.2,
+          "n": 1620,
+          "pathPurchased": 96.4
+        },
+        {
+          "wr": 55.2,
+          "n": 1620,
+          "pathPurchased": 98
+        }
+      ]
+    },
+    "control": {
+      "games": 360,
+      "simHours": 29.8,
+      "finished": 359,
+      "medianGame": 287.15,
+      "p90": 409.5,
+      "finished5": 204,
+      "side0": 52.9,
+      "byCiv": [
+        {
+          "name": "Griechen",
+          "wr": 78.3,
+          "matchups": [
+            null,
+            75,
+            83.3,
+            58.3,
+            91.7,
+            83.3
+          ],
+          "upgrades": 5.1,
+          "unlocks": 1,
+          "active": 1.04,
+          "ultimate": 0,
+          "ultimateUnlocked": 1.7,
+          "passiveUp": 0,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 78.3,
+              "n": 120,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Ägypter",
+          "wr": 53.3,
+          "matchups": [
+            25,
+            null,
+            33.3,
+            83.3,
+            62.5,
+            62.5
+          ],
+          "upgrades": 4.4,
+          "unlocks": 1,
+          "active": 1.13,
+          "ultimate": 0,
+          "ultimateUnlocked": 0.8,
+          "passiveUp": 0,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 53.3,
+              "n": 120,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Nordmänner",
+          "wr": 50.8,
+          "matchups": [
+            16.7,
+            66.7,
+            null,
+            29.2,
+            58.3,
+            83.3
+          ],
+          "upgrades": 4.7,
+          "unlocks": 0.9,
+          "active": 0.5,
+          "ultimate": 0,
+          "ultimateUnlocked": 25,
+          "passiveUp": 4.2,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 50.8,
+              "n": 120,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Japaner",
+          "wr": 47.9,
+          "matchups": [
+            41.7,
+            16.7,
+            70.8,
+            null,
+            66.7,
+            43.8
+          ],
+          "upgrades": 4.6,
+          "unlocks": 0.9,
+          "active": 0.48,
+          "ultimate": 0,
+          "ultimateUnlocked": 2.5,
+          "passiveUp": 24.2,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 47.9,
+              "n": 120,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Azteken",
+          "wr": 32.5,
+          "matchups": [
+            8.3,
+            37.5,
+            41.7,
+            33.3,
+            null,
+            41.7
+          ],
+          "upgrades": 4.7,
+          "unlocks": 0.9,
+          "active": 0.03,
+          "ultimate": 0,
+          "ultimateUnlocked": 7.5,
+          "passiveUp": 0.8,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 32.5,
+              "n": 120,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Kelten",
+          "wr": 37.1,
+          "matchups": [
+            16.7,
+            37.5,
+            16.7,
+            56.3,
+            58.3,
+            null
+          ],
+          "upgrades": 4.5,
+          "unlocks": 0.9,
+          "active": 1.24,
+          "ultimate": 0,
+          "ultimateUnlocked": 5,
+          "passiveUp": 21.7,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 37.1,
+              "n": 120,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      "policies": [
+        {
+          "policy": "Adaptiv",
+          "wr": 50,
+          "n": 720,
+          "vs": [
+            50,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "units": [
+            {
+              "use": 100,
+              "productionShare": 29.8
+            },
+            {
+              "use": 98.2,
+              "productionShare": 12
+            },
+            {
+              "use": 81.7,
+              "productionShare": 10.1
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 99.7,
+              "productionShare": 19.2
+            },
+            {
+              "use": 4.2,
+              "productionShare": 0.4
+            },
+            {
+              "use": 91.4,
+              "productionShare": 28.6
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            }
+          ]
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "paths": [
+        null,
+        null,
+        null
+      ]
+    },
+    "paths": {
+      "games": 270,
+      "simHours": 22.6,
+      "finished": 269,
+      "medianGame": 284.7,
+      "p90": 426.9,
+      "finished5": 157,
+      "side0": 52.4,
+      "byCiv": [
+        {
+          "name": "Griechen",
+          "wr": 49.4,
+          "matchups": [
+            null,
+            33.3,
+            61.1,
+            44.4,
+            69.4,
+            38.9
+          ],
+          "upgrades": 5.3,
+          "unlocks": 1,
+          "active": 1.79,
+          "ultimate": 0,
+          "ultimateUnlocked": 5.6,
+          "passiveUp": 3.3,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 49.4,
+              "n": 90,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            {
+              "wr": 53.3,
+              "n": 30
+            },
+            {
+              "wr": 38.3,
+              "n": 30
+            },
+            {
+              "wr": 56.7,
+              "n": 30
+            }
+          ]
+        },
+        {
+          "name": "Ägypter",
+          "wr": 43.3,
+          "matchups": [
+            66.7,
+            null,
+            38.9,
+            61.1,
+            27.8,
+            22.2
+          ],
+          "upgrades": 4.3,
+          "unlocks": 1,
+          "active": 1.22,
+          "ultimate": 0,
+          "ultimateUnlocked": 1.1,
+          "passiveUp": 1.1,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 43.3,
+              "n": 90,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            {
+              "wr": 36.7,
+              "n": 30
+            },
+            {
+              "wr": 43.3,
+              "n": 30
+            },
+            {
+              "wr": 50,
+              "n": 30
+            }
+          ]
+        },
+        {
+          "name": "Nordmänner",
+          "wr": 63.3,
+          "matchups": [
+            38.9,
+            61.1,
+            null,
+            55.6,
+            77.8,
+            83.3
+          ],
+          "upgrades": 4.9,
+          "unlocks": 0.9,
+          "active": 0.41,
+          "ultimate": 0,
+          "ultimateUnlocked": 28.9,
+          "passiveUp": 2.2,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 63.3,
+              "n": 90,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            {
+              "wr": 66.7,
+              "n": 30
+            },
+            {
+              "wr": 56.7,
+              "n": 30
+            },
+            {
+              "wr": 66.7,
+              "n": 30
+            }
+          ]
+        },
+        {
+          "name": "Japaner",
+          "wr": 52.2,
+          "matchups": [
+            55.6,
+            38.9,
+            44.4,
+            null,
+            50,
+            72.2
+          ],
+          "upgrades": 4.4,
+          "unlocks": 0.9,
+          "active": 0.41,
+          "ultimate": 0,
+          "ultimateUnlocked": 3.3,
+          "passiveUp": 21.1,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 52.2,
+              "n": 90,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            {
+              "wr": 66.7,
+              "n": 30
+            },
+            {
+              "wr": 26.7,
+              "n": 30
+            },
+            {
+              "wr": 63.3,
+              "n": 30
+            }
+          ]
+        },
+        {
+          "name": "Azteken",
+          "wr": 40.6,
+          "matchups": [
+            30.6,
+            72.2,
+            22.2,
+            50,
+            null,
+            27.8
+          ],
+          "upgrades": 4.9,
+          "unlocks": 0.9,
+          "active": 0.01,
+          "ultimate": 0,
+          "ultimateUnlocked": 6.7,
+          "passiveUp": 3.3,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 40.6,
+              "n": 90,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            {
+              "wr": 40,
+              "n": 30
+            },
+            {
+              "wr": 28.3,
+              "n": 30
+            },
+            {
+              "wr": 53.3,
+              "n": 30
+            }
+          ]
+        },
+        {
+          "name": "Kelten",
+          "wr": 51.1,
+          "matchups": [
+            61.1,
+            77.8,
+            16.7,
+            27.8,
+            72.2,
+            null
+          ],
+          "upgrades": 5,
+          "unlocks": 0.9,
+          "active": 0.81,
+          "ultimate": 0,
+          "ultimateUnlocked": 4.4,
+          "passiveUp": 18.9,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 51.1,
+              "n": 90,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            {
+              "wr": 53.3,
+              "n": 30
+            },
+            {
+              "wr": 56.7,
+              "n": 30
+            },
+            {
+              "wr": 43.3,
+              "n": 30
+            }
+          ]
+        }
+      ],
+      "policies": [
+        {
+          "policy": "Adaptiv",
+          "wr": 50,
+          "n": 540,
+          "vs": [
+            50,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "units": [
+            {
+              "use": 100,
+              "productionShare": 32
+            },
+            {
+              "use": 98.7,
+              "productionShare": 11.2
+            },
+            {
+              "use": 79.1,
+              "productionShare": 8.5
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 99.6,
+              "productionShare": 18.3
+            },
+            {
+              "use": 4.1,
+              "productionShare": 0.5
+            },
+            {
+              "use": 90.6,
+              "productionShare": 29.6
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            }
+          ]
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "paths": [
+        {
+          "wr": 52.8,
+          "n": 180,
+          "pathPurchased": 100
+        },
+        {
+          "wr": 41.7,
+          "n": 180,
+          "pathPurchased": 100
+        },
+        {
+          "wr": 55.6,
+          "n": 180,
+          "pathPurchased": 100
+        }
+      ]
+    },
+    "late": {
+      "games": 480,
+      "simHours": 25.2,
+      "finished": 480,
+      "medianGame": 161,
+      "p90": 333.95,
+      "finished5": 416,
+      "side0": 51.2,
+      "byCiv": [
+        {
+          "name": "Griechen",
+          "wr": 63.7,
+          "matchups": [
+            null,
+            75,
+            75,
+            50,
+            65.6,
+            53.1
+          ],
+          "upgrades": 23.6,
+          "unlocks": 4,
+          "active": 1.46,
+          "ultimate": 0,
+          "ultimateUnlocked": 8.1,
+          "passiveUp": 100,
+          "policies": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            {
+              "policy": "Kreatur I",
+              "wr": 25,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 10.2,
+                "productionShare": 46.9,
+                "killsPer": 0.99,
+                "passesPer": 17.7,
+                "avgLevel": 3.5,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur II",
+              "wr": 65,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 11,
+                "productionShare": 44.8,
+                "killsPer": 1.36,
+                "passesPer": 33.3,
+                "avgLevel": 3.5,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur III",
+              "wr": 97.5,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 6.5,
+                "productionShare": 57.8,
+                "killsPer": 2.63,
+                "passesPer": 49.4,
+                "avgLevel": 3.4,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur IV",
+              "wr": 67.5,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 7,
+                "productionShare": 64.7,
+                "killsPer": 1.85,
+                "passesPer": 37.4,
+                "avgLevel": 3.4,
+                "unlockMin": 0
+              }
+            }
+          ],
+          "paths": [
+            {
+              "wr": 71.2,
+              "n": 52
+            },
+            {
+              "wr": 57.4,
+              "n": 54
+            },
+            {
+              "wr": 63,
+              "n": 54
+            }
+          ]
+        },
+        {
+          "name": "Ägypter",
+          "wr": 33.1,
+          "matchups": [
+            25,
+            null,
+            59.4,
+            25,
+            34.4,
+            21.9
+          ],
+          "upgrades": 22.8,
+          "unlocks": 4,
+          "active": 1.91,
+          "ultimate": 0,
+          "ultimateUnlocked": 11.9,
+          "passiveUp": 100,
+          "policies": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            {
+              "policy": "Kreatur I",
+              "wr": 20,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 14.4,
+                "productionShare": 34.8,
+                "killsPer": 0.55,
+                "passesPer": 20.9,
+                "avgLevel": 3.4,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur II",
+              "wr": 40,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 10.7,
+                "productionShare": 51.5,
+                "killsPer": 1.24,
+                "passesPer": 32.6,
+                "avgLevel": 3.4,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur III",
+              "wr": 12.5,
+              "n": 40,
+              "focus": {
+                "use": 97.5,
+                "unlocked": 100,
+                "avg": 7.1,
+                "productionShare": 47.9,
+                "killsPer": 0.8,
+                "passesPer": 15.1,
+                "avgLevel": 3.2,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur IV",
+              "wr": 60,
+              "n": 40,
+              "focus": {
+                "use": 97.5,
+                "unlocked": 100,
+                "avg": 7,
+                "productionShare": 60.5,
+                "killsPer": 1.97,
+                "passesPer": 37.9,
+                "avgLevel": 3.3,
+                "unlockMin": 0
+              }
+            }
+          ],
+          "paths": [
+            {
+              "wr": 28.6,
+              "n": 56
+            },
+            {
+              "wr": 42.3,
+              "n": 52
+            },
+            {
+              "wr": 28.8,
+              "n": 52
+            }
+          ]
+        },
+        {
+          "name": "Nordmänner",
+          "wr": 30.6,
+          "matchups": [
+            25,
+            40.6,
+            null,
+            18.8,
+            31.3,
+            37.5
+          ],
+          "upgrades": 22.5,
+          "unlocks": 4,
+          "active": 1.59,
+          "ultimate": 0,
+          "ultimateUnlocked": 100,
+          "passiveUp": 100,
+          "policies": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            {
+              "policy": "Kreatur I",
+              "wr": 7.5,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 7.3,
+                "productionShare": 41.6,
+                "killsPer": 0.82,
+                "passesPer": 9.5,
+                "avgLevel": 3.1,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur II",
+              "wr": 60,
+              "n": 40,
+              "focus": {
+                "use": 97.5,
+                "unlocked": 100,
+                "avg": 9.1,
+                "productionShare": 42.2,
+                "killsPer": 0.84,
+                "passesPer": 38.5,
+                "avgLevel": 3.1,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur III",
+              "wr": 27.5,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 8.1,
+                "productionShare": 59.4,
+                "killsPer": 1.61,
+                "passesPer": 14.2,
+                "avgLevel": 3.1,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur IV",
+              "wr": 27.5,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 9.1,
+                "productionShare": 52.1,
+                "killsPer": 1.13,
+                "passesPer": 28,
+                "avgLevel": 3.1,
+                "unlockMin": 0
+              }
+            }
+          ],
+          "paths": [
+            {
+              "wr": 28.8,
+              "n": 52
+            },
+            {
+              "wr": 31.5,
+              "n": 54
+            },
+            {
+              "wr": 31.5,
+              "n": 54
+            }
+          ]
+        },
+        {
+          "name": "Japaner",
+          "wr": 63.7,
+          "matchups": [
+            50,
+            75,
+            81.3,
+            null,
+            46.9,
+            65.6
+          ],
+          "upgrades": 23.6,
+          "unlocks": 4,
+          "active": 1.34,
+          "ultimate": 0,
+          "ultimateUnlocked": 11.9,
+          "passiveUp": 100,
+          "policies": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            {
+              "policy": "Kreatur I",
+              "wr": 37.5,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 14.8,
+                "productionShare": 42.8,
+                "killsPer": 0.9,
+                "passesPer": 23.2,
+                "avgLevel": 3.3,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur II",
+              "wr": 77.5,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 11.3,
+                "productionShare": 39.9,
+                "killsPer": 0.84,
+                "passesPer": 44.8,
+                "avgLevel": 3.2,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur III",
+              "wr": 60,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 8.3,
+                "productionShare": 57.5,
+                "killsPer": 1.62,
+                "passesPer": 35.3,
+                "avgLevel": 3.1,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur IV",
+              "wr": 80,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 7.3,
+                "productionShare": 51.7,
+                "killsPer": 2.2,
+                "passesPer": 45.5,
+                "avgLevel": 3.2,
+                "unlockMin": 0
+              }
+            }
+          ],
+          "paths": [
+            {
+              "wr": 57.7,
+              "n": 52
+            },
+            {
+              "wr": 64.8,
+              "n": 54
+            },
+            {
+              "wr": 68.5,
+              "n": 54
+            }
+          ]
+        },
+        {
+          "name": "Azteken",
+          "wr": 56.3,
+          "matchups": [
+            34.4,
+            65.6,
+            68.8,
+            53.1,
+            null,
+            59.4
+          ],
+          "upgrades": 23.8,
+          "unlocks": 4,
+          "active": 0.69,
+          "ultimate": 0,
+          "ultimateUnlocked": 11.3,
+          "passiveUp": 100,
+          "policies": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            {
+              "policy": "Kreatur I",
+              "wr": 17.5,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 11.1,
+                "productionShare": 42.3,
+                "killsPer": 0.77,
+                "passesPer": 20.1,
+                "avgLevel": 3.3,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur II",
+              "wr": 85,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 9.2,
+                "productionShare": 51.1,
+                "killsPer": 1.7,
+                "passesPer": 39.6,
+                "avgLevel": 3.2,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur III",
+              "wr": 40,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 13.9,
+                "productionShare": 45.3,
+                "killsPer": 0.87,
+                "passesPer": 37.3,
+                "avgLevel": 3.3,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur IV",
+              "wr": 82.5,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 7.4,
+                "productionShare": 57.1,
+                "killsPer": 2.19,
+                "passesPer": 48.6,
+                "avgLevel": 3.2,
+                "unlockMin": 0
+              }
+            }
+          ],
+          "paths": [
+            {
+              "wr": 51.8,
+              "n": 56
+            },
+            {
+              "wr": 65.4,
+              "n": 52
+            },
+            {
+              "wr": 51.9,
+              "n": 52
+            }
+          ]
+        },
+        {
+          "name": "Kelten",
+          "wr": 52.5,
+          "matchups": [
+            46.9,
+            78.1,
+            62.5,
+            34.4,
+            40.6,
+            null
+          ],
+          "upgrades": 23.6,
+          "unlocks": 4,
+          "active": 1.66,
+          "ultimate": 0,
+          "ultimateUnlocked": 8.8,
+          "passiveUp": 100,
+          "policies": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            {
+              "policy": "Kreatur I",
+              "wr": 55,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 18.8,
+                "productionShare": 39,
+                "killsPer": 0.48,
+                "passesPer": 45.2,
+                "avgLevel": 3.3,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur II",
+              "wr": 65,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 8,
+                "productionShare": 46.5,
+                "killsPer": 1.31,
+                "passesPer": 43,
+                "avgLevel": 3.1,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur III",
+              "wr": 20,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 10.8,
+                "productionShare": 49.2,
+                "killsPer": 1,
+                "passesPer": 24.1,
+                "avgLevel": 3.2,
+                "unlockMin": 0
+              }
+            },
+            {
+              "policy": "Kreatur IV",
+              "wr": 70,
+              "n": 40,
+              "focus": {
+                "use": 100,
+                "unlocked": 100,
+                "avg": 6.4,
+                "productionShare": 60.7,
+                "killsPer": 1.83,
+                "passesPer": 42,
+                "avgLevel": 3.1,
+                "unlockMin": 0
+              }
+            }
+          ],
+          "paths": [
+            {
+              "wr": 51.9,
+              "n": 52
+            },
+            {
+              "wr": 51.9,
+              "n": 54
+            },
+            {
+              "wr": 53.7,
+              "n": 54
+            }
+          ]
+        }
+      ],
+      "policies": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "policy": "Kreatur I",
+          "wr": 27.1,
+          "n": 240,
+          "vs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            50,
+            15,
+            33.3,
+            10
+          ],
+          "units": [
+            {
+              "use": 97.9,
+              "productionShare": 19.6
+            },
+            {
+              "use": 90,
+              "productionShare": 6.6
+            },
+            {
+              "use": 96.3,
+              "productionShare": 14.4
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 61.7,
+              "productionShare": 5.2
+            },
+            {
+              "use": 69.6,
+              "productionShare": 10.2
+            },
+            {
+              "use": 100,
+              "productionShare": 41.2
+            },
+            {
+              "use": 11.3,
+              "productionShare": 0.5
+            },
+            {
+              "use": 14.2,
+              "productionShare": 1
+            },
+            {
+              "use": 16.3,
+              "productionShare": 1.3
+            }
+          ]
+        },
+        {
+          "policy": "Kreatur II",
+          "wr": 65.4,
+          "n": 240,
+          "vs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            85,
+            50,
+            71.7,
+            55
+          ],
+          "units": [
+            {
+              "use": 99.2,
+              "productionShare": 18.9
+            },
+            {
+              "use": 92.5,
+              "productionShare": 8.3
+            },
+            {
+              "use": 79.6,
+              "productionShare": 7.6
+            },
+            {
+              "use": 0.4,
+              "productionShare": 0
+            },
+            {
+              "use": 65.4,
+              "productionShare": 6.6
+            },
+            {
+              "use": 74.6,
+              "productionShare": 10.7
+            },
+            {
+              "use": 2.5,
+              "productionShare": 0.2
+            },
+            {
+              "use": 99.6,
+              "productionShare": 46.2
+            },
+            {
+              "use": 7.5,
+              "productionShare": 0.6
+            },
+            {
+              "use": 10.4,
+              "productionShare": 1
+            }
+          ]
+        },
+        {
+          "policy": "Kreatur III",
+          "wr": 42.9,
+          "n": 240,
+          "vs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            66.7,
+            28.3,
+            50,
+            26.7
+          ],
+          "units": [
+            {
+              "use": 95.8,
+              "productionShare": 17.3
+            },
+            {
+              "use": 80.4,
+              "productionShare": 5.7
+            },
+            {
+              "use": 84.6,
+              "productionShare": 11.3
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 52.9,
+              "productionShare": 3.9
+            },
+            {
+              "use": 63.7,
+              "productionShare": 8.8
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 3.8,
+              "productionShare": 0.2
+            },
+            {
+              "use": 99.6,
+              "productionShare": 52.5
+            },
+            {
+              "use": 4.6,
+              "productionShare": 0.4
+            }
+          ]
+        },
+        {
+          "policy": "Kreatur IV",
+          "wr": 64.6,
+          "n": 240,
+          "vs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            90,
+            45,
+            73.3,
+            50
+          ],
+          "units": [
+            {
+              "use": 92.9,
+              "productionShare": 16.1
+            },
+            {
+              "use": 80.8,
+              "productionShare": 5.4
+            },
+            {
+              "use": 77.1,
+              "productionShare": 8
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 50.4,
+              "productionShare": 4.3
+            },
+            {
+              "use": 68.8,
+              "productionShare": 8.3
+            },
+            {
+              "use": 0.8,
+              "productionShare": 0.1
+            },
+            {
+              "use": 3.8,
+              "productionShare": 0.2
+            },
+            {
+              "use": 1.7,
+              "productionShare": 0.1
+            },
+            {
+              "use": 99.6,
+              "productionShare": 57.5
+            }
+          ]
+        }
+      ],
+      "paths": [
+        {
+          "wr": 48.1,
+          "n": 320,
+          "pathPurchased": 100
+        },
+        {
+          "wr": 52.2,
+          "n": 320,
+          "pathPurchased": 100
+        },
+        {
+          "wr": 49.7,
+          "n": 320,
+          "pathPurchased": 100
+        }
+      ]
+    },
+    "gods": {
+      "games": 270,
+      "simHours": 15.2,
+      "finished": 270,
+      "medianGame": 188.4,
+      "p90": 326.95,
+      "finished5": 231,
+      "side0": 46.7,
+      "byCiv": [
+        {
+          "name": "Griechen",
+          "wr": 55.6,
+          "matchups": [
+            null,
+            0,
+            77.8,
+            72.2,
+            83.3,
+            44.4
+          ],
+          "upgrades": 8,
+          "unlocks": 1,
+          "active": 1.86,
+          "ultimate": 0.24,
+          "ultimateUnlocked": 100,
+          "passiveUp": 100,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 55.6,
+              "n": 90,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            {
+              "wr": 56.7,
+              "n": 30
+            },
+            {
+              "wr": 56.7,
+              "n": 30
+            },
+            {
+              "wr": 53.3,
+              "n": 30
+            }
+          ]
+        },
+        {
+          "name": "Ägypter",
+          "wr": 91.1,
+          "matchups": [
+            100,
+            null,
+            83.3,
+            100,
+            100,
+            72.2
+          ],
+          "upgrades": 7.5,
+          "unlocks": 1,
+          "active": 1.08,
+          "ultimate": 0.08,
+          "ultimateUnlocked": 100,
+          "passiveUp": 100,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 91.1,
+              "n": 90,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            {
+              "wr": 80,
+              "n": 30
+            },
+            {
+              "wr": 100,
+              "n": 30
+            },
+            {
+              "wr": 93.3,
+              "n": 30
+            }
+          ]
+        },
+        {
+          "name": "Nordmänner",
+          "wr": 22.2,
+          "matchups": [
+            22.2,
+            16.7,
+            null,
+            16.7,
+            11.1,
+            44.4
+          ],
+          "upgrades": 7.2,
+          "unlocks": 1,
+          "active": 0.96,
+          "ultimate": 0.29,
+          "ultimateUnlocked": 100,
+          "passiveUp": 100,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 22.2,
+              "n": 90,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            {
+              "wr": 10,
+              "n": 30
+            },
+            {
+              "wr": 33.3,
+              "n": 30
+            },
+            {
+              "wr": 23.3,
+              "n": 30
+            }
+          ]
+        },
+        {
+          "name": "Japaner",
+          "wr": 25.6,
+          "matchups": [
+            27.8,
+            0,
+            83.3,
+            null,
+            16.7,
+            0
+          ],
+          "upgrades": 7.8,
+          "unlocks": 1,
+          "active": 0.86,
+          "ultimate": 0,
+          "ultimateUnlocked": 100,
+          "passiveUp": 100,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 25.6,
+              "n": 90,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            {
+              "wr": 23.3,
+              "n": 30
+            },
+            {
+              "wr": 20,
+              "n": 30
+            },
+            {
+              "wr": 33.3,
+              "n": 30
+            }
+          ]
+        },
+        {
+          "name": "Azteken",
+          "wr": 41.1,
+          "matchups": [
+            16.7,
+            0,
+            88.9,
+            83.3,
+            null,
+            16.7
+          ],
+          "upgrades": 8.6,
+          "unlocks": 1,
+          "active": 0,
+          "ultimate": 0.06,
+          "ultimateUnlocked": 100,
+          "passiveUp": 100,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 41.1,
+              "n": 90,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            {
+              "wr": 40,
+              "n": 30
+            },
+            {
+              "wr": 43.3,
+              "n": 30
+            },
+            {
+              "wr": 40,
+              "n": 30
+            }
+          ]
+        },
+        {
+          "name": "Kelten",
+          "wr": 64.4,
+          "matchups": [
+            55.6,
+            27.8,
+            55.6,
+            100,
+            83.3,
+            null
+          ],
+          "upgrades": 8,
+          "unlocks": 1,
+          "active": 0.72,
+          "ultimate": 0.04,
+          "ultimateUnlocked": 100,
+          "passiveUp": 100,
+          "policies": [
+            {
+              "policy": "Adaptiv",
+              "wr": 64.4,
+              "n": 90,
+              "focus": null
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "paths": [
+            {
+              "wr": 90,
+              "n": 30
+            },
+            {
+              "wr": 46.7,
+              "n": 30
+            },
+            {
+              "wr": 56.7,
+              "n": 30
+            }
+          ]
+        }
+      ],
+      "policies": [
+        {
+          "policy": "Adaptiv",
+          "wr": 50,
+          "n": 540,
+          "vs": [
+            50,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "units": [
+            {
+              "use": 96.5,
+              "productionShare": 15.2
+            },
+            {
+              "use": 14.3,
+              "productionShare": 0.5
+            },
+            {
+              "use": 91.1,
+              "productionShare": 16.2
+            },
+            {
+              "use": 0.6,
+              "productionShare": 0
+            },
+            {
+              "use": 28.3,
+              "productionShare": 1.6
+            },
+            {
+              "use": 18.3,
+              "productionShare": 1.2
+            },
+            {
+              "use": 100,
+              "productionShare": 65.2
+            },
+            {
+              "use": 0.2,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            },
+            {
+              "use": 0,
+              "productionShare": 0
+            }
+          ]
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "paths": [
+        {
+          "wr": 50,
+          "n": 180,
+          "pathPurchased": 100
+        },
+        {
+          "wr": 50,
+          "n": 180,
+          "pathPurchased": 100
+        },
+        {
+          "wr": 50,
+          "n": 180,
+          "pathPurchased": 100
+        }
+      ],
+      "paired": [
+        {
+          "name": "Griechen",
+          "trials": 30,
+          "treatedWins": 15,
+          "controlWins": 18,
+          "casts": 22,
+          "used": 19
+        },
+        {
+          "name": "Ägypter",
+          "trials": 30,
+          "treatedWins": 27,
+          "controlWins": 28,
+          "casts": 7,
+          "used": 6
+        },
+        {
+          "name": "Nordmänner",
+          "trials": 30,
+          "treatedWins": 8,
+          "controlWins": 5,
+          "casts": 26,
+          "used": 23
+        },
+        {
+          "name": "Japaner",
+          "trials": 30,
+          "treatedWins": 7,
+          "controlWins": 7,
+          "casts": 0,
+          "used": 0
+        },
+        {
+          "name": "Azteken",
+          "trials": 30,
+          "treatedWins": 12,
+          "controlWins": 13,
+          "casts": 5,
+          "used": 5
+        },
+        {
+          "name": "Kelten",
+          "trials": 30,
+          "treatedWins": 18,
+          "controlWins": 19,
+          "casts": 4,
+          "used": 4
+        }
+      ]
+    }
+  }
+}
