@@ -1,0 +1,465 @@
+{
+  "note": "New AI versus unchanged V22.2 AI, same combat/economy rules, every faction on both sides. Draws count as half a win. Held-out trials use previously unused seeds.",
+  "results": {
+    "v23-baseline": {
+      "games": 144,
+      "seconds": 8.978,
+      "win": 51.4,
+      "byCiv": [
+        50,
+        66.7,
+        33.3,
+        75,
+        37.5,
+        45.8
+      ],
+      "draws": 0,
+      "averageTime": 445.93993055555563,
+      "metrics": {
+        "faith": [
+          1.05,
+          1.04
+        ],
+        "upgrades": [
+          6.22,
+          6.18
+        ],
+        "unlocked": [
+          5.31,
+          5.38
+        ],
+        "creatures": [
+          1.06,
+          1.04
+        ],
+        "active": [
+          7.52,
+          7.69
+        ],
+        "ultimate": [
+          0.73,
+          0.69
+        ],
+        "divine": [
+          0.33,
+          0.37
+        ],
+        "damage": [
+          9468.05,
+          9336.82
+        ],
+        "spent": [
+          763.06,
+          758.93
+        ],
+        "bank": [
+          64.24,
+          71.73
+        ],
+        "passed": [
+          12.68,
+          12.71
+        ],
+        "kills": [
+          64.61,
+          64.13
+        ],
+        "types": [
+          4.78,
+          4.9
+        ],
+        "unitCount": [
+          79.44,
+          80.16
+        ]
+      },
+      "sameCivWin": 50
+    },
+    "v23-tactical": {
+      "games": 216,
+      "seconds": 13.615,
+      "win": 58.3,
+      "byCiv": [
+        50,
+        61.1,
+        55.6,
+        77.8,
+        50,
+        55.6
+      ],
+      "draws": 0,
+      "averageTime": 387.62407407407403,
+      "metrics": {
+        "faith": [
+          1.04,
+          0.98
+        ],
+        "upgrades": [
+          5.5,
+          5.43
+        ],
+        "unlocked": [
+          5.25,
+          5.1
+        ],
+        "creatures": [
+          0.98,
+          0.97
+        ],
+        "active": [
+          6.17,
+          6.55
+        ],
+        "ultimate": [
+          0.53,
+          0.53
+        ],
+        "divine": [
+          0.31,
+          0.25
+        ],
+        "damage": [
+          8013.68,
+          8998.29
+        ],
+        "spent": [
+          678.87,
+          649.02
+        ],
+        "bank": [
+          65.82,
+          55.49
+        ],
+        "passed": [
+          14.08,
+          9.14
+        ],
+        "kills": [
+          54.52,
+          56.01
+        ],
+        "types": [
+          3.38,
+          4.69
+        ],
+        "unitCount": [
+          72.42,
+          66.31
+        ]
+      },
+      "sameCivWin": 58.3
+    },
+    "v23-full": {
+      "games": 216,
+      "seconds": 13.448,
+      "win": 67.1,
+      "byCiv": [
+        75,
+        61.1,
+        69.4,
+        69.4,
+        77.8,
+        50
+      ],
+      "draws": 0,
+      "averageTime": 381.5726851851853,
+      "metrics": {
+        "faith": [
+          1.11,
+          0.98
+        ],
+        "upgrades": [
+          5.69,
+          5.47
+        ],
+        "unlocked": [
+          5.55,
+          4.97
+        ],
+        "creatures": [
+          0.92,
+          0.87
+        ],
+        "active": [
+          6.69,
+          6.52
+        ],
+        "ultimate": [
+          0.63,
+          0.53
+        ],
+        "divine": [
+          0.37,
+          0.28
+        ],
+        "damage": [
+          8063.22,
+          9270.25
+        ],
+        "spent": [
+          709.75,
+          639.18
+        ],
+        "bank": [
+          69.77,
+          60.14
+        ],
+        "passed": [
+          18.27,
+          8.23
+        ],
+        "kills": [
+          53.51,
+          61.83
+        ],
+        "types": [
+          2.78,
+          4.65
+        ],
+        "unitCount": [
+          83.49,
+          64.5
+        ]
+      },
+      "sameCivWin": 55.6
+    },
+    "v23-diverse": {
+      "games": 216,
+      "seconds": 13.76,
+      "win": 65,
+      "byCiv": [
+        59.7,
+        66.7,
+        63.9,
+        83.3,
+        61.1,
+        55.6
+      ],
+      "draws": 1,
+      "averageTime": 406.3268518518518,
+      "metrics": {
+        "faith": [
+          1.27,
+          1.01
+        ],
+        "upgrades": [
+          6.04,
+          5.41
+        ],
+        "unlocked": [
+          5.81,
+          5.2
+        ],
+        "creatures": [
+          1.02,
+          1.01
+        ],
+        "active": [
+          6.67,
+          7.02
+        ],
+        "ultimate": [
+          0.61,
+          0.53
+        ],
+        "divine": [
+          0.38,
+          0.31
+        ],
+        "damage": [
+          8639.72,
+          9922.94
+        ],
+        "spent": [
+          745.77,
+          671.29
+        ],
+        "bank": [
+          69.14,
+          63.9
+        ],
+        "passed": [
+          15.5,
+          8.02
+        ],
+        "kills": [
+          58.16,
+          54.13
+        ],
+        "types": [
+          4.28,
+          4.72
+        ],
+        "unitCount": [
+          72.11,
+          68.69
+        ]
+      },
+      "sameCivWin": 62.5
+    },
+    "v23-heldout-hard": {
+      "games": 576,
+      "seconds": 43.382,
+      "win": 60.6,
+      "byCiv": [
+        56.3,
+        56.8,
+        54.2,
+        72.9,
+        66.7,
+        56.8
+      ],
+      "draws": 2,
+      "averageTime": 407.7085937500001,
+      "metrics": {
+        "faith": [
+          1.26,
+          0.99
+        ],
+        "highFaith": [
+          0.04,
+          0
+        ],
+        "specialUnits": [
+          11.32,
+          12.39
+        ],
+        "upgrades": [
+          6.2,
+          5.25
+        ],
+        "unlocked": [
+          5.88,
+          5.18
+        ],
+        "creatures": [
+          1.03,
+          1.04
+        ],
+        "active": [
+          6.8,
+          6.94
+        ],
+        "ultimate": [
+          0.56,
+          0.51
+        ],
+        "divine": [
+          0.4,
+          0.33
+        ],
+        "damage": [
+          8554.88,
+          9910.59
+        ],
+        "spent": [
+          759.39,
+          677.63
+        ],
+        "bank": [
+          62.07,
+          62.81
+        ],
+        "passed": [
+          14.83,
+          8.44
+        ],
+        "kills": [
+          56.27,
+          53.74
+        ],
+        "types": [
+          4.41,
+          4.77
+        ],
+        "unitCount": [
+          70.91,
+          67.42
+        ]
+      },
+      "sameCivWin": 62.5
+    },
+    "v23-heldout-normal": {
+      "games": 288,
+      "seconds": 34.668,
+      "win": 81.9,
+      "byCiv": [
+        66.7,
+        81.3,
+        83.3,
+        89.6,
+        87.5,
+        83.3
+      ],
+      "draws": 0,
+      "averageTime": 424.97968750000007,
+      "metrics": {
+        "faith": [
+          1.3,
+          0.97
+        ],
+        "highFaith": [
+          0.06,
+          0
+        ],
+        "specialUnits": [
+          12.41,
+          7.04
+        ],
+        "upgrades": [
+          6.61,
+          5.95
+        ],
+        "unlocked": [
+          5.81,
+          5.03
+        ],
+        "creatures": [
+          1.13,
+          0.85
+        ],
+        "active": [
+          7.15,
+          6.98
+        ],
+        "ultimate": [
+          0.73,
+          0.8
+        ],
+        "divine": [
+          0.46,
+          0.43
+        ],
+        "damage": [
+          9053.45,
+          10147.12
+        ],
+        "spent": [
+          812.02,
+          686.33
+        ],
+        "bank": [
+          65.25,
+          52.33
+        ],
+        "passed": [
+          17.11,
+          6.46
+        ],
+        "kills": [
+          65.8,
+          55.44
+        ],
+        "types": [
+          4.48,
+          4.54
+        ],
+        "unitCount": [
+          75.34,
+          74.84
+        ]
+      },
+      "sameCivWin": 79.2
+    }
+  }
+}

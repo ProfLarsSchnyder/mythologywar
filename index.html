@@ -1732,9 +1732,127 @@ const counters = [
   [5, 4],
   [5, 2],
 ];
+// Tactical evaluation based only on publicly deployed units and our own upgrades.
+function aiDps(a,b,t,first=true){
+  const ranged=a.r>=120;
+  let x=a.d/a.rate*(1-(ranged?b.p:b.m)/100);
+  if(t===0&&b.t===1)x*=1.8;
+  if(t===1&&[4,5].includes(b.t))x*=2.5;
+  if(t===4&&b.t!==1&&first)x*=1.32;
+  if(t===5&&b.t>=6)x*=1.35;
+  if(ranged&&t>=6&&b.t===4)x*=.72;
+  return x;
+}
+function aiFactionSynergy(p,t,v){
+  const own=v.army,enemy=v.foes,front=own.filter(u=>u.r<120&&u.t!==3&&!u.summoned).length,back=own.filter(u=>u.r>=120&&!u.summoned).length;
+  let bonus=synergyWeight(p.f,t,v);
+  if(p.f===0){
+    if(t===1&&front>0&&enemy.some(u=>u.t===4||u.t===5))bonus+=1.5;
+    if(t===2&&front>back)bonus+=1.15;
+    if(t===6&&back>0&&enemy.length>=2)bonus+=1.2;
+    if(t===7&&front>0&&enemy.some(u=>u.t>=6))bonus+=1.15;
+  }
+  if(p.f===3){
+    if(t===7&&front>0&&enemy.length)bonus+=1.15;
+    if(t===6&&back>0&&enemy.some(u=>u.r<120))bonus+=.8;
+    if(t===4&&enemy.some(u=>u.slow||u.blind||u.stun||u.root))bonus+=1.2;
+    if(t===9&&enemy.length>=3&&front>0)bonus+=1.4;
+  }
+  if(p.f===4&&t===5&&front>=2&&v.q)bonus+=.9;
+  return bonus;
+}
+function aiAffinity(p,t,level,v){
+  const a={...stats(p.f,t,level),t},q=v.q;
+  const ownFront=v.army.filter(u=>u.r<120&&u.t!==3),ownBack=v.army.filter(u=>u.r>=120);
+  const myth=[ [1.13,1.35,1.15,1.2],[1.55,1.05,1.18,1.15],[1.22,1.05,1.12,1.18],[1.18,1.53,1.18,1.1],[1.25,1.1,1.22,1.12],[1.27,1.22,1.22,1.15] ];
+  let factor=t>=6?myth[p.f][t-6]:1;
+  let dps=a.d/a.rate,health=a.h;
+  if(t===3)return q?-6:0;
+  if(!q)return (Math.sqrt(dps*health)/a.time)/9*factor;
+  const foes=v.foes.slice(0,3);
+  let matchup=0;
+  for(const b of foes){
+    const theirs=aiDps(b,a,b.t,b.first);
+    const ours=aiDps(a,b,t,true);
+    const gap=(a.r-b.r)/(a.v+b.v);
+    const firstStrike=gap>0?ours*min(4,gap):theirs*max(-4,gap);
+    const expectedDamage=ours*max(1,(health+min(0,firstStrike))/max(3,theirs))+max(0,firstStrike);
+    matchup+=min(2.8,max(.25,expectedDamage/max(30,b.hp+b.shield)));
+  }
+  matchup/=foes.length;
+  // Ranged troops benefit from a screen; an unsupported archer is vulnerable to a charge.
+  let screen=0;
+  if(a.r>=120) {
+    screen=ownFront.length?min(3.5,1.4*ownFront.length):q.t===4?-3.5:-.3;
+    if(ownBack.length>ownFront.length+1)screen-=1.8;
+  } else if(ownBack.length>ownFront.length)screen+=1.7;
+  if(t===1&&q.t===4)screen+=2.3;
+  if((t===4||p.f===4&&t===8)&&v.foes.some(b=>b.r>=120))screen+=1.5;
+  if(t===2&&q.t===5)screen+=.75;
+  return min(7.5,Math.sqrt(dps*health)/a.time/6.5*factor)+matchup*2.0+screen+aiFactionSynergy(p,t,v)*1.1;
+}
+function smartOrder(G,s,lanes,eta,plan,dif){
+  const p=G.ps[s],elapsed=p.productionTicks/tickRate,available=p.levels.map((l,t)=>l>=0?t:-1).filter(t=>t>=0);
+  const statsBy=available.map(t=>[t,stats(p.f,t,p.levels[t])]);
+  const margin=s?G.bar:100-G.bar;
+  const currentLeft=max(0,stats(p.f,p.t,p.levels[p.t]).time-elapsed);
+  const main=plan===3?2:plan===4?5:plan===1?3:plan===2?1:plan>=5?plan+1:-1;
+  const totalTrained=p.matchStats.trained.reduce((n,v)=>n+v,0);
+  const support=plan===3?1:plan===4?4:plan>=5?0:-1;
+  let best=null,current=null;
+  for(const v of lanes){
+    const q=v.q,threat=q?eta(q):999;
+    const screen=v.army.some(u=>u.r<120&&u.hp>0);
+    const surplus=v.a-v.b;
+    const pressure=q?max(0,v.b-v.a):0;
+    const urgent=q&&!screen&&v.a<3&&threat<12;
+    const laneScore=q?3+min(14,pressure*.85)+max(0,12-threat)*(screen?.15:.65)-max(0,surplus-6)*.6:7-max(0,v.a-1)*1.0;
+    for(const [t,a] of statsBy){
+      const left=max(0,a.time-elapsed);
+      if(urgent&&left>threat-.05)continue;
+      let value=laneScore;
+      if(q){
+        value+=aiAffinity(p,t,p.levels[t],v)+p.levels[t]*.95;
+        if(urgent)value+=4+max(0,8-threat)*.9;
+        if(t===3)value-=10;
+      }else{
+        value+=points(a,G.time)/a.time*4+a.v*.045+p.levels[t]*.85;
+        if(t===3)value+=(p.path===1?4.2:2.7);
+        if(v.a>0&&t===3)value-=2;
+      }
+      if(t===main)value+=t>=6?2.8:1.5;
+      if(t===support)value+=.65;
+      if(q&&t>=6){
+        value+=1.15+min(1.4,aiFactionSynergy(p,t,v)*.45);
+        if(p.levels[t]>=1)value+=.5;
+      }
+      // A small diversity preference, overridden when a genuine counter or breach is paramount.
+      if(totalTrained>=8&&!urgent){
+        const share=p.matchStats.trained[t]/totalTrained;
+        value-=max(0,share-.45)*4.5;
+        if(t>=6&&share<.08&&q)value+=.75;
+      }
+      if(t===signatureType[p.f])value+=.65;
+      // Prefer completing a production cycle instead of endlessly extending it.
+      value-=max(0,left-currentLeft)*(elapsed>1.5?.9:.25);
+      if(p.t===t&&p.lane===v.i)value+=elapsed>1.5?2.8:0.6;
+      if(margin>=75&&urgent)value+=5;
+      if(!q&&margin>=78)value-=3;
+      if(dif===1)value+=Math.random()*1.8;
+      else value+=Math.random()*.65;
+      const cand={t,lane:v.i,value,urgent};
+      if(t===p.t&&v.i===p.lane)current=cand;
+      if(!best||value>best.value)best=cand;
+    }
+  }
+  if(!best)return;
+  if(elapsed>2&&current&&best.value-current.value<(best.urgent?2:4))best=current;
+  p.t=best.t;p.lane=best.lane;
+}
 function ai(G, s = 1, dif = G.level) {
   const p = G.ps[s];
   if (G.time < (p.thinkAt ?? 0.5)) return;
+  const modern=dif>0&&!p.policy;
   p.thinkAt = G.time + [3.6, 1.65, 1.45][dif];
   let en = G.units.filter((u) => u.s !== s),
     own = G.units.filter((u) => u.s === s);
@@ -1778,13 +1896,31 @@ function ai(G, s = 1, dif = G.level) {
   const heavyCounter=mythThreat>=3&&mythThreat>=en.length*.35;
   const plannedResearch=t=>{
     if(!plan)return 0;
-    if(t===planCore)return p.levels[t]<0?55:p.levels[t]<2?42:p.levels[t]===2?28:10;
-    if(t===planSupport)return p.levels[t]<0?19:p.levels[t]<2?15:3;
-    if(t>=6&&t<=9)return (p.levels[t]<0&&G.time<180)?-24:0;
+    if(t===planCore)return modern?(p.levels[t]<0?24:p.levels[t]<2?18:p.levels[t]===2?12:5):(p.levels[t]<0?55:p.levels[t]<2?42:p.levels[t]===2?28:10);
+    if(t===planSupport)return modern?(p.levels[t]<0?12:p.levels[t]<2?8:3):(p.levels[t]<0?19:p.levels[t]<2?15:3);
+    if(t>=6&&t<=9)return (p.levels[t]<0&&G.time<180)?(modern?-10:-24):0;
     return 0;
   };
-  // Choose an economic direction from actual performance, then commit to it.
-  if (p.strategy == null && (G.time >= 30 || p.g >= 65))
+  // Economic forecast uses recent real event rates, blended with lifetime activity.
+  if(modern){
+    if(!p.ecoSample)p.ecoSample={time:G.time,kills:p.kills,passed:p.passed,kr:0,pr:0};
+    const m=p.ecoSample,delta=G.time-m.time;
+    if(delta>=20){
+      m.kr=.50*m.kr+.50*(p.kills-m.kills)/delta;
+      m.pr=.50*m.pr+.50*(p.passed-m.passed)/delta;
+      m.time=G.time;m.kills=p.kills;m.passed=p.passed;
+    }
+    const life=max(40,G.time);
+    p.ecoRates=[.25,6*(.55*p.passed/life+.45*m.pr),2*(.55*p.kills/life+.45*m.kr)];
+    if(p.path<0&&(G.time>=30||p.g>=65)){
+      const forecast=p.ecoRates.slice();
+      if([2,3].includes(p.f))forecast[1]+=.035;
+      if([1,4,5].includes(p.f))forecast[2]+=.035;
+      // Avoid betting on a single early breakthrough.
+      if(p.passed<2)forecast[1]*=.7;
+      p.strategy=p.pathPlan>=0?p.pathPlan:forecast.indexOf(max(...forecast));
+    }
+  }else if (p.strategy == null && (G.time >= 30 || p.g >= 65))
     p.strategy = p.passed >= p.kills * .55 + 2 ? 1 : p.kills >= 5 ? 2 : (p.f===2||p.f===3?1:0);
   const path = 14 + (p.path < 0 ? (p.strategy ?? 0) : p.path);
   const swordPressure =
@@ -1821,18 +1957,21 @@ function ai(G, s = 1, dif = G.level) {
       const suitable = en.filter(
         (u) => u.t < 6 && counters[u.t].includes(t),
       ).length;
+      const need=modern?lanes.reduce((n,v)=>n+(v.q?max(0,v.b-v.a)*min(12,max(0,aiAffinity(p,t,max(0,l),v)))/12:0),0):0;
+      const demand=modern?min(16,need*.6):0;
+      const usage=modern&&G.time>30?min(18, (p.matchStats.trained[t]/max(1,p.matchStats.trained.reduce((x,y)=>x+y,0)))*35):0;
       if (l < 0) {
-        if (t === 3) add(t, 27 + (p.path === 1 ? 15 : 0) + (rushCounter ? 32 : 0));
+        if (t === 3) add(t, 27 + (p.path === 1 ? 15 : 0) + (rushCounter ? 32 : 0) + (modern&&p.strategy===1?12:0));
         if (t === 4)
           add(
             t,
-            45 +
+            45 + demand +
               min(30, suitable * 7) +
               (focus === t ? 10 : 0) +
               (swordPressure ? 38 : 0) +
               (p.f === 1 && coreLevels >= 1 ? 26 : 0),
           );
-        if (t === 5) add(t, 35 + min(15, suitable * 5) + (focus === t ? 9 : 0)+(heavyCounter?28:0));
+        if (t === 5) add(t, 35 + demand + min(15, suitable * 5) + (focus === t ? 9 : 0)+(heavyCounter?28:0));
         if (t >= 6)
           add(
             t,
@@ -1840,14 +1979,14 @@ function ai(G, s = 1, dif = G.level) {
               ? coreLevels >= (p.f === 1 ? 1 : 2)
                 ? 79
                 : 40
-              : G.time>=170&&spec.length<2?55: G.time>=270?42:25) -
+              : G.time>=140&&spec.length<2?(modern?65:55): G.time>=250?(modern?48:42):25) -
               (t - 6) * 1.5 +
               (t === 6 ? 5 : 0) -
               research(t) * 0.12,
           );
       } else {
         let value =
-          30 +
+          30 + demand*.5 + usage +
           min(16, use * 5) +
           min(12, suitable * 3) +
           (t === primary ? 17 : 0) +
@@ -1870,12 +2009,21 @@ function ai(G, s = 1, dif = G.level) {
           : reward === 1
             ? (tributePerLevel * p.passed) / max(25, G.time)
             : (2 * p.kills) / max(25, G.time);
-      if (p.faith < 3) {
+      if(modern){
+        const cost=research(path),rate=p.ecoRates[reward];
+        const progress=abs(G.bar-50)/50;
+        const horizon=max(35, (1-progress)*420 + max(0,210-G.time)*.45);
+        const ratio=rate*horizon/cost;
+        // Buy a profitable investment, not all ten levels regardless of battlefield pressure.
+        const danger=(s?G.bar:100-G.bar)>=76;
+        if(!danger && (p.faith===0||ratio>.68)){
+          add(path, (p.faith===0?58:42)+min(55,ratio*26)-min(22,cost*.042)+
+            (coreLevels>=1&&p.faith===0?18:0)+(!p.faith&&G.time<100?7:0));
+        }
+      }else if (p.faith < 3) {
         add(path, 58 + min(27,future*33) - p.faith*12 -
             (G.time>300?18:0) + (!p.faith && coreLevels>=1?33:0));
       } else {
-        // Later economic upgrades are worthwhile only if the predicted return
-        // competes with the next combat purchase.
         const cost = research(path);
         const remaining = max(45, 300*(1-abs(G.bar-50)/50) + max(0,240-G.time)*0.4);
         const payback = future*remaining/cost;
@@ -1887,7 +2035,7 @@ function ai(G, s = 1, dif = G.level) {
       (spec.length ? 42 : 18) + (p.f === 2 || p.f === 3 || p.f === 5 ? 10 : 0),
     );
     add(10, coreLevels>=3&&G.time>125?72+(G.time>210?10:0):28);
-    add(12, p.aiCasts >= 2 ? 49 : 10);
+    add(12, p.aiCasts >= 2 ? (modern?51+min(12,p.aiCasts*1.4):49) : 10);
     add(13, p.aiUlts >= 1 ? 54 : 12);
     if (
       !choices.some((c) => c.t === p.saveFor) ||
@@ -1897,6 +2045,15 @@ function ai(G, s = 1, dif = G.level) {
       choices.sort((a, b) => b.score - a.score);
       if (coreLevels === 0 && p.g >= price(p, 0)) choices.unshift({ t: 0 });
       p.saveFor = choices[0]?.t;
+    }
+    if(modern){
+      const current=choices.find(c=>c.t===p.saveFor);
+      const challenger=choices.filter(c=>c.cost<=p.g).sort((a,b)=>b.score-a.score)[0];
+      if(p.aiSavingFor!==p.saveFor){p.aiSavingFor=p.saveFor;p.aiSavingSince=G.time;}
+      if(challenger&&current&&challenger.t!==current.t&&current.cost>p.g&&
+        (challenger.score>current.score+22 || (G.time-p.aiSavingSince>24&&challenger.score>=current.score-6))){
+        p.saveFor=challenger.t;p.aiSavingFor=challenger.t;p.aiSavingSince=G.time;
+      }
     }
     const bank=p.ult&&p.cd[1]<=0&&G.time>125&&(p.f===1?p.fallen.length>=3:p.f===4?own.length>=4:en.length>=4);
     if(bank&&p.lastUltSave==null)p.lastUltSave=G.time;
@@ -1910,26 +2067,27 @@ function ai(G, s = 1, dif = G.level) {
       v.foes.some((b) => abs(a.x - b.x) < max(a.r, b.r) + 170),
     );
     const near = v.foes.filter((b) => eta(b) < 8);
+    const danger=modern&&near.length&&!v.army.length?1.22:1;
     if (p.f === 0) {
       const target = v.foes.slice().sort((a, b) => b.hp - a.hp)[0];
       return target
         ? min(target.hp, p.div[1] ? 145 : 130) *
             (target.hp <= (p.div[1] ? 145 : 130) ? 1.3 : 1) *
-            (engaged.length || near.length ? 1 : 0.45)
+            (engaged.length || near.length ? danger : 0.45)
         : 0;
     }
     if (p.f === 1)
-      return v.q && eta(v.q) > 1 && eta(v.q) < 10 && v.b > v.a + 5
+      return v.q && eta(v.q) > 1 && eta(v.q) < (modern?14:10) && v.b > v.a + (modern?2.5:5)
         ? 125 + min(55, v.b * 4)
         : 0;
     if (p.f === 2)
-      return engaged.reduce((n, u) => n + min(u.hp, 100) * 0.85, 0);
+      return engaged.reduce((n, u) => n + min(u.hp, 100) * 0.85 + (modern?(u.d/u.rate)*.45:0), 0);
     if (p.f === 3)
       return v.army.reduce(
         (n, u) =>
           n +
           min(u.h - u.hp, u.h * (p.div[1] ? 0.50 : 0.35)) *
-            (engaged.includes(u) ? 1.3 : 0.7),
+            (engaged.includes(u) ? 1.3 : 0.7)+(modern&&engaged.includes(u)&&u.hp<u.h?min(18,max(0,25-u.shield)):0),
         0,
       );
     if (p.f === 4) {
@@ -1953,7 +2111,7 @@ function ai(G, s = 1, dif = G.level) {
       (n, u) =>
         n +
         min(u.hp, p.div[1] ? 92 : 66) *
-          (engaged.length || near.length ? 1.3 : 0.6),
+          (engaged.length || near.length ? 1.3 : 0.6) * (modern&&eta(u)<5?1.25:1),
       0,
     );
   };
@@ -1978,15 +2136,19 @@ function ai(G, s = 1, dif = G.level) {
   }
   const engagedCount=own.filter(u=>en.some(v=>v.lane===u.lane&&abs(v.x-u.x)<max(u.r,v.r)+100)).length;
   const ultValue =
-    p.f===0?lanes.filter(v=>v.q).length>=3||en.length>=7:
+    p.f===0?lanes.filter(v=>v.q).length>=3||(!modern&&en.length>=7):
     p.f===1?p.fallen.filter(v=>G.time-v.at<90).length>=4:
     p.f===2?lanes.filter(v=>v.q&&v.b>v.a).length>=3||margin>=65:
-    p.f===3?engagedCount>=3&&en.length>=4:
+    p.f===3?engagedCount>=3&&en.length>=4&&( !modern || lanes.filter(v=>v.q&&v.army.length).length>=2 || en.length>=7):
     p.f===4?own.length>=5&&engagedCount>=2:
     en.length>=6&&(engagedCount>=2||margin>=65);
   if (p.ult && p.cd[1] <= 0 && ultValue && p.g >= spellCost(p.f,1) &&
        (G.time>=130||margin>=75)) {
     if (cast(G,s,1)) {p.aiUlts=(p.aiUlts||0)+1;p.lastUltSave=null;}
+  }
+  if(dif>0&&!p.policy){
+    smartOrder(G,s,lanes,eta,plan,dif);
+    return;
   }
   if (p.t >= 6 && elapsed > 0) {
     if (!lanes[p.lane].q && def.b > 8) p.lane = def.i;

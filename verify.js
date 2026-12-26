@@ -683,3 +683,29 @@ for(let f=0;f<6;f++)for(let t=0;t<10;t++)for(let l=0;l<=4;l++){
  assert.equal(points(unit,overtime),2*points(unit));
 }
 console.log("Ganze Durchbruchspunkte und exakte Verdoppelung in der Verlängerung geprüft");
+
+// Tactical AI: real matchup bonuses, legal production, and no hidden opponent resources.
+{
+ const p=player(0),cavalry={...stats(1,4,0),t:4},spear={...stats(0,1,0),t:1},sword={...stats(0,0,0),t:0};
+ assert(aiDps(spear,cavalry,1)>aiDps(sword,cavalry,0)*2);
+ const g=match(0,1,2),bot=g.ps[1];
+ bot.productionTicks=2*tickRate;bot.g=0;
+ const foe=spawn(g,0,4,5,680);
+ const lanes=Array.from({length:7},(_,i)=>({i,q:i===5?foe:null,army:[],foes:i===5?[foe]:[],a:0,b:i===5?8:0}));
+ smartOrder(g,1,lanes,u=>(1000-u.x)/u.v,2,2);
+ assert.equal(bot.lane,5);
+ assert.equal(bot.t,1);
+ assert(bot.levels[bot.t]>=0);
+}
+{
+ const originalRandom=Math.random;
+ const decision=bank=>{
+   let seed=45678;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+   const g=match(0,4,2);g.ps[0].g=bank;g.ps[1].g=150;g.time=90;
+   spawn(g,0,4,2,600);spawn(g,0,2,3,450);spawn(g,1,0,3,550);
+   ai(g,1,2);
+   const p=g.ps[1];return [p.t,p.lane,p.path,p.faith,...p.levels,...p.div];
+ };
+ try{assert.deepEqual(decision(0),decision(99999));}finally{Math.random=originalRandom;}
+}
+console.log("KI: echte Konter, fristgerechte Linienverteidigung, legale Käufe und keine versteckten Gegnerressourcen geprüft");
