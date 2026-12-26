@@ -631,8 +631,12 @@ myth.push(
   ],
 );
 
-function restore(u, n) {
-  if (u.hp > 0) u.hp = min(u.h, u.hp + n);
+function restore(G, u, n) {
+  if(u.hp > 0) {
+    const before=u.hp;
+    u.hp=min(u.h,u.hp+n);
+    G.ps[u.s].matchStats.healed+=max(0,u.hp-before);
+  }
 }
 function circle(G, u, r, wide = false, friendly = false) {
   return G.units.filter(
@@ -657,6 +661,7 @@ function conjure(G, u, t, n, cap, scale) {
     );
     v.l = 0;
     v.parent = u.id;
+    v.originType = u.originType ?? u.t;
     if (u.f === 3 && u.t === 7 && t === 7) {
       // Shades screen the real Kitsune instead of hiding behind her.
       v.r = min(v.r, 86);
@@ -704,7 +709,7 @@ function specialCast(G, p, s, k, enhanced) {
       if (p.f === 3) {
         if (!allies.some((b) => b.hp < b.h || b.poison || b.slow)) return false;
         for (let b of allies) {
-          restore(b, b.h * (enhanced ? 0.50 : 0.35));
+          restore(G, b, b.h * (enhanced ? 0.50 : 0.35));
           b.poison = 0;
           b.slow = 0;
           b.shield = max(b.shield, enhanced ? 35 : 25);
@@ -724,7 +729,7 @@ function specialCast(G, p, s, k, enhanced) {
         }
         for (let b of allies) {
           if (b.gone) continue;
-          if (b.t === 5 && b.l) restore(b, b.h * 0.2);
+          if (b.t === 5 && b.l) restore(G, b, b.h * 0.2);
           b.blood = 15;
           b.amp = enhanced ? 1.8 : 1.6;
         }
@@ -776,7 +781,7 @@ function creatureAura(G, u) {
   }
   if (f === 2) {
     if (t === 6)
-      restore(
+      restore(G, 
         u,
         u.h *
           (l >= 2 && u.hp < u.h * 0.5 ? 0.055 : 0.035) *
@@ -790,7 +795,7 @@ function creatureAura(G, u) {
           .sort((a, b) => a.hp / a.h - b.hp / b.h)
           .slice(0, l >= 3 ? 2 : 1);
         for (let b of allies) {
-          restore(b, l >= 2 ? 50 : 35);
+          restore(G, b, l >= 2 ? 50 : 35);
           if (perk(u, "purify")) b.poison = 0;
           if (perk(u, "ward")) b.shield = max(15, b.shield);
           effect(G, b, "magic");
@@ -831,7 +836,7 @@ function creatureAura(G, u) {
         if (perk(u, "thorns")) take(G, b, 20, u);
       }
       for (let b of friends) {
-        restore(b, l >= 3 ? 45 : 25);
+        restore(G, b, l >= 3 ? 45 : 25);
         if (perk(u, "grove")) b.slow = 0;
       }
       if (l === 4) conjure(G, u, 5, 2, 4, 0.35);
@@ -845,7 +850,7 @@ function specialHit(G, u, q, targets, hit, d) {
   if (f === 2) {
     if (t === 9 && l === 4 && q.t < 6 && !u.skill) {
       take(G, q, q.hp + q.shield, u);
-      restore(u, u.h * 0.15);
+      restore(G, u, u.h * 0.15);
       u.skill = 8;
       return;
     }
@@ -927,7 +932,7 @@ function specialHit(G, u, q, targets, hit, d) {
         if (q.hp <= 0 || q.hp >= q.h * threshold) return false;
         take(G, q, q.hp + q.shield, u);
         effect(G, q, "magic", 0.35);
-        if (l >= 3) restore(u, u.h * 0.15);
+        if (l >= 3) restore(G, u, u.h * 0.15);
         return true;
       };
       if (!execute()) {
@@ -1064,7 +1069,7 @@ function stats(f, t, l = 0) {
   return { time, h, d, rate, v, r, m, p, score };
 }
 const overtime = 360;
-const breakthroughScale = 0.82;
+const breakthroughScale = 0.74;
 const points = (unit, seconds = 0) =>
   round(unit.score * breakthroughScale * (seconds >= overtime ? 20 : 10)) / 10;
 function matchStats() {
@@ -1072,6 +1077,9 @@ function matchStats() {
   return { trained: units(), defeats: units(), losses: units(), breaches: units(),
     laneBreaches: Array(7).fill(0), lanePoints: Array(7).fill(0), summoned: 0, sacrifices: 0,
     unattendedKills: 0, income: 0, killGunst: 0, breachGunst: 0,
+    damageBy: units(), damageTakenBy: units(), laneDamage: Array(7).fill(0),
+    damage: 0, damageTaken: 0, damageOther: 0, damageSummoned: 0,
+    shieldDamage: 0, shieldAbsorbed: 0, healed: 0, revivals: 0,
     spentUnlocks: 0, spentUnits: 0, spentFaith: 0, spentDivine: 0,
     spentSpells: 0, spells: [0,0] };
 }
@@ -1203,6 +1211,7 @@ function spawn(G, s, t, lane, x = s ? 1000 : 0, kind = "", mult = 1) {
     hp: a.h,
     kind,
     summoned: !!kind,
+    originType: kind === "child" ? t : undefined,
     cd: 0,
     shield: 0,
     first: true,
@@ -1232,6 +1241,7 @@ function spawn(G, s, t, lane, x = s ? 1000 : 0, kind = "", mult = 1) {
   G.units.push(u);
   if(u.summoned)p.matchStats.summoned++;
   else p.matchStats.trained[t]++;
+  if(kind==="reborn")p.matchStats.revivals++;
   return u;
 }
 function effect(G, u, type, life = 0.45, extra = {}) {
@@ -1249,6 +1259,21 @@ function take(G, u, n, src) {
   if (u.hp <= 0) return;
   if (u.stun > 0 && u.brittle) n *= 1.4;
   let block = min(u.shield, n);
+  const effective = min(u.hp,max(0,n-block));
+  const received = G.ps[u.s].matchStats;
+  const attacker = G.ps[1-u.s].matchStats;
+  received.damageTaken+=effective;
+  received.shieldAbsorbed+=block;
+  if(!u.summoned)received.damageTakenBy[u.t]+=effective;
+  attacker.damage+=effective;
+  attacker.shieldDamage+=block;
+  attacker.laneDamage[u.lane]+=effective;
+  if(src && src.s!==u.s){
+    if(src.summoned)attacker.damageSummoned+=effective;
+    const type=src.summoned?src.originType:src.t;
+    if(Number.isInteger(type)&&type>=0&&type<10)attacker.damageBy[type]+=effective;
+    else attacker.damageOther+=effective;
+  } else attacker.damageOther+=effective;
   u.shield -= block;
   u.hp -= n - block;
   if (n > 2) u.flash = 0.1;
@@ -1303,6 +1328,7 @@ function death(G, u) {
     a = u.killer;
   if (u.f === 1 && u.t === 6 && u.revives < (u.l === 4 ? 2 : 1)) {
     u.revives++;
+    p.matchStats.revivals++;
     if (perk(u, "wrap")) u.root = u.slow = u.blind = 0;
     if (perk(u, "burst"))
       for (let b of circle(G, u, 95)) b.slow = max(b.slow, 2);
@@ -1331,21 +1357,21 @@ function death(G, u) {
       for (let j of [-1, 1])
         spawn(G, u.s, 9, u.lane, clamp(u.x + j * 12, 1, 999), "child", 0.4);
     if (a && a.hp > 0) {
-      if (a.f === 4 && !a.summoned) restore(a, a.h * 0.1);
-      if (perk(a, "heal")) restore(a, a.h * 0.15);
+      if (a.f === 4 && !a.summoned) restore(G, a, a.h * 0.1);
+      if (perk(a, "heal")) restore(G, a, a.h * 0.15);
       if (a.t === 4 && a.l === 4) {
         a.first = true;
-        a.hp = min(a.h, a.hp + a.h * 0.2);
+        restore(G,a,a.h*0.2);
       }
       if (a.f === 2 && a.t === 6 && a.l >= 3)
-        restore(a, a.h * (a.l === 4 ? 0.3 : 0.1));
-      if (a.f === 2 && a.t === 9) restore(a, a.h * (a.l >= 3 ? 0.15 : 0.05));
+        restore(G, a, a.h * (a.l === 4 ? 0.3 : 0.1));
+      if (a.f === 2 && a.t === 9) restore(G, a, a.h * (a.l >= 3 ? 0.15 : 0.05));
       if (a.f === 2 && a.t === 9)
         a.feast = min(a.l >= 2 ? 8 : 5, (a.feast || 0) + 1);
-      if (a.f === 4 && a.t === 6 && a.l >= 3) restore(a, a.h * 0.1);
+      if (a.f === 4 && a.t === 6 && a.l >= 3) restore(G, a, a.h * 0.1);
       if (a.f === 4 && a.t === 8 && a.l === 4) {
         a.leaped = false;
-        restore(a, a.h * 0.2);
+        restore(G, a, a.h * 0.2);
       }
     }
     if (enemy.f === 1) {
@@ -1359,9 +1385,10 @@ function death(G, u) {
         for (let j = 0; j < min(priest.l === 4 ? 2 : 1, cap-live); j++) {
           const minion=spawn(G,priest.s,0,priest.lane,clamp(priest.x-j*20*dir(priest.s),1,999),"bone",priest.l>=2?1.5:1);
           minion.parent=priest.id;
+          minion.originType=priest.t;
           if(perk(priest,"escort")) minion.shield=20;
         }
-        if(priest.l>=3 && live<cap) restore(priest,priest.h*0.15);
+        if(priest.l>=3 && live<cap) restore(G, priest,priest.h*0.15);
         priest.raiseAt=G.time+4;
       }
 
@@ -1486,14 +1513,14 @@ function strike(G, u, targets) {
         : 0,
       f === 4 && t === 6 ? (l === 4 ? 0.7 : l >= 2 ? 0.5 : 0.33) : 0,
     );
-    if (perk(u, "poisonFang")) restore(u, actual * 0.1);
+    if (perk(u, "poisonFang")) restore(G, u, actual * 0.1);
     if (drain) {
       if (f === 4 && t === 6 && l === 4)
         u.shield = min(
           u.h * 0.6,
           u.shield + max(0, u.hp + actual * drain - u.h),
         );
-      restore(u, actual * drain);
+      restore(G, u, actual * drain);
     }
     if (!ranged && b.t === 1 && b.l === 4) take(G, u, v * 0.35, b);
     effect(G, b, "hit", 0.24);
@@ -2209,13 +2236,13 @@ function tick(G, bot = true) {
       const oldHeads = u.heads;
       u.heads = max(u.heads, 5 - ceil((u.hp / u.h) * 4));
       if (u.heads > oldHeads) {
-        if (perk(u, "hydra")) restore(u, 0.05 * u.h * (u.heads - oldHeads));
+        if (perk(u, "hydra")) restore(G, u, 0.05 * u.h * (u.heads - oldHeads));
         if (u.l >= 2)
           for (const ally of circle(G, u, 125, false, true))
             if (ally !== u && !ally.summoned)
               ally.shield = max(ally.shield, 18);
       }
-      u.hp = min(u.h, u.hp + u.h * dt * 0.015);
+      restore(G,u,u.h*dt*0.015);
     }
     let slow = u.slow ? 0.7 : 1;
     u.cd -=

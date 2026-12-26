@@ -60,6 +60,10 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .enemy-overview{margin-top:24px;grid-template-columns:405px 1fr}.enemy-path{margin-top:14px}.enemy-path h3{margin-top:10px;font-size:25px}
 .enemy-levels{display:flex;gap:6px;margin:12px 0 4px}.enemy-levels i{flex:1;height:13px;border:1px solid #806f51;border-radius:2px;background:#081221}.enemy-levels i.filled{background:linear-gradient(#ffda86,#b87c31);border-color:#ffda86}
 .enemy-power{min-height:110px;gap:16px}.enemy-power p small,.enemy-power p span{display:block;margin-top:4px}.enemy-state{min-width:124px;text-align:center;padding:9px 8px;border:1px solid #5e7187;border-radius:5px;background:#0b1a2d;font:700 15px Arial;color:#cfd9e4}.enemy-state.upgraded{color:#92e1ae;border-color:#4a9a72}.enemy-state.locked{color:#a5acb7;border-color:#596373}.enemy-locked p{opacity:.72}
+
+.result-unit{font-size:14px;table-layout:auto}.result-unit th,.result-unit td{padding:3px 4px}.result-unit thead th{font-size:12px}.result-unit tbody th{font-size:14px;min-width:125px}.result-unit th img{width:30px;height:30px}.result-unit th small{font-size:11px}.result-unit td:last-child,.result-unit td:nth-last-child(2){color:#eac779}.result-tables .result-box{padding:12px 8px}
+.combat-award{padding:8px 0;border-top:1px solid #ffffff18}.combat-award>small{display:block;text-align:center;font-size:13px;color:#c3cbda;margin-bottom:7px}.combat-pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.combat-best{display:flex;align-items:center;gap:8px;background:#172b40;border-radius:5px;padding:7px;min-height:58px;font:14px Arial}.combat-best img{width:40px;height:40px;object-fit:contain;background:#0c192a;border-radius:4px}.combat-best b{color:inherit;display:block}.combat-best small{display:block;font-size:13px}.result-lane-pair b{font-size:16px}.result-lane-grid>div{padding:8px 5px}.result-lane-grid>div>small:last-child{font-size:12px}.combat-highlights h3{margin-bottom:7px}
+#overlay .enemy-overview{margin-top:10px}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>
@@ -706,8 +710,12 @@ myth.push(
   ],
 );
 
-function restore(u, n) {
-  if (u.hp > 0) u.hp = min(u.h, u.hp + n);
+function restore(G, u, n) {
+  if(u.hp > 0) {
+    const before=u.hp;
+    u.hp=min(u.h,u.hp+n);
+    G.ps[u.s].matchStats.healed+=max(0,u.hp-before);
+  }
 }
 function circle(G, u, r, wide = false, friendly = false) {
   return G.units.filter(
@@ -732,6 +740,7 @@ function conjure(G, u, t, n, cap, scale) {
     );
     v.l = 0;
     v.parent = u.id;
+    v.originType = u.originType ?? u.t;
     if (u.f === 3 && u.t === 7 && t === 7) {
       // Shades screen the real Kitsune instead of hiding behind her.
       v.r = min(v.r, 86);
@@ -779,7 +788,7 @@ function specialCast(G, p, s, k, enhanced) {
       if (p.f === 3) {
         if (!allies.some((b) => b.hp < b.h || b.poison || b.slow)) return false;
         for (let b of allies) {
-          restore(b, b.h * (enhanced ? 0.50 : 0.35));
+          restore(G, b, b.h * (enhanced ? 0.50 : 0.35));
           b.poison = 0;
           b.slow = 0;
           b.shield = max(b.shield, enhanced ? 35 : 25);
@@ -799,7 +808,7 @@ function specialCast(G, p, s, k, enhanced) {
         }
         for (let b of allies) {
           if (b.gone) continue;
-          if (b.t === 5 && b.l) restore(b, b.h * 0.2);
+          if (b.t === 5 && b.l) restore(G, b, b.h * 0.2);
           b.blood = 15;
           b.amp = enhanced ? 1.8 : 1.6;
         }
@@ -851,7 +860,7 @@ function creatureAura(G, u) {
   }
   if (f === 2) {
     if (t === 6)
-      restore(
+      restore(G, 
         u,
         u.h *
           (l >= 2 && u.hp < u.h * 0.5 ? 0.055 : 0.035) *
@@ -865,7 +874,7 @@ function creatureAura(G, u) {
           .sort((a, b) => a.hp / a.h - b.hp / b.h)
           .slice(0, l >= 3 ? 2 : 1);
         for (let b of allies) {
-          restore(b, l >= 2 ? 50 : 35);
+          restore(G, b, l >= 2 ? 50 : 35);
           if (perk(u, "purify")) b.poison = 0;
           if (perk(u, "ward")) b.shield = max(15, b.shield);
           effect(G, b, "magic");
@@ -906,7 +915,7 @@ function creatureAura(G, u) {
         if (perk(u, "thorns")) take(G, b, 20, u);
       }
       for (let b of friends) {
-        restore(b, l >= 3 ? 45 : 25);
+        restore(G, b, l >= 3 ? 45 : 25);
         if (perk(u, "grove")) b.slow = 0;
       }
       if (l === 4) conjure(G, u, 5, 2, 4, 0.35);
@@ -920,7 +929,7 @@ function specialHit(G, u, q, targets, hit, d) {
   if (f === 2) {
     if (t === 9 && l === 4 && q.t < 6 && !u.skill) {
       take(G, q, q.hp + q.shield, u);
-      restore(u, u.h * 0.15);
+      restore(G, u, u.h * 0.15);
       u.skill = 8;
       return;
     }
@@ -1002,7 +1011,7 @@ function specialHit(G, u, q, targets, hit, d) {
         if (q.hp <= 0 || q.hp >= q.h * threshold) return false;
         take(G, q, q.hp + q.shield, u);
         effect(G, q, "magic", 0.35);
-        if (l >= 3) restore(u, u.h * 0.15);
+        if (l >= 3) restore(G, u, u.h * 0.15);
         return true;
       };
       if (!execute()) {
@@ -1139,7 +1148,7 @@ function stats(f, t, l = 0) {
   return { time, h, d, rate, v, r, m, p, score };
 }
 const overtime = 360;
-const breakthroughScale = 0.82;
+const breakthroughScale = 0.74;
 const points = (unit, seconds = 0) =>
   round(unit.score * breakthroughScale * (seconds >= overtime ? 20 : 10)) / 10;
 function matchStats() {
@@ -1147,6 +1156,9 @@ function matchStats() {
   return { trained: units(), defeats: units(), losses: units(), breaches: units(),
     laneBreaches: Array(7).fill(0), lanePoints: Array(7).fill(0), summoned: 0, sacrifices: 0,
     unattendedKills: 0, income: 0, killGunst: 0, breachGunst: 0,
+    damageBy: units(), damageTakenBy: units(), laneDamage: Array(7).fill(0),
+    damage: 0, damageTaken: 0, damageOther: 0, damageSummoned: 0,
+    shieldDamage: 0, shieldAbsorbed: 0, healed: 0, revivals: 0,
     spentUnlocks: 0, spentUnits: 0, spentFaith: 0, spentDivine: 0,
     spentSpells: 0, spells: [0,0] };
 }
@@ -1278,6 +1290,7 @@ function spawn(G, s, t, lane, x = s ? 1000 : 0, kind = "", mult = 1) {
     hp: a.h,
     kind,
     summoned: !!kind,
+    originType: kind === "child" ? t : undefined,
     cd: 0,
     shield: 0,
     first: true,
@@ -1307,6 +1320,7 @@ function spawn(G, s, t, lane, x = s ? 1000 : 0, kind = "", mult = 1) {
   G.units.push(u);
   if(u.summoned)p.matchStats.summoned++;
   else p.matchStats.trained[t]++;
+  if(kind==="reborn")p.matchStats.revivals++;
   return u;
 }
 function effect(G, u, type, life = 0.45, extra = {}) {
@@ -1324,6 +1338,21 @@ function take(G, u, n, src) {
   if (u.hp <= 0) return;
   if (u.stun > 0 && u.brittle) n *= 1.4;
   let block = min(u.shield, n);
+  const effective = min(u.hp,max(0,n-block));
+  const received = G.ps[u.s].matchStats;
+  const attacker = G.ps[1-u.s].matchStats;
+  received.damageTaken+=effective;
+  received.shieldAbsorbed+=block;
+  if(!u.summoned)received.damageTakenBy[u.t]+=effective;
+  attacker.damage+=effective;
+  attacker.shieldDamage+=block;
+  attacker.laneDamage[u.lane]+=effective;
+  if(src && src.s!==u.s){
+    if(src.summoned)attacker.damageSummoned+=effective;
+    const type=src.summoned?src.originType:src.t;
+    if(Number.isInteger(type)&&type>=0&&type<10)attacker.damageBy[type]+=effective;
+    else attacker.damageOther+=effective;
+  } else attacker.damageOther+=effective;
   u.shield -= block;
   u.hp -= n - block;
   if (n > 2) u.flash = 0.1;
@@ -1378,6 +1407,7 @@ function death(G, u) {
     a = u.killer;
   if (u.f === 1 && u.t === 6 && u.revives < (u.l === 4 ? 2 : 1)) {
     u.revives++;
+    p.matchStats.revivals++;
     if (perk(u, "wrap")) u.root = u.slow = u.blind = 0;
     if (perk(u, "burst"))
       for (let b of circle(G, u, 95)) b.slow = max(b.slow, 2);
@@ -1406,21 +1436,21 @@ function death(G, u) {
       for (let j of [-1, 1])
         spawn(G, u.s, 9, u.lane, clamp(u.x + j * 12, 1, 999), "child", 0.4);
     if (a && a.hp > 0) {
-      if (a.f === 4 && !a.summoned) restore(a, a.h * 0.1);
-      if (perk(a, "heal")) restore(a, a.h * 0.15);
+      if (a.f === 4 && !a.summoned) restore(G, a, a.h * 0.1);
+      if (perk(a, "heal")) restore(G, a, a.h * 0.15);
       if (a.t === 4 && a.l === 4) {
         a.first = true;
-        a.hp = min(a.h, a.hp + a.h * 0.2);
+        restore(G,a,a.h*0.2);
       }
       if (a.f === 2 && a.t === 6 && a.l >= 3)
-        restore(a, a.h * (a.l === 4 ? 0.3 : 0.1));
-      if (a.f === 2 && a.t === 9) restore(a, a.h * (a.l >= 3 ? 0.15 : 0.05));
+        restore(G, a, a.h * (a.l === 4 ? 0.3 : 0.1));
+      if (a.f === 2 && a.t === 9) restore(G, a, a.h * (a.l >= 3 ? 0.15 : 0.05));
       if (a.f === 2 && a.t === 9)
         a.feast = min(a.l >= 2 ? 8 : 5, (a.feast || 0) + 1);
-      if (a.f === 4 && a.t === 6 && a.l >= 3) restore(a, a.h * 0.1);
+      if (a.f === 4 && a.t === 6 && a.l >= 3) restore(G, a, a.h * 0.1);
       if (a.f === 4 && a.t === 8 && a.l === 4) {
         a.leaped = false;
-        restore(a, a.h * 0.2);
+        restore(G, a, a.h * 0.2);
       }
     }
     if (enemy.f === 1) {
@@ -1434,9 +1464,10 @@ function death(G, u) {
         for (let j = 0; j < min(priest.l === 4 ? 2 : 1, cap-live); j++) {
           const minion=spawn(G,priest.s,0,priest.lane,clamp(priest.x-j*20*dir(priest.s),1,999),"bone",priest.l>=2?1.5:1);
           minion.parent=priest.id;
+          minion.originType=priest.t;
           if(perk(priest,"escort")) minion.shield=20;
         }
-        if(priest.l>=3 && live<cap) restore(priest,priest.h*0.15);
+        if(priest.l>=3 && live<cap) restore(G, priest,priest.h*0.15);
         priest.raiseAt=G.time+4;
       }
 
@@ -1561,14 +1592,14 @@ function strike(G, u, targets) {
         : 0,
       f === 4 && t === 6 ? (l === 4 ? 0.7 : l >= 2 ? 0.5 : 0.33) : 0,
     );
-    if (perk(u, "poisonFang")) restore(u, actual * 0.1);
+    if (perk(u, "poisonFang")) restore(G, u, actual * 0.1);
     if (drain) {
       if (f === 4 && t === 6 && l === 4)
         u.shield = min(
           u.h * 0.6,
           u.shield + max(0, u.hp + actual * drain - u.h),
         );
-      restore(u, actual * drain);
+      restore(G, u, actual * drain);
     }
     if (!ranged && b.t === 1 && b.l === 4) take(G, u, v * 0.35, b);
     effect(G, b, "hit", 0.24);
@@ -2284,13 +2315,13 @@ function tick(G, bot = true) {
       const oldHeads = u.heads;
       u.heads = max(u.heads, 5 - ceil((u.hp / u.h) * 4));
       if (u.heads > oldHeads) {
-        if (perk(u, "hydra")) restore(u, 0.05 * u.h * (u.heads - oldHeads));
+        if (perk(u, "hydra")) restore(G, u, 0.05 * u.h * (u.heads - oldHeads));
         if (u.l >= 2)
           for (const ally of circle(G, u, 125, false, true))
             if (ally !== u && !ally.summoned)
               ally.shield = max(ally.shield, 18);
       }
-      u.hp = min(u.h, u.hp + u.h * dt * 0.015);
+      restore(G,u,u.h*dt*0.015);
     }
     let slow = u.slow ? 0.7 : 1;
     u.cd -=
@@ -2563,10 +2594,10 @@ function home() {
     btn("start", "Schlacht starten", "gold") +
     '</div><div id="hint">Sieben Linien &nbsp; ◆ &nbsp; Bringe deine Truppen auf die andere Seite und erobere 100 % des Balkens.</div>';
 }
-function card(f, t, l, current = false, preview = false) {
+function card(f, t, l, current = false, preview = false, action = "unit") {
   let lock = l < 0 && !preview;
   return btn(
-    "unit:" + t,
+    action + ":" + t,
     '<img alt="" draggable="false" src="' +
       thumbs[f * 10 + t] +
       '"><span class="hot">' +
@@ -2763,13 +2794,14 @@ function resultPage(tab=0) {
   const [p,q]=G.ps, [a,b]=G.ps.map(x=>x.matchStats);
   const compare=(label,fn)=>resultComparison(label,fn(p,a),fn(q,b));
   const faction=(x,s)=>'<div class="result-faction '+(s?'result-right':'')+'">'+badge(x.f)+'<div><small class="'+(s?'result-red':'result-blue')+'">'+(s?'KI':'Du')+'</small><h3>'+factions[x.f]+'</h3></div></div>';
-  const tabs=["Übersicht","Einheiten","Gunst"].map((x,i)=>btn("results:"+i,x,tab===i?"selected":"")).join("");
+  const tabs=["Übersicht","Einheiten","Kampf","Gunst"].map((x,i)=>btn("results:"+i,x,tab===i?"selected":"")).join("");
   let body='<div class="result-header">'+faction(p,0)+'<div class="result-title"><div class="label">Schlacht beendet</div><h2 class="'+(G.winner?'result-red':'result-gold')+'">'+(G.winner?'Niederlage':'Sieg')+'</h2><small>'+clock(G.time)+' · KI '+["Leicht","Normal","Schwer"][G.level]+' · '+fmt(G.bar)+' % : '+fmt(100-G.bar)+' %</small></div>'+faction(q,1)+'</div><div class="result-tabs" role="navigation" aria-label="Schlachtstatistik">'+tabs+'</div>';
   if(tab===0) {
     body+='<div class="result-grid"><div class="result-box"><h3>Schlacht im Vergleich</h3>'+
       compare("Ausgebildete Einheiten",(_,m)=>resultSum(m.trained))+
       compare("Beschworene Einheiten",(_,m)=>m.summoned)+
       compare("Besiegte Gegner",x=>x.kills)+
+      compare("Verursachter Schaden",(_,m)=>m.damage)+
       compare("Durchbrüche",x=>x.passed)+
       compare("Gunst verdient",(_,m)=>earned(m))+
       '</div><div class="result-box"><h3>Verlauf der Schlacht</h3><div class="result-legend"><span class="result-blue">● Dein Anteil</span><span class="result-red">● KI-Anteil</span></div><canvas id="resultTimeline" width="540" height="216" role="img" aria-label="Verlauf des Eroberungsbalkens"></canvas></div></div>'+
@@ -2777,9 +2809,26 @@ function resultPage(tab=0) {
   } else if(tab===1) {
     const table=(x,s)=>{
       const m=x.matchStats;
-      return '<div class="result-box"><h3 class="'+(s?'result-red':'result-blue')+'">'+factions[x.f]+'</h3><table class="result-unit"><thead><tr><th scope="col">Einheit / Stufe</th><th scope="col" title="Ausgebildete Einheiten">Gebaut</th><th scope="col" title="Besiegte reguläre Gegner">Kills</th><th scope="col">Verluste</th><th scope="col" title="Durchbrüche">Durch</th></tr></thead><tbody>'+names[x.f].map((name,t)=>'<tr class="'+(x.levels[t]<0?'result-locked':'')+'"><th scope="row"><img alt="" src="'+thumbs[x.f*10+t]+'"><span>'+name+'<small>'+ (x.levels[t]<0?'Gesperrt':x.levels[t]?'Stufe '+roman[x.levels[t]]:'Basis')+'</small></span></th><td>'+m.trained[t]+'</td><td>'+m.defeats[t]+'</td><td>'+m.losses[t]+'</td><td>'+m.breaches[t]+'</td></tr>').join("")+'</tbody></table><small>Andere Abschüsse: '+m.unattendedKills+' · Beschworen: '+m.summoned+' · Geopfert: '+m.sacrifices+'</small></div>';
+      return '<div class="result-box"><h3 class="'+(s?'result-red':'result-blue')+'">'+factions[x.f]+'</h3><table class="result-unit"><thead><tr><th scope="col">Einheit / Stufe</th><th scope="col" title="Ausgebildete Einheiten">Gebaut</th><th scope="col" title="Besiegte reguläre Gegner">Kills</th><th scope="col">Verluste</th><th scope="col" title="Durchbrüche">Durch</th><th scope="col" title="Verursachter effektiver Lebensschaden inkl. zugehöriger Beschwörungen">Schaden</th><th scope="col" title="Schaden pro ausgebildeter Einheit">Ø Schaden</th></tr></thead><tbody>'+names[x.f].map((name,t)=>'<tr class="'+(x.levels[t]<0?'result-locked':'')+'"><th scope="row"><img alt="" src="'+thumbs[x.f*10+t]+'"><span>'+name+'<small>'+ (x.levels[t]<0?'Gesperrt':x.levels[t]?'Stufe '+roman[x.levels[t]]:'Basis')+'</small></span></th><td>'+m.trained[t]+'</td><td>'+m.defeats[t]+'</td><td>'+m.losses[t]+'</td><td>'+m.breaches[t]+'</td><td>'+resultNumber(m.damageBy[t])+'</td><td>'+(m.trained[t]?resultNumber(m.damageBy[t]/m.trained[t]):'·')+'</td></tr>').join("")+'</tbody></table><small>Andere Abschüsse: '+m.unattendedKills+' · Beschworen: '+m.summoned+' · Geopfert: '+m.sacrifices+'<br>Weitere Schadensquellen: '+resultNumber(m.damageOther)+'</small></div>';
     };
-    body+='<div class="result-grid result-tables">'+table(p,0)+table(q,1)+'</div><small>Beschworene Einheiten zählen nicht als reguläre Truppen. Andere Abschüsse stammen etwa von Götterkräften oder Beschworenen. Opfer werden separat gezählt.</small>';
+    body+='<div class="result-grid result-tables">'+table(p,0)+table(q,1)+'</div><small>Schaden = tatsächlich verlorene gegnerische Lebenspunkte. Der Schaden zugehöriger Beschwörungen zählt zur Ursprungseinheit. Götter und übrige Quellen werden separat ausgewiesen.</small>';
+  } else if(tab===2) {
+    const best=(x,kind)=>{
+      const m=x.matchStats,values=kind==="damage"?m.damageBy:kind==="kills"?m.defeats:m.breaches;
+      const t=values.indexOf(max(...values));
+      return values[t]>0?'<div class="combat-best"><img alt="" src="'+thumbs[x.f*10+t]+'"><div><b>'+names[x.f][t]+'</b><small>'+resultNumber(values[t])+' '+(kind==="damage"?"Schaden":kind==="kills"?"Kills":"Durchbrüche")+'</small></div></div>':'<div class="combat-best"><small>Keine</small></div>';
+    };
+    body+='<div class="result-grid"><div class="result-box"><h3>Kampfleistung</h3>'+
+      compare("Verursachter Lebensschaden",(_,m)=>m.damage)+
+      compare("Davon durch Beschworene",(_,m)=>m.damageSummoned)+
+      compare("Zusätzlich zerstörte Schilde",(_,m)=>m.shieldDamage)+
+      compare("Wiederhergestelltes Leben",(_,m)=>m.healed)+
+      compare("Wiederbelebungen",(_,m)=>m.revivals)+
+      compare("Reguläre Einheiten verloren",(_,m)=>resultSum(m.losses)+m.sacrifices)+
+      compare("Schaden pro gebauter Einheit",(_,m)=>resultSum(m.damageBy)/max(1,resultSum(m.trained)))+
+      '</div><div class="result-box combat-highlights"><h3>Einheiten der Schlacht</h3>'+
+      [["Meister im Schaden","damage"],["Meiste Abschüsse","kills"],["Meiste Durchbrüche","breaches"]].map(([label,k])=>'<div class="combat-award"><small>'+label+'</small><div class="combat-pairs"><div class="result-blue">'+best(p,k)+'</div><div class="result-red">'+best(q,k)+'</div></div></div>').join("")+'</div></div>'+
+      '<div class="result-box result-lanes"><h3>Lebensschaden je Linie</h3><div class="result-lane-grid">'+a.laneDamage.map((n,i)=>'<div><small>Linie '+(i+1)+'</small><div class="result-lane-pair"><b class="result-blue">'+resultNumber(n)+'</b><span>:</span><b class="result-red">'+resultNumber(b.laneDamage[i])+'</b></div><div class="result-meter"><i style="width:'+(n+b.laneDamage[i]?100*n/(n+b.laneDamage[i]):50)+'%;background:'+resultColors[0]+'"></i><i style="flex:1;background:'+resultColors[1]+'"></i></div><small>'+fmt(a.lanePoints[i])+' % : '+fmt(b.lanePoints[i])+' % Siegpunkte</small></div>').join("")+'</div></div><small>Schaden ohne überschüssigen Trefferwert; Heilung inklusive Regeneration, ohne Leben durch Upgrades. Siegpunkte sind die Bruttobeiträge der Durchbrüche.</small>';
   } else {
     body+='<div class="result-grid"><div class="result-box"><h3>Gunst eingenommen</h3>'+
       compare("Passives Einkommen",(_,m)=>m.income)+compare("Durch Abschüsse",(_,m)=>m.killGunst)+compare("Durch Durchbrüche",(_,m)=>m.breachGunst)+compare("Gesamt verdient",(_,m)=>earned(m))+
@@ -2835,6 +2884,10 @@ function faith() {
   }).join("")}</div>
   <div class="foot row between"><p>Aktuell <b>+${fmt(income(p))}/s</b> · Durchbruch <b>+${breakthrough(p,0,0)}</b> · Abschuss <b>+${fmt(killReward(p,0))}</b> / Kreatur <b>+${fmt(killReward(p,6))}</b></p>${btn("upgrade","Einheiten und Gott")}</div>`);
 }
+function opponentCards(p,t=10) {
+  return '<div class="cards">'+p.levels.map((l,i)=>card(p.f,i,l,t===i,false,"enemyUnit")).join("")+
+    btn("opponent",'<div style="height:76px;background-size:cover;background-image:url('+portraits[p.f]+');background-position:center"></div><div class="rank godName">'+gods[p.f]+'</div>',"card "+(t===10?"current":""))+'</div>';
+}
 function opponentPage() {
   if(!G || G.winner>=0)return;
   panel="opponent";
@@ -2846,7 +2899,7 @@ function opponentPage() {
     "Aktueller Bonus: +"+fmt(pathBonus(p.path,p.faith))+suffix[p.path]+".";
   const states=["Passiv","Aktive Fähigkeit · Q","Ultimate · E"];
   show(`<div class="row between"><div class="row">${badge(f)}<div><div class="label">Gegnerübersicht</div><h2>${factions[f]} · ${gods[f]}</h2></div></div>${btn("close","Weiterspielen ×")}</div>
-    <div class="content enemy-overview"><div><div class="profile"><div class="label">Volksboni</div>${gifts[f].map(x=>"<p>◆ "+x+"</p>").join("")}</div>
+    ${opponentCards(p)}<div class="content enemy-overview"><div><div class="profile"><div class="label">Volksboni</div>${gifts[f].map(x=>"<p>◆ "+x+"</p>").join("")}</div>
       <div class="profile enemy-path"><div class="label">Gunstweg</div><h3>${pathText}</h3><p>${bonusText}</p>${p.path<0?"":'<div class="enemy-levels">'+Array.from({length:maxFaithLevel},(_,i)=>'<i class="'+(i<p.faith?"filled":"")+'"></i>').join("")+"</div>"}</div></div>
     <div><div class="label">Götterkräfte von ${gods[f]}</div>${powers[f].map((v,j)=>{
       const locked=j===2&&!p.ult, upgraded=p.div[j];
@@ -2854,29 +2907,30 @@ function opponentPage() {
     }).join("")}</div></div>
     <div class="foot row between"><small>Gunstvorrat, geplante Käufe und verbleibende Abklingzeiten sind nicht sichtbar.</small>${btn("close","Zurück zur Schlacht","gold")}</div>`);
 }
-function book(t = index) {
+function book(t = index, enemy = false) {
+  if(enemy && t===10){opponentPage();return;}
   index = t;
-  panel = G ? "upgrade" : "inspect";
-  let p = G ? G.ps[0] : player(choices[who]),
+  panel = enemy ? "opponentUnit" : G ? "upgrade" : "inspect";
+  let p = G ? G.ps[enemy?1:0] : player(choices[who]),
     f = p.f,
     l = p.levels[t],
-    preview = !G;
+    preview = !G || enemy;
   let body =
     '<div class="row between"><div class="row">' +
     badge(f) +
     '<div><div class="label">' +
-    (G ? "Partie pausiert" : "Völkerübersicht") +
+    (enemy ? "Gegnerübersicht" : G ? "Partie pausiert" : "Völkerübersicht") +
     "</div><h2>" +
     factions[f] +
     " · " +
     gods[f] +
     '</h2></div></div><div class="row">' +
-    (G ? btn("faith", "Gunst ausbauen · ☀ " + floor(p.g)) : "") +
+    (G && !enemy ? btn("faith", "Gunst ausbauen · ☀ " + floor(p.g)) : "") +
     btn("close", G ? "Weiterspielen  ×" : "Zurück  ×") +
     '</div></div><div class="cards">' +
-    p.levels.map((v, i) => card(f, i, v, i === t, preview)).join("") +
+    p.levels.map((v, i) => card(f, i, v, i === t, !G, enemy?"enemyUnit":"unit")).join("") +
     btn(
-      "god",
+      enemy?"opponent":"god",
       '<div style="height:76px;background-size:cover;background-image:url(' +
         portraits[f] +
         ');background-position:center"></div><div class="rank godName">' +
@@ -2909,7 +2963,7 @@ function book(t = index) {
       names[f][t] +
       "</h2><small>" +
       (l < 0
-        ? "Freischaltung für " + unlockCost({ f }, t) + " Gunst"
+        ? (enemy?"Noch nicht freigeschaltet · Basiswerte":"Freischaltung für " + unlockCost({ f }, t) + " Gunst")
         : l
           ? "Stufe " + roman[l]
           : "Grundstufe") +
@@ -2956,7 +3010,7 @@ function book(t = index) {
               ? "✓"
               : j === 3 && locked(p, t)
                 ? "Belegt"
-                : upgradeCost(p, t, j) + " ☀") +
+                : enemy ? "Offen" : upgradeCost(p, t, j) + " ☀") +
             "</b></div>",
         )
         .join("") +
@@ -2987,7 +3041,7 @@ function book(t = index) {
   body +=
     '<div class="row between foot"><small>Nur eine Basis- und eine Spezialeinheit können Stufe IV erreichen. Die Wahl gilt bis zum Ende der Partie.</small>' +
     btn(
-      t === 10 ? "unit:0" : "god",
+      enemy ? "opponent" : t === 10 ? "unit:0" : "god",
       t === 10 ? "Einheiten ansehen" : "Gott und Boni",
     ) +
     "</div>";
@@ -3080,6 +3134,9 @@ function act(key) {
       break;
     case "opponent":
       opponentPage();
+      break;
+    case "enemyUnit":
+      if(G && G.winner<0 && i>=0 && i<10)book(i,true);
       break;
     case "upgrade":
       book(G.ps[0].t);

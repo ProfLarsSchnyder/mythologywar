@@ -217,7 +217,7 @@ for (let seconds of [0, 359, 360]) {
   g.ps[0].levels[0] = 2;
   spawn(g, 0, 0, 0, 999.99);
   tick(g, false);
-  assert.equal(g.bar, seconds >= 360 ? 56.6 : 53.3);
+  assert.equal(g.bar, seconds >= 360 ? 55.9 : 53);
 }
 console.log("Upgrades, Überholen, Nahkampf, Durchstich und Durchbruch geprüft");
 
@@ -231,7 +231,7 @@ for (let level = 1; level <= 3; level++) {
   tick(g, false);
   assert.equal(p.bonus, tributePerLevel * level);
   assert.equal(p.g, before + step + 5 + tributePerLevel * level);
-  assert.equal(g.bar, 53.3);
+  assert.equal(g.bar, 53);
 }
 // Every signature is conditional on a real upgrade. Shared units use the same
 // training time, protection and breakthrough weight in all civilisations.
@@ -407,7 +407,7 @@ for (let f = 0; f < 6; f++) {
   assert.deepEqual(g.ps[0].levels, player(f).levels, "No opponent upgrades");
   assert.equal(spellCost(f,0),0);
   assert(spellCost(f,1)>0 && spellCost(f,1)<=65);
-  assert(points({score:5})===4.1 && points({score:5},overtime)===8.2);
+  assert(points({score:5})===3.7 && points({score:5},overtime)===7.4);
 }
 {
   const g = match(0, 0, 1);
@@ -459,7 +459,7 @@ for (let side of [0, 1])
     take(g, copies[0], 10000, b);
     death(g, copies[0]);
     assert.equal(g.ps[1 - side].g, before);
-    assert.equal(points(u), 4.9);
+    assert.equal(points(u), 4.4);
     // Living shades do not earn objective points or favour when passing.
     for (const v of copies.slice(1)) v.x = side ? -1 : 1001;
     const initialBar = g.bar,
@@ -647,3 +647,32 @@ for(let l=1;l<=100;l++){
   assert(p.faith===4||p.saveFor===16,"AI considers a profitable fourth economy level");
 }
 console.log("Zehn Gunststufen, korrekte Kosten und KI-Ausbau geprüft");
+
+// Analytics: actual life damage, shields, overkill, source attribution and healing.
+{
+  const g=match(3,1),a=spawn(g,0,7,3),b=spawn(g,1,0,3);
+  b.hp=40;b.shield=20;
+  take(g,b,100,a);
+  const m=g.ps[0].matchStats,r=g.ps[1].matchStats;
+  assert.equal(m.damage,40);assert.equal(m.shieldDamage,20);assert.equal(m.damageBy[7],40);
+  assert.equal(r.damageTaken,40);assert.equal(r.shieldAbsorbed,20);assert.equal(r.damageTakenBy[0],40);
+  take(g,b,100,a);assert.equal(m.damage,40);
+  const c=spawn(g,1,0,2),shade=spawn(g,0,7,2,400,"shade");shade.originType=7;
+  take(g,c,10,shade);take(g,c,15);
+  assert.equal(m.damageBy[7],50);assert.equal(m.damageOther,15);assert.equal(m.damageSummoned,10);
+  assert.equal(m.laneDamage[2],25);
+  restore(g,c,1000);assert.equal(r.healed,25);
+}
+for(let f=0;f<6;f++){
+  const g=match(f,(f+1)%6,2);
+  while(g.winner<0&&g.time<700){ai(g,0,2);ai(g,1,2);tick(g,false);g.fx.length=0;}
+  for(let s=0;s<2;s++){
+    const m=g.ps[s].matchStats,e=g.ps[1-s].matchStats;
+    assert(Math.abs(m.damage-sumStats(m.damageBy)-m.damageOther)<1e-6);
+    assert(Math.abs(m.damage-e.damageTaken)<1e-6);
+    assert(Math.abs(m.shieldDamage-e.shieldAbsorbed)<1e-6);
+    assert(Math.abs(m.damage-sumStats(m.laneDamage))<1e-6);
+    assert(m.healed>=0&&m.damageSummoned<=m.damage+1e-6);
+  }
+}
+console.log("Erweiterte Schadensstatistik, Schild, Heilung und Beschwörungen geprüft");

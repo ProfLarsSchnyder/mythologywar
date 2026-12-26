@@ -60,6 +60,10 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .enemy-overview{margin-top:24px;grid-template-columns:405px 1fr}.enemy-path{margin-top:14px}.enemy-path h3{margin-top:10px;font-size:25px}
 .enemy-levels{display:flex;gap:6px;margin:12px 0 4px}.enemy-levels i{flex:1;height:13px;border:1px solid #806f51;border-radius:2px;background:#081221}.enemy-levels i.filled{background:linear-gradient(#ffda86,#b87c31);border-color:#ffda86}
 .enemy-power{min-height:110px;gap:16px}.enemy-power p small,.enemy-power p span{display:block;margin-top:4px}.enemy-state{min-width:124px;text-align:center;padding:9px 8px;border:1px solid #5e7187;border-radius:5px;background:#0b1a2d;font:700 15px Arial;color:#cfd9e4}.enemy-state.upgraded{color:#92e1ae;border-color:#4a9a72}.enemy-state.locked{color:#a5acb7;border-color:#596373}.enemy-locked p{opacity:.72}
+
+.result-unit{font-size:14px;table-layout:auto}.result-unit th,.result-unit td{padding:3px 4px}.result-unit thead th{font-size:12px}.result-unit tbody th{font-size:14px;min-width:125px}.result-unit th img{width:30px;height:30px}.result-unit th small{font-size:11px}.result-unit td:last-child,.result-unit td:nth-last-child(2){color:#eac779}.result-tables .result-box{padding:12px 8px}
+.combat-award{padding:8px 0;border-top:1px solid #ffffff18}.combat-award>small{display:block;text-align:center;font-size:13px;color:#c3cbda;margin-bottom:7px}.combat-pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.combat-best{display:flex;align-items:center;gap:8px;background:#172b40;border-radius:5px;padding:7px;min-height:58px;font:14px Arial}.combat-best img{width:40px;height:40px;object-fit:contain;background:#0c192a;border-radius:4px}.combat-best b{color:inherit;display:block}.combat-best small{display:block;font-size:13px}.result-lane-pair b{font-size:16px}.result-lane-grid>div{padding:8px 5px}.result-lane-grid>div>small:last-child{font-size:12px}.combat-highlights h3{margin-bottom:7px}
+#overlay .enemy-overview{margin-top:10px}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>
