@@ -531,7 +531,7 @@ console.log(
 // Targeted fine-tuning regressions, including real synergy weights and spell prices.
 assert.equal(stats(0,6).time,9);assert.equal(stats(3,7).time,7);
 assert(Math.abs(stats(5,2).d-base[2][2]*1.05)<1e-9);
-assert.equal(unlockCost(player(4),6),75);
+assert.equal(unlockCost(player(4),6),80);
 for(const l of [0,3,4]){const [g,u,b]=fixture(4,7,l);strike(g,u,[b]);assert.equal(b.mark,l>=3?1.30:1.20);}
 {
  const [g,u,b]=fixture(1,8,0),p=g.ps[0];
@@ -549,7 +549,7 @@ console.log("Individuelle Götterpreise, Abklingzeiten und Einheitenkombinatione
 
 // New faction balance tests, including control synergy and the agreed Kitsune price.
 assert.equal(unlockCost(player(3),7),64);
-assert.equal(unlockCost(player(3),6),60);
+assert.equal(unlockCost(player(3),6),75);
 assert.equal(upgradeCost(player(0),0,2),91);
 assert.equal(pathPrice(player(5),0),54);
 assert.equal(income(player(1)),1.2);
@@ -602,3 +602,28 @@ for (const side of [0,1]) for (const l of [0,1,2,3,4]) for (const t of [0,6]) {
   assert.equal(direct.u.hp,direct.u.h*.5,'Direct lethal hit does not double-trigger execution healing');
 }
 console.log("Dullahan: sofortige Hinrichtung, Schwellen, Schild, Heilung und Gunst geprüft");
+
+// Post-game analytics: real seven-lane games, all factions, production, rewards and purchases.
+const sumStats = a=>a.reduce((a,b)=>a+b,0);
+for(let f=0;f<6;f++){
+  const g=match(f,(f+3)%6,2);
+  while(g.winner<0 && g.time<900){
+    if(g.ticks%20===0){ai(g,0,2);ai(g,1,2);}
+    tick(g,false);
+    g.fx.length=0;
+  }
+  for(let s=0;s<2;s++){
+    const p=g.ps[s],m=p.matchStats,opp=g.ps[1-s];
+    assert.equal(sumStats(m.defeats)+m.unattendedKills,p.kills);
+    assert.equal(sumStats(m.losses),opp.kills);
+    assert.equal(sumStats(m.breaches),p.passed);
+    assert.equal(sumStats(m.laneBreaches),p.passed);
+    assert(sumStats(m.trained)>=p.passed+sumStats(m.losses)+m.sacrifices);
+    const net=30+m.income+m.killGunst+m.breachGunst-m.spentUnlocks-m.spentUnits-m.spentFaith-m.spentDivine-m.spentSpells;
+    assert(Math.abs(net-p.g)<0.001);
+  }
+  assert(g.history.length>1 && g.history[0].bar===50);
+  assert(g.history.every((v,i)=>v.bar>=0&&v.bar<=100&&(!i||v.time>=g.history[i-1].time)));
+  if(g.winner>=0)assert.equal(g.history.at(-1).bar,g.bar);
+}
+console.log("Schlachtstatistik: Ressourcenbilanz, Verluste, Durchbrüche, Zeitverlauf und Zuordnung für alle Völker geprüft");

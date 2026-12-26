@@ -1,0 +1,807 @@
+const $ = (id) => document.getElementById(id),
+  app = $("app"),
+  overlay = $("overlay"),
+  field = $("field"),
+  ctx = field.getContext("2d");
+let G = null,
+  choices = [0, 1],
+  difficulty = 1,
+  art = {},
+  sprites = [],
+  thumbs = [],
+  panel = "",
+  index = 0,
+  who = 0,
+  scale = 1,
+  toastTimer,
+  lastHud = "",
+  audio,
+  sound = true,
+  acc = 0,
+  previous = 0;
+const roman = ["", "I", "II", "III", "IV"],
+  clock = (n) =>
+    String(floor(n / 60)).padStart(2, "0") +
+    ":" +
+    String(floor(n % 60)).padStart(2, "0");
+function size() {
+  scale = min(innerWidth / 1600, innerHeight / 900);
+  app.style.transform = "scale(" + scale + ")";
+  app.style.left = (innerWidth - 1600 * scale) / 2 + "px";
+  app.style.top = (innerHeight - 900 * scale) / 2 + "px";
+}
+onresize = size;
+size();
+function beep(freq = 455, len = 0.08, vol = 0.027, type = "sine") {
+  if (!sound || !audio) return;
+  let o = audio.createOscillator(),
+    v = audio.createGain(),
+    t = audio.currentTime;
+  o.type = type;
+  o.frequency.value = freq;
+  o.frequency.exponentialRampToValueAtTime(max(20, freq * 0.55), t + len);
+  v.gain.value = vol;
+  v.gain.exponentialRampToValueAtTime(0.00001, t + len);
+  o.connect(v);
+  v.connect(audio.destination);
+  o.start();
+  o.stop(t + len);
+}
+const btn = (action, html, cl = "", disabled = false, attr = "") =>
+  '<button class="' +
+  cl +
+  '" data-act="' +
+  action +
+  '" ' +
+  (disabled ? "disabled" : "") +
+  " " +
+  attr +
+  ">" +
+  html +
+  "</button>";
+let portraits = [];
+const icons = ["Λ", "☥", "❄", "☀", "◆", "♣"];
+const badge = (f) =>
+  f >= 2
+    ? '<div class="emblem" style="color:#ffda80;font-size:39px;background:radial-gradient(' +
+      ["#48839c", "#b72e46", "#148079", "#448633"][f - 2] +
+      ',#081124)">' +
+      icons[f] +
+      "</div>"
+    : '<div class="emblem ' +
+      (f ? "egypt" : "") +
+      '"><svg viewBox="0 0 100 100"><g fill="#ffda80" stroke="#ffd678" stroke-linejoin="round">' +
+      (f
+        ? '<path fill="none" stroke-width="8" d="M49 44 Q19 9 50 9 Q81 9 51 44 M50 42 V87 M21 46 H79"/><path d="M42 90 L50 60 58 90Z M17 39 L30 46 17 53 M83 39 L70 46 83 53"/>'
+        : '<path d="M10 55 Q6 5 54 7 Q79 9 92 31 L79 38 Q61 10 32 32 Q20 42 20 60Z M24 63 V50 Q38 15 68 33 Q80 40 80 55 L61 49 69 71 60 68 52 52 40 51 60 64 52 92 31 76 31 54Z"/>') +
+      "</g></svg></div>";
+function toast(msg) {
+  clearTimeout(toastTimer);
+  $("toast").textContent = msg;
+  $("toast").hidden = false;
+  toastTimer = setTimeout(() => ($("toast").hidden = true), 2250);
+}
+function home() {
+  G = null;
+  panel = "";
+  overlay.hidden = true;
+  $("battle").hidden = true;
+  $("menu").hidden = false;
+  $("toast").hidden = true;
+  $("menu").style.backgroundImage = "url(" + files.hero + ")";
+  $("menu").innerHTML =
+    '<div id="utility" class="row">' +
+    btn("help", "Spielregeln") +
+    btn("sound", sound ? "Ton an" : "Ton aus") +
+    btn("full", "⛶", "", false, 'title="Vollbild"') +
+    '</div><div id="logo"><h1>Mythology<br><span>War</span></h1><div class="label rule">Duell der Götter</div></div>' +
+    choices
+      .map(
+        (f, i) =>
+          '<section class="pick steel ' +
+          (i ? "ai" : "mine") +
+          '"><div class="row">' +
+          badge(f) +
+          '<div><div class="label">' +
+          (i ? "Gegner · KI" : "Dein Volk") +
+          "</div><h2>" +
+          factions[f] +
+          '</h2></div><img class="portrait" alt="" src="' +
+          portraits[f] +
+          '"></div><p class="desc"><b>' +
+          gods[f] +
+          "</b> · " +
+          civDescriptions[f] +
+          '</p><div class="choice">' +
+          factions
+            .map((v, j) =>
+              btn("pick:" + i + ":" + j, v, j === f ? "selected" : ""),
+            )
+            .join("") +
+          "</div>" +
+          btn("inspect:" + i, "Einheiten, Gott und Boni   ›", "details") +
+          "</section>",
+      )
+      .join("") +
+    '<div id="play"><div class="rule vs">VS</div><div class="label" style="margin-top:22px">KI-Stärke</div><div class="choice">' +
+    ["Leicht", "Normal", "Schwer"]
+      .map((v, j) => btn("dif:" + j, v, j === difficulty ? "selected" : ""))
+      .join("") +
+    "</div>" +
+    btn("start", "Schlacht starten", "gold") +
+    '</div><div id="hint">Sieben Linien &nbsp; ◆ &nbsp; Bringe deine Truppen auf die andere Seite und erobere 100 % des Balkens.</div>';
+}
+function card(f, t, l, current = false, preview = false) {
+  let lock = l < 0 && !preview;
+  return btn(
+    "unit:" + t,
+    '<img alt="" draggable="false" src="' +
+      thumbs[f * 10 + t] +
+      '"><span class="hot">' +
+      ((t + 1) % 10) +
+      '</span><span class="rank">' +
+      (lock
+        ? '<i class="lockmark"></i> ' + unlockCost({ f }, t) + " ☀"
+        : "◆".repeat(max(l, 0)) + "◇".repeat(4 - max(0, l))) +
+      "</span>",
+    "card " + (current ? "current " : "") + (lock ? "lock" : ""),
+    false,
+    'aria-label="' + names[f][t] + '" data-unit="' + t + '"',
+  );
+}
+function start() {
+  G = null;
+  closePanel();
+  G = match(...choices, difficulty);
+  landscape();
+  lastHud = "";
+  acc = 0;
+  previous = performance.now();
+  $("menu").hidden = true;
+  $("battle").hidden = false;
+  let f = choices[0],
+    b = choices[1];
+  $("battle").classList.toggle("reverse", f === 1 && b === 0);
+  $("top").innerHTML =
+    '<div class="row">' +
+    badge(f) +
+    factions[f] +
+    '</div><div id="time"></div><div id="meter"><i id="blue"></i><strong id="mine"></strong><strong id="foe"></strong></div><div class="row">' +
+    factions[b] +
+    badge(b) +
+    btn("pause", "II", "", false, 'aria-label="Pause"') +
+    "</div>";
+  $("bank").innerHTML =
+    '<div class="row center"><span class="sun">☀</span><div><b id="favor"></b><div class="label">Gunst</div></div></div><button id="income" data-act="faith" title="Gunst ausbauen (G)"></button><div class="row center" style="margin-top:9px">' +
+    btn("help", "?") +
+    btn("pause", "Menü") +
+    "</div>";
+  $("spells").innerHTML = [0, 1]
+    .map((k) =>
+      btn(
+        "power:" + k,
+        '<i id="orb' +
+          k +
+          '" data-key="' +
+          (k ? "E" : "Q") +
+          '"></i>' +
+          powers[f][k + 1] +
+          '<b id="status' +
+          k +
+          '"></b>',
+        "spell",
+        false,
+        'data-power="' + k + '"',
+      ),
+    )
+    .join("");
+  for (let k of [0, 1]) {
+    let e = $("orb" + k);
+    e.style.backgroundImage = "url(" + files.hero + ")";
+    e.style.backgroundPosition = f
+      ? k
+        ? "85% 60%"
+        : "83% 22%"
+      : k
+        ? "4% 71%"
+        : "18% 26%";
+    if (f >= 2) {
+      e.style.backgroundImage = "url(" + portraits[f] + ")";
+      e.style.backgroundSize = "cover";
+      e.style.backgroundPosition = "center";
+      if (k) e.style.boxShadow = "inset 0 0 22px 6px #ffd865";
+    }
+  }
+  hud();
+  draw();
+  toast("W / S oder Klick für die Linie  ·  1 bis 0 für die Einheit");
+  beep(330, 0.5);
+}
+function setLabel(id, value) {
+  const el = $(id),
+    s = String(value);
+  if (el.textContent !== s) el.textContent = s;
+}
+function hud() {
+  let p = G.ps[0],
+    t = p.t,
+    ft = +stats(p.f, t).time.toFixed(1);
+  setLabel("favor", floor(p.g + 1e-6));
+  setLabel(
+    "income",
+    (p.path < 0 ? "Ausbau" : paths[p.path] + " " + roman[p.faith]) +
+      " · +" +
+      fmt(income(p)) +
+      "/s",
+  );
+  setLabel("time", clock(G.time) + (G.time >= overtime ? "   ×2" : ""));
+  $("blue").style.width = G.bar + "%";
+  setLabel("mine", fmt(G.bar) + " %");
+  setLabel("foe", fmt(100 - G.bar) + " %");
+  let produced = min(ft, p.productionTicks / tickRate + acc);
+  $("progress").style.transform = "scaleX(" + produced / ft + ")";
+  setLabel(
+    "production",
+    names[p.f][t] +
+      "   ·   " +
+      (floor(produced * 10 + 1e-7) / 10).toFixed(1) +
+      " / " +
+      ft +
+      " s",
+  );
+  let key = [t, ...p.levels].join(":");
+  if (key !== lastHud) {
+    lastHud = key;
+    $("roster").innerHTML = p.levels
+      .map((l, i) => card(p.f, i, l, t === i))
+      .join("");
+  }
+  for (let i = 0; i < 2; i++) {
+    let txt =
+      i && !p.ult
+        ? "Freischalten"
+        : p.cd[i] > 0
+          ? ceil(p.cd[i]) + " s"
+          : spellCost(p.f,i) + " ☀";
+    setLabel("status" + i, txt);
+    $("orb" + i).parentElement.classList.toggle(
+      "cool",
+      !!p.cd[i] || (i && !p.ult) || p.g < spellCost(p.f,i),
+    );
+  }
+}
+function show(body, small = false) {
+  document.activeElement.blur();
+  $("tooltip").hidden = true;
+  $("toast").hidden = true;
+  overlay.innerHTML =
+    '<section class="steel ' +
+    (small ? "small" : "") +
+    '">' +
+    body +
+    "</section>";
+  overlay.hidden = false;
+}
+function closePanel() {
+  panel = "";
+  previous = performance.now();
+  overlay.hidden = true;
+  $("tooltip").hidden = true;
+  overlay.innerHTML = "";
+  if (G) hud();
+}
+function help() {
+  panel = "help";
+  show(
+    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Nach 6 Minuten zählen Durchbrüche doppelt.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Beim Wechsel zählen die bereits verstrichenen Sekunden. Reichen sie schon aus, erscheint sofort eine Einheit. Danach beginnt die Produktion bei null.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Gunst gibt es pro Sekunde, für Abschüsse (3 oder 7) und Durchbrüche (5, bei Plünderern mehr). Mit <b>G</b> wählst du deinen Gunstweg für diese Partie. Beschworene Einheiten bringen keine Gunst.</p><p><b>Q</b> wirkt auf der gewählten Linie. <b>E</b> aktiviert die ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten.</p>' +
+      btn("close", "Verstanden", "gold"),
+    true,
+  );
+}
+function pause() {
+  if (!G || G.winner >= 0) return;
+  panel = "pause";
+  show(
+    '<div class="label rule">Spiel pausiert</div><h2 style="margin:22px 0">' +
+      clock(G.time) +
+      "</h2>" +
+      btn("close", "Weiterspielen", "gold") +
+      btn("upgrade", "Upgrades") +
+      "<p>" +
+      btn("sound", sound ? "Ton an" : "Ton aus") +
+      btn("full", "Vollbild") +
+      btn("exit", "Partie beenden") +
+      "</p>",
+    true,
+  );
+}
+const resultSum = a => a.reduce((n,v)=>n+v,0);
+const earned = m => m.income+m.killGunst+m.breachGunst;
+const spent = m => m.spentUnlocks+m.spentUnits+m.spentFaith+m.spentDivine+m.spentSpells;
+const resultNumber = v => Math.round(v).toLocaleString("de-CH");
+const resultColors = ["#67c6ff","#ff8879"];
+function resultComparison(label,a,b) {
+  const total=a+b;
+  return '<div class="result-metric"><b class="result-blue">'+resultNumber(a)+'</b><div><span>'+label+'</span><div class="result-meter"><i style="width:'+(total?100*a/total:50)+'%;background:'+resultColors[0]+'"></i><i style="width:'+(total?100*b/total:50)+'%;background:'+resultColors[1]+'"></i></div></div><b class="result-red">'+resultNumber(b)+'</b></div>';
+}
+function resultPage(tab=0) {
+  panel="end";
+  const [p,q]=G.ps, [a,b]=G.ps.map(x=>x.matchStats);
+  const compare=(label,fn)=>resultComparison(label,fn(p,a),fn(q,b));
+  const faction=(x,s)=>'<div class="result-faction '+(s?'result-right':'')+'">'+badge(x.f)+'<div><small class="'+(s?'result-red':'result-blue')+'">'+(s?'KI':'Du')+'</small><h3>'+factions[x.f]+'</h3></div></div>';
+  const tabs=["Übersicht","Einheiten","Gunst"].map((x,i)=>btn("results:"+i,x,tab===i?"selected":"")).join("");
+  let body='<div class="result-header">'+faction(p,0)+'<div class="result-title"><div class="label">Schlacht beendet</div><h2 class="'+(G.winner?'result-red':'result-gold')+'">'+(G.winner?'Niederlage':'Sieg')+'</h2><small>'+clock(G.time)+' · KI '+["Leicht","Normal","Schwer"][G.level]+' · '+fmt(G.bar)+' % : '+fmt(100-G.bar)+' %</small></div>'+faction(q,1)+'</div><div class="result-tabs" role="navigation" aria-label="Schlachtstatistik">'+tabs+'</div>';
+  if(tab===0) {
+    body+='<div class="result-grid"><div class="result-box"><h3>Schlacht im Vergleich</h3>'+
+      compare("Ausgebildete Einheiten",(_,m)=>resultSum(m.trained))+
+      compare("Beschworene Einheiten",(_,m)=>m.summoned)+
+      compare("Besiegte Gegner",x=>x.kills)+
+      compare("Durchbrüche",x=>x.passed)+
+      compare("Gunst verdient",(_,m)=>earned(m))+
+      '</div><div class="result-box"><h3>Verlauf der Schlacht</h3><div class="result-legend"><span class="result-blue">● Dein Anteil</span><span class="result-red">● KI-Anteil</span></div><canvas id="resultTimeline" width="540" height="216" role="img" aria-label="Verlauf des Eroberungsbalkens"></canvas></div></div>'+
+      '<div class="result-box result-lanes"><h3>Durchbrüche je Linie</h3><div class="result-lane-grid">'+a.laneBreaches.map((n,i)=>'<div><small>Linie '+(i+1)+'</small><div class="result-lane-pair"><b class="result-blue">'+n+'</b><span>:</span><b class="result-red">'+b.laneBreaches[i]+'</b></div><div class="result-meter"><i style="width:'+(n+b.laneBreaches[i]?100*n/(n+b.laneBreaches[i]):50)+'%;background:'+resultColors[0]+'"></i><i style="flex:1;background:'+resultColors[1]+'"></i></div></div>').join("")+'</div></div>';
+  } else if(tab===1) {
+    const table=(x,s)=>{
+      const m=x.matchStats;
+      return '<div class="result-box"><h3 class="'+(s?'result-red':'result-blue')+'">'+factions[x.f]+'</h3><table class="result-unit"><thead><tr><th scope="col">Einheit / Stufe</th><th scope="col" title="Ausgebildete Einheiten">Gebaut</th><th scope="col" title="Besiegte reguläre Gegner">Kills</th><th scope="col">Verluste</th><th scope="col" title="Durchbrüche">Durch</th></tr></thead><tbody>'+names[x.f].map((name,t)=>'<tr class="'+(x.levels[t]<0?'result-locked':'')+'"><th scope="row"><img alt="" src="'+thumbs[x.f*10+t]+'"><span>'+name+'<small>'+ (x.levels[t]<0?'Gesperrt':x.levels[t]?'Stufe '+roman[x.levels[t]]:'Basis')+'</small></span></th><td>'+m.trained[t]+'</td><td>'+m.defeats[t]+'</td><td>'+m.losses[t]+'</td><td>'+m.breaches[t]+'</td></tr>').join("")+'</tbody></table><small>Andere Abschüsse: '+m.unattendedKills+' · Beschworen: '+m.summoned+' · Geopfert: '+m.sacrifices+'</small></div>';
+    };
+    body+='<div class="result-grid result-tables">'+table(p,0)+table(q,1)+'</div><small>Beschworene Einheiten zählen nicht als reguläre Truppen. Andere Abschüsse stammen etwa von Götterkräften oder Beschworenen. Opfer werden separat gezählt.</small>';
+  } else {
+    body+='<div class="result-grid"><div class="result-box"><h3>Gunst eingenommen</h3>'+
+      compare("Passives Einkommen",(_,m)=>m.income)+compare("Durch Abschüsse",(_,m)=>m.killGunst)+compare("Durch Durchbrüche",(_,m)=>m.breachGunst)+compare("Gesamt verdient",(_,m)=>earned(m))+
+      '<div class="result-paths">'+[p,q].map((x,s)=>'<div class="'+(s?'result-red':'result-blue')+'"><small>Gunstweg · '+(s?'KI':'Du')+'</small><b>'+(x.path<0?'Keiner':paths[x.path]+' '+roman[x.faith])+'</b><small>Bonus: '+resultNumber(x.bonus)+' Gunst</small></div>').join("")+'</div></div>'+
+      '<div class="result-box"><h3>Gunst ausgegeben</h3>'+compare("Einheiten freigeschaltet",(_,m)=>m.spentUnlocks)+compare("Einheiten verbessert",(_,m)=>m.spentUnits)+compare("Gunstweg",(_,m)=>m.spentFaith)+compare("Götter ausgebaut",(_,m)=>m.spentDivine)+compare("Götterkräfte eingesetzt",(_,m)=>m.spentSpells)+compare("Gesamt ausgegeben",(_,m)=>spent(m))+compare("Verbleibende Gunst",x=>x.g)+'</div></div>'+
+      '<div class="result-box result-spells"><h3>Götterkräfte</h3>'+compare("Aktive Fähigkeit eingesetzt",(_,m)=>m.spells[0])+compare("Ultimate eingesetzt",(_,m)=>m.spells[1])+'<small>Beide Seiten starteten mit 30 Gunst. Alle Werte sind gerundet.</small></div>';
+  }
+  body+='<div class="result-footer"><small>Mythology War · Schlachtstatistik</small><div class="row">'+btn("home","Völkerwahl")+btn("start","Revanche","gold")+'</div></div>';
+  show(body);
+  if(tab===0) resultChart();
+}
+function resultChart(){
+  const c=$("resultTimeline"), ctx=c.getContext("2d"), w=c.width,h=c.height;
+  const x0=40,y0=12,x1=w-10,y1=h-28,duration=max(1,G.time);
+  const x=t=>x0+(x1-x0)*t/duration, y=v=>y1-(y1-y0)*v/100;
+  ctx.font="13px Arial";ctx.textBaseline="middle";
+  for(const v of [0,25,50,75,100]){
+    ctx.strokeStyle=v===50?"#b7c6d060":"#b7c6d020";ctx.beginPath();ctx.moveTo(x0,y(v));ctx.lineTo(x1,y(v));ctx.stroke();
+    ctx.fillStyle="#b6c6d9";ctx.textAlign="right";ctx.fillText(v+"%",x0-7,y(v));
+  }
+  ctx.textAlign="center"; for(let i=0;i<=4;i++){const t=duration*i/4;ctx.fillText(clock(t),x(t),h-10);}
+  for(let s of [1,0]){
+    ctx.strokeStyle=resultColors[s];ctx.lineWidth=2.6;ctx.lineJoin="round";ctx.beginPath();
+    G.history.forEach((v,i)=>{const a=x(v.time),b=y(s?100-v.bar:v.bar);if(i)ctx.lineTo(a,b);else ctx.moveTo(a,b);});ctx.stroke();
+  }
+}
+function end() {
+  resultPage(0);
+  beep(G.winner ? 160 : 690, 0.7);
+}
+const fmt = (x) => Number(x.toFixed(2)).toString().replace(".", ",");
+function faith() {
+  panel = "faith";
+  const p = G.ps[0],
+    chosen = p.path;
+  const captions = [
+    "Mehr Gunst pro Sekunde",
+    "Mehr Gunst pro Durchbruch",
+    "Mehr Gunst pro Abschuss",
+  ];
+  const explain = [
+    "Lohnt sich auch ohne Kämpfe. Die erste Stufe zahlt sich nach " +
+      (p.f === 5 ? "192 Sekunden" : "vier Minuten") +
+      " aus.",
+    "Gilt auch für Plünderer. Jede Einheit zählt einmal, egal wie viel sie zum Sieg beiträgt.",
+    "Gilt für reguläre Gegner und Kreaturen. Beschworene Truppen zählen nicht.",
+  ];
+  const gains = [
+    "+0,25 / Sekunde",
+    "+" + tributePerLevel + " / Durchbruch",
+    "+2 / Abschuss",
+  ];
+  const symbol = ["🏛︎", "➤", "⚔︎"];
+  show(`<div class="row between"><div><div class="label">Partie pausiert</div><h2>Göttliche Gunst</h2></div><div class="row"><h3><b>☀ ${floor(p.g)} Gunst</b></h3>${btn("close", "Weiterspielen ×")}</div></div>
+ <p style="margin:20px 0">${chosen < 0 ? "Wähle einen Weg für die gesamte Partie. Alle drei Wege haben je drei Stufen." : "Dein Weg ist für diese Partie festgelegt. Bisheriger Bonus: " + fmt(floor(p.bonus + 1e-6)) + " Gunst."}</p>
+ <div class="paths">${paths
+   .map((label, i) => {
+     let active = chosen === i,
+       disabled = chosen >= 0 && !active,
+       cost = pathPrice(p, i);
+     return `<div class="profile ${active ? "activePath" : disabled ? "offPath" : ""}"><div class="label">${disabled ? "Gesperrt" : active ? "Dein Weg · " + roman[p.faith] : "Zur Wahl"}</div><h2 style="margin:14px 0">${symbol[i]} ${label}</h2><p style="min-height:92px">${explain[i]}</p><small>${captions[i]}</small>
+ ${pathCosts.map((n, j) => `<div class="row between level ${active && j < p.faith ? "paid" : ""}"><b>${roman[j + 1]}</b><span>${gains[i]}</span><b>${active && j < p.faith ? "✓" : round(n * (p.f === 5 ? 0.8 : 1)) + " ☀"}</b></div>`).join("")}
+ ${btn("path:" + i, disabled ? "Gesperrt" : p.faith === 3 ? "Voll ausgebaut" : p.g < cost ? "Noch " + ceil(cost - p.g) + " Gunst" : (active ? "Ausbauen" : "Wählen") + " · " + cost + " ☀", "gold", disabled || p.g < cost)}
+ </div>`;
+   })
+   .join("")}</div>
+ <div class="foot row between"><p>Aktuell <b>+${fmt(income(p))}/s</b> · Durchbruch <b>+${breakthrough(p, 0, 0)}</b> · Abschuss <b>+${fmt(killReward(p, 0))}</b> / Kreatur <b>+${fmt(killReward(p, 6))}</b></p>${btn("upgrade", "Einheiten und Gott")}</div>`);
+}
+function book(t = index) {
+  index = t;
+  panel = G ? "upgrade" : "inspect";
+  let p = G ? G.ps[0] : player(choices[who]),
+    f = p.f,
+    l = p.levels[t],
+    preview = !G;
+  let body =
+    '<div class="row between"><div class="row">' +
+    badge(f) +
+    '<div><div class="label">' +
+    (G ? "Partie pausiert" : "Völkerübersicht") +
+    "</div><h2>" +
+    factions[f] +
+    " · " +
+    gods[f] +
+    '</h2></div></div><div class="row">' +
+    (G ? btn("faith", "Gunst ausbauen · ☀ " + floor(p.g)) : "") +
+    btn("close", G ? "Weiterspielen  ×" : "Zurück  ×") +
+    '</div></div><div class="cards">' +
+    p.levels.map((v, i) => card(f, i, v, i === t, preview)).join("") +
+    btn(
+      "god",
+      '<div style="height:76px;background-size:cover;background-image:url(' +
+        portraits[f] +
+        ');background-position:center"></div><div class="rank godName">' +
+        gods[f] +
+        "</div>",
+      "card " + (t === 10 ? "current" : ""),
+    ) +
+    "</div>";
+  if (t === 10) {
+    const texts = powerText(p);
+    body += `<div class="content"><div class="profile" style="align-self:start"><div class="label">Volksboni</div>${gifts[f].map((x) => "<p>◆ " + x + "</p>").join("")}</div>
+ <div><div class="label">Kräfte von ${gods[f]}</div>${powers[f]
+   .map((v, j) => {
+     const unlock = j === 2 && !p.ult,
+       n = unlock ? ultimateUnlockCost : divCost[j];
+     return `<div class="tier ${p.div[j] ? "done" : ""}"><p><b>${v} · ${["Passiv", "Q · " + spellCost(f,0) + " Gunst · " + spellCooldown(f,0) + " s", "E · " + spellCost(f,1) + " Gunst · " + spellCooldown(f,1) + " s"][j]}</b><br>${texts[j]}<br><small>${p.div[j] ? "Verbessert" : "Ausbau: " + improvements[f][j]}</small></p>${p.div[j] ? "<b>✓</b>" : btn("buy:" + (unlock ? 10 : 11 + j), (unlock ? "Freischalten" : "Ausbauen") + "<br>" + n + " ☀", "gold", preview || p.g < n)}</div>`;
+   })
+   .join("")}</div></div>`;
+  } else {
+    let a = stats(f, t, max(0, l)),
+      txt = info(f, t),
+      n = price(p, t);
+    body +=
+      '<div class="content"><div class="profile"><div class="row"><img class="pic" src="' +
+      thumbs[f * 10 + t] +
+      '"><div><div class="label">' +
+      roleName(f, t) +
+      (signatureType[f] === t ? " · Volksstärke" : "") +
+      "</div><h2>" +
+      names[f][t] +
+      "</h2><small>" +
+      (l < 0
+        ? "Freischaltung für " + unlockCost({ f }, t) + " Gunst"
+        : l
+          ? "Stufe " + roman[l]
+          : "Grundstufe") +
+      '</small></div></div><div class="stats">' +
+      [
+        ["Produktion", fmt(a.time) + " s"],
+        [
+          "Laufzeit",
+          (1000 / a.v / (f === 3 ? japaneseSpeed(p.div[0]) : 1)).toFixed(1) +
+            " s",
+        ],
+        ["Leben", round(a.h)],
+        ["Schaden", fmt(a.d * weapon(p, t))],
+        ["Angriffe/Sek.", fmt(1 / a.rate)],
+        ["Reichweite", fmt(a.r)],
+        ["Nahschutz", fmt(a.m) + " %"],
+        ["Fernschutz", fmt(a.p) + " %"],
+      ]
+        .map(([v, d]) => "<div>" + v + "<b>" + d + "</b></div>")
+        .join("") +
+      "</div><p><b>Durchbruch +" +
+      fmt(points(a, G?.time)) +
+      " %</b><br>" +
+      txt[0] +
+      (t === 3
+        ? " Aktuell +" + breakthrough(p, t, max(0, l)) + " Gunst."
+        : "") +
+      (signatureType[f] === t ? "<br><b>" + gifts[f][0] + "</b>" : "") +
+      '</p></div><div><div class="label">Verbesserungen</div>' +
+      txt
+        .slice(1)
+        .map(
+          (v, j) =>
+            '<div class="tier perk ' +
+            (l > j ? "done" : "") +
+            '"><b>' +
+            roman[j + 1] +
+            '</b><p><span class="boost" title="Gesamtbonus auf Leben, Schaden, Angriffstempo, Lauftempo und Reichweite">+' +
+            bonuses[j + 1] +
+            " % Kampfwerte</span>" +
+            v +
+            "</p><b>" +
+            (l > j
+              ? "✓"
+              : j === 3 && locked(p, t)
+                ? "Belegt"
+                : upgradeCost(p, t, j) + " ☀") +
+            "</b></div>",
+        )
+        .join("") +
+      (!preview
+        ? n === Infinity
+          ? "<p>" +
+            (l === 4
+              ? "Legendäre Stufe erreicht."
+              : "Legendäre Stufe dieser Kategorie bereits vergeben.") +
+            "</p>"
+          : btn(
+              "buy:" + t,
+              (l < 0
+                ? "Freischalten"
+                : l === 3
+                  ? "Legendär verbessern"
+                  : "Stufe " + roman[l + 1]) +
+                " · " +
+                n +
+                " ☀",
+              "gold",
+              p.g < n,
+            ) +
+            (p.g < n ? " <small>Noch " + ceil(n - p.g) + " Gunst</small>" : "")
+        : "") +
+      "</div></div>";
+  }
+  body +=
+    '<div class="row between foot"><small>Nur eine Basis- und eine Spezialeinheit können Stufe IV erreichen. Die Wahl gilt bis zum Ende der Partie.</small>' +
+    btn(
+      t === 10 ? "unit:0" : "god",
+      t === 10 ? "Einheiten ansehen" : "Gott und Boni",
+    ) +
+    "</div>";
+  show(body);
+}
+function choose(t) {
+  let p = G.ps[0];
+  if (p.levels[t] < 0) {
+    book(t);
+    return;
+  }
+  p.t = t;
+  hud();
+}
+function power(i) {
+  let p = G.ps[0];
+  if (i && !p.ult) {
+    book(10);
+    return;
+  }
+  if (!cast(G, 0, i))
+    toast(
+      p.cd[i]
+        ? "Noch " + ceil(p.cd[i]) + " Sekunden"
+        : p.g < spellCost(p.f,i)
+          ? "Zu wenig Gunst"
+          : i
+            ? "Keine gefallenen Krieger"
+            : "Kein Gegner auf dieser Linie",
+    );
+  else {
+    beep(125, 0.6, 0.09, "triangle");
+    toast(powers[p.f][i + 1]);
+  }
+}
+function act(key) {
+  let [a, i, j] = key.split(":");
+  i = +i;
+  j = +j;
+  switch (a) {
+    case "sound":
+      sound = !sound;
+      G ? pause() : home();
+      break;
+    case "full":
+      if (document.fullscreenElement) document.exitFullscreen();
+      else
+        document.documentElement
+          .requestFullscreen?.()
+          .catch(() => toast("Vollbild ist hier nicht verfügbar."));
+      break;
+    case "pick":
+      choices[i] = j;
+      home();
+      break;
+    case "dif":
+      difficulty = i;
+      home();
+      break;
+    case "start":
+      start();
+      break;
+    case "results":
+      if(G && G.winner>=0) resultPage(i);
+      break;
+    case "home":
+      home();
+      break;
+    case "inspect":
+      who = i;
+      book(10);
+      break;
+    case "pause":
+      pause();
+      break;
+    case "close":
+      closePanel();
+      break;
+    case "exit":
+      panel = "exit";
+      show(
+        "<h2>Partie beenden?</h2><p>Dein Fortschritt in dieser Schlacht geht verloren.</p>" +
+          btn("pause", "Zurück") +
+          btn("home", "Beenden", "gold"),
+        true,
+      );
+      break;
+    case "help":
+      help();
+      break;
+    case "upgrade":
+      book(G.ps[0].t);
+      break;
+    case "unit":
+      if (panel) book(i);
+      else choose(i);
+      break;
+    case "faith":
+      faith();
+      break;
+    case "path":
+      if (G.ps[0].path < 0) {
+        panel = "confirmPath";
+        show(
+          "<h2>" +
+            paths[i] +
+            " wählen?</h2><p>Du investierst " +
+            pathPrice(G.ps[0], i) +
+            " Gunst. Die beiden anderen Wege bleiben bis zur nächsten Partie gesperrt.</p>" +
+            btn("faith", "Zurück") +
+            btn("commitPath:" + i, "Weg festlegen", "gold"),
+          true,
+        );
+        break;
+      }
+    case "commitPath":
+      if (buy(G, 0, 14 + i)) beep(820, 0.35);
+      faith();
+      break;
+    case "god":
+      book(10);
+      break;
+    case "buy":
+      if (i < 10 && G.ps[0].levels[i] === 3) {
+        panel = "confirm";
+        show(
+          "<h2>" +
+            names[G.ps[0].f][i] +
+            "</h2><p>Für diese Partie nur diese " +
+            (i < 6 ? "Basiseinheit" : "Spezialeinheit") +
+            " auf Stufe IV bringen?</p>" +
+            btn("unit:" + i, "Zurück") +
+            btn("confirm:" + i, "Legendär verbessern", "gold"),
+          true,
+        );
+        break;
+      }
+    case "confirm":
+      if (buy(G, 0, i)) beep(900, 0.33);
+      book(index);
+      break;
+    case "power":
+      power(i);
+      break;
+  }
+}
+document.addEventListener("click", (e) => {
+  let b = e.target.closest("[data-act]");
+  if (!b || (panel && !overlay.contains(b))) return;
+  try {
+    if (!audio) audio = new AudioContext();
+    audio.resume();
+  } catch {}
+  beep();
+  act(b.dataset.act);
+});
+$("hud").onpointerover = (e) => {
+  let b = e.target.closest("[data-unit],[data-power]");
+  if (!b || panel || e.pointerType === "touch") return;
+  let p = G.ps[0],
+    i = +b.dataset.unit,
+    k = +b.dataset.power,
+    tt = $("tooltip");
+  if (Number.isFinite(i)) {
+    let a = stats(p.f, i, p.levels[i]);
+    tt.innerHTML =
+      "<b>" +
+      names[p.f][i] +
+      "</b><p>" +
+      roleName(p.f, i) +
+      (signatureType[p.f] === i ? " · Volksstärke" : "") +
+      " · " +
+      a.time +
+      " s · +" +
+      fmt(points(a, G?.time)) +
+      " %<br>" +
+      fmt(1 / a.rate) +
+      " Angriffe pro Sekunde</p><p>" +
+      info(p.f, i)[0] +
+      "<br>Durchbruch: +" +
+      breakthrough(p, i, p.levels[i]) +
+      " Gunst" +
+      "</p>";
+  } else
+    tt.innerHTML =
+      "<b>" +
+      powers[p.f][k + 1] +
+      " · " +
+      (k ? "E" : "Q") +
+      "</b><p>" +
+      powerText(p)[k + 1] +
+      "</p>";
+  tt.style.left =
+    clamp(
+      (b.getBoundingClientRect().left - app.getBoundingClientRect().left) /
+        scale -
+        112,
+      12,
+      1228,
+    ) + "px";
+  tt.hidden = false;
+};
+$("hud").onpointerout = (e) => {
+  if (!e.relatedTarget?.closest?.("[data-unit],[data-power]"))
+    $("tooltip").hidden = true;
+};
+field.onpointerdown = (e) => {
+  if (!panel && G) {
+    G.ps[0].lane = clamp(
+      floor(
+        ((e.clientY - field.getBoundingClientRect().top) / scale - 156) / 69.7,
+      ),
+      0,
+      6,
+    );
+    beep(360);
+  }
+};
+onkeydown = (e) => {
+  if (e.key === "Tab" && panel) {
+    let all = [...overlay.querySelectorAll("button:enabled")];
+    if (all.length) {
+      e.preventDefault();
+      let at = all.indexOf(document.activeElement);
+      all[(at + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus();
+    }
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  let k = e.key.toLowerCase();
+  if (panel === "end" && k !== "escape") return;
+  if (k === "escape") {
+    if (panel === "end") home();
+    else if (panel) closePanel();
+    else if (G) pause();
+    return;
+  }
+  if (k === "u" && panel === "upgrade") {
+    closePanel();
+    return;
+  }
+  if (!G || panel) return;
+  let p = G.ps[0];
+  if (k === "w" || k === "arrowup") p.lane = max(0, p.lane - 1);
+  if (k === "s" || k === "arrowdown") p.lane = min(6, p.lane + 1);
+  if (/^[0-9]$/.test(k)) choose((+k + 9) % 10);
+  if (k === "u") book(p.t);
+  if (k === "g") faith();
+  if (k === "q" || k === "e") power(+(k === "e"));
+  if (k === " ") {
+    e.preventDefault();
+    pause();
+  }
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && G && !panel) pause();
+});

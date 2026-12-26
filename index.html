@@ -48,7 +48,11 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .reverse .track i{background:linear-gradient(#f5754c,#932019)}
 #bank #income{padding:6px 4px;font:bold 16px Arial;width:100%;margin-top:6px;color:#ffda87}.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.paths .profile{padding:22px}.paths .level{padding:14px 0;border-top:1px solid #ffffff25;font:18px Arial}.paths .level:first-of-type{margin-top:10px}.paths .paid{color:#91dcb2}.paths button{width:100%;margin-top:14px}.paths .activePath{border-color:#ffd281}.paths .offPath{opacity:.56}.paths small{display:block;margin:12px 0}
 .pick .choice{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pick .choice button{font-size:18px;padding:7px 1px}.pick{top:430px;height:370px}.portrait{width:78px;height:78px;margin-left:auto;border-radius:12px;border:1px solid #ddbb77}.godName{font-size:12px}
-.boost{display:block;color:#ffde91;font:bold 15px Arial;margin-bottom:3px}#overlay .perk p{font:17px/1.18 Arial}.tier.perk{padding:8px 12px;margin:7px 0;min-height:65px}.stats div{font-size:16px}.profile .label{letter-spacing:1px}#overlay .profile p{font-size:18px;line-height:1.28;margin:10px 0}#overlay .profile h2{font-size:29px}#overlay .tier.perk p{font-size:16px}.pick .desc{font-size:19px;line-height:1.22}</style></head><body>
+.boost{display:block;color:#ffde91;font:bold 15px Arial;margin-bottom:3px}#overlay .perk p{font:17px/1.18 Arial}.tier.perk{padding:8px 12px;margin:7px 0;min-height:65px}.stats div{font-size:16px}.profile .label{letter-spacing:1px}#overlay .profile p{font-size:18px;line-height:1.28;margin:10px 0}#overlay .profile h2{font-size:29px}#overlay .tier.perk p{font-size:16px}.pick .desc{font-size:19px;line-height:1.22}.result-header{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:20px}
+.result-faction{display:flex;align-items:center;gap:14px}.result-right{flex-direction:row-reverse;text-align:right}.result-faction .emblem{width:65px;height:65px;flex-shrink:0}.result-faction h3{font-size:28px}.result-title{text-align:center}.result-title h2{font-size:52px;line-height:1.08;margin:3px 0}.result-title .label{font-size:13px}.result-gold{color:#ffdc8b}.result-blue{color:#67c6ff!important}.result-red{color:#ff8879!important}.result-tabs{display:flex;gap:7px;justify-content:center;border-bottom:1px solid #97805c66;margin:16px 0 16px;padding-bottom:12px}.result-tabs button{min-width:160px;padding:8px 18px;font-size:20px}.result-tabs .selected{color:#ffdb87;border-color:#eac16a;background:#283a53;box-shadow:inset 0 -3px #eac16a}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.result-box{background:#0c1c31;border:1px solid #34506a;border-radius:8px;padding:15px 18px;min-width:0}.result-box h3{font-size:23px;margin-bottom:12px;color:#f8dfac}.result-metric{display:grid;grid-template-columns:65px 1fr 65px;gap:10px;align-items:center;margin:9px 0;font:16px Arial;text-align:center}.result-metric b{font-size:20px;font-variant-numeric:tabular-nums}.result-metric span{color:#c5d1e2;font-size:15px}.result-meter{display:flex;height:5px;border-radius:4px;overflow:hidden;background:#344258;margin-top:5px;gap:2px}.result-meter i{display:block}.result-legend{display:flex;gap:18px;justify-content:center;font:14px Arial;margin:0 0 8px}.result-box canvas{display:block;width:100%;height:auto}.result-lanes,.result-spells{margin-top:14px}.result-lane-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:15px;text-align:center}.result-lane-grid>div{background:#14273e;padding:8px 10px;border-radius:5px}.result-lane-pair{display:flex;align-items:center;justify-content:center;gap:12px;font:20px Arial;margin-top:4px}.result-footer{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid #97805c66}.result-footer button{padding:10px 23px}
+.result-tables{gap:12px;margin-bottom:12px}.result-tables .result-box{padding:12px 12px}.result-unit{width:100%;font:15px Arial;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}.result-unit th,.result-unit td{border-bottom:1px solid #ffffff12;padding:3px 5px;white-space:nowrap}.result-unit thead th{font-size:13px;color:#b5c5d6;font-weight:normal}.result-unit th:first-child{text-align:left}.result-unit tbody th{display:flex;align-items:center;gap:7px;white-space:normal;font-weight:normal;text-align:left;font-size:15px;line-height:1.08}.result-unit th img{width:35px;height:35px;object-fit:contain;background:#20354b;border-radius:3px;flex-shrink:0}.result-unit th small{display:block;font-size:11px;color:#b3c7dc;line-height:1.1;margin-top:3px}.result-unit td{color:#f6e4be}.result-locked{opacity:.45}.result-tables .result-box>small{font-size:13px;display:block;margin-top:10px}.result-paths{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px;text-align:center}.result-paths>div{padding:13px;background:#14273e;border-radius:5px}.result-paths small,.result-paths b{display:block}.result-paths b{margin:8px;color:inherit}.result-spells{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.result-spells h3,.result-spells>small{grid-column:1/-1}.result-spells>small{margin-top:6px}
+</style></head><body>
 <div id="app">
 <div id="menu" hidden></div>
 <div id="battle" hidden>
@@ -192,7 +196,7 @@ function weapon(p, t) {
 function upgradeCost(p, t, l) {
   return round(upCost[+(t >= 6)][l] * (p.f ? 1 : 0.91));
 }
-const prices = [0, 0, 0, 40, 60, 80, 85, 105, 130, 155],
+const prices = [0, 0, 0, 35, 60, 70, 85, 105, 130, 155],
   divCost = [80, 90, 120],
   upCost = [
     [30, 60, 100, 200],
@@ -202,7 +206,7 @@ const prices = [0, 0, 0, 40, 60, 80, 85, 105, 130, 155],
 const base = [
   [4, 100, 19, 1, 47, 32, 10, 60, 2],
   [5, 118, 28, 1.4, 40, 60, 5, 0, 2],
-  [6, 68, 18, 1.5, 38, 280, 0, 0, 3],
+  [6.5, 68, 18, 1.5, 38, 250, 0, 0, 3],
   [3, 36, 5, 1, 68, 26, 0, 0, 1],
   [8, 210, 36, 1.2, 78, 35, 24, 10, 4],
   [10, 310, 55, 1.6, 26, 36, 35, 15, 5],
@@ -386,7 +390,7 @@ gifts.push(
   ],
   [
     "Kavallerie reitet 22 % schneller.",
-    "Kreaturen kosten 30 % weniger zum Freischalten (Kitsune: 64 Gunst).",
+    "Oni und Ryū kosten 30 % weniger zum Freischalten. Kappa: 75 Gunst, Kitsune: 64 Gunst.",
   ],
   [
     "Schwere Infanterie greift 8 % schneller an.",
@@ -543,8 +547,8 @@ monsters.push(
     [10, 325, 50, 1.4, 79, 44, 13, 10, 5],
   ],
   [
-    [7, 236, 40.5, 1.35, 53, 48, 10, 10, 3],
-    [7, 137, 25, 1.4, 57, 150, 8, 6, 3],
+    [7.5, 236, 40.5, 1.35, 53, 48, 10, 10, 3],
+    [7, 137, 26, 1.4, 57, 170, 8, 6, 3],
     [12, 332, 55, 1.65, 38, 53, 17, 12, 5],
     [13, 267, 45, 1.8, 56, 206, 12, 10, 6],
   ],
@@ -772,6 +776,7 @@ function specialCast(G, p, s, k, enhanced) {
           .sort((a, b) => a.hp - b.hp)[0];
         if (!sacrifice || allies.length < 2) return false;
         sacrifice.gone = true;
+        p.matchStats.sacrifices++;
         G.units = G.units.filter((u) => u !== sacrifice);
         for (let b of allies) {
           if (b === sacrifice) continue;
@@ -1117,6 +1122,14 @@ function stats(f, t, l = 0) {
 const overtime = 360;
 const points = (unit, seconds = 0) =>
   round(unit.score * (seconds >= overtime ? 20 : 10)) / 10;
+function matchStats() {
+  const units = () => Array(10).fill(0);
+  return { trained: units(), defeats: units(), losses: units(), breaches: units(),
+    laneBreaches: Array(7).fill(0), lanePoints: Array(7).fill(0), summoned: 0, sacrifices: 0,
+    unattendedKills: 0, income: 0, killGunst: 0, breachGunst: 0,
+    spentUnlocks: 0, spentUnits: 0, spentFaith: 0, spentDivine: 0,
+    spentSpells: 0, spells: [0,0] };
+}
 function player(f) {
   return {
     f,
@@ -1135,6 +1148,7 @@ function player(f) {
     kills: 0,
     passed: 0,
     orders: 0,
+    matchStats: matchStats(),
   };
 }
 function match(a, b, level = 1) {
@@ -1152,6 +1166,7 @@ function match(a, b, level = 1) {
     think: 1,
     buy: 4,
     id: 0,
+    history: [{time:0,bar:50}],
   };
 }
 function locked(p, t) {
@@ -1160,12 +1175,17 @@ function locked(p, t) {
     p.levels[t] !== 4
   );
 }
+// Individual unlock costs: combat value and support roles, rather than slot alone.
+const creaturePrices = [
+  [90,100,125,145], // Greece
+  [85,105,130,145], // Egypt
+  [80,95,120,150],  // Norse
+  [75,64,91,109],   // Japan
+  [80,100,125,140], // Aztecs
+  [90,110,135,155], // Celts
+];
 function unlockCost(p, t) {
-  if(p.f===4&&t===6)return 75;
-  if(p.f===3&&t===7)return 64; // Preserve the explicitly agreed Kitsune price.
-  return round(
-    (prices[t] * (t >= 6 && p.f === 3 ? 70 : 100)) / 100,
-  );
+  return t >= 6 ? creaturePrices[p.f][t-6] : prices[t];
 }
 function price(p, t) {
   let l = p.levels[t];
@@ -1193,6 +1213,11 @@ function buy(G, s, t) {
                 : divCost[t - 11];
   if (!Number.isFinite(n) || p.g < n) return false;
   p.g -= n;
+  const m=p.matchStats;
+  if(t>=14)m.spentFaith+=n;
+  else if(t>=10)m.spentDivine+=n;
+  else if(p.levels[t]<0)m.spentUnlocks+=n;
+  else m.spentUnits+=n;
   if (t >= 14) {
     p.path = t - 14;
     p.faith++;
@@ -1260,6 +1285,8 @@ function spawn(G, s, t, lane, x = s ? 1000 : 0, kind = "", mult = 1) {
     u.shield = p.div[2] ? 85 : 40;
   }
   G.units.push(u);
+  if(u.summoned)p.matchStats.summoned++;
+  else p.matchStats.trained[t]++;
   return u;
 }
 function effect(G, u, type, life = 0.45, extra = {}) {
@@ -1320,6 +1347,8 @@ function cast(G, s, k) {
     p.fallen = [];
   }
   p.g -= cost;
+  p.matchStats.spentSpells+=cost;
+  p.matchStats.spells[k]++;
   p.cd[k] = spellCooldown(p.f,k);
   return true;
 }
@@ -1341,7 +1370,12 @@ function death(G, u) {
   }
   effect(G, u, "fall", 0.5, { t: u.t, f: u.f, kind: u.kind });
   if (!u.summoned) {
-    enemy.g += killReward(enemy, u.t);
+    const reward=killReward(enemy,u.t);
+    enemy.g += reward;
+    enemy.matchStats.killGunst+=reward;
+    p.matchStats.losses[u.t]++;
+    if(a && !a.summoned && a.s!==u.s) enemy.matchStats.defeats[a.t]++;
+    else enemy.matchStats.unattendedKills++;
     if (enemy.path === 2) enemy.bonus += 2 * enemy.faith;
     enemy.kills++;
     if (u.t < 6) {
@@ -2139,7 +2173,9 @@ function tick(G, bot = true) {
   G.fx = G.fx.filter((e) => (e.life -= dt) > 0);
   for (let s = 0; s < 2; s++) {
     let p = G.ps[s];
+    const beforeGunst=p.g;
     p.g = round((p.g + dt * income(p)) * 10000) / 10000;
+    p.matchStats.income+=p.g-beforeGunst;
     if (p.path === 0) p.bonus += dt * 0.25 * p.faith;
     p.cd = p.cd.map((x) => max(0, round((x - dt) * 1000) / 1000));
     if (++p.productionTicks >= productionDuration(p)) {
@@ -2365,9 +2401,13 @@ function tick(G, bot = true) {
         const gain = breakthrough(p, u.t, u.l);
         if (p.path === 1) p.bonus += tributePerLevel * p.faith;
         p.g += gain;
+        p.matchStats.breachGunst+=gain;
+        p.matchStats.breaches[u.t]++;
+        p.matchStats.laneBreaches[u.lane]++;
         p.passed++;
         if (u.t === 3 && u.l >= 2) p.relay = true;
         let score = points(u, G.time);
+        p.matchStats.lanePoints[u.lane]+=score;
         G.bar += dir(u.s) * score;
         effect(G, u, "score", 1.15, {
           text: "+" + score + " %" + (u.s ? "" : "   +" + gain + " ☀"),
@@ -2378,6 +2418,7 @@ function tick(G, bot = true) {
   G.units = G.units.filter((u) => !u.gone);
   G.bar = clamp(round(G.bar * 10) / 10, 0, 100);
   if (!G.bar || G.bar === 100) G.winner = G.bar === 100 ? 0 : 1;
+  if(G.ticks%(tickRate*10)===0||G.winner>=0)G.history.push({time:G.time,bar:G.bar});
 }
 
 const $ = (id) => document.getElementById(id),
@@ -2697,25 +2738,65 @@ function pause() {
     true,
   );
 }
+const resultSum = a => a.reduce((n,v)=>n+v,0);
+const earned = m => m.income+m.killGunst+m.breachGunst;
+const spent = m => m.spentUnlocks+m.spentUnits+m.spentFaith+m.spentDivine+m.spentSpells;
+const resultNumber = v => Math.round(v).toLocaleString("de-CH");
+const resultColors = ["#67c6ff","#ff8879"];
+function resultComparison(label,a,b) {
+  const total=a+b;
+  return '<div class="result-metric"><b class="result-blue">'+resultNumber(a)+'</b><div><span>'+label+'</span><div class="result-meter"><i style="width:'+(total?100*a/total:50)+'%;background:'+resultColors[0]+'"></i><i style="width:'+(total?100*b/total:50)+'%;background:'+resultColors[1]+'"></i></div></div><b class="result-red">'+resultNumber(b)+'</b></div>';
+}
+function resultPage(tab=0) {
+  panel="end";
+  const [p,q]=G.ps, [a,b]=G.ps.map(x=>x.matchStats);
+  const compare=(label,fn)=>resultComparison(label,fn(p,a),fn(q,b));
+  const faction=(x,s)=>'<div class="result-faction '+(s?'result-right':'')+'">'+badge(x.f)+'<div><small class="'+(s?'result-red':'result-blue')+'">'+(s?'KI':'Du')+'</small><h3>'+factions[x.f]+'</h3></div></div>';
+  const tabs=["Übersicht","Einheiten","Gunst"].map((x,i)=>btn("results:"+i,x,tab===i?"selected":"")).join("");
+  let body='<div class="result-header">'+faction(p,0)+'<div class="result-title"><div class="label">Schlacht beendet</div><h2 class="'+(G.winner?'result-red':'result-gold')+'">'+(G.winner?'Niederlage':'Sieg')+'</h2><small>'+clock(G.time)+' · KI '+["Leicht","Normal","Schwer"][G.level]+' · '+fmt(G.bar)+' % : '+fmt(100-G.bar)+' %</small></div>'+faction(q,1)+'</div><div class="result-tabs" role="navigation" aria-label="Schlachtstatistik">'+tabs+'</div>';
+  if(tab===0) {
+    body+='<div class="result-grid"><div class="result-box"><h3>Schlacht im Vergleich</h3>'+
+      compare("Ausgebildete Einheiten",(_,m)=>resultSum(m.trained))+
+      compare("Beschworene Einheiten",(_,m)=>m.summoned)+
+      compare("Besiegte Gegner",x=>x.kills)+
+      compare("Durchbrüche",x=>x.passed)+
+      compare("Gunst verdient",(_,m)=>earned(m))+
+      '</div><div class="result-box"><h3>Verlauf der Schlacht</h3><div class="result-legend"><span class="result-blue">● Dein Anteil</span><span class="result-red">● KI-Anteil</span></div><canvas id="resultTimeline" width="540" height="216" role="img" aria-label="Verlauf des Eroberungsbalkens"></canvas></div></div>'+
+      '<div class="result-box result-lanes"><h3>Durchbrüche je Linie</h3><div class="result-lane-grid">'+a.laneBreaches.map((n,i)=>'<div><small>Linie '+(i+1)+'</small><div class="result-lane-pair"><b class="result-blue">'+n+'</b><span>:</span><b class="result-red">'+b.laneBreaches[i]+'</b></div><div class="result-meter"><i style="width:'+(n+b.laneBreaches[i]?100*n/(n+b.laneBreaches[i]):50)+'%;background:'+resultColors[0]+'"></i><i style="flex:1;background:'+resultColors[1]+'"></i></div></div>').join("")+'</div></div>';
+  } else if(tab===1) {
+    const table=(x,s)=>{
+      const m=x.matchStats;
+      return '<div class="result-box"><h3 class="'+(s?'result-red':'result-blue')+'">'+factions[x.f]+'</h3><table class="result-unit"><thead><tr><th scope="col">Einheit / Stufe</th><th scope="col" title="Ausgebildete Einheiten">Gebaut</th><th scope="col" title="Besiegte reguläre Gegner">Kills</th><th scope="col">Verluste</th><th scope="col" title="Durchbrüche">Durch</th></tr></thead><tbody>'+names[x.f].map((name,t)=>'<tr class="'+(x.levels[t]<0?'result-locked':'')+'"><th scope="row"><img alt="" src="'+thumbs[x.f*10+t]+'"><span>'+name+'<small>'+ (x.levels[t]<0?'Gesperrt':x.levels[t]?'Stufe '+roman[x.levels[t]]:'Basis')+'</small></span></th><td>'+m.trained[t]+'</td><td>'+m.defeats[t]+'</td><td>'+m.losses[t]+'</td><td>'+m.breaches[t]+'</td></tr>').join("")+'</tbody></table><small>Andere Abschüsse: '+m.unattendedKills+' · Beschworen: '+m.summoned+' · Geopfert: '+m.sacrifices+'</small></div>';
+    };
+    body+='<div class="result-grid result-tables">'+table(p,0)+table(q,1)+'</div><small>Beschworene Einheiten zählen nicht als reguläre Truppen. Andere Abschüsse stammen etwa von Götterkräften oder Beschworenen. Opfer werden separat gezählt.</small>';
+  } else {
+    body+='<div class="result-grid"><div class="result-box"><h3>Gunst eingenommen</h3>'+
+      compare("Passives Einkommen",(_,m)=>m.income)+compare("Durch Abschüsse",(_,m)=>m.killGunst)+compare("Durch Durchbrüche",(_,m)=>m.breachGunst)+compare("Gesamt verdient",(_,m)=>earned(m))+
+      '<div class="result-paths">'+[p,q].map((x,s)=>'<div class="'+(s?'result-red':'result-blue')+'"><small>Gunstweg · '+(s?'KI':'Du')+'</small><b>'+(x.path<0?'Keiner':paths[x.path]+' '+roman[x.faith])+'</b><small>Bonus: '+resultNumber(x.bonus)+' Gunst</small></div>').join("")+'</div></div>'+
+      '<div class="result-box"><h3>Gunst ausgegeben</h3>'+compare("Einheiten freigeschaltet",(_,m)=>m.spentUnlocks)+compare("Einheiten verbessert",(_,m)=>m.spentUnits)+compare("Gunstweg",(_,m)=>m.spentFaith)+compare("Götter ausgebaut",(_,m)=>m.spentDivine)+compare("Götterkräfte eingesetzt",(_,m)=>m.spentSpells)+compare("Gesamt ausgegeben",(_,m)=>spent(m))+compare("Verbleibende Gunst",x=>x.g)+'</div></div>'+
+      '<div class="result-box result-spells"><h3>Götterkräfte</h3>'+compare("Aktive Fähigkeit eingesetzt",(_,m)=>m.spells[0])+compare("Ultimate eingesetzt",(_,m)=>m.spells[1])+'<small>Beide Seiten starteten mit 30 Gunst. Alle Werte sind gerundet.</small></div>';
+  }
+  body+='<div class="result-footer"><small>Mythology War · Schlachtstatistik</small><div class="row">'+btn("home","Völkerwahl")+btn("start","Revanche","gold")+'</div></div>';
+  show(body);
+  if(tab===0) resultChart();
+}
+function resultChart(){
+  const c=$("resultTimeline"), ctx=c.getContext("2d"), w=c.width,h=c.height;
+  const x0=40,y0=12,x1=w-10,y1=h-28,duration=max(1,G.time);
+  const x=t=>x0+(x1-x0)*t/duration, y=v=>y1-(y1-y0)*v/100;
+  ctx.font="13px Arial";ctx.textBaseline="middle";
+  for(const v of [0,25,50,75,100]){
+    ctx.strokeStyle=v===50?"#b7c6d060":"#b7c6d020";ctx.beginPath();ctx.moveTo(x0,y(v));ctx.lineTo(x1,y(v));ctx.stroke();
+    ctx.fillStyle="#b6c6d9";ctx.textAlign="right";ctx.fillText(v+"%",x0-7,y(v));
+  }
+  ctx.textAlign="center"; for(let i=0;i<=4;i++){const t=duration*i/4;ctx.fillText(clock(t),x(t),h-10);}
+  for(let s of [1,0]){
+    ctx.strokeStyle=resultColors[s];ctx.lineWidth=2.6;ctx.lineJoin="round";ctx.beginPath();
+    G.history.forEach((v,i)=>{const a=x(v.time),b=y(s?100-v.bar:v.bar);if(i)ctx.lineTo(a,b);else ctx.moveTo(a,b);});ctx.stroke();
+  }
+}
 function end() {
-  panel = "end";
-  let p = G.ps[0];
-  show(
-    '<div class="label rule">' +
-      factions[p.f] +
-      " · " +
-      clock(G.time) +
-      '</div><h2 style="font-size:62px;margin:26px">' +
-      (G.winner ? "Niederlage" : "Sieg") +
-      "</h2><p>" +
-      p.passed +
-      " Durchbrüche · " +
-      p.kills +
-      " besiegte Gegner</p>" +
-      btn("start", "Revanche", "gold") +
-      btn("home", "Völkerwahl"),
-    true,
-  );
+  resultPage(0);
   beep(G.winner ? 160 : 690, 0.7);
 }
 const fmt = (x) => Number(x.toFixed(2)).toString().replace(".", ",");
@@ -2951,6 +3032,9 @@ function act(key) {
       break;
     case "start":
       start();
+      break;
+    case "results":
+      if(G && G.winner>=0) resultPage(i);
       break;
     case "home":
       home();

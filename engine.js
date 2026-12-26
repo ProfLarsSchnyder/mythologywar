@@ -129,7 +129,7 @@ function weapon(p, t) {
 function upgradeCost(p, t, l) {
   return round(upCost[+(t >= 6)][l] * (p.f ? 1 : 0.91));
 }
-const prices = [0, 0, 0, 40, 60, 80, 85, 105, 130, 155],
+const prices = [0, 0, 0, 35, 60, 70, 85, 105, 130, 155],
   divCost = [80, 90, 120],
   upCost = [
     [30, 60, 100, 200],
@@ -139,7 +139,7 @@ const prices = [0, 0, 0, 40, 60, 80, 85, 105, 130, 155],
 const base = [
   [4, 100, 19, 1, 47, 32, 10, 60, 2],
   [5, 118, 28, 1.4, 40, 60, 5, 0, 2],
-  [6, 68, 18, 1.5, 38, 280, 0, 0, 3],
+  [6.5, 68, 18, 1.5, 38, 250, 0, 0, 3],
   [3, 36, 5, 1, 68, 26, 0, 0, 1],
   [8, 210, 36, 1.2, 78, 35, 24, 10, 4],
   [10, 310, 55, 1.6, 26, 36, 35, 15, 5],
@@ -323,7 +323,7 @@ gifts.push(
   ],
   [
     "Kavallerie reitet 22 % schneller.",
-    "Kreaturen kosten 30 % weniger zum Freischalten (Kitsune: 64 Gunst).",
+    "Oni und Ryū kosten 30 % weniger zum Freischalten. Kappa: 75 Gunst, Kitsune: 64 Gunst.",
   ],
   [
     "Schwere Infanterie greift 8 % schneller an.",
@@ -480,8 +480,8 @@ monsters.push(
     [10, 325, 50, 1.4, 79, 44, 13, 10, 5],
   ],
   [
-    [7, 236, 40.5, 1.35, 53, 48, 10, 10, 3],
-    [7, 137, 25, 1.4, 57, 150, 8, 6, 3],
+    [7.5, 236, 40.5, 1.35, 53, 48, 10, 10, 3],
+    [7, 137, 26, 1.4, 57, 170, 8, 6, 3],
     [12, 332, 55, 1.65, 38, 53, 17, 12, 5],
     [13, 267, 45, 1.8, 56, 206, 12, 10, 6],
   ],
@@ -709,6 +709,7 @@ function specialCast(G, p, s, k, enhanced) {
           .sort((a, b) => a.hp - b.hp)[0];
         if (!sacrifice || allies.length < 2) return false;
         sacrifice.gone = true;
+        p.matchStats.sacrifices++;
         G.units = G.units.filter((u) => u !== sacrifice);
         for (let b of allies) {
           if (b === sacrifice) continue;
@@ -1054,6 +1055,14 @@ function stats(f, t, l = 0) {
 const overtime = 360;
 const points = (unit, seconds = 0) =>
   round(unit.score * (seconds >= overtime ? 20 : 10)) / 10;
+function matchStats() {
+  const units = () => Array(10).fill(0);
+  return { trained: units(), defeats: units(), losses: units(), breaches: units(),
+    laneBreaches: Array(7).fill(0), lanePoints: Array(7).fill(0), summoned: 0, sacrifices: 0,
+    unattendedKills: 0, income: 0, killGunst: 0, breachGunst: 0,
+    spentUnlocks: 0, spentUnits: 0, spentFaith: 0, spentDivine: 0,
+    spentSpells: 0, spells: [0,0] };
+}
 function player(f) {
   return {
     f,
@@ -1072,6 +1081,7 @@ function player(f) {
     kills: 0,
     passed: 0,
     orders: 0,
+    matchStats: matchStats(),
   };
 }
 function match(a, b, level = 1) {
@@ -1089,6 +1099,7 @@ function match(a, b, level = 1) {
     think: 1,
     buy: 4,
     id: 0,
+    history: [{time:0,bar:50}],
   };
 }
 function locked(p, t) {
@@ -1097,12 +1108,17 @@ function locked(p, t) {
     p.levels[t] !== 4
   );
 }
+// Individual unlock costs: combat value and support roles, rather than slot alone.
+const creaturePrices = [
+  [90,100,125,145], // Greece
+  [85,105,130,145], // Egypt
+  [80,95,120,150],  // Norse
+  [75,64,91,109],   // Japan
+  [80,100,125,140], // Aztecs
+  [90,110,135,155], // Celts
+];
 function unlockCost(p, t) {
-  if(p.f===4&&t===6)return 75;
-  if(p.f===3&&t===7)return 64; // Preserve the explicitly agreed Kitsune price.
-  return round(
-    (prices[t] * (t >= 6 && p.f === 3 ? 70 : 100)) / 100,
-  );
+  return t >= 6 ? creaturePrices[p.f][t-6] : prices[t];
 }
 function price(p, t) {
   let l = p.levels[t];
@@ -1130,6 +1146,11 @@ function buy(G, s, t) {
                 : divCost[t - 11];
   if (!Number.isFinite(n) || p.g < n) return false;
   p.g -= n;
+  const m=p.matchStats;
+  if(t>=14)m.spentFaith+=n;
+  else if(t>=10)m.spentDivine+=n;
+  else if(p.levels[t]<0)m.spentUnlocks+=n;
+  else m.spentUnits+=n;
   if (t >= 14) {
     p.path = t - 14;
     p.faith++;
@@ -1197,6 +1218,8 @@ function spawn(G, s, t, lane, x = s ? 1000 : 0, kind = "", mult = 1) {
     u.shield = p.div[2] ? 85 : 40;
   }
   G.units.push(u);
+  if(u.summoned)p.matchStats.summoned++;
+  else p.matchStats.trained[t]++;
   return u;
 }
 function effect(G, u, type, life = 0.45, extra = {}) {
@@ -1257,6 +1280,8 @@ function cast(G, s, k) {
     p.fallen = [];
   }
   p.g -= cost;
+  p.matchStats.spentSpells+=cost;
+  p.matchStats.spells[k]++;
   p.cd[k] = spellCooldown(p.f,k);
   return true;
 }
@@ -1278,7 +1303,12 @@ function death(G, u) {
   }
   effect(G, u, "fall", 0.5, { t: u.t, f: u.f, kind: u.kind });
   if (!u.summoned) {
-    enemy.g += killReward(enemy, u.t);
+    const reward=killReward(enemy,u.t);
+    enemy.g += reward;
+    enemy.matchStats.killGunst+=reward;
+    p.matchStats.losses[u.t]++;
+    if(a && !a.summoned && a.s!==u.s) enemy.matchStats.defeats[a.t]++;
+    else enemy.matchStats.unattendedKills++;
     if (enemy.path === 2) enemy.bonus += 2 * enemy.faith;
     enemy.kills++;
     if (u.t < 6) {
@@ -2076,7 +2106,9 @@ function tick(G, bot = true) {
   G.fx = G.fx.filter((e) => (e.life -= dt) > 0);
   for (let s = 0; s < 2; s++) {
     let p = G.ps[s];
+    const beforeGunst=p.g;
     p.g = round((p.g + dt * income(p)) * 10000) / 10000;
+    p.matchStats.income+=p.g-beforeGunst;
     if (p.path === 0) p.bonus += dt * 0.25 * p.faith;
     p.cd = p.cd.map((x) => max(0, round((x - dt) * 1000) / 1000));
     if (++p.productionTicks >= productionDuration(p)) {
@@ -2302,9 +2334,13 @@ function tick(G, bot = true) {
         const gain = breakthrough(p, u.t, u.l);
         if (p.path === 1) p.bonus += tributePerLevel * p.faith;
         p.g += gain;
+        p.matchStats.breachGunst+=gain;
+        p.matchStats.breaches[u.t]++;
+        p.matchStats.laneBreaches[u.lane]++;
         p.passed++;
         if (u.t === 3 && u.l >= 2) p.relay = true;
         let score = points(u, G.time);
+        p.matchStats.lanePoints[u.lane]+=score;
         G.bar += dir(u.s) * score;
         effect(G, u, "score", 1.15, {
           text: "+" + score + " %" + (u.s ? "" : "   +" + gain + " ☀"),
@@ -2315,4 +2351,5 @@ function tick(G, bot = true) {
   G.units = G.units.filter((u) => !u.gone);
   G.bar = clamp(round(G.bar * 10) / 10, 0, 100);
   if (!G.bar || G.bar === 100) G.winner = G.bar === 100 ? 0 : 1;
+  if(G.ticks%(tickRate*10)===0||G.winner>=0)G.history.push({time:G.time,bar:G.bar});
 }
