@@ -1068,7 +1068,7 @@ function stats(f, t, l = 0) {
   score *= 2;
   return { time, h, d, rate, v, r, m, p, score };
 }
-const overtime = 360;
+const overtime = 900;
 const breakthroughScale = 0.74;
 const points = (unit, seconds = 0) =>
   round(unit.score * breakthroughScale) * (seconds >= overtime ? 2 : 1);

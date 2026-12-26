@@ -211,13 +211,13 @@ for (let l = 0; l <= 4; l++) {
   assert.equal(!!front.root, l >= 3);
   assert.equal(far.hp, far.h);
 }
-for (let seconds of [0, 359, 360]) {
+for (let seconds of [0, overtime-1, overtime]) {
   let g = match(0, 1);
   g.ticks = seconds * tickRate;
   g.ps[0].levels[0] = 2;
   spawn(g, 0, 0, 0, 999.99);
   tick(g, false);
-  assert.equal(g.bar, seconds >= 360 ? 56 : 53);
+  assert.equal(g.bar, seconds >= overtime ? 56 : 53);
 }
 console.log("Upgrades, Überholen, Nahkampf, Durchstich und Durchbruch geprüft");
 
