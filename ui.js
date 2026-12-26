@@ -262,7 +262,7 @@ function hud() {
         ? "Freischalten"
         : p.cd[i] > 0
           ? ceil(p.cd[i]) + " s"
-          : spellCost(p.f,i) + " ☀";
+          : i === 0 ? "Bereit · gratis" : spellCost(p.f,i) + " ☀";
     setLabel("status" + i, txt);
     $("orb" + i).parentElement.classList.toggle(
       "cool",
@@ -293,7 +293,7 @@ function closePanel() {
 function help() {
   panel = "help";
   show(
-    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Nach 6 Minuten zählen Durchbrüche doppelt.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Beim Wechsel zählen die bereits verstrichenen Sekunden. Reichen sie schon aus, erscheint sofort eine Einheit. Danach beginnt die Produktion bei null.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Gunst gibt es pro Sekunde, für Abschüsse (3 oder 7) und Durchbrüche (5, bei Plünderern mehr). Mit <b>G</b> wählst du deinen Gunstweg für diese Partie. Beschworene Einheiten bringen keine Gunst.</p><p><b>Q</b> wirkt auf der gewählten Linie. <b>E</b> aktiviert die ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten.</p>' +
+    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Nach 6 Minuten zählen Durchbrüche doppelt.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Beim Wechsel zählen die bereits verstrichenen Sekunden. Reichen sie schon aus, erscheint sofort eine Einheit. Danach beginnt die Produktion bei null.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Gunst gibt es pro Sekunde, für Abschüsse (3 oder 7) und Durchbrüche (5, bei Plünderern mehr). Mit <b>G</b> wählst du deinen Gunstweg für diese Partie. Beschworene Einheiten bringen keine Gunst.</p><p><b>Q</b> wirkt kostenlos auf der gewählten Linie, sobald die Abklingzeit abgelaufen ist. <b>E</b> aktiviert die kostenpflichtige ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten.</p>' +
       btn("close", "Verstanden", "gold"),
     true,
   );
@@ -452,7 +452,7 @@ function book(t = index) {
    .map((v, j) => {
      const unlock = j === 2 && !p.ult,
        n = unlock ? ultimateUnlockCost : divCost[j];
-     return `<div class="tier ${p.div[j] ? "done" : ""}"><p><b>${v} · ${["Passiv", "Q · " + spellCost(f,0) + " Gunst · " + spellCooldown(f,0) + " s", "E · " + spellCost(f,1) + " Gunst · " + spellCooldown(f,1) + " s"][j]}</b><br>${texts[j]}<br><small>${p.div[j] ? "Verbessert" : "Ausbau: " + improvements[f][j]}</small></p>${p.div[j] ? "<b>✓</b>" : btn("buy:" + (unlock ? 10 : 11 + j), (unlock ? "Freischalten" : "Ausbauen") + "<br>" + n + " ☀", "gold", preview || p.g < n)}</div>`;
+     return `<div class="tier ${p.div[j] ? "done" : ""}"><p><b>${v} · ${["Passiv", "Q · Kostenlos · " + spellCooldown(f,0) + " s", "E · " + spellCost(f,1) + " Gunst · " + spellCooldown(f,1) + " s"][j]}</b><br>${texts[j]}<br><small>${p.div[j] ? "Verbessert" : "Ausbau: " + improvements[f][j]}</small></p>${p.div[j] ? "<b>✓</b>" : btn("buy:" + (unlock ? 10 : 11 + j), (unlock ? "Freischalten" : "Ausbauen") + "<br>" + n + " ☀", "gold", preview || p.g < n)}</div>`;
    })
    .join("")}</div></div>`;
   } else {

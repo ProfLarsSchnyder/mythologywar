@@ -214,7 +214,7 @@ for (let seconds of [0, 359, 360]) {
   g.ps[0].levels[0] = 2;
   spawn(g, 0, 0, 0, 999.99);
   tick(g, false);
-  assert.equal(g.bar, seconds >= 360 ? 58 : 54);
+  assert.equal(g.bar, seconds >= 360 ? 56.6 : 53.3);
 }
 console.log("Upgrades, Überholen, Nahkampf, Durchstich und Durchbruch geprüft");
 
@@ -228,7 +228,7 @@ for (let level = 1; level <= 3; level++) {
   tick(g, false);
   assert.equal(p.bonus, tributePerLevel * level);
   assert.equal(p.g, before + step + 5 + tributePerLevel * level);
-  assert.equal(g.bar, 54);
+  assert.equal(g.bar, 53.3);
 }
 // Every signature is conditional on a real upgrade. Shared units use the same
 // training time, protection and breakthrough weight in all civilisations.
@@ -391,7 +391,7 @@ console.log("Volksstärken, Illusionen, Gezeiten, Opfer und Heilung geprüft");
 }
 console.log("Kontrolleffekte, Heilung, Wiederkehr und Hydraköpfe geprüft");
 
-// AI regression: investment must precede expensive spells, and research must use real favour.
+// Free active powers do not delay research, even when favour is zero.
 for (let f = 0; f < 6; f++) {
   const g = match(f, f, 1);
   const p = g.ps[1];
@@ -399,33 +399,33 @@ for (let f = 0; f < 6; f++) {
   g.time = 10;
   spawn(g, 0, 5, 3, 850);
   ai(g, 1);
-  assert.equal(p.cd[0], 0, "No early active spell");
-  assert(
-    p.levels.some((l) => l >= 1),
-    "Research before abilities",
-  );
+  assert(p.levels.some(l=>l>=1), "Research before expensive abilities");
   assert(p.g >= 0 && p.g < 35);
   assert.deepEqual(g.ps[0].levels, player(f).levels, "No opponent upgrades");
+  assert.equal(spellCost(f,0),0);
+  assert(spellCost(f,1)>0 && spellCost(f,1)<=65);
+  assert(points({score:5})===4.1 && points({score:5},overtime)===8.2);
 }
 {
   const g = match(0, 0, 1);
   const p = g.ps[1];
   g.time = 75;
-  p.g = 65;
+  p.g = 0;
   p.saveFor = 0;
   p.levels[0] = 2;
   spawn(g, 0, 5, 3, 900);
+  spawn(g,1,0,3,950);
   ai(g, 1);
-  assert.equal(p.g, 65, "Save favour for the next core upgrade");
-  assert.equal(p.cd[0], 0);
-  assert.equal(p.saveFor, 0);
+  assert.equal(p.g,0);
+  assert(p.cd[0]>0,"Free active used in a meaningful fight without favour");
+  assert.equal(p.matchStats.spentSpells,0);
+  assert(!cast(g,1,0),"Cooldown still blocks repeat casting");
   g.time = 80;
   p.g = 100;
   ai(g, 1);
   assert.equal(p.levels[0], 3);
-  assert.equal(p.cd[0], 0);
 }
-console.log("AI research and active spell reserve OK");
+console.log("Free active spells, cooldown, reduced breakthrough and AI research OK");
 
 // Kitsune: her copies screen from deployment, upgrades grant the matching shields,
 // and repeated summons can never create more than four per parent.
@@ -456,7 +456,7 @@ for (let side of [0, 1])
     take(g, copies[0], 10000, b);
     death(g, copies[0]);
     assert.equal(g.ps[1 - side].g, before);
-    assert.equal(points(u), 6);
+    assert.equal(points(u), 4.9);
     // Living shades do not earn objective points or favour when passing.
     for (const v of copies.slice(1)) v.x = side ? -1 : 1001;
     const initialBar = g.bar,

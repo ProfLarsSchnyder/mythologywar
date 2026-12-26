@@ -140,7 +140,7 @@ function powerText(p) {
           (passive ? 11 : 7) +
           " % weniger Waffenschaden (bis 200 Entfernung).",
         "Trifft den Gegner mit dem meisten Leben auf deiner Linie für " +
-          (active ? 160 : 150) +
+          (active ? 145 : 130) +
           " Schaden. Weitere nahe Gegner werden " +
           (active ? 2 : 1.5) +
           " s verlangsamt.",
@@ -152,7 +152,7 @@ function powerText(p) {
 const improvements = [
   [
     "7 % → 11 % Formationsschutz",
-    "150 → 160 Schaden",
+    "130 → 145 Schaden",
     "36 → 42 Schaden pro Blitz",
   ],
   ["7 % → 12 % Schutz durch Untote", "2 → 3 Skelette", "60 % → 80 % Leben"],
@@ -174,8 +174,8 @@ function killReward(p, t) {
 const tributePerLevel = 6;
 const ultimateUnlockCost = 120;
 // Faction powers have individual values, both sides use the same schedule.
-const spellCosts = [[35,85],[30,80],[35,80],[30,90],[25,90],[40,90]];
-const spellCooldowns = [[45,150],[40,145],[45,150],[45,155],[45,150],[50,155]];
+const spellCosts = [[0,60],[0,55],[0,55],[0,65],[0,65],[0,65]];
+const spellCooldowns = [[65,150],[55,145],[45,150],[65,155],[40,150],[60,155]];
 const spellCost = (f,k) => spellCosts[f][k];
 const spellCooldown = (f,k) => spellCooldowns[f][k];
 const japaneseSpeed = enhanced => enhanced ? 1.13 : 1.1;
@@ -477,11 +477,11 @@ const creatureRoles = [
 const roleName = (f, t) => (t < 6 ? roles[t] : creatureRoles[f][t - 6]);
 
 improvements.push(
-  ["12 % → 22 %", "15 s und Schild mit 35 Leben", "70 % → 100 % Leben"],
-  ["10 % → 13 % Lauftempo", "40 → 55 %, Schild 32 → 40", "4 → 6 Sekunden"],
+  ["12 % → 22 %", "17 s und Schild mit 35 Leben", "70 % → 100 % Leben"],
+  ["10 % → 13 % Lauftempo", "35 → 50 %, Schild 25 → 35", "4 → 6 Sekunden"],
   [
     "19 % → 38 % Kreaturen / 8 % → 18 % bedingt",
-    "50 % → 70 %",
+    "60 % → 80 %",
     "10 → 14 s, Schild 40 → 85",
   ],
   ["15 % → 30 %", "66 → 92 Schaden, 4 → 6 s", "10 → 14 Sekunden"],
@@ -492,8 +492,8 @@ function divineText(p) {
     [
       "Unter 40 % Leben greifen Truppen " + (a ? 22 : 12) + " % schneller an.",
       "Die Einheiten der Linie greifen " +
-        (b ? 15 : 10) +
-        " s lang 40 % schneller an. Löst Fesseln und Verlangsamung.",
+        (b ? 17 : 12) +
+        " s lang 50 % schneller an. Löst Fesseln und Verlangsamung.",
       "Ein Krieger pro Linie mit " +
         (c ? 100 : 70) +
         " % Leben. Keine Durchbruchspunkte.",
@@ -503,9 +503,9 @@ function divineText(p) {
         (a ? 13 : 10) +
         " % schneller, nahe einer Illusion zusätzlich 3 %.",
       "Heilt Verbündete um " +
-        (b ? 55 : 40) +
+        (b ? 50 : 35) +
         " %. Entfernt Gift und Verlangsamung, gibt " +
-        (b ? 40 : 32) +
+        (b ? 35 : 25) +
         " Schildpunkte.",
       "Gegner können " + (c ? 6 : 4) + " s nicht angreifen.",
     ],
@@ -515,8 +515,8 @@ function divineText(p) {
         " % Lebensraub. Reguläre Einheiten mit Opferritus oder gegen verfluchte Gegner haben " +
         (a ? 18 : 8) +
         " % Lebensraub.",
-      "Opfert die schwächste Basiseinheit der Linie. Die übrigen verursachen 12 s lang " +
-        (b ? 70 : 50) +
+      "Die schwächste Basiseinheit opfert 25 % ihres maximalen Lebens (kann daran sterben). Alle Überlebenden verursachen 15 s lang " +
+        (b ? 80 : 60) +
         " % mehr Schaden.",
       "Auch neue Truppen erhalten für den Rest der Blutsonne 60 % Lebensraub und +25 % Angriffstempo. Dauer " +
         (c ? 14 : 10) +
@@ -757,17 +757,17 @@ function specialCast(G, p, s, k, enhanced) {
       if (!allies.length) return false;
       if (p.f === 2)
         for (let b of allies) {
-          b.fury = enhanced ? 15 : 10;
+          b.fury = enhanced ? 17 : 12;
           b.slow = b.root = 0;
           if (enhanced) b.shield = max(35, b.shield);
         }
       if (p.f === 3) {
         if (!allies.some((b) => b.hp < b.h || b.poison || b.slow)) return false;
         for (let b of allies) {
-          restore(b, b.h * (enhanced ? 0.55 : 0.4));
+          restore(b, b.h * (enhanced ? 0.50 : 0.35));
           b.poison = 0;
           b.slow = 0;
-          b.shield = max(b.shield, enhanced ? 40 : 32);
+          b.shield = max(b.shield, enhanced ? 35 : 25);
         }
       }
       if (p.f === 4) {
@@ -775,14 +775,18 @@ function specialCast(G, p, s, k, enhanced) {
           .filter((u) => !u.summoned && u.t < 6)
           .sort((a, b) => a.hp - b.hp)[0];
         if (!sacrifice || allies.length < 2) return false;
-        sacrifice.gone = true;
-        p.matchStats.sacrifices++;
-        G.units = G.units.filter((u) => u !== sacrifice);
+        // A blood offering costs life rather than a healthy unit.
+        sacrifice.hp -= sacrifice.h * 0.25;
+        if (sacrifice.hp <= 0) {
+          sacrifice.gone = true;
+          p.matchStats.sacrifices++;
+          G.units = G.units.filter((u) => u !== sacrifice);
+        }
         for (let b of allies) {
-          if (b === sacrifice) continue;
+          if (b.gone) continue;
           if (b.t === 5 && b.l) restore(b, b.h * 0.2);
-          b.blood = 12;
-          b.amp = enhanced ? 1.7 : 1.5;
+          b.blood = 15;
+          b.amp = enhanced ? 1.8 : 1.6;
         }
       }
     }
@@ -1120,8 +1124,9 @@ function stats(f, t, l = 0) {
   return { time, h, d, rate, v, r, m, p, score };
 }
 const overtime = 360;
+const breakthroughScale = 0.82;
 const points = (unit, seconds = 0) =>
-  round(unit.score * (seconds >= overtime ? 20 : 10)) / 10;
+  round(unit.score * breakthroughScale * (seconds >= overtime ? 20 : 10)) / 10;
 function matchStats() {
   const units = () => Array(10).fill(0);
   return { trained: units(), defeats: units(), losses: units(), breaches: units(),
@@ -1327,7 +1332,7 @@ function cast(G, s, k) {
         .sort((a, b) => b.hp - a.hp)[0];
       if (!u) return false;
       effect(G, u, "bolt", 0.6);
-      take(G, u, enhanced ? 160 : 150);
+      take(G, u, enhanced ? 145 : 130);
       for (const v of circle(G, u, 90, false, true))
         if (v !== u) v.slow = max(v.slow, enhanced ? 2 : 1.5);
     } else
@@ -1849,7 +1854,6 @@ function ai(G, s = 1, dif = G.level) {
     if(!bank)p.lastUltSave=null;
     if(p.saveFor!=null&&(!bank||p.g>=research(p.saveFor)+spellCost(p.f,1)||G.time-p.lastUltSave>25)&&buy(G,s,p.saveFor))p.saveFor=null;
   }
-  const reserve = p.saveFor == null ? 60 : research(p.saveFor);
   const margin = s ? G.bar : 100 - G.bar;
   // Estimate the effective impact on living, engaged units, not just their count.
   const impact = (v) => {
@@ -1860,8 +1864,8 @@ function ai(G, s = 1, dif = G.level) {
     if (p.f === 0) {
       const target = v.foes.slice().sort((a, b) => b.hp - a.hp)[0];
       return target
-        ? min(target.hp, p.div[1] ? 160 : 150) *
-            (target.hp <= 150 ? 1.3 : 1) *
+        ? min(target.hp, p.div[1] ? 145 : 130) *
+            (target.hp <= (p.div[1] ? 145 : 130) ? 1.3 : 1) *
             (engaged.length || near.length ? 1 : 0.45)
         : 0;
     }
@@ -1875,7 +1879,7 @@ function ai(G, s = 1, dif = G.level) {
       return v.army.reduce(
         (n, u) =>
           n +
-          min(u.h - u.hp, u.h * (p.div[1] ? 0.55 : 0.4)) *
+          min(u.h - u.hp, u.h * (p.div[1] ? 0.50 : 0.35)) *
             (engaged.includes(u) ? 1.3 : 0.7),
         0,
       );
@@ -1885,15 +1889,14 @@ function ai(G, s = 1, dif = G.level) {
         .sort((a, b) => a.hp - b.hp)[0];
       const beneficiaries = engaged.filter((u) => u !== sacrifice);
       return sacrifice &&
-        (beneficiaries.length >= 2 ||
-          (beneficiaries.length === 1 && sacrifice.hp < sacrifice.h * 0.35))
+        (beneficiaries.length >= 1 && v.army.length >= 2)
         ? max(
             0,
             beneficiaries.reduce(
-              (n, u) => n + ((8 * u.d) / u.rate) * (p.div[1]?0.7:0.5) + min(100,u.hp)*0.18,
+              (n, u) => n + ((8 * u.d) / u.rate) * (p.div[1]?0.8:0.6) + min(100,u.hp)*0.18,
               0,
             ) -
-              sacrifice.hp * 0.4,
+              min(sacrifice.hp,sacrifice.h*0.25) * 0.4,
           )
         : 0;
     }
@@ -1909,24 +1912,12 @@ function ai(G, s = 1, dif = G.level) {
     .map((v) => ({ v, value: impact(v) }))
     .sort((a, b) => b.value - a.value)[0];
   const urgent = margin >= 77 && target.v.q && eta(target.v.q) < 8;
-  const decisive =
-    G.time >= (p.f === 1 ? 55 : 80) &&
-    target.value >= (p.f === 1 ? 120 : p.f === 4 ? 100 : 145) &&
-    p.levels.reduce((n, l) => n + max(0, l), 0) >= (p.f === 1 ? 1 : 2) &&
-    G.time >= (p.lastActive == null ? 0 : p.lastActive + 95);
+  // Free tactical powers never compete with research or the ultimate reserve.
+  // Require a worthwhile tactical situation, not a bank balance or arbitrary timer.
+  const worthwhile = [90,125,75,50,100,90][p.f];
   if (
     p.cd[0] <= 0 &&
-    G.time >= (urgent ? 15 : 55) &&
-    target.value >= (urgent ? 65 : 110) &&
-    p.g >=
-      spellCost(p.f,0) +
-        (urgent
-          ? 0
-          : decisive
-            ? max(0, min(50, reserve - spellCost(p.f,0)))
-            : max(50, reserve)) &&
-    (urgent || G.time >= (p.lastActive == null ? 0 : p.lastActive + 75))
-    && (urgent||!p.ult||p.cd[1]>0||p.g>=spellCost(p.f,1)+spellCost(p.f,0))
+    target.value >= (urgent ? worthwhile * 0.65 : worthwhile)
   ) {
     const prev = p.lane;
     p.lane = target.v.i;
@@ -2288,7 +2279,7 @@ function tick(G, bot = true) {
       dt *
       slow *
       (u.rage ? 2 : 1) *
-      (u.fury ? 1.4 : 1) *
+      (u.fury ? 1.5 : 1) *
       (u.sun ? 1.25 : 1) *
       (u.birds ? 0.68 : 1) *
       (u.f === 2 && u.hp < u.h * 0.4 ? (G.ps[u.s].div[0] ? 1.22 : 1.12) : 1);
@@ -2685,7 +2676,7 @@ function hud() {
         ? "Freischalten"
         : p.cd[i] > 0
           ? ceil(p.cd[i]) + " s"
-          : spellCost(p.f,i) + " ☀";
+          : i === 0 ? "Bereit · gratis" : spellCost(p.f,i) + " ☀";
     setLabel("status" + i, txt);
     $("orb" + i).parentElement.classList.toggle(
       "cool",
@@ -2716,7 +2707,7 @@ function closePanel() {
 function help() {
   panel = "help";
   show(
-    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Nach 6 Minuten zählen Durchbrüche doppelt.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Beim Wechsel zählen die bereits verstrichenen Sekunden. Reichen sie schon aus, erscheint sofort eine Einheit. Danach beginnt die Produktion bei null.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Gunst gibt es pro Sekunde, für Abschüsse (3 oder 7) und Durchbrüche (5, bei Plünderern mehr). Mit <b>G</b> wählst du deinen Gunstweg für diese Partie. Beschworene Einheiten bringen keine Gunst.</p><p><b>Q</b> wirkt auf der gewählten Linie. <b>E</b> aktiviert die ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten.</p>' +
+    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Nach 6 Minuten zählen Durchbrüche doppelt.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Beim Wechsel zählen die bereits verstrichenen Sekunden. Reichen sie schon aus, erscheint sofort eine Einheit. Danach beginnt die Produktion bei null.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Gunst gibt es pro Sekunde, für Abschüsse (3 oder 7) und Durchbrüche (5, bei Plünderern mehr). Mit <b>G</b> wählst du deinen Gunstweg für diese Partie. Beschworene Einheiten bringen keine Gunst.</p><p><b>Q</b> wirkt kostenlos auf der gewählten Linie, sobald die Abklingzeit abgelaufen ist. <b>E</b> aktiviert die kostenpflichtige ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten.</p>' +
       btn("close", "Verstanden", "gold"),
     true,
   );
@@ -2875,7 +2866,7 @@ function book(t = index) {
    .map((v, j) => {
      const unlock = j === 2 && !p.ult,
        n = unlock ? ultimateUnlockCost : divCost[j];
-     return `<div class="tier ${p.div[j] ? "done" : ""}"><p><b>${v} · ${["Passiv", "Q · " + spellCost(f,0) + " Gunst · " + spellCooldown(f,0) + " s", "E · " + spellCost(f,1) + " Gunst · " + spellCooldown(f,1) + " s"][j]}</b><br>${texts[j]}<br><small>${p.div[j] ? "Verbessert" : "Ausbau: " + improvements[f][j]}</small></p>${p.div[j] ? "<b>✓</b>" : btn("buy:" + (unlock ? 10 : 11 + j), (unlock ? "Freischalten" : "Ausbauen") + "<br>" + n + " ☀", "gold", preview || p.g < n)}</div>`;
+     return `<div class="tier ${p.div[j] ? "done" : ""}"><p><b>${v} · ${["Passiv", "Q · Kostenlos · " + spellCooldown(f,0) + " s", "E · " + spellCost(f,1) + " Gunst · " + spellCooldown(f,1) + " s"][j]}</b><br>${texts[j]}<br><small>${p.div[j] ? "Verbessert" : "Ausbau: " + improvements[f][j]}</small></p>${p.div[j] ? "<b>✓</b>" : btn("buy:" + (unlock ? 10 : 11 + j), (unlock ? "Freischalten" : "Ausbauen") + "<br>" + n + " ☀", "gold", preview || p.g < n)}</div>`;
    })
    .join("")}</div></div>`;
   } else {
