@@ -149,7 +149,7 @@ const base = [
   [6.5, 68, 18, 1.5, 38, 250, 0, 0, 3],
   [3, 36, 5, 1, 68, 26, 0, 0, 1],
   [8, 210, 36, 1.2, 78, 35, 24, 10, 4],
-  [11, 310, 55, 1.6, 26, 36, 35, 15, 4],
+  [12, 310, 53, 1.6, 26, 36, 35, 15, 4],
 ];
 const monsters = [
   [
@@ -174,18 +174,18 @@ const common = [
     "Jeder dritte Hieb trifft alle Gegner in Reichweite doppelt.",
   ],
   [
-    "2,5-facher Schaden gegen Reiter und schwere Infanterie. Stoppt den Ansturm.",
+    "2,5-facher Schaden gegen Kavallerie. Stoppt den Ansturm.",
     "Erster Stich bremst 2 s.",
     "Durchsticht das Ziel und trifft den Gegner dahinter.",
     "Hält anstürmende Reiter beim ersten Stich fest.",
     "Wirft 35 % erlittenen Nahkampfschadens zurück.",
   ],
   [
-    "Schiesst über Verbündete hinweg. Stark gegen Speere und schwere Infanterie.",
+    "Schiesst über Verbündete hinweg. +100 % Waffenschaden gegen schwere Infanterie.",
     "Erster Pfeil bremst 2 s.",
     "Jeder dritte Pfeil vergiftet das Ziel für 1,5 s.",
     "Bevorzugt verwundete Gegner in Reichweite und verursacht gegen Ziele unter 50 % Leben 15 % mehr Waffenschaden.",
-    "Salve gegen bis zu drei verschiedene Ziele.",
+    "Salve gegen bis zu drei verschiedene Ziele. Gegen schwere Infanterie insgesamt +150 % Waffenschaden.",
   ],
   [
     "Schwach im Kampf. Ein Durchbruch bringt 15 Gunst statt 5.",
@@ -202,7 +202,7 @@ const common = [
     "Nach jedem Abschuss neuer Ansturm und 20 % Heilung.",
   ],
   [
-    "Hoher Nahkampfschutz. +35 % Schaden gegen Kreaturen.",
+    "Hoher Nahkampfschutz. +30 % Schaden gegen Kreaturen.",
     "Blockt die Hälfte des ersten Waffentreffers.",
     "Jeder dritte Schlag trifft nahe Gegner mit.",
     "Unter halbem Leben gerät die Einheit einmal in Raserei.",
@@ -1535,7 +1535,7 @@ function strike(G, u, targets) {
       hit(b, d * (b.t === 1 ? 1.8 : 1) * (l === 4 && u.hits % 3 === 0 ? 2 : 1));
   }
   if (t === 1) {
-    hit(q, d * ([4, 5].includes(q.t) ? 2.5 : 1));
+    hit(q, d * (q.t === 4 ? 2.5 : 1));
     if (l >= 2 && targets[1] && abs(targets[1].x - q.x) < 58)
       hit(targets[1], d * 0.55);
   }
@@ -1544,7 +1544,7 @@ function strike(G, u, targets) {
       .filter((b) => abs(b.x - u.x) <= u.r + 1e-7)
       .slice(0, l === 4 ? 3 : 1)) {
       effect(G, u, "arrow", 0.27, { end: b.x });
-      hit(b, d * (l >= 3 && b.hp < b.h * 0.5 ? 1.15 : 1), true);
+      hit(b, d * (b.t === 5 ? heavyArrowMultiplier + (l === 4 ? 0.5 : 0) : 1) * (l >= 3 && b.hp < b.h * 0.5 ? 1.15 : 1), true);
       if (
         f === 1 &&
         l &&
@@ -1561,10 +1561,10 @@ function strike(G, u, targets) {
         )
       ) {
         effect(G, u, "arrow", 0.38, { end: b.x });
-        hit(b, d * (l >= 3 && b.hp < b.h * 0.5 ? 1.15 : 1), true);
+        hit(b, d * (b.t === 5 ? heavyArrowMultiplier + (l === 4 ? 0.5 : 0) : 1) * (l >= 3 && b.hp < b.h * 0.5 ? 1.15 : 1), true);
       }
     }
-  if (t === 3 || t === 5) hit(q, t === 5 && q.t >= 6 ? d * 1.35 : d);
+  if (t === 3 || t === 5) hit(q, t === 5 && q.t >= 6 ? d * 1.30 : d);
   if (t === 4) {
     let charge = first && q.t !== 1;
     hit(q, d * (charge ? (l >= 3 ? 2.8 : 2) : 1));
@@ -1642,13 +1642,14 @@ function strike(G, u, targets) {
 
 // The AI sees only deployed units. Score each route by expected time to contact,
 // remaining health, counter units and the chance to get there before a breach.
+const heavyArrowMultiplier = 2;
 const counters = [
   [5, 4, 0],
   [0, 2],
   [4, 0],
   [0, 2],
   [1, 5],
-  [1, 2],
+  [2],
   [5, 2],
   [4, 5],
   [5, 4],
@@ -1659,9 +1660,10 @@ function aiDps(a,b,t,first=true){
   const ranged=a.r>=120;
   let x=a.d/a.rate*(1-(ranged?b.p:b.m)/100);
   if(t===0&&b.t===1)x*=1.8;
-  if(t===1&&[4,5].includes(b.t))x*=2.5;
+  if(t===1&&b.t===4)x*=2.5;
+  if(t===2&&b.t===5)x*=heavyArrowMultiplier+(a.l===4?0.5:0);
   if(t===4&&b.t!==1&&first)x*=1.32;
-  if(t===5&&b.t>=6)x*=1.35;
+  if(t===5&&b.t>=6)x*=1.30;
   if(ranged&&t>=6&&b.t===4)x*=.72;
   return x;
 }
@@ -1684,7 +1686,7 @@ function aiFactionSynergy(p,t,v){
   return bonus;
 }
 function aiAffinity(p,t,level,v){
-  const a={...stats(p.f,t,level),t},q=v.q;
+  const a={...stats(p.f,t,level),t,l:level},q=v.q;
   const ownFront=v.army.filter(u=>u.r<120&&u.t!==3),ownBack=v.army.filter(u=>u.r>=120);
   const myth=[ [1.13,1.35,1.15,1.2],[1.42,1.05,1.25,1.15],[1.16,1.14,1.12,1.18],[1.18,1.43,1.18,1.1],[1.25,1.1,1.22,1.12],[1.27,1.22,1.22,1.15] ];
   let factor=t>=6?myth[p.f][t-6]:1;

@@ -728,3 +728,33 @@ for(let f=0;f<6;f++){
 assert.deepEqual(upCost[1],[50,90,150,300]);
 assert.equal(unlockCost(player(3),7),80);
 console.log("V24: Schild, Mumie, Kosten und steigende Durchbruchmultiplikatoren geprüft");
+
+// V25: Spears exclusively counter cavalry, bows explicitly counter heavy infantry.
+{
+ const g=match(3,3),p=g.ps[0],q=g.ps[1];
+ function damage(t,foe){
+   const a=spawn(g,0,t,3,400),b=spawn(g,1,foe,3,420);
+   a.first=false;a.l=0;b.l=0;
+   const before=b.hp; strike(g,a,[b]); g.units.length=0;return before-b.hp;
+ }
+ const st=stats(3,1),bow=stats(3,2),heavy=stats(3,5),cav=stats(3,4);
+ assert(Math.abs(damage(1,5)-st.d*(1-heavy.m/100))<1e-8);
+ assert(Math.abs(damage(1,4)-st.d*2.5*(1-cav.m/100))<1e-8);
+ assert(Math.abs(damage(2,5)-bow.d*heavyArrowMultiplier*(1-heavy.p/100))<1e-8);
+ assert(Math.abs(aiDps({...st,t:1},{...heavy,t:5},1)-st.d/st.rate*(1-heavy.m/100))<1e-8);
+ assert(Math.abs(aiDps({...bow,t:2},{...heavy,t:5},2)-bow.d/bow.rate*heavyArrowMultiplier*(1-heavy.p/100))<1e-8);
+ assert.deepEqual(counters[5],[2]);
+}
+console.log("V25: exklusive Speer- und Bogenkonter, tatsächlicher Schaden und KI geprüft");
+
+// Legendary archers retain their salvos and improve only their heavy counter.
+{
+ const g=match(3,3);g.ps[0].levels[2]=4;
+ const a=spawn(g,0,2,3,400),b=spawn(g,1,5,3,420);a.first=false;
+ let before=b.hp;strike(g,a,[b]);
+ assert(Math.abs(before-b.hp-a.d*(heavyArrowMultiplier+.5)*(1-b.p/100))<1e-8);
+ assert(Math.abs(aiDps(a,b,2)-a.d/a.rate*(heavyArrowMultiplier+.5)*(1-b.p/100))<1e-8);
+ const enemy=spawn(g,1,4,3,430);a.hits=0;before=enemy.hp;strike(g,a,[enemy]);
+ assert(Math.abs(before-enemy.hp-a.d*(1-enemy.p/100))<1e-8);
+}
+console.log("V25: legendärer Bogenbonus nur gegen schwere Infanterie geprüft");
