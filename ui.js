@@ -230,7 +230,9 @@ function start() {
           '" data-key="' +
           (k ? "E" : "Q") +
           '"></i>' +
+          "<span>" +
           powers[f][k + 1] +
+          "</span>" +
           '<b id="status' +
           k +
           '"></b>',
@@ -242,20 +244,8 @@ function start() {
     .join("");
   for (let k of [0, 1]) {
     let e = $("orb" + k);
-    e.style.backgroundImage = "url(" + files.hero + ")";
-    e.style.backgroundPosition = f
-      ? k
-        ? "85% 60%"
-        : "83% 22%"
-      : k
-        ? "4% 71%"
-        : "18% 26%";
-    if (f >= 2) {
-      e.style.backgroundImage = "url(" + portraits[f] + ")";
-      e.style.backgroundSize = "cover";
-      e.style.backgroundPosition = "center";
-      if (k) e.style.boxShadow = "inset 0 0 22px 6px #ffd865";
-    }
+    e.style.backgroundImage = "url(" + spellIcons[2 * f + k] + ")";
+    e.style.backgroundSize = "cover";
   }
   hud();
   draw();
@@ -299,9 +289,9 @@ function hud() {
     "production",
     names[p.f][t] +
       "   ·   " +
-      (floor(produced * 10 + 1e-7) / 10).toFixed(1) +
+      (floor(produced * 10 + 1e-7) / 10).toFixed(1).replace(".", ",") +
       " / " +
-      ft +
+      fmt(ft) +
       " s",
   );
   let key = [t, ...p.levels].join(":");
@@ -763,6 +753,142 @@ function opponentCards(p, t = 10) {
     "</div>"
   );
 }
+const boonTypes = ["Wirtschaft", "Krieg", "Mythologie"];
+function divinePanel(p, preview) {
+  const f = p.f;
+  return (
+    '<div class="boons">' +
+    gifts[f]
+      .map(
+        (b, i) =>
+          '<div><div class="label">' + boonTypes[i] + "</div>" + b + "</div>",
+      )
+      .join("") +
+    '</div><div class="powers">' +
+    powers[f]
+      .map((name, j) => {
+        const level = p.div[j],
+          locked = j === 2 && !p.ult,
+          cost = locked ? ultimateUnlockCost : divineCost(p, j);
+        const meta =
+          j === 0
+            ? "Passiv · immer aktiv"
+            : (j === 1
+                ? "Q · Aktiv · gratis"
+                : "E · Ultimate · " + spellCost(f, 1) + " ☀") +
+              " · " +
+              spellCooldown(f, j - 1) +
+              " s";
+        const state = locked
+          ? "Gesperrt"
+          : level
+            ? "Stufe " + roman[level]
+            : "Grundstufe";
+        const ranks = [1, 2, 3, 4]
+          .map((r) => {
+            const held = r <= level,
+              next = r === level + 1 && !locked && isFinite(cost),
+              blocked = r === 4 && level < 4 && p.div.includes(4);
+            return (
+              '<div class="step ' +
+              (held ? "held" : next ? "next" : "") +
+              '"><strong>' +
+              roman[r] +
+              "</strong><span>" +
+              rankEffect(f, j, r) +
+              "</span><em>" +
+              (held ? "✓" : blocked ? "Belegt" : upCost[1][r - 1] + " ☀") +
+              "</em></div>"
+            );
+          })
+          .join("");
+        const label = locked
+          ? "Freischalten"
+          : "Stufe " + roman[level + 1] + " kaufen";
+        let action = preview
+          ? '<div class="powerNote">' +
+            (locked
+              ? "Freischaltung für " + ultimateUnlockCost + " ☀"
+              : "Ab Spielbeginn verfügbar") +
+            "</div>"
+          : !isFinite(cost)
+            ? '<div class="powerNote">' +
+              (level === 4 ? "★ Legendär" : "Stufe IV bereits vergeben") +
+              "</div>"
+            : btn(
+                "buy:" + (locked ? 10 : 11 + j),
+                label + " · " + cost + " Gunst",
+                "gold",
+                p.g < cost,
+              );
+        return (
+          '<article class="powerCard ' +
+          (level === 4 ? "legend" : "") +
+          '"><header><img alt="" src="' +
+          (j ? spellIcons[2 * f + j - 1] : portraits[f]) +
+          '"><div><small>' +
+          meta +
+          "</small><h3>" +
+          name +
+          '</h3></div></header><div class="powerText"><b>' +
+          state +
+          " · </b>" +
+          powerText(p)[j] +
+          '</div><div class="steps">' +
+          ranks +
+          "</div>" +
+          action +
+          "</article>"
+        );
+      })
+      .join("") +
+    "</div>"
+  );
+}
+function rankEffect(f, j, n) {
+  const k = fmt(2 + 0.5 * n);
+  return [
+    [
+      30 + 10 * n + " LP Schild",
+      100 +
+        25 * n +
+        " Schaden · " +
+        fmt(1 + 0.5 * floor(n / 2)) +
+        " s Betäubung",
+      60 + 20 * n + " + 2 × " + (30 + 10 * n) + " Schaden",
+    ],
+    [
+      "+" + (10 + 5 * n) + " % Lauftempo",
+      80 + 10 * n + " LP · " + [15, 20, 25, 30, 35][n] + " Schaden",
+      "Hinrichtung bis " + (15 + 5 * n) + " % LP",
+    ],
+    [
+      "2 × " +
+        [10, 15, 15, 20, 25][n] +
+        " Schaden alle " +
+        (n < 2 ? 25 : 20) +
+        " s",
+      "+" + (10 + 5 * n) + " % Schaden",
+      100 + 15 * n + " LP · " + (15 + 5 * n) + " Schaden",
+    ],
+    [
+      "+" + (10 + 5 * n) + " % Angriffstempo",
+      k + " s Blendung",
+      "+" + (20 + 5 * n) + " % Tempo",
+    ],
+    [
+      75 + 15 * n + " Sonnenschaden",
+      15 + 5 * n + " % Heilung",
+      fmt(10 + 2.5 * n) + " s Portalzeit",
+    ],
+    [
+      "+" + (10 + 5 * n) + " % erlittener Schaden",
+      k + " s Flucht",
+      10 + 5 * n + " s Nebel",
+    ],
+  ][f][j];
+}
+
 function opponentPage() {
   if (!G || G.winner >= 0) return;
   panel = "opponent";
@@ -789,7 +915,7 @@ function opponentPage() {
       .map((v, j) => {
         const locked = j === 2 && !p.ult,
           upgraded = p.div[j];
-        return `<div class="tier enemy-power ${upgraded ? "done" : ""} ${locked ? "enemy-locked" : ""}"><p><b>${v}</b><small>${states[j]}${j > 0 ? " · " + (j === 1 ? "Kostenlos" : spellCost(f, 1) + " Gunst") + " · " + spellCooldown(f, j - 1) + " s Abklingzeit" : ""}</small><span>${texts[j]}</span></p><div class="enemy-state ${upgraded ? "upgraded" : locked ? "locked" : ""}">${upgraded ? "Stufe " + roman[upgraded] : locked ? "Gesperrt" : j === 2 ? "Freigeschaltet" : "Grundstufe"}</div></div>`;
+        return `<div class="tier enemy-power ${upgraded ? "done" : ""} ${locked ? "enemy-locked" : ""}"><img class="powerMini" alt="" src="${j ? spellIcons[f * 2 + j - 1] : portraits[f]}"><p><b>${v}</b><small>${states[j]}${j > 0 ? " · " + (j === 1 ? "Kostenlos" : spellCost(f, 1) + " Gunst") + " · " + spellCooldown(f, j - 1) + " s Abklingzeit" : ""}</small><span>${texts[j]}</span></p><div class="enemy-state ${upgraded ? "upgraded" : locked ? "locked" : ""}">${upgraded ? "Stufe " + roman[upgraded] : locked ? "Gesperrt" : j === 2 ? "Freigeschaltet" : "Grundstufe"}</div></div>`;
       })
       .join("")}</div></div>
     <div class="foot row between"><small>Gunstvorrat, geplante Käufe und verbleibende Abklingzeiten sind nicht sichtbar.</small>${btn("close", "Zurück zur Schlacht", "gold")}</div>`);
@@ -832,27 +958,7 @@ function book(t = index, enemy = false) {
     ) +
     "</div>";
   if (t === 10) {
-    const texts = powerText(p);
-    body += `<div class="content"><div class="profile" style="align-self:start"><div class="label">Volksboni</div>${gifts[f].map((x) => "<p>◆ " + x + "</p>").join("")}</div>
- <div><div class="label">Kräfte von ${gods[f]}</div>${powers[f]
-   .map((v, j) => {
-     const unlock = j === 2 && !p.ult,
-       n = unlock ? ultimateUnlockCost : divineCost(p, j),
-       level = p.div[j],
-       next = powerText({
-         ...p,
-         div: p.div.map((l, k) => (k === j ? min(4, l + 1) : l)),
-       })[j];
-     const hint = !Number.isFinite(n)
-       ? level === 4
-         ? "Legendär"
-         : "Stufe IV vergeben"
-       : unlock
-         ? "Grundstufe freischalten"
-         : "Nächste Stufe · " + next;
-     return `<div class="tier ${level === 4 ? "done" : ""}"><p><b>${v} · ${["Passiv", "Q · Gratis · " + spellCooldown(f, 0) + " s", "E · 60 Gunst · " + spellCooldown(f, 1) + " s"][j]} · ${roman[level] || "Basis"}</b><br>${texts[j]}<br><small>${hint}</small></p>${!isFinite(n) ? "" : btn("buy:" + (unlock ? 10 : 11 + j), (unlock ? "Freischalten" : "Stufe " + roman[level + 1]) + "<br>" + n + " ☀", "gold", preview || p.g < n)}</div>`;
-   })
-   .join("")}</div></div>`;
+    body += divinePanel(p, preview);
   } else {
     let a = stats(f, t, max(0, l)),
       txt = info(f, t),
@@ -875,7 +981,7 @@ function book(t = index, enemy = false) {
       '</small></div></div><div class="stats">' +
       [
         ["Produktion", fmt(a.time) + " s"],
-        ["Laufzeit", (1000 / a.v).toFixed(1) + " s"],
+        ["Laufzeit", fmt(round(10000 / a.v) / 10) + " s"],
         ["Leben", round(a.h)],
         ["Schaden", fmt(a.d * weapon(p, t))],
         ["Angriffe/Sek.", fmt(1 / a.rate)],
@@ -1137,7 +1243,7 @@ $("hud").onpointerover = (e) => {
       "</b><p>" +
       roleName(p.f, i) +
       " · " +
-      a.time +
+      fmt(a.time) +
       " s · +" +
       fmt(points(a, G?.time)) +
       " %<br>" +

@@ -1,5 +1,5 @@
 // Read the separated silhouettes from the sprite sheet, including weapons outside the nominal cell.
-function atlas(img, cols = 5) {
+function atlas(img, cols = 5, rows = 4) {
   let c = document.createElement("canvas"),
     w = (c.width = img.width),
     h = (c.height = img.height),
@@ -63,8 +63,8 @@ function atlas(img, cols = 5) {
     pieces.push({ e, tail, x: x1 + x2, y: y1 + y2 });
   }
   pieces.sort((a, b) => b.tail - a.tail);
-  pieces = pieces.slice(0, 4 * cols).sort((a, b) => a.y - b.y);
-  return Array.from({ length: 4 }, (_, i) =>
+  pieces = pieces.slice(0, rows * cols).sort((a, b) => a.y - b.y);
+  return Array.from({ length: rows }, (_, i) =>
     pieces.slice(i * cols, i * cols + cols).sort((a, b) => a.x - b.x),
   )
     .flat()
@@ -133,7 +133,8 @@ function landscape() {
       c.fillStyle = "#fff6ca";
       c.font = "bold 19px Georgia";
       c.textAlign = "center";
-      c.fillText(icons[choices[s]], 13, -6);
+      if (s) c.scale(-1, 1);
+      c.fillText(icons[choices[s]], s ? -13 : 13, -6);
       c.restore();
     }
 }
@@ -181,6 +182,9 @@ function unit(u, fall = 0) {
     (1 - 0.12 * (u.crowd || 0)) *
     [67, 69, 64, 60, 76, 73, 86, 81, 86, 90][t] *
     (u.kind === "child" ? 0.68 : u.kind === "bone" ? 0.74 : 1);
+  // Contract only where the lane immediately above is occupied.
+  const footprint = (k) => (k === 9 ? 49 : 56);
+  size += (min(size, footprint(keyOf(u))) - size) * (u.overlap || 0);
   const running = u.walk && !u.stun && !fall,
     ranged = u.r >= 120,
     beat = 1 - swing / 0.32,
@@ -191,15 +195,28 @@ function unit(u, fall = 0) {
     code = u.kind === "bone" ? 16 : 10 * f + t;
   let k = keyOf(u),
     img = sprites[frame][code] || sprites[0][code];
-  if (k === 56) img = figures[u.bear && u.wolf ? 6 : u.wolf ? 5 : 4];
-  if (k === 37 && u.l === 4) img = figures[10];
-  if (k === 38 && u.m + u.p >= 65) img = figures[11];
+  const form = u.wolf ? (u.bear ? 2 : 1) : 0;
+  if (k === 56) {
+    const cycle = distance / (form === 1 ? 34 : 28) + u.id * 0.37;
+    let pose = attack
+      ? beat < 0.22
+        ? 4
+        : 5
+      : running
+        ? floor(cycle * 4) % 4
+        : 0;
+    img = beastFrames[form * 6 + pose];
+    size *= form === 1 ? 0.76 : form === 2 ? 1.05 : 0.9;
+  }
+
   if (u.kind === "bone" || u.kind === "ghost")
     img = figures[u.kind === "bone" ? 8 : 9];
 
+  if (k === 37 && u.l === 4) img = figures[10];
+  if (k === 38 && u.m + u.p >= 65) img = figures[11];
   if (u.jumpAnim) {
     let f = clamp((u.jumpAnim - acc) / 0.36, 0, 1);
-    x = x * (1 - f) + X(u.fromX) * f;
+    x = (X(u.x) + (u.spread || 0)) * (1 - f) + X(u.fromX) * f;
     y += (cy(u.fromLane) - cy(u.lane)) * f - 62 * Math.sin(f * Math.PI);
     img = figures[1];
     for (let j = 0; j < 6; j++)
@@ -222,9 +239,20 @@ function unit(u, fall = 0) {
     u.barX = x;
     return;
   }
-  const h = size,
-    w = min(size * 1.55, (h * img.width) / img.height);
-  const lift = running ? Math.abs(stride) * (t === 4 ? 4.2 : 2.7) : 0,
+  const fit =
+    k === 56
+      ? size / beastFrames[form * 6].height
+      : min(size / img.height, (size * 1.85) / img.width);
+  const h = img.height * fit,
+    w = img.width * fit;
+  const lift =
+      k === 56
+        ? running
+          ? 1.3 * (1 + Math.sin(distance * 0.38))
+          : 0
+        : running
+          ? Math.abs(stride) * (t === 4 ? 4.2 : 2.7)
+          : 0,
     recoil = u.flash && !u.stun ? min(1, max(0, u.flash - acc) * 10) : 0,
     breathing =
       !running && !swing && !u.stun
@@ -248,14 +276,16 @@ function unit(u, fall = 0) {
   const reach = ranged ? -3 : min(11, abs((u.aim ?? u.x) - u.x) * 0.25);
   ctx.translate(impact * reach - recoil * 4, 0);
   ctx.rotate(
-    stride * 0.031 + impact * (ranged ? -0.038 : 0.068) - recoil * 0.045,
+    stride * (k === 56 ? 0 : 0.025) +
+      impact * (ranged ? -0.038 : 0.068) -
+      recoil * 0.045,
   );
   ctx.scale(1, 1 + breathing - 0.018 * impact);
   if (fall) {
     ctx.globalAlpha = fall;
     ctx.rotate((fall - 1) * 1.4);
   }
-  if (u.shield || u.l === 4) {
+  if (!fall && (u.shield || u.l === 4)) {
     ellipse(
       0,
       -h * 0.48,
@@ -285,10 +315,15 @@ function unit(u, fall = 0) {
     }
     img = img[filter];
   }
-  if (k === 9 && !fall) hydra(u, h, impact);
-  else ctx.drawImage(img, -w / 2, -h, w, h);
+  if (k === 9 && u.heads) {
+    ctx.save();
+    if (filter) ctx.filter = filter;
+    ctx.scale(size / 90, size / 90);
+    hydra(u, 90, impact);
+    ctx.restore();
+  } else ctx.drawImage(img, -w / 2, -h, w, h);
   if (!fall) unitMagic(u, w, h, k);
-  if (attack && !ranged && t !== 1 && !fall) {
+  if (attack && !ranged && t !== 1 && k !== 9 && !fall) {
     const end = -1.45 + beat * 3.1;
     ctx.globalAlpha = impact * 0.88;
     ctx.lineCap = "round";
@@ -313,7 +348,7 @@ function unit(u, fall = 0) {
       5,
       u.root ? "#7bf42c" : u.blind || u.birds ? "#a55cfa" : "#ffaf25",
     );
-  u.barY = y - h - 8;
+  u.barY = y - size - 9 - (k === 9 ? 9 : 0);
   u.barX = x;
 }
 function health(u) {
@@ -339,7 +374,7 @@ function health(u) {
       u.poison ? "#aaff50" : "#eceefe",
     );
 }
-let figures;
+let figures, beastFrames, spellIcons;
 const tau = Math.PI * 2;
 function ring(x, y, w, h, col, thick = 2) {
   ctx.beginPath();
@@ -535,11 +570,12 @@ function worldMagic() {
   const t = G.time + acc;
   for (let p of G.ps) {
     if (p.portal?.until > G.time) {
-      let y = cy(p.portal.lane);
-      ellipse(800, y, 46, 46, "#611a19d9");
-      glyph(800, y, 43, "#ffb12e", t);
-      glyph(800, y, 29, "#ffee80", -t);
-      textAt(ceil(p.portal.until - G.time), 800, y + 7, 23);
+      let y = cy(p.portal.lane),
+        center = X(500);
+      ellipse(center, y, 46, 46, "#611a19d9");
+      glyph(center, y, 43, "#ffb12e", t);
+      glyph(center, y, 29, "#ffee80", -t);
+      textAt(ceil(p.portal.until - G.time), center, y + 7, 23);
     }
     if (p.mist > G.time) {
       ctx.fillStyle = "#25174235";
@@ -692,7 +728,7 @@ function specialEffect(e, x, y, v, r) {
       }
       break;
     case "raven":
-      bird(x - 90 * v, y - 125 * v * v, 1.3);
+      bird(x - dir(e.s) * 90 * v, y - 125 * v * v, 1.3, dir(e.s));
       break;
     case "flock":
       for (let i = 0; i < 12; i++)
@@ -862,6 +898,8 @@ function draw() {
   worldMagic();
   // Pass in depth. Keep the front position tied to the simulation instead
   // of pushing fast allies backwards as they switch order.
+  const occupied = Array.from({ length: 7 }, () => []);
+  for (let u of G.units) occupied[u.lane].push(screenX(u));
   const groups = Array.from({ length: 14 }, () => []);
   for (const u of G.units) groups[2 * u.lane + u.s].push(u);
   for (const group of groups) {
@@ -884,6 +922,11 @@ function draw() {
       }
       const blend =
         1 - Math.exp(-16 * max(0, G.time + acc - (u.lastDraw ?? G.time)));
+      let above = 0;
+      if (u.lane)
+        for (let xx of occupied[u.lane - 1])
+          above = max(above, clamp((110 - abs(xx - x)) / 55, 0, 1));
+      u.overlap = (u.overlap ?? above) * (1 - blend) + above * blend;
       u.lastDraw = G.time + acc;
       u.crowd = (u.crowd || 0) * (1 - blend) + crowd * blend;
       u.depth = (u.depth || 0) * (1 - blend) + clamp(depth, -15, 15) * blend;
@@ -895,7 +938,27 @@ function draw() {
     .sort((a, b) => a.lane - b.lane || a.depth - b.depth || a.id - b.id))
     unit(u);
   for (let e of G.fx) renderEffect(e);
-  for (const u of G.units) health(u);
+  // Keep nearby bars on their own lane, including mirrored duels.
+  const placed = [];
+  for (const u of [...G.units].sort(
+    (a, b) => a.lane - b.lane || a.barX - b.barX || a.id - b.id,
+  )) {
+    const origin = u.barY;
+    for (let dy of [0, -13, 13, -26, 26]) {
+      if (
+        !placed.some(
+          (v) =>
+            abs(v.barX - u.barX) < (u.l || v.l ? 65 : 43) &&
+            abs(v.barY - origin - dy) < 12,
+        )
+      ) {
+        u.barY = origin + dy;
+        break;
+      }
+    }
+    placed.push(u);
+    health(u);
+  }
 }
 function frame(now) {
   const dt = max(0, (now - previous) / 1000);
@@ -932,6 +995,27 @@ async function boot() {
       ["", "2", "3"].flatMap((n) => atlas(art[key + n])),
     );
     figures = atlas(art.legends, 4);
+    beastFrames = atlas(art.puca, 6, 3);
+    if (beastFrames.length !== 18) throw Error("Púca");
+    spellIcons = Array.from({ length: 12 }, (_, i) => {
+      const c = document.createElement("canvas"),
+        g = c.getContext("2d"),
+        w = art.powers.width / 4,
+        h = art.powers.height / 3;
+      c.width = c.height = 152;
+      g.drawImage(
+        art.powers,
+        ((i % 4) + 0.05) * w,
+        (floor(i / 4) + 0.05) * h,
+        w * 0.9,
+        h * 0.9,
+        0,
+        0,
+        152,
+        152,
+      );
+      return c.toDataURL("image/webp", 0.94);
+    });
     sprites.forEach((row, i) => {
       row[48] = figures[i];
       row[56] = figures[4];

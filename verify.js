@@ -100,7 +100,7 @@ for (let f = 0; f < 6; f++) {
   spawn(g, 0, 1, 2, 310);
   spawn(g, 0, 0, 4, 310);
   aura(g, a);
-  assert.equal(a.shield, 20);
+  assert.equal(a.shield, 30);
   a.shield = 0;
   aura(g, a);
   assert.equal(a.shield, 0);
@@ -150,8 +150,8 @@ for (let f = 0; f < 6; f++) {
   g.ps[0].levels[8] = 4;
   let a = spawn(g, 0, 8, 3, 100);
   for (let i = 0; i < 8; i++) strike(g, a, [spawn(g, 1, 5, 3, 130)]);
-  assert.equal(a.m, 60);
-  assert.equal(a.p, 60);
+  assert.equal(a.m, 50);
+  assert.equal(a.p, 50);
 }
 {
   let g = fixture(4);
@@ -165,3 +165,44 @@ for (let f = 0; f < 6; f++) {
 console.log(
   "OK: six factions, 300 unit/rank checks, 60 casts, AI decisions and ability regressions",
 );
+// A half-health kill does not count. Below half it earns exactly two extra.
+for (const frac of [0.5, 0.25, 0.05]) {
+  let g = fixture(2),
+    a = spawn(g, 0, 0, 3, 200),
+    b = spawn(g, 1, 0, 3, 216);
+  a.hp = a.h * frac;
+  a.cd = 1;
+  tick(g, false);
+  assert(Math.abs(a.cd - (1 - step * (1 + 0.4 * (1 - 2 * frac)))) < 1e-8);
+  a.hp = a.h * frac;
+  const before = g.ps[0].g;
+  take(g, b, 1e4, a);
+  resolve(g);
+  assert.equal(
+    g.ps[0].g - before,
+    killReward(g.ps[0], 0) + (frac < 0.5 ? 2 : 0),
+  );
+}
+{
+  const g = fixture(5),
+    u = spawn(g, 0, 6, 2, 499);
+  prepare(g, u);
+  assert(u.bear && !u.wolf);
+  u.x = 501;
+  prepare(g, u);
+  assert(u.wolf && !u.bear);
+  assert.equal(u.m, 10);
+  assert.equal(u.v, 50);
+  g.ps[0].mist = 4;
+  prepare(g, u);
+  assert(u.wolf && u.bear);
+  assert.equal(u.m, 30);
+  g.time = 5;
+  prepare(g, u);
+  assert.equal(u.m, 10);
+}
+assert.equal(pathLevelCost(1, 1), 45);
+assert.equal(pathLevelCost(1, 10), 225);
+assert.equal(pathBonus(1, 3), 24);
+assert.equal(spellCost(2, 1), 45);
+assert.equal(ultimateUnlockCost, 100);

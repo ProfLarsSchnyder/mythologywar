@@ -64,6 +64,36 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .result-unit{font-size:14px;table-layout:auto}.result-unit th,.result-unit td{padding:3px 4px}.result-unit thead th{font-size:12px}.result-unit tbody th{font-size:14px;min-width:125px}.result-unit th img{width:30px;height:30px}.result-unit th small{font-size:11px}.result-unit td:last-child,.result-unit td:nth-last-child(2){color:#eac779}.result-tables .result-box{padding:12px 8px}
 .combat-award{padding:8px 0;border-top:1px solid #ffffff18}.combat-award>small{display:block;text-align:center;font-size:13px;color:#c3cbda;margin-bottom:7px}.combat-pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.combat-best{display:flex;align-items:center;gap:8px;background:#172b40;border-radius:5px;padding:7px;min-height:58px;font:14px Arial}.combat-best img{width:40px;height:40px;object-fit:contain;background:#0c192a;border-radius:4px}.combat-best b{color:inherit;display:block}.combat-best small{display:block;font-size:13px}.result-lane-pair b{font-size:16px}.result-lane-grid>div{padding:8px 5px}.result-lane-grid>div>small:last-child{font-size:12px}.combat-highlights h3{margin-bottom:7px}
 #overlay .enemy-overview{margin-top:10px}
+#overlay section:has(.powers){width:1360px;padding:23px 34px}
+#overlay section:has(.powers) .cards{margin:14px auto}
+.boons,.powers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.boons{margin-bottom:15px;border-block:1px solid #b092535e;padding:12px 0}
+.boons>div{font:17px/1.24 Arial;color:#dee7f5;padding:0 12px}
+.boons>div+div{border-left:1px solid #c89c4957}
+.boons .label{font-size:13px;margin-bottom:5px}
+.powerCard{display:flex;flex-direction:column;border:1px solid #486681;border-radius:9px;padding:16px 18px;background:linear-gradient(145deg,#233c59,#091b32 70%);box-shadow:inset 0 0 0 3px #0815267a}
+.powerCard:last-child{background:linear-gradient(145deg,#39334a,#11172d 76%);border-color:#a58b5d}
+.powerCard.legend{border-color:#ffe38c;box-shadow:inset 0 0 28px #ffc65a26}
+.powerCard header{display:flex;gap:14px;align-items:center}
+.powerCard img,.powerMini{width:65px;height:65px;border-radius:50%;border:2px solid #dcb36e;box-shadow:0 3px 12px #0008;object-fit:cover}
+.powerMini{width:50px;height:50px;flex:none}
+.powerCard h3{font: bold 24px/1.04 Georgia;color:#ffe3a4;margin-top:4px}
+.powerCard small{font:bold 15px Arial;color:#c2d8e9}
+.powerText{font:17px/1.25 Arial;color:#dae6ef;min-height:89px;padding:12px 0;flex:1}
+.steps{margin-bottom:14px}
+.step{display:flex;gap:10px;align-items:center;color:#cad7e8;font:16px Arial;border-top:1px solid #4a64766b;padding:8px 6px}
+.step strong{width:24px;text-align:center;color:#ebcc91;font:bold 17px Georgia}
+.step em{margin-left:auto;font: bold 15px Arial;color:#e6c58b;white-space:nowrap}
+.step.next{background:#244663;color:white;box-shadow:inset 3px 0 #79e1ff}
+.step.held,.step.held em{color:#89e9cb}
+.powerNote,.powerCard button{width:100%;height:44px;font:bold 19px Georgia;text-align:center}
+.powerNote{line-height:44px;color:#e4c689;background:#040e2166;border-radius:5px}
+#overlay section:has(.powers) .foot{margin-top:14px;padding-top:11px}
+#spells{display:flex;align-items:flex-start;gap:3px}
+.spell{width:120px;font-size:15px;line-height:17px}
+.spell i{background-size:cover;background-position:center}
+.spell span{display:grid;align-content:center;min-height:34px;margin:2px 0;text-wrap:balance}
+.spell b{margin-top:0}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>

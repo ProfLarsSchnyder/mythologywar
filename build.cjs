@@ -24,6 +24,8 @@ for (const f of [
   "walk3",
   "gods",
   "legends",
+  "puca",
+  "powers",
 ]) {
   const name = f + ".webp";
   data[f] = fs.existsSync(name)
