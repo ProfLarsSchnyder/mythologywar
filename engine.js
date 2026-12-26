@@ -1071,7 +1071,7 @@ function stats(f, t, l = 0) {
 const overtime = 360;
 const breakthroughScale = 0.74;
 const points = (unit, seconds = 0) =>
-  round(unit.score * breakthroughScale * (seconds >= overtime ? 20 : 10)) / 10;
+  round(unit.score * breakthroughScale) * (seconds >= overtime ? 2 : 1);
 function matchStats() {
   const units = () => Array(10).fill(0);
   return { trained: units(), defeats: units(), losses: units(), breaches: units(),
@@ -2377,7 +2377,7 @@ function tick(G, bot = true) {
     }
   }
   G.units = G.units.filter((u) => !u.gone);
-  G.bar = clamp(round(G.bar * 10) / 10, 0, 100);
+  G.bar = clamp(round(G.bar), 0, 100);
   if (!G.bar || G.bar === 100) G.winner = G.bar === 100 ? 0 : 1;
   if(G.ticks%(tickRate*10)===0||G.winner>=0)G.history.push({time:G.time,bar:G.bar});
 }

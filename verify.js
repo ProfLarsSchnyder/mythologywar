@@ -217,7 +217,7 @@ for (let seconds of [0, 359, 360]) {
   g.ps[0].levels[0] = 2;
   spawn(g, 0, 0, 0, 999.99);
   tick(g, false);
-  assert.equal(g.bar, seconds >= 360 ? 55.9 : 53);
+  assert.equal(g.bar, seconds >= 360 ? 56 : 53);
 }
 console.log("Upgrades, Überholen, Nahkampf, Durchstich und Durchbruch geprüft");
 
@@ -407,7 +407,7 @@ for (let f = 0; f < 6; f++) {
   assert.deepEqual(g.ps[0].levels, player(f).levels, "No opponent upgrades");
   assert.equal(spellCost(f,0),0);
   assert(spellCost(f,1)>0 && spellCost(f,1)<=65);
-  assert(points({score:5})===3.7 && points({score:5},overtime)===7.4);
+  assert(points({score:5})===4 && points({score:5},overtime)===8);
 }
 {
   const g = match(0, 0, 1);
@@ -459,7 +459,7 @@ for (let side of [0, 1])
     take(g, copies[0], 10000, b);
     death(g, copies[0]);
     assert.equal(g.ps[1 - side].g, before);
-    assert.equal(points(u), 4.4);
+    assert.equal(points(u), 4);
     // Living shades do not earn objective points or favour when passing.
     for (const v of copies.slice(1)) v.x = side ? -1 : 1001;
     const initialBar = g.bar,
@@ -676,3 +676,10 @@ for(let f=0;f<6;f++){
   }
 }
 console.log("Erweiterte Schadensstatistik, Schild, Heilung und Beschwörungen geprüft");
+
+for(let f=0;f<6;f++)for(let t=0;t<10;t++)for(let l=0;l<=4;l++){
+ const unit=stats(f,t,l);
+ assert(Number.isInteger(points(unit)));
+ assert.equal(points(unit,overtime),2*points(unit));
+}
+console.log("Ganze Durchbruchspunkte und exakte Verdoppelung in der Verlängerung geprüft");
