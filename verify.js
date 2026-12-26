@@ -100,8 +100,8 @@ for (let f = 0; f < 6; f++) {
       p = g.ps[0];
     assert(!buy(g, 0, 14 + path));
     assert.equal(p.path, -1);
-    p.g = 5000;
-    for (let n = 1; n <= 3; n++) {
+    p.g = 100000;
+    for (let n = 1; n <= maxFaithLevel; n++) {
       assert(buy(g, 0, 14 + path));
       assert.equal(p.faith, n);
       assert(!buy(g, 0, 14 + ((path + 1) % 3)));
@@ -124,7 +124,10 @@ for (let f = 0; f < 6; f++) {
         );
       }
     }
-    assert(!buy(g, 0, 14 + path));
+    assert.equal(p.faith,maxFaithLevel);
+    assert.equal(pathPrice(p,path),Infinity);
+    assert(!buy(g,0,14+path));
+    p.g=0; assert(!buy(g,0,14+path));
   }
   for (let improved of [false, true]) {
     let g = match(f, f),
@@ -627,3 +630,20 @@ for(let f=0;f<6;f++){
   if(g.winner>=0)assert.equal(g.history.at(-1).bar,g.bar);
 }
 console.log("Schlachtstatistik: Ressourcenbilanz, Verluste, Durchbrüche, Zeitverlauf und Zuordnung für alle Völker geprüft");
+
+// Ten economic levels: cost curve, faction reduction, exclusive paths, and stable high-level rewards.
+assert.deepEqual(Array.from({length:8},(_,i)=>pathLevelCost(0,i+1)),[60,90,120,160,210,270,340,420]);
+for(let l=1;l<=100;l++){
+  assert(pathLevelCost(0,l+1)>pathLevelCost(0,l));
+  assert.equal(pathLevelCost(5,l),round(pathLevelCost(0,l)*.9));
+  assert.equal(pathBonus(0,l),l*.25);
+  assert.equal(pathBonus(1,l),l*6);
+  assert.equal(pathBonus(2,l),l*2);
+}
+{
+  const g=match(0,0,2),p=g.ps[1];
+  p.path=p.strategy=2;p.faith=3;p.g=1000;p.kills=100;p.levels=[3,3,3,3,3,3,3,3,3,3];
+  g.time=200;ai(g,1,2);
+  assert(p.faith===4||p.saveFor===16,"AI considers a profitable fourth economy level");
+}
+console.log("Zehn Gunststufen, korrekte Kosten und KI-Ausbau geprüft");

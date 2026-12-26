@@ -167,8 +167,8 @@ function start() {
     badge(f) +
     factions[f] +
     '</div><div id="time"></div><div id="meter"><i id="blue"></i><strong id="mine"></strong><strong id="foe"></strong></div><div class="row">' +
-    factions[b] +
-    badge(b) +
+    btn("opponent", '<span class="enemy-name"><span>'+factions[b]+'</span><small id="enemyFaith"></small></span>'+badge(b),
+        "enemy-info", false, 'title="Gegnerübersicht (B)" aria-label="Gegnerübersicht öffnen"') +
     btn("pause", "II", "", false, 'aria-label="Pause"') +
     "</div>";
   $("bank").innerHTML =
@@ -229,11 +229,13 @@ function hud() {
   setLabel("favor", floor(p.g + 1e-6));
   setLabel(
     "income",
-    (p.path < 0 ? "Ausbau" : paths[p.path] + " " + roman[p.faith]) +
+    (p.path < 0 ? "Ausbau" : paths[p.path] + " " + p.faith) +
       " · +" +
       fmt(income(p)) +
       "/s",
   );
+  const enemy=G.ps[1];
+  setLabel("enemyFaith",(enemy.path<0?"Kein Gunstweg":paths[enemy.path]+" "+enemy.faith)+" · Infos ▸");
   setLabel("time", clock(G.time) + (G.time >= overtime ? "   ×2" : ""));
   $("blue").style.width = G.bar + "%";
   setLabel("mine", fmt(G.bar) + " %");
@@ -293,7 +295,7 @@ function closePanel() {
 function help() {
   panel = "help";
   show(
-    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Nach 6 Minuten zählen Durchbrüche doppelt.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Beim Wechsel zählen die bereits verstrichenen Sekunden. Reichen sie schon aus, erscheint sofort eine Einheit. Danach beginnt die Produktion bei null.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Gunst gibt es pro Sekunde, für Abschüsse (3 oder 7) und Durchbrüche (5, bei Plünderern mehr). Mit <b>G</b> wählst du deinen Gunstweg für diese Partie. Beschworene Einheiten bringen keine Gunst.</p><p><b>Q</b> wirkt kostenlos auf der gewählten Linie, sobald die Abklingzeit abgelaufen ist. <b>E</b> aktiviert die kostenpflichtige ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten.</p>' +
+    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Nach 6 Minuten zählen Durchbrüche doppelt.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Beim Wechsel zählen die bereits verstrichenen Sekunden. Reichen sie schon aus, erscheint sofort eine Einheit. Danach beginnt die Produktion bei null.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Gunst gibt es pro Sekunde, für Abschüsse (3 oder 7) und Durchbrüche (5, bei Plünderern mehr). Mit <b>G</b> wählst du deinen Gunstweg für diese Partie. Beschworene Einheiten bringen keine Gunst.</p><p><b>Q</b> wirkt kostenlos auf der gewählten Linie, sobald die Abklingzeit abgelaufen ist. <b>E</b> aktiviert die kostenpflichtige ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten. Mit <b>B</b> oder Klick auf das gegnerische Volk öffnest du seine Übersicht.</p>' +
       btn("close", "Verstanden", "gold"),
     true,
   );
@@ -349,7 +351,7 @@ function resultPage(tab=0) {
   } else {
     body+='<div class="result-grid"><div class="result-box"><h3>Gunst eingenommen</h3>'+
       compare("Passives Einkommen",(_,m)=>m.income)+compare("Durch Abschüsse",(_,m)=>m.killGunst)+compare("Durch Durchbrüche",(_,m)=>m.breachGunst)+compare("Gesamt verdient",(_,m)=>earned(m))+
-      '<div class="result-paths">'+[p,q].map((x,s)=>'<div class="'+(s?'result-red':'result-blue')+'"><small>Gunstweg · '+(s?'KI':'Du')+'</small><b>'+(x.path<0?'Keiner':paths[x.path]+' '+roman[x.faith])+'</b><small>Bonus: '+resultNumber(x.bonus)+' Gunst</small></div>').join("")+'</div></div>'+
+      '<div class="result-paths">'+[p,q].map((x,s)=>'<div class="'+(s?'result-red':'result-blue')+'"><small>Gunstweg · '+(s?'KI':'Du')+'</small><b>'+(x.path<0?'Keiner':paths[x.path]+' '+x.faith)+'</b><small>Bonus: '+resultNumber(x.bonus)+' Gunst</small></div>').join("")+'</div></div>'+
       '<div class="result-box"><h3>Gunst ausgegeben</h3>'+compare("Einheiten freigeschaltet",(_,m)=>m.spentUnlocks)+compare("Einheiten verbessert",(_,m)=>m.spentUnits)+compare("Gunstweg",(_,m)=>m.spentFaith)+compare("Götter ausgebaut",(_,m)=>m.spentDivine)+compare("Götterkräfte eingesetzt",(_,m)=>m.spentSpells)+compare("Gesamt ausgegeben",(_,m)=>spent(m))+compare("Verbleibende Gunst",x=>x.g)+'</div></div>'+
       '<div class="result-box result-spells"><h3>Götterkräfte</h3>'+compare("Aktive Fähigkeit eingesetzt",(_,m)=>m.spells[0])+compare("Ultimate eingesetzt",(_,m)=>m.spells[1])+'<small>Beide Seiten starteten mit 30 Gunst. Alle Werte sind gerundet.</small></div>';
   }
@@ -379,40 +381,46 @@ function end() {
 const fmt = (x) => Number(x.toFixed(2)).toString().replace(".", ",");
 function faith() {
   panel = "faith";
-  const p = G.ps[0],
-    chosen = p.path;
-  const captions = [
-    "Mehr Gunst pro Sekunde",
-    "Mehr Gunst pro Durchbruch",
-    "Mehr Gunst pro Abschuss",
-  ];
+  const p = G.ps[0], chosen = p.path;
   const explain = [
-    "Lohnt sich auch ohne Kämpfe. Die erste Stufe zahlt sich nach " +
-      (p.f === 5 ? "192 Sekunden" : "vier Minuten") +
-      " aus.",
-    "Gilt auch für Plünderer. Jede Einheit zählt einmal, egal wie viel sie zum Sieg beiträgt.",
-    "Gilt für reguläre Gegner und Kreaturen. Beschworene Truppen zählen nicht.",
+    "Beständiges Einkommen, auch ohne Kämpfe.",
+    "Gunst für jeden regulären Durchbruch, auch für Plünderer.",
+    "Gunst für besiegte reguläre Gegner und Kreaturen."
   ];
-  const gains = [
-    "+0,25 / Sekunde",
-    "+" + tributePerLevel + " / Durchbruch",
-    "+2 / Abschuss",
-  ];
+  const suffix = [" / Sekunde", " / Durchbruch", " / Abschuss"];
   const symbol = ["🏛︎", "➤", "⚔︎"];
+  const bonusLabel=(i,l)=>"+"+fmt(pathBonus(i,l))+suffix[i];
   show(`<div class="row between"><div><div class="label">Partie pausiert</div><h2>Göttliche Gunst</h2></div><div class="row"><h3><b>☀ ${floor(p.g)} Gunst</b></h3>${btn("close", "Weiterspielen ×")}</div></div>
- <p style="margin:20px 0">${chosen < 0 ? "Wähle einen Weg für die gesamte Partie. Alle drei Wege haben je drei Stufen." : "Dein Weg ist für diese Partie festgelegt. Bisheriger Bonus: " + fmt(floor(p.bonus + 1e-6)) + " Gunst."}</p>
- <div class="paths">${paths
-   .map((label, i) => {
-     let active = chosen === i,
-       disabled = chosen >= 0 && !active,
-       cost = pathPrice(p, i);
-     return `<div class="profile ${active ? "activePath" : disabled ? "offPath" : ""}"><div class="label">${disabled ? "Gesperrt" : active ? "Dein Weg · " + roman[p.faith] : "Zur Wahl"}</div><h2 style="margin:14px 0">${symbol[i]} ${label}</h2><p style="min-height:92px">${explain[i]}</p><small>${captions[i]}</small>
- ${pathCosts.map((n, j) => `<div class="row between level ${active && j < p.faith ? "paid" : ""}"><b>${roman[j + 1]}</b><span>${gains[i]}</span><b>${active && j < p.faith ? "✓" : round(n * (p.f === 5 ? 0.8 : 1)) + " ☀"}</b></div>`).join("")}
- ${btn("path:" + i, disabled ? "Gesperrt" : p.faith === 3 ? "Voll ausgebaut" : p.g < cost ? "Noch " + ceil(cost - p.g) + " Gunst" : (active ? "Ausbauen" : "Wählen") + " · " + cost + " ☀", "gold", disabled || p.g < cost)}
- </div>`;
-   })
-   .join("")}</div>
- <div class="foot row between"><p>Aktuell <b>+${fmt(income(p))}/s</b> · Durchbruch <b>+${breakthrough(p, 0, 0)}</b> · Abschuss <b>+${fmt(killReward(p, 0))}</b> / Kreatur <b>+${fmt(killReward(p, 6))}</b></p>${btn("upgrade", "Einheiten und Gott")}</div>`);
+  <p style="margin:20px 0">${chosen < 0 ? "Wähle einen Weg für die gesamte Partie. Jeder Weg lässt sich bis Stufe 10 ausbauen." : "Dein Weg ist festgelegt. Bisheriger Bonus: " + fmt(floor(p.bonus + 1e-6)) + " Gunst. Maximal Stufe 10, jede weitere Stufe wird teurer."}</p>
+  <div class="paths">${paths.map((label,i)=>{
+    const active=chosen===i, disabled=chosen>=0&&!active, level=active?p.faith:0, cost=pathPrice(p,i);
+    return `<div class="profile ${active?"activePath":disabled?"offPath":""}"><div class="label">${disabled?"Gesperrt":active?"Dein Weg · Stufe "+level:"Zur Wahl"}</div><h2 style="margin:14px 0">${symbol[i]} ${label}</h2><p style="min-height:64px">${explain[i]}</p>
+    <div class="row between level paid"><span>Aktueller Bonus</span><b>${bonusLabel(i,level)}</b></div>
+    <small>${level===maxFaithLevel?"Maximalstufe erreicht":"Die nächsten Stufen"}</small>
+    ${[1,2,3].filter(j=>level+j<=maxFaithLevel).map(j=>`<div class="row between level"><b>${level+j}</b><span>${bonusLabel(i,level+j)}</span><b>${pathLevelCost(p.f,level+j)} ☀</b></div>`).join("")}
+    ${btn("path:"+i,disabled?"Gesperrt":level===maxFaithLevel?"Voll ausgebaut":p.g<cost?"Noch "+ceil(cost-p.g)+" Gunst":(active?"Stufe "+(level+1)+" ausbauen":"Wählen")+" · "+cost+" ☀","gold",disabled||level===maxFaithLevel||p.g<cost)}
+    </div>`;
+  }).join("")}</div>
+  <div class="foot row between"><p>Aktuell <b>+${fmt(income(p))}/s</b> · Durchbruch <b>+${breakthrough(p,0,0)}</b> · Abschuss <b>+${fmt(killReward(p,0))}</b> / Kreatur <b>+${fmt(killReward(p,6))}</b></p>${btn("upgrade","Einheiten und Gott")}</div>`);
+}
+function opponentPage() {
+  if(!G || G.winner>=0)return;
+  panel="opponent";
+  const p=G.ps[1],f=p.f, texts=powerText(p);
+  const suffix=[" / Sekunde"," / Durchbruch"," / Abschuss"];
+  const pathText=p.path<0?"Noch kein Gunstweg gewählt":
+    paths[p.path]+" · Stufe "+p.faith+"/"+maxFaithLevel;
+  const bonusText=p.path<0?"Noch kein zusätzlicher Gunstbonus.":
+    "Aktueller Bonus: +"+fmt(pathBonus(p.path,p.faith))+suffix[p.path]+".";
+  const states=["Passiv","Aktive Fähigkeit · Q","Ultimate · E"];
+  show(`<div class="row between"><div class="row">${badge(f)}<div><div class="label">Gegnerübersicht</div><h2>${factions[f]} · ${gods[f]}</h2></div></div>${btn("close","Weiterspielen ×")}</div>
+    <div class="content enemy-overview"><div><div class="profile"><div class="label">Volksboni</div>${gifts[f].map(x=>"<p>◆ "+x+"</p>").join("")}</div>
+      <div class="profile enemy-path"><div class="label">Gunstweg</div><h3>${pathText}</h3><p>${bonusText}</p>${p.path<0?"":'<div class="enemy-levels">'+Array.from({length:maxFaithLevel},(_,i)=>'<i class="'+(i<p.faith?"filled":"")+'"></i>').join("")+"</div>"}</div></div>
+    <div><div class="label">Götterkräfte von ${gods[f]}</div>${powers[f].map((v,j)=>{
+      const locked=j===2&&!p.ult, upgraded=p.div[j];
+      return `<div class="tier enemy-power ${upgraded?"done":""} ${locked?"enemy-locked":""}"><p><b>${v}</b><small>${states[j]}${j>0?" · "+(j===1?"Kostenlos":spellCost(f,1)+" Gunst")+" · "+spellCooldown(f,j-1)+" s Abklingzeit":""}</small><span>${texts[j]}</span></p><div class="enemy-state ${upgraded?"upgraded":locked?"locked":""}">${upgraded?"Verbessert":locked?"Gesperrt":j===2?"Freigeschaltet":"Grundstufe"}</div></div>`;
+    }).join("")}</div></div>
+    <div class="foot row between"><small>Gunstvorrat, geplante Käufe und verbleibende Abklingzeiten sind nicht sichtbar.</small>${btn("close","Zurück zur Schlacht","gold")}</div>`);
 }
 function book(t = index) {
   index = t;
@@ -638,6 +646,9 @@ function act(key) {
     case "help":
       help();
       break;
+    case "opponent":
+      opponentPage();
+      break;
     case "upgrade":
       book(G.ps[0].t);
       break;
@@ -796,6 +807,7 @@ onkeydown = (e) => {
   if (/^[0-9]$/.test(k)) choose((+k + 9) % 10);
   if (k === "u") book(p.t);
   if (k === "g") faith();
+  if (k === "b") opponentPage();
   if (k === "q" || k === "e") power(+(k === "e"));
   if (k === " ") {
     e.preventDefault();

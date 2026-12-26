@@ -90,18 +90,25 @@ const improvements = [
   ],
   ["7 % → 12 % Schutz durch Untote", "2 → 3 Skelette", "60 % → 80 % Leben"],
 ];
-const pathCosts = [60, 90, 120],
-  paths = ["Tempel", "Tribut", "Opfergabe"];
+const paths = ["Tempel", "Tribut", "Opfergabe"];
+const maxFaithLevel = 10;
+// First three levels retain familiar prices; every subsequent cost grows faster.
+function pathLevelCost(f, level) {
+  const n = level - 1;
+  const baseCost = 60 + 30*n + (n > 2 ? 5*(n-2)*(n-1) : 0);
+  return round(baseCost * (f === 5 ? 0.9 : 1));
+}
 function pathPrice(p, id) {
-  return id >= 0 && id < 3 && (p.path === -1 || p.path === id)
-    ? p.faith === 3
-      ? Infinity
-      : round(pathCosts[p.faith] * (p.f === 5 ? 0.9 : 1))
+  return id >= 0 && id < 3 && p.faith < maxFaithLevel && (p.path === -1 || p.path === id)
+    ? pathLevelCost(p.f, p.faith + 1)
     : Infinity;
+}
+function pathBonus(path, level) {
+  return path === 0 ? 0.25*level : path === 1 ? tributePerLevel*level : 2*level;
 }
 function killReward(p, t) {
   return (
-    (p.f === 4 ? 1.2 : 0) + (t >= 6 ? 7 : 3) + (p.path === 2 ? 2 * p.faith : 0)
+    (p.f === 4 ? 1.2 : 0) + (t >= 6 ? 7 : 3) + (p.path === 2 ? pathBonus(2,p.faith) : 0)
   );
 }
 const tributePerLevel = 6;
@@ -116,12 +123,12 @@ function breakthrough(p, t, l) {
   return (
     (p.f === 2 ? 1 : 0) +
     (t === 3 ? (l === 4 ? 35 : l >= 2 ? 20 : 15) : 5) +
-    (p.path === 1 ? tributePerLevel * p.faith : 0)
+    (p.path === 1 ? pathBonus(1,p.faith) : 0)
   );
 }
 
 function income(p, level = p.path === 0 ? p.faith : 0) {
-  return (p.f === 1 ? 1.2 : 1) + level * 0.25;
+  return (p.f === 1 ? 1.2 : 1) + pathBonus(0,level);
 }
 function weapon(p, t) {
   return 1; // Conditional faction bonuses are resolved during combat, not in base stats.
@@ -1314,7 +1321,7 @@ function death(G, u) {
     p.matchStats.losses[u.t]++;
     if(a && !a.summoned && a.s!==u.s) enemy.matchStats.defeats[a.t]++;
     else enemy.matchStats.unattendedKills++;
-    if (enemy.path === 2) enemy.bonus += 2 * enemy.faith;
+    if (enemy.path === 2) enemy.bonus += pathBonus(2,enemy.faith);
     enemy.kills++;
     if (u.t < 6) {
       p.fallen.push({ t: u.t, lane: u.lane, at: G.time });
@@ -1749,7 +1756,7 @@ function ai(G, s = 1, dif = G.level) {
         add(t, value - research(t) * 0.12);
       }
     }
-    if (p.strategy != null && p.faith < 3) {
+    if (p.strategy != null && p.faith < maxFaithLevel) {
       const reward = p.path < 0 ? p.strategy : p.path;
       const future =
         reward === 0
@@ -1757,14 +1764,17 @@ function ai(G, s = 1, dif = G.level) {
           : reward === 1
             ? (tributePerLevel * p.passed) / max(25, G.time)
             : (2 * p.kills) / max(25, G.time);
-      add(
-        path,
-        58 +
-          min(27, future * 33) -
-          p.faith * 12 -
-          (G.time > 300 ? 18 : 0) +
-          (!p.faith && coreLevels >= 1 ? 33 : 0),
-      );
+      if (p.faith < 3) {
+        add(path, 58 + min(27,future*33) - p.faith*12 -
+            (G.time>300?18:0) + (!p.faith && coreLevels>=1?33:0));
+      } else {
+        // Later economic upgrades are worthwhile only if the predicted return
+        // competes with the next combat purchase.
+        const cost = research(path);
+        const remaining = max(45, 300*(1-abs(G.bar-50)/50) + max(0,240-G.time)*0.4);
+        const payback = future*remaining/cost;
+        if (payback >= 0.75) add(path, 32+min(54,payback*26)-min(20,cost*0.055));
+      }
     }
     add(
       11,
@@ -2100,7 +2110,7 @@ function tick(G, bot = true) {
     const beforeGunst=p.g;
     p.g = round((p.g + dt * income(p)) * 10000) / 10000;
     p.matchStats.income+=p.g-beforeGunst;
-    if (p.path === 0) p.bonus += dt * 0.25 * p.faith;
+    if (p.path === 0) p.bonus += dt * pathBonus(0,p.faith);
     p.cd = p.cd.map((x) => max(0, round((x - dt) * 1000) / 1000));
     if (++p.productionTicks >= productionDuration(p)) {
       spawn(G, s, p.t, p.lane);
@@ -2323,7 +2333,7 @@ function tick(G, bot = true) {
       u.gone = true;
       if (!u.summoned) {
         const gain = breakthrough(p, u.t, u.l);
-        if (p.path === 1) p.bonus += tributePerLevel * p.faith;
+        if (p.path === 1) p.bonus += pathBonus(1,p.faith);
         p.g += gain;
         p.matchStats.breachGunst+=gain;
         p.matchStats.breaches[u.t]++;
