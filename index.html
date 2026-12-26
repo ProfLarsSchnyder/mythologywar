@@ -2713,6 +2713,35 @@ function toast(msg) {
   $("toast").hidden = false;
   toastTimer = setTimeout(() => ($("toast").hidden = true), 2250);
 }
+const titleScenes = ["azteken", "griechen", "aegypter", "nordmaenner", "japaner", "kelten"];
+const titleHour = 3600000;
+const firstTitleHour = Date.UTC(2026, 11, 26, 16);
+let titleTimer, titleRequest = 0;
+function refreshTitleScene() {
+  clearTimeout(titleTimer);
+  const menu = $("menu");
+  const request = ++titleRequest;
+  if (menu.hidden || document.hidden) return;
+  const now = Date.now();
+  const hour = Math.floor((now - firstTitleHour) / titleHour);
+  const scene = titleScenes[Math.max(0, hour) % titleScenes.length];
+  titleTimer = setTimeout(refreshTitleScene, titleHour - now % titleHour);
+  if (menu.dataset.scene === scene) return;
+  const picture = new Image();
+  picture.onload = () => {
+    if (request !== titleRequest) return;
+    menu.style.backgroundImage = 'url("' + picture.src + '")';
+    menu.dataset.scene = scene;
+  };
+  picture.onerror = () => {
+    if (request === titleRequest && !menu.dataset.scene)
+      menu.style.backgroundImage = "url(" + files.hero + ")";
+  };
+  picture.src = "titles/" + scene + ".webp";
+}
+document.addEventListener("visibilitychange", refreshTitleScene);
+window.addEventListener("pageshow", refreshTitleScene);
+
 function home() {
   G = null;
   panel = "";
@@ -2720,7 +2749,7 @@ function home() {
   $("battle").hidden = true;
   $("menu").hidden = false;
   $("toast").hidden = true;
-  $("menu").style.backgroundImage = "url(" + files.hero + ")";
+  refreshTitleScene();
   $("menu").innerHTML =
     '<div id="utility" class="row">' +
     btn("help", "Spielregeln") +
