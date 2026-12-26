@@ -149,7 +149,7 @@ const base = [
   [6.5, 68, 18, 1.5, 38, 250, 0, 0, 3],
   [3, 36, 5, 1, 68, 26, 0, 0, 1],
   [8, 210, 36, 1.2, 78, 35, 24, 10, 4],
-  [10, 310, 55, 1.6, 26, 36, 35, 15, 5],
+  [11, 310, 55, 1.6, 26, 36, 35, 15, 4],
 ];
 const monsters = [
   [
@@ -170,7 +170,7 @@ const common = [
     "Schild gegen Pfeile. +80 % Schaden gegen Speere.",
     "Blockt die Hälfte des ersten Waffentreffers.",
     "Jeder dritte Hieb betäubt kurz.",
-    "Heilt sich nach jedem Abschuss um 15 %.",
+    "Heilt sich nach jedem Abschuss um 20 %.",
     "Jeder dritte Hieb trifft alle Gegner in Reichweite doppelt.",
   ],
   [
@@ -183,8 +183,8 @@ const common = [
   [
     "Schiesst über Verbündete hinweg. Stark gegen Speere und schwere Infanterie.",
     "Erster Pfeil bremst 2 s.",
-    "Jeder dritte Pfeil vergiftet das Ziel für 2 s.",
-    "Bevorzugt verwundete Gegner in Reichweite.",
+    "Jeder dritte Pfeil vergiftet das Ziel für 1,5 s.",
+    "Bevorzugt verwundete Gegner in Reichweite und verursacht gegen Ziele unter 50 % Leben 15 % mehr Waffenschaden.",
     "Salve gegen bis zu drei verschiedene Ziele.",
   ],
   [
@@ -206,7 +206,7 @@ const common = [
     "Blockt die Hälfte des ersten Waffentreffers.",
     "Jeder dritte Schlag trifft nahe Gegner mit.",
     "Unter halbem Leben gerät die Einheit einmal in Raserei.",
-    "Unter 40 % Leben einmalig ein Schild über 80 % des maximalen Lebens.",
+    "Unter 40 % Leben einmalig ein Schild über 40 % des maximalen Lebens.",
   ],
 ];
 const myth = [
@@ -215,8 +215,8 @@ const myth = [
       "Beim ersten Kontakt stösst er bis zu drei Feinde zurück.",
       "+20 % Leben",
       "Stösst Feinde doppelt so weit zurück.",
-      "+30 % Schaden beim ersten Ansturm",
-      "Erdbeben betäubt getroffene Gegner für 3 s.",
+      "+45 % Schaden beim ersten Ansturm",
+      "Erdbeben betäubt getroffene Gegner für 3,5 s.",
     ],
     [
       "Versteinert alle 8 s ein Ziel für 2 s. Pro Ziel nur einmal in 5 s.",
@@ -244,9 +244,9 @@ const myth = [
     [
       "Steht einmal mit 50 % Leben wieder auf.",
       "+15 % Schaden",
-      "Wiederkehr mit 75 % Leben",
+      "Wiederkehr mit 65 % Leben",
       "Nach Wiederkehr 4 s doppeltes Angriffstempo",
-      "Zweite Wiederkehr mit 75 % Leben.",
+      "Zweite Wiederkehr mit 40 % Leben.",
     ],
     [
       "Gift verursacht 5 s lang 9 direkten Schaden pro Sekunde.",
@@ -256,7 +256,7 @@ const myth = [
       "Vergiftet auch Gegner in der Nähe.",
     ],
     [
-      "Eigene und nahe verbündete Abschüsse beschwören ein Skelett (4 s Abklingzeit, maximal 3).",
+      "Eigene und verbündete Abschüsse im Umkreis von 175 beschwören ein Skelett (4 s Abklingzeit, maximal 3).",
       "+20 % Schaden",
       "Skelette haben 50 % mehr Leben.",
       "Jede Beschwörung heilt 15 % Leben.",
@@ -330,7 +330,7 @@ gifts.push(
   ],
   [
     "Kavallerie reitet 22 % schneller.",
-    "Oni und Ryū kosten 30 % weniger zum Freischalten. Kappa: 75 Gunst, Kitsune: 64 Gunst.",
+    "Oni und Ryū kosten 30 % weniger zum Freischalten. Kappa: 75 Gunst, Kitsune: 80 Gunst.",
   ],
   [
     "Schwere Infanterie greift 8 % schneller an.",
@@ -512,15 +512,15 @@ myth.push(
   [
     traits(
       6,
-      "Regeneriert 3,5 % Leben pro Sekunde.",
-      "Regeneriert unter 50 % Leben 5,5 % pro Sekunde.",
+      "Regeneriert 3 % Leben pro Sekunde.",
+      "Regeneriert unter 50 % Leben 4,5 % pro Sekunde.",
       "Heilt 10 % nach einem Abschuss.",
-      "Doppelte Regeneration im Kampf und 30 % Heilung pro Abschuss.",
+      "Doppelte Regeneration im Kampf und 25 % Heilung pro Abschuss.",
     ),
     traits(
       7,
-      "Heilt alle 4 s einen Verbündeten in der Nähe um 35.",
-      "Heilt 50 Leben.",
+      "Heilt alle 4 s einen Verbündeten in der Nähe um 40. Bevorzugt reguläre Truppen.",
+      "Heilt 55 Leben.",
       "Heilt zwei Ziele.",
       "Belebt alle 10 s einen gefallenen Krieger dieser Linie mit halbem Leben.",
     ),
@@ -549,8 +549,8 @@ myth.push(
     ),
     traits(
       7,
-      "Beschwört beim Erscheinen zwei Vorhut-Illusionen mit 35 % Leben und 30 % Schaden.",
-      "Illusionen haben 45 % Leben.",
+      "Beschwört beim Erscheinen zwei Vorhut-Illusionen mit 30 % Leben und 30 % Schaden.",
+      "Illusionen haben 40 % Leben.",
       "Illusionen verursachen 45 % Schaden.",
       "Im Kampf alle 8 s neue Illusionen, maximal vier pro Kitsune.",
     ),
@@ -589,7 +589,7 @@ myth.push(
       "Springt bis zu 220 weit auf einen Fernkämpfer. Sprungtreffer +25 % Schaden.",
       "Sprungweite 285.",
       "Erster Sprungtreffer doppelt stark.",
-      "Springt nach jedem Abschuss erneut und heilt 20 %.",
+      "Springt nach jedem Abschuss erneut und heilt 25 %.",
     ),
     traits(
       9,
@@ -775,7 +775,7 @@ function creatureAura(G, u) {
     !u.summoned &&
     (!u.shadesCalled || (l === 4 && !u.skill && circle(G, u, 200).length))
   ) {
-    conjure(G, u, 7, 2, 4, l >= 2 ? 0.45 : 0.35);
+    conjure(G, u, 7, 2, 4, l >= 2 ? 0.40 : 0.30);
     u.shadesCalled = true;
     u.skill = 8;
   }
@@ -784,7 +784,7 @@ function creatureAura(G, u) {
       restore(G, 
         u,
         u.h *
-          (l >= 2 && u.hp < u.h * 0.5 ? 0.055 : 0.035) *
+          (l >= 2 && u.hp < u.h * 0.5 ? 0.045 : 0.03) *
           step *
           (l === 4 && u.cd > 0 ? 2 : 1),
       );
@@ -792,10 +792,10 @@ function creatureAura(G, u) {
       if (!u.skill) {
         let allies = circle(G, u, 200, false, true)
           .filter((b) => b !== u && b.hp < b.h)
-          .sort((a, b) => a.hp / a.h - b.hp / b.h)
+          .sort((a, b) => Number(a.summoned)-Number(b.summoned) || a.hp / a.h - b.hp / b.h)
           .slice(0, l >= 3 ? 2 : 1);
         for (let b of allies) {
-          restore(G, b, l >= 2 ? 50 : 35);
+          restore(G, b, l >= 2 ? 55 : 40);
           if (perk(u, "purify")) b.poison = 0;
           if (perk(u, "ward")) b.shield = max(15, b.shield);
           effect(G, b, "magic");
@@ -1013,7 +1013,7 @@ const perkText = {
   clean: "Reinigt sich einmal von Gift oder Verlangsamung.",
   burst: "Verlangsamt bei Wiederkehr nahe Feinde.",
   sprint: "Sprint im letzten Liniendrittel.",
-  heal: "Heilt sich nach einem Abschuss um 15 %.",
+  heal: "Heilt sich nach einem Abschuss um 20 %.",
   blind: "Erster Treffer blendet 1 s.",
 };
 function perk(u, key) {
@@ -1070,8 +1070,9 @@ function stats(f, t, l = 0) {
 }
 const overtime = 900;
 const breakthroughScale = 0.74;
+const breakthroughMultiplier = (seconds = 0) => seconds < overtime ? 1 : 2 + floor((seconds - overtime) / 300);
 const points = (unit, seconds = 0) =>
-  round(unit.score * breakthroughScale) * (seconds >= overtime ? 2 : 1);
+  round(unit.score * breakthroughScale) * breakthroughMultiplier(seconds);
 function matchStats() {
   const units = () => Array(10).fill(0);
   return { trained: units(), defeats: units(), losses: units(), breaches: units(),
@@ -1130,12 +1131,12 @@ function locked(p, t) {
 }
 // Individual unlock costs: combat value and support roles, rather than slot alone.
 const creaturePrices = [
-  [90,100,125,145], // Greece
+  [90,100,125,130], // Greece
   [85,105,130,145], // Egypt
   [80,95,120,150],  // Norse
-  [75,64,91,109],   // Japan
-  [80,100,125,140], // Aztecs
-  [90,110,135,155], // Celts
+  [75,80,91,109],   // Japan
+  [80,100,125,130], // Aztecs
+  [80,110,135,155], // Celts
 ];
 function unlockCost(p, t) {
   return t >= 6 ? creaturePrices[p.f][t-6] : prices[t];
@@ -1278,7 +1279,7 @@ function take(G, u, n, src) {
   u.hp -= n - block;
   if (n > 2) u.flash = 0.1;
   if (u.t === 5 && u.l === 4 && !u.saved && u.hp > 0 && u.hp < u.h * 0.4) {
-    u.shield = 0.8 * u.h;
+    u.shield = 0.4 * u.h;
     u.saved = true;
   }
   if (u.hp <= 0) u.killer = src;
@@ -1332,7 +1333,7 @@ function death(G, u) {
     if (perk(u, "wrap")) u.root = u.slow = u.blind = 0;
     if (perk(u, "burst"))
       for (let b of circle(G, u, 95)) b.slow = max(b.slow, 2);
-    u.hp = u.h * (u.l >= 2 ? 0.75 : 0.5);
+    u.hp = u.h * (u.revives === 2 ? 0.4 : u.l >= 2 ? 0.65 : 0.5);
     u.rage = u.l >= 3 ? 4 : 0;
     u.poison = 0;
     u.stun = 0;
@@ -1358,26 +1359,26 @@ function death(G, u) {
         spawn(G, u.s, 9, u.lane, clamp(u.x + j * 12, 1, 999), "child", 0.4);
     if (a && a.hp > 0) {
       if (a.f === 4 && !a.summoned) restore(G, a, a.h * 0.1);
-      if (perk(a, "heal")) restore(G, a, a.h * 0.15);
+      if (perk(a, "heal")) restore(G, a, a.h * 0.20);
       if (a.t === 4 && a.l === 4) {
         a.first = true;
         restore(G,a,a.h*0.2);
       }
       if (a.f === 2 && a.t === 6 && a.l >= 3)
-        restore(G, a, a.h * (a.l === 4 ? 0.3 : 0.1));
+        restore(G, a, a.h * (a.l === 4 ? 0.25 : 0.1));
       if (a.f === 2 && a.t === 9) restore(G, a, a.h * (a.l >= 3 ? 0.15 : 0.05));
       if (a.f === 2 && a.t === 9)
         a.feast = min(a.l >= 2 ? 8 : 5, (a.feast || 0) + 1);
       if (a.f === 4 && a.t === 6 && a.l >= 3) restore(G, a, a.h * 0.1);
       if (a.f === 4 && a.t === 8 && a.l === 4) {
         a.leaped = false;
-        restore(G, a, a.h * 0.2);
+        restore(G, a, a.h * 0.25);
       }
     }
     if (enemy.f === 1) {
       const priest = G.units.filter(v => v.s !== u.s && v.f === 1 && v.t === 8 &&
         !v.summoned && !v.gone && v.hp > 0 && v.lane === u.lane &&
-        (v === a || abs(v.x - u.x) <= 145) && (v.raiseAt || 0) <= G.time)
+        (v === a || abs(v.x - u.x) <= 175) && (v.raiseAt || 0) <= G.time)
         .sort((v,w) => abs(v.x-u.x)-abs(w.x-u.x))[0];
       if (priest) {
         const cap = priest.l === 4 ? 4 : 3;
@@ -1494,7 +1495,7 @@ function strike(G, u, targets) {
         if (perk(u, "break"))
           b.stun = max(0.4 * (f === 5 ? (p.div[0] ? 1.3 : 1.15) : 1), b.stun);
         if (t === 2 && l >= 2) {
-          b.poison = max(b.poison, 2);
+          b.poison = max(b.poison, 1.5);
           b.venom = u;
         }
       }
@@ -1543,7 +1544,7 @@ function strike(G, u, targets) {
       .filter((b) => abs(b.x - u.x) <= u.r + 1e-7)
       .slice(0, l === 4 ? 3 : 1)) {
       effect(G, u, "arrow", 0.27, { end: b.x });
-      hit(b, d, true);
+      hit(b, d * (l >= 3 && b.hp < b.h * 0.5 ? 1.15 : 1), true);
       if (
         f === 1 &&
         l &&
@@ -1560,7 +1561,7 @@ function strike(G, u, targets) {
         )
       ) {
         effect(G, u, "arrow", 0.38, { end: b.x });
-        hit(b, d, true);
+        hit(b, d * (l >= 3 && b.hp < b.h * 0.5 ? 1.15 : 1), true);
       }
     }
   if (t === 3 || t === 5) hit(q, t === 5 && q.t >= 6 ? d * 1.35 : d);
@@ -1587,9 +1588,9 @@ function strike(G, u, targets) {
     if (t === 6) {
       if (first) {
         for (let b of targets.filter((b) => abs(b.x - q.x) < 100).slice(0, 3)) {
-          hit(b, d * (l >= 3 ? 1.3 : 1));
+          hit(b, d * (l >= 3 ? 1.45 : 1));
           b.x = clamp(b.x + dir(s) * (l >= 2 ? 96 : 48), 2, 998);
-          if (l === 4) b.stun = 3;
+          if (l === 4) b.stun = 3.5;
         }
         effect(G, q, "magic");
       } else hit(q);
@@ -1685,9 +1686,9 @@ function aiFactionSynergy(p,t,v){
 function aiAffinity(p,t,level,v){
   const a={...stats(p.f,t,level),t},q=v.q;
   const ownFront=v.army.filter(u=>u.r<120&&u.t!==3),ownBack=v.army.filter(u=>u.r>=120);
-  const myth=[ [1.13,1.35,1.15,1.2],[1.55,1.05,1.18,1.15],[1.22,1.05,1.12,1.18],[1.18,1.53,1.18,1.1],[1.25,1.1,1.22,1.12],[1.27,1.22,1.22,1.15] ];
+  const myth=[ [1.13,1.35,1.15,1.2],[1.42,1.05,1.25,1.15],[1.16,1.14,1.12,1.18],[1.18,1.43,1.18,1.1],[1.25,1.1,1.22,1.12],[1.27,1.22,1.22,1.15] ];
   let factor=t>=6?myth[p.f][t-6]:1;
-  let dps=a.d/a.rate,health=a.h;
+  let dps=a.d/a.rate,health=a.h*(t===5&&level===4?1.4:1);
   if(t===3)return q?-6:0;
   if(!q)return (Math.sqrt(dps*health)/a.time)/9*factor;
   const foes=v.foes.slice(0,3);
@@ -1698,7 +1699,8 @@ function aiAffinity(p,t,level,v){
     const gap=(a.r-b.r)/(a.v+b.v);
     const firstStrike=gap>0?ours*min(4,gap):theirs*max(-4,gap);
     const expectedDamage=ours*max(1,(health+min(0,firstStrike))/max(3,theirs))+max(0,firstStrike);
-    matchup+=min(2.8,max(.25,expectedDamage/max(30,b.hp+b.shield)));
+    const durability=b.hp+b.shield+(b.t===5&&b.l===4&&!b.saved?b.h*.4:0)+(b.f===1&&b.t===6?b.h*((b.revives||0)===0?(b.l>=2?.65:.5):0)+(b.l===4&&(b.revives||0)<2?b.h*.4:0):0);
+    matchup+=min(2.8,max(.25,expectedDamage/max(30,durability)));
   }
   matchup/=foes.length;
   // Ranged troops benefit from a screen; an unsupported archer is vulnerable to a charge.
@@ -1709,7 +1711,8 @@ function aiAffinity(p,t,level,v){
   } else if(ownBack.length>ownFront.length)screen+=1.7;
   if(t===1&&q.t===4)screen+=2.3;
   if((t===4||p.f===4&&t===8)&&v.foes.some(b=>b.r>=120))screen+=1.5;
-  if(t===2&&q.t===5)screen+=.75;
+  if(t===2&&v.foes.some(b=>b.t===5))screen+=1.25;
+  if((t===4||p.f===4&&t===8)&&v.foes.some(b=>b.r>=120&&b.l>=2))screen+=.65;
   return min(7.5,Math.sqrt(dps*health)/a.time/6.5*factor)+matchup*2.0+screen+aiFactionSynergy(p,t,v)*1.1;
 }
 function smartOrder(G,s,lanes,eta,plan,dif){
@@ -1812,6 +1815,7 @@ function ai(G, s = 1, dif = G.level) {
   const planSupport=plan===3?1:plan===4?4:plan>=5?0:-1;
   const actualType=p.t,actualLane=p.lane;
   const rangeThreat=en.filter(v=>v.r>=120).length;
+  const armoredThreat=en.filter(v=>v.t===5).length;
   const mythThreat=en.filter(v=>v.t>=6&&!v.summoned).length;
   const rushCounter=rangeThreat>=3&&rangeThreat>=en.length*.4;
   const heavyCounter=mythThreat>=3&&mythThreat>=en.length*.35;
@@ -1902,7 +1906,7 @@ function ai(G, s = 1, dif = G.level) {
                 : 40
               : G.time>=140&&spec.length<2?(modern?65:55): G.time>=250?(modern?48:42):25) -
               (t - 6) * 1.5 +
-              (t === 6 ? 5 : 0) -
+              (t === 6 ? 5 : 0) + (modern?demand*.65:0) -
               research(t) * 0.12,
           );
       } else {
@@ -1917,6 +1921,7 @@ function ai(G, s = 1, dif = G.level) {
           value += 18 + (l === 0 ? 12 : 0) + (p.f === 1 && t === 6 ? 10 : 0);
         if (l === 1 || l === 2) value += 8;
         if (t === 4 && swordPressure) value += 24;
+        if(modern&&t===2&&armoredThreat>=2)value+=min(20,armoredThreat*5);
         if (l === 3) value += 13;
         if (!use && t !== primary && t !== focus && t < 6) value -= 16;
         add(t, value - research(t) * 0.12);

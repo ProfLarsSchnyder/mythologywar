@@ -211,13 +211,13 @@ for (let l = 0; l <= 4; l++) {
   assert.equal(!!front.root, l >= 3);
   assert.equal(far.hp, far.h);
 }
-for (let seconds of [0, overtime-1, overtime]) {
+for (let seconds of [0, overtime-1, overtime, 1199, 1200, 1499, 1500, 1800]) {
   let g = match(0, 1);
   g.ticks = seconds * tickRate;
   g.ps[0].levels[0] = 2;
   spawn(g, 0, 0, 0, 999.99);
   tick(g, false);
-  assert.equal(g.bar, seconds >= overtime ? 56 : 53);
+  assert.equal(g.bar, 50 + 3*breakthroughMultiplier(seconds));
 }
 console.log("Upgrades, Überholen, Nahkampf, Durchstich und Durchbruch geprüft");
 
@@ -446,7 +446,7 @@ for (let side of [0, 1])
       assert((v.x - u.x) * dir(side) > 0 && (b.x - v.x) * dir(side) > 0);
       assert(v.r < u.r);
       assert.equal(v.shield, level >= 1 ? 12 : 0);
-      assert(Math.abs(v.h / u.h - (level >= 2 ? 0.45 : 0.35)) < 1e-8);
+      assert(Math.abs(v.h / u.h - (level >= 2 ? 0.40 : 0.30)) < 1e-8);
       assert(Math.abs(v.d / u.d - (level >= 3 ? 0.45 : 0.3)) < 1e-8);
     }
     const before = g.ps[1 - side].g;
@@ -551,7 +551,7 @@ for(const [f,a,b] of [[1,2,6],[2,6,7],[4,0,7],[5,9,2]]){
 console.log("Individuelle Götterpreise, Abklingzeiten und Einheitenkombinationen geprüft");
 
 // New faction balance tests, including control synergy and the agreed Kitsune price.
-assert.equal(unlockCost(player(3),7),64);
+assert.equal(unlockCost(player(3),7),80);
 assert.equal(unlockCost(player(3),6),75);
 assert.equal(upgradeCost(player(0),0,2),91);
 assert.equal(pathPrice(player(5),0),54);
@@ -709,3 +709,22 @@ console.log("Ganze Durchbruchspunkte und exakte Verdoppelung in der Verlängerun
  try{assert.deepEqual(decision(0),decision(99999));}finally{Math.random=originalRandom;}
 }
 console.log("KI: echte Konter, fristgerechte Linienverteidigung, legale Käufe und keine versteckten Gegnerressourcen geprüft");
+
+// V24: progressive overtime and targeted balance mechanics.
+for (const [sec,m] of [[0,1],[899.95,1],[900,2],[1199.95,2],[1200,3],[1499.95,3],[1500,4],[1800,5],[2100,6]]) {
+ assert.equal(breakthroughMultiplier(sec),m);
+ assert.equal(points({score:5},sec),4*m);
+}
+
+for(let f=0;f<6;f++){
+ const g=match(f,(f+1)%6),p=g.ps[0];p.levels[5]=4;const u=spawn(g,0,5,3);
+ take(g,u,u.h*.65);assert(Math.abs(u.shield-u.h*.4)<1e-8);assert(u.saved);
+ take(g,u,u.h*.4);assert.equal(u.shield,0);take(g,u,1);assert.equal(u.shield,0);
+}
+{
+ const g=match(1,0);g.ps[0].levels[6]=4;const u=spawn(g,0,6,3);u.hp=0;death(g,u);assert.equal(u.hp,u.h*.65);u.hp=0;death(g,u);assert.equal(u.hp,u.h*.4);
+ u.hp=0;death(g,u);assert(u.gone);
+}
+assert.deepEqual(upCost[1],[50,90,150,300]);
+assert.equal(unlockCost(player(3),7),80);
+console.log("V24: Schild, Mumie, Kosten und steigende Durchbruchmultiplikatoren geprüft");

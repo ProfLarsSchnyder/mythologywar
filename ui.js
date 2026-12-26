@@ -236,7 +236,7 @@ function hud() {
   );
   const enemy=G.ps[1];
   setLabel("enemyFaith",(enemy.path<0?"Kein Gunstweg":paths[enemy.path]+" "+enemy.faith)+" · Infos ▸");
-  setLabel("time", clock(G.time) + (G.time >= overtime ? "   ×2" : ""));
+  setLabel("time", clock(G.time) + (G.time >= overtime ? "   ×" + breakthroughMultiplier(G.time) : ""));
   $("blue").style.width = G.bar + "%";
   setLabel("mine", fmt(G.bar) + " %");
   setLabel("foe", fmt(100 - G.bar) + " %");
