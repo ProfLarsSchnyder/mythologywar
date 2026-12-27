@@ -178,13 +178,10 @@ function unit(u, fall = 0) {
     phase =
       (distance * Math.PI) / (t === 4 ? 13 : t === 3 ? 10 : 8.7) + u.id * 1.61,
     swing = max(0, (u.swing || 0) - acc);
+  // Keep sprite height independent of neighbours, weapon width and combat pose.
   let size =
-    (1 - 0.12 * (u.crowd || 0)) *
-    [67, 69, 64, 60, 76, 73, 86, 81, 86, 90][t] *
+    [64, 66, 62, 58, 72, 69, 80, 76, 80, 84][t] *
     (u.kind === "child" ? 0.68 : u.kind === "bone" ? 0.74 : 1);
-  // Contract only where the lane immediately above is occupied.
-  const footprint = (k) => (k === 9 ? 49 : 56);
-  size += (min(size, footprint(keyOf(u))) - size) * (u.overlap || 0);
   const running = u.walk && !u.stun && !fall,
     ranged = u.r >= 120,
     beat = 1 - swing / 0.32,
@@ -214,10 +211,10 @@ function unit(u, fall = 0) {
 
   if (k === 37 && u.l === 4) img = figures[10];
   if (k === 38 && u.m + u.p >= 65) img = figures[11];
-  if (u.jumpAnim) {
-    let f = clamp((u.jumpAnim - acc) / 0.36, 0, 1);
-    x = (X(u.x) + (u.spread || 0)) * (1 - f) + X(u.fromX) * f;
-    y += (cy(u.fromLane) - cy(u.lane)) * f - 62 * Math.sin(f * Math.PI);
+  if (u.jumpAnim && u.prey) {
+    let f = clamp((u.jumpAnim - acc) / leapTime, 0, 1);
+    x = x * f + X(leapX(u, u.prey)) * (1 - f);
+    y += (cy(u.toLane) - cy(u.lane)) * (1 - f) - 55 * Math.sin(f * Math.PI);
     img = figures[1];
     for (let j = 0; j < 6; j++)
       star(x - dir(u.s) * j * 9, y - 30 + j * 3, 6 - j, "#ffcf58");
@@ -240,9 +237,7 @@ function unit(u, fall = 0) {
     return;
   }
   const fit =
-    k === 56
-      ? size / beastFrames[form * 6].height
-      : min(size / img.height, (size * 1.85) / img.width);
+    k === 56 ? size / beastFrames[form * 6].height : size / img.height;
   const h = img.height * fit,
     w = img.width * fit;
   const lift =
@@ -253,11 +248,7 @@ function unit(u, fall = 0) {
         : running
           ? Math.abs(stride) * (t === 4 ? 4.2 : 2.7)
           : 0,
-    recoil = u.flash && !u.stun ? min(1, max(0, u.flash - acc) * 10) : 0,
-    breathing =
-      !running && !swing && !u.stun
-        ? Math.sin((G.time + acc) * 3.6 + u.id) * 0.009
-        : 0;
+    recoil = u.flash && !u.stun ? min(1, max(0, u.flash - acc) * 10) : 0;
   ellipse(x, y, size * 0.4 - lift, 5 - lift * 0.35, "#35190e52");
   if (running) {
     let dust = (phase / Math.PI) % 1;
@@ -280,7 +271,7 @@ function unit(u, fall = 0) {
       impact * (ranged ? -0.038 : 0.068) -
       recoil * 0.045,
   );
-  ctx.scale(1, 1 + breathing - 0.018 * impact);
+
   if (fall) {
     ctx.globalAlpha = fall;
     ctx.rotate((fall - 1) * 1.4);
@@ -340,14 +331,6 @@ function unit(u, fall = 0) {
   }
   ctx.restore();
   if (fall) return;
-  if (u.root || u.blind || u.birds || u.sun || u.fury || u.blood)
-    ellipse(
-      x,
-      y - 3,
-      w * 0.45,
-      5,
-      u.root ? "#7bf42c" : u.blind || u.birds ? "#a55cfa" : "#ffaf25",
-    );
   u.barY = y - size - 9 - (k === 9 ? 9 : 0);
   u.barX = x;
 }
@@ -509,6 +492,7 @@ function unitMagic(u, w, h, k) {
   if (
     (u.f === 2 && ratio(u) < 0.5) ||
     u.fire ||
+    u.fury ||
     u.blood ||
     u.bleed ||
     u.venom ||
@@ -539,7 +523,15 @@ function unitMagic(u, w, h, k) {
     ctx.shadowColor = col;
     for (let j = 0; j < (u.doom ? 18 : 7); j++) {
       let f = (t * 1.2 + j * 0.27) % 1;
-      star(Math.cos(2 * j + t) * w * 0.42, -f * h * 0.85, 6 * (1 - f), col);
+      if (u.blood)
+        star(
+          -w * (0.18 + 0.23 * f) + Math.sin(5 * j + t) * 7,
+          -h * (0.15 + 0.65 * f),
+          4 * (1 - f),
+          j % 2 ? "#ffcb54" : "#ff421c",
+        );
+      else
+        star(Math.cos(2 * j + t) * w * 0.42, -f * h * 0.85, 6 * (1 - f), col);
     }
     ctx.restore();
   }
@@ -557,9 +549,9 @@ function unitMagic(u, w, h, k) {
   if (k === 38 && u.m + u.p > 30)
     for (let i = 0; i < min(8, ceil((u.m + u.p - 30) / 10)); i++)
       star(-12 + (i % 4) * 7, -h * 0.55 + floor(i / 4) * 10, 4, "#ffeb83");
-  if (u.blind || u.fear || u.stone || u.doom)
+  if (u.blind || u.birds || u.fear || u.stone || u.doom)
     textAt(
-      u.fear ? "↶" : u.blind ? "☀" : u.doom ? "✹" : "◆",
+      u.fear ? "↶" : u.birds ? "✦" : u.blind ? "☀" : u.doom ? "✹" : "◆",
       0,
       -h * 0.86,
       20,
@@ -805,6 +797,16 @@ function renderEffect(e) {
       );
     }
   }
+  if (e.type === "leapHit") {
+    ctx.globalAlpha = min(1, v * 3);
+    textAt(
+      e.text,
+      clamp(x - dir(e.s) * 42, 65, 1535),
+      y - 24 - 18 * r,
+      17,
+      "#fff5ca",
+    );
+  }
   if (e.type === "score") textAt(e.text, clamp(x, 135, 1520), y - 42 * r, 26);
   if (e.type === "bolt") {
     let a = x + 90,
@@ -898,16 +900,13 @@ function draw() {
   worldMagic();
   // Pass in depth. Keep the front position tied to the simulation instead
   // of pushing fast allies backwards as they switch order.
-  const occupied = Array.from({ length: 7 }, () => []);
-  for (let u of G.units) occupied[u.lane].push(screenX(u));
   const groups = Array.from({ length: 14 }, () => []);
   for (const u of G.units) groups[2 * u.lane + u.s].push(u);
   for (const group of groups) {
     group.sort((a, b) => b.v - a.v || a.id - b.id);
     for (const [i, u] of group.entries()) {
       let depth = 0,
-        stack = 0,
-        crowd = 0;
+        stack = 0;
       const d = dir(u.s),
         x = screenX(u);
       for (const [j, b] of group.entries()) {
@@ -915,20 +914,14 @@ function draw() {
         let gap = (screenX(b) - x) * d;
         if (abs(gap) > 76) continue;
         const proximity = clamp((76 - abs(gap)) / 52, 0, 1);
-        crowd = max(crowd, proximity);
+
         depth += (i < j ? -1 : 1) * 11 * proximity;
         if (!u.walk && !b.walk && (gap > 0 || (gap === 0 && i > j)))
           stack += max(0, 23 - gap);
       }
       const blend =
         1 - Math.exp(-16 * max(0, G.time + acc - (u.lastDraw ?? G.time)));
-      let above = 0;
-      if (u.lane)
-        for (let xx of occupied[u.lane - 1])
-          above = max(above, clamp((110 - abs(xx - x)) / 55, 0, 1));
-      u.overlap = (u.overlap ?? above) * (1 - blend) + above * blend;
       u.lastDraw = G.time + acc;
-      u.crowd = (u.crowd || 0) * (1 - blend) + crowd * blend;
       u.depth = (u.depth || 0) * (1 - blend) + clamp(depth, -15, 15) * blend;
       u.spread = (u.spread || 0) * (1 - blend) - d * min(stack, 34) * blend;
     }

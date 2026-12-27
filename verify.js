@@ -100,7 +100,7 @@ for (let f = 0; f < 6; f++) {
   spawn(g, 0, 1, 2, 310);
   spawn(g, 0, 0, 4, 310);
   aura(g, a);
-  assert.equal(a.shield, 30);
+  assert.equal(a.shield, 35);
   a.shield = 0;
   aura(g, a);
   assert.equal(a.shield, 0);
@@ -120,7 +120,7 @@ for (let f = 0; f < 6; f++) {
     resolve(g);
     if (i < 2) {
       assert.equal(g.ps[0].fallen.length, 0);
-      g.time++;
+      g.time += 5;
       divineTick(g, g.ps[0], 0);
     }
   }
@@ -158,7 +158,7 @@ for (let f = 0; f < 6; f++) {
   g.ps[0].levels[8] = 4;
   let a = spawn(g, 0, 8, 3, 100);
   spawn(g, 1, 0, 4, 180).hp = 1;
-  tick(g, false);
+  for (let i = 0; i < 8; i++) tick(g, false);
   assert.equal(a.lane, 4);
   assert(a.ready);
 }
@@ -206,3 +206,96 @@ assert.equal(pathLevelCost(1, 10), 225);
 assert.equal(pathBonus(1, 3), 24);
 assert.equal(spellCost(2, 1), 45);
 assert.equal(ultimateUnlockCost, 100);
+{
+  const g = fixture(0),
+    u = spawn(g, 0, 0, 3, 300);
+  g.ps[0].div[0] = 4;
+  spawn(g, 1, 0, 3, 310);
+  for (const [i, resist] of [0, 15, 20, 25, 25].entries()) {
+    if (i) spawn(g, 0, 1, i === 1 ? 2 : 3, 300 + 20 * i);
+    aura(g, u);
+    assert.equal(u.phalanx, resist);
+    assert.equal(u.shield, i < 2 ? 0 : 85);
+  }
+  u.x = 800;
+  aura(g, u);
+  assert.equal(u.phalanx, 0);
+  assert.equal(u.shield, 85);
+}
+{
+  const g = fixture(1);
+  let first = spawn(g, 0, 0, 3, 100, "bone");
+  g.ps[0].levels[0] = 4;
+  let next = spawn(g, 0, 0, 3, 100, "bone");
+  assert.equal(next.h, first.h);
+  assert.equal(next.d, first.d * 1.15);
+  assert.equal(next.l, 0);
+}
+assert.deepEqual(
+  [3, 4, 5, 6, 7, 8, 9].map((t) => unlockCost({ f: 3 }, t)),
+  [30, 50, 55, 65, 90, 120, 125],
+);
+for (const side of [0, 1])
+  for (const rank of [0, 1, 2, 3, 4])
+    for (const guard of [0, 1]) {
+      const g = side ? fixture(1, 4) : fixture(4, 1);
+      const x = (n) => (side ? 1000 - n : n);
+      g.ps[side].levels[8] = rank;
+      const a = spawn(g, side, 8, 3, x(100));
+      const first = spawn(g, 1 - side, 0, 3, x(180));
+      first.hp = 1;
+      g.ps[1 - side].levels[0] = guard;
+      const target = spawn(g, 1 - side, 0, rank === 4 ? 4 : 3, x(290));
+      target.hp = target.h = 1000;
+      for (let i = 1; i <= 16; i++) {
+        tick(g, false);
+        assert.equal(a.hits, Math.floor(i / 8));
+        if (i < 16) assert.equal(target.hp, 1000);
+      }
+      const multiplier = rank >= 3 ? 2.5 : rank === 2 ? 2 : 1.5;
+      const damage = guard ? 0 : a.d * 1.35 * multiplier * (1 - target.m / 100);
+      assert(Math.abs(target.hp - (1000 - damage)) < 1e-6);
+      assert.equal(a.lane, target.lane);
+      assert.equal(a.jumps, 1);
+      assert(
+        g.fx.some(
+          (e) =>
+            e.type === "leapHit" &&
+            e.text === (guard ? "Block" : "−" + round(damage)),
+        ),
+      );
+    }
+{
+  const g = fixture(4);
+  const a = spawn(g, 0, 8, 3, 100),
+    victim = spawn(g, 1, 0, 3, 210);
+  tick(g, false);
+  take(g, victim, 999);
+  for (let i = 0; i < 7; i++) tick(g, false);
+  assert(a.ready && !a.prey && a.hits === 0);
+}
+// Mummies return on the same tile. Late resurrection lets the enemy pass.
+for (let rank = 0; rank <= 4; rank++) {
+  const g = fixture(1, 0);
+  g.ps[0].levels[6] = rank;
+  const mummy = spawn(g, 0, 6, 3, 450);
+  const foe = spawn(g, 1, 0, 3, 525);
+  take(g, mummy, 9999);
+  resolve(g);
+  const ticks = rank >= 3 ? 100 : 20;
+  for (let i = 1; i < ticks; i++) tick(g, false);
+  assert.equal(g.ps[0].matchStats.revivals, 0);
+  tick(g, false);
+  assert.equal(g.ps[0].matchStats.revivals, 1);
+  const back = g.units.find((u) => u.s === 0 && u.t === 6);
+  assert.equal(back.revives, 1);
+  assert.equal(foe.x < back.x, rank >= 3);
+  if (rank === 4) {
+    take(g, back, 9999);
+    resolve(g);
+    for (let i = 0; i < 99; i++) tick(g, false);
+    assert.equal(g.ps[0].matchStats.revivals, 1);
+    tick(g, false);
+    assert.equal(g.ps[0].matchStats.revivals, 2);
+  }
+}

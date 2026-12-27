@@ -849,7 +849,7 @@ function rankEffect(f, j, n) {
   const k = fmt(2 + 0.5 * n);
   return [
     [
-      30 + 10 * n + " LP Schild",
+      aegisHP[n] + " LP Schild",
       100 +
         25 * n +
         " Schaden · " +
