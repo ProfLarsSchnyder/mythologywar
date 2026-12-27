@@ -937,6 +937,11 @@ function opponentPage() {
       .join("")}</div></div>
     <div class="foot row between"><small>Gunstvorrat, geplante Käufe und verbleibende Abklingzeiten sind nicht sichtbar.</small>${btn("close", "Zurück zur Schlacht", "gold")}</div>`);
 }
+function escortHint(f, t) {
+  return supportRole(f, t)
+    ? "<br><b>Unterstützung</b> · Folgt der Front, wartet allein und läuft die letzten 10 % selbständig."
+    : "";
+}
 function book(t = index, enemy = false) {
   if (enemy && t === 10) {
     opponentPage();
@@ -1014,6 +1019,7 @@ function book(t = index, enemy = false) {
       fmt(points(a, G?.time)) +
       " %</b><br>" +
       txt[0] +
+      escortHint(f, t) +
       (t === 3
         ? " Aktuell +" + breakthrough(p, t, max(0, l)) + " Gunst."
         : "") +
@@ -1282,6 +1288,7 @@ $("hud").onpointerover = (e) => {
       fmt(1 / a.rate) +
       " Angriffe pro Sekunde</p><p>" +
       info(p.f, i)[0] +
+      escortHint(p.f, i) +
       "<br>Durchbruch: +" +
       breakthrough(p, i, p.levels[i]) +
       " Gunst" +

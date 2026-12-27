@@ -1796,6 +1796,7 @@ function prepare(G, u) {
   u.prevX = u.x;
   u.prevDistance = u.distance;
   u.walk = false;
+  u.waiting = u.retreating = false;
   u.age += step;
   u.fogRank = -1;
   if (p.f === 6) {
@@ -1963,6 +1964,50 @@ function leapX(u, prey) {
   const d = dir(u.s);
   return clamp(prey.x - d * min(24, max(0, (prey.x - u.x) * d)), 0, 1000);
 }
+// Valkyrie, Quetzalcoatl, Patupaiarehe and Manaia follow a fighting ally.
+// Two supports cannot escort each other. Work in the direction of travel.
+const supportRole = (f, t) =>
+  (f === 2 && t === 7) ||
+  (f === 4 && t === 9) ||
+  (f === 6 && (t === 8 || t === 9));
+const isEscort = (u) => live(u) && !u.doom && !supportRole(u.f, u.t);
+const inFinalStretch = (u) => (u.s ? u.x <= 100 : u.x >= 900);
+function supportMove(u, troops, foes, target, stride) {
+  const d = dir(u.s);
+  let lead = -Infinity;
+  for (const v of troops) {
+    if (v.lane !== u.lane || !isEscort(v)) continue;
+    lead = max(lead, (v.x - u.x) * d);
+  }
+  if (lead === -Infinity) {
+    u.waiting = !target || abs(target.x - u.x) > u.r;
+    return;
+  }
+  // Stay close enough for the mist to reach enemies and for Manaia to attack.
+  const gap = keyOf(u) === 69 ? 15 : 70;
+  let delta = lead - gap;
+  if (delta < 0) {
+    // Ignore small changes in spacing. Never retreat through an enemy.
+    if (delta > -10 || (target && abs(target.x - u.x) <= 55)) return;
+    delta = max(delta, -stride * 0.65, d === 1 ? -u.x : u.x - 1000);
+    for (const v of foes) {
+      if (!live(v) || v.lane !== u.lane) continue;
+      const dx = (v.x - u.x) * d;
+      if (dx < 0) delta = max(delta, min(0, dx + 30));
+    }
+  } else {
+    delta = min(
+      delta,
+      stride,
+      target ? max(0, (target.x - u.x) * d - 30) : Infinity,
+    );
+  }
+  if (abs(delta) < 0.001) return;
+  u.x += d * delta;
+  u.distance += abs(delta);
+  u.walk = true;
+  u.retreating = delta < 0;
+}
 function actUnit(G, u, lanes) {
   const foes = lanes[u.lane][1 - u.s];
   let p = G.ps[u.s],
@@ -2127,6 +2172,12 @@ function actUnit(G, u, lanes) {
   )
     aps *= 1.2;
   u.cd = max(0, u.cd - step * aps);
+  if (supportRole(u.f, u.t) && !inFinalStretch(u)) {
+    if (engaged && u.cd <= 0.000001 && !u.blind && !u.silence) strike(G, u, en);
+    if (!u.root && !u.swing)
+      supportMove(u, lanes[u.lane][u.s], foes, q, step * u.v * speed);
+    return;
+  }
   if (engaged) {
     if (k === 3 && l === 4 && !u.skipped && !u.root) {
       u.x = q.x + d * min(5, en[1] ? abs(q.x - en[1].x) / 2 : 5);
@@ -2370,6 +2421,10 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
       (u) =>
         u.r < 120 && u.t !== 3 && u.hp > 0 && (!q || (q.x - u.x) * dir(s) >= 0),
     );
+    const hasEscort = v.army.some(isEscort);
+    const waiting =
+      !hasEscort &&
+      v.army.some((u) => supportRole(u.f, u.t) && !inFinalStretch(u));
     const surplus = v.a - v.b;
     const pressure = q ? max(0, v.b - v.a) : 0;
     const urgent =
@@ -2381,9 +2436,11 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
         max(0, surplus - 6) * 0.6
       : 7 - max(0, v.a - 1) * 1.0;
     for (const [t, a] of statsBy) {
+      if (supportRole(p.f, t) && !hasEscort) continue;
       const left = max(0, a.time - elapsed);
       if (urgent && left >= threat) continue;
       let value = laneScore;
+      if (waiting && t !== 3 && a.r < 120) value += 6;
       {
         if (q && !q.doom && q.kind !== "shade") {
           if (q.t === 4 && t === 1) value += 2;
@@ -3125,7 +3182,8 @@ function ai(G, s = 1, dif = G.level) {
     return;
   }
   if (p.t >= 6 && elapsed > 0) {
-    if (!lanes[p.lane].q && def.b > 8) p.lane = def.i;
+    if (!lanes[p.lane].q && def.b > 8 && !supportRole(p.f, p.t)) p.lane = def.i;
+    if (supportRole(p.f, p.t) && !lanes[p.lane].army.some(isEscort)) p.t = 0;
     return;
   }
   let lane =
@@ -3257,6 +3315,7 @@ function ai(G, s = 1, dif = G.level) {
     p.t = 3;
     p.lane = open[0].i;
   }
+  if (supportRole(p.f, p.t) && !lanes[p.lane].army.some(isEscort)) p.t = 0;
 }
 
 function synergyWeight(f, t, lane) {
@@ -4429,6 +4488,11 @@ function opponentPage() {
       .join("")}</div></div>
     <div class="foot row between"><small>Gunstvorrat, geplante Käufe und verbleibende Abklingzeiten sind nicht sichtbar.</small>${btn("close", "Zurück zur Schlacht", "gold")}</div>`);
 }
+function escortHint(f, t) {
+  return supportRole(f, t)
+    ? "<br><b>Unterstützung</b> · Folgt der Front, wartet allein und läuft die letzten 10 % selbständig."
+    : "";
+}
 function book(t = index, enemy = false) {
   if (enemy && t === 10) {
     opponentPage();
@@ -4506,6 +4570,7 @@ function book(t = index, enemy = false) {
       fmt(points(a, G?.time)) +
       " %</b><br>" +
       txt[0] +
+      escortHint(f, t) +
       (t === 3
         ? " Aktuell +" + breakthrough(p, t, max(0, l)) + " Gunst."
         : "") +
@@ -4774,6 +4839,7 @@ $("hud").onpointerover = (e) => {
       fmt(1 / a.rate) +
       " Angriffe pro Sekunde</p><p>" +
       info(p.f, i)[0] +
+      escortHint(p.f, i) +
       "<br>Durchbruch: +" +
       breakthrough(p, i, p.levels[i]) +
       " Gunst" +
@@ -5184,7 +5250,10 @@ function unit(u, fall = 0) {
     let dust = (phase / Math.PI) % 1;
     for (let i = 0; i < 3; i++)
       ellipse(
-        x - dir(u.s) * (9 + dust * (16 + i * 8)),
+        x -
+          dir(u.s) *
+            (u.retreating || u.fear ? -1 : 1) *
+            (9 + dust * (16 + i * 8)),
         y - 1 - dust * (i + 1) * 3,
         2 + dust * 3,
         1 + dust * 1.6,
@@ -5193,7 +5262,7 @@ function unit(u, fall = 0) {
   }
   ctx.save();
   ctx.translate(x, y - lift);
-  ctx.scale(dir(u.s) * (u.fear ? -1 : 1), 1);
+  ctx.scale(dir(u.s) * (u.fear || u.retreating ? -1 : 1), 1);
   const reach = ranged ? -3 : min(11, abs((u.aim ?? u.x) - u.x) * 0.25);
   ctx.translate(impact * reach - recoil * 4, 0);
   ctx.rotate(
@@ -5290,6 +5359,12 @@ function health(u) {
   ctx.fillRect(x - 19, yy, 38, 6);
   ctx.fillStyle = red(u.s) ? "#ff4938" : "#26c6ff";
   ctx.fillRect(x - 18, yy + 1, 36 * clamp(u.hp / u.h, 0, 1), 4);
+  if (u.waiting) {
+    ctx.fillStyle = "#0b1a36";
+    ctx.fillRect(x - 7, yy + 7, 14, 12);
+    ctx.fillStyle = "#ffdf90";
+    for (const dx of [-4, 1]) ctx.fillRect(x + dx, yy + 9, 3, 8);
+  }
   if (u.spirit) {
     ctx.fillStyle = "#52ffed";
     ctx.fillRect(x - 18, yy + 1, (36 * u.doom) / (u.l === 4 ? 8 : 3), 4);

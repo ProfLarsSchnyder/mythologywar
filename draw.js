@@ -320,7 +320,10 @@ function unit(u, fall = 0) {
     let dust = (phase / Math.PI) % 1;
     for (let i = 0; i < 3; i++)
       ellipse(
-        x - dir(u.s) * (9 + dust * (16 + i * 8)),
+        x -
+          dir(u.s) *
+            (u.retreating || u.fear ? -1 : 1) *
+            (9 + dust * (16 + i * 8)),
         y - 1 - dust * (i + 1) * 3,
         2 + dust * 3,
         1 + dust * 1.6,
@@ -329,7 +332,7 @@ function unit(u, fall = 0) {
   }
   ctx.save();
   ctx.translate(x, y - lift);
-  ctx.scale(dir(u.s) * (u.fear ? -1 : 1), 1);
+  ctx.scale(dir(u.s) * (u.fear || u.retreating ? -1 : 1), 1);
   const reach = ranged ? -3 : min(11, abs((u.aim ?? u.x) - u.x) * 0.25);
   ctx.translate(impact * reach - recoil * 4, 0);
   ctx.rotate(
@@ -426,6 +429,12 @@ function health(u) {
   ctx.fillRect(x - 19, yy, 38, 6);
   ctx.fillStyle = red(u.s) ? "#ff4938" : "#26c6ff";
   ctx.fillRect(x - 18, yy + 1, 36 * clamp(u.hp / u.h, 0, 1), 4);
+  if (u.waiting) {
+    ctx.fillStyle = "#0b1a36";
+    ctx.fillRect(x - 7, yy + 7, 14, 12);
+    ctx.fillStyle = "#ffdf90";
+    for (const dx of [-4, 1]) ctx.fillRect(x + dx, yy + 9, 3, 8);
+  }
   if (u.spirit) {
     ctx.fillStyle = "#52ffed";
     ctx.fillRect(x - 18, yy + 1, (36 * u.doom) / (u.l === 4 ? 8 : 3), 4);

@@ -723,7 +723,8 @@ console.log(
 );
 for (let i = 0; i < 3; i++) myth(6, i);
 for (const side of [0, 1]) {
-  const g = fixture(6, 6), p = g.ps[side];
+  const g = fixture(6, 6),
+    p = g.ps[side];
   p.stormStart = 0;
   const a = spawn(g, side, 0, 0, 500);
   prepare(g, a);
@@ -738,3 +739,71 @@ for (const side of [0, 1]) {
   }
 }
 console.log("OK: storm favour on both sides, no bonus during echo");
+for (const [f, t] of [
+  [2, 7],
+  [4, 9],
+  [6, 8],
+  [6, 9],
+])
+  for (const side of [0, 1]) {
+    const x = (v) => (side ? 1000 - v : v);
+    const build = () => fixture(f, f);
+    const advance = (g, n = 1) => {
+      for (let i = 0; i < n; i++) {
+        g.time += step;
+        updateBattle(g);
+      }
+    };
+    {
+      const g = build(),
+        u = spawn(g, side, t, 1, x(350));
+      spawn(g, side, t, 1, x(450));
+      spawn(g, side, 0, 2, x(500));
+      advance(g, 20);
+      assert(u.waiting);
+      assert.equal(u.x, x(350));
+      const lead = spawn(g, side, 0, 1, x(460));
+      advance(g, 45);
+      assert(x(u.x) > 350 && x(u.x) < x(lead.x));
+      lead.gone = true;
+      const at = u.x;
+      advance(g, 5);
+      assert.equal(u.x, at);
+      const second = spawn(g, side, 0, 1, x(200));
+      advance(g);
+      assert(u.retreating && x(u.x) < x(at));
+      u.root = 1;
+      const pinned = u.x;
+      advance(g, 3);
+      assert.equal(u.x, pinned);
+      advance(g, 210);
+      assert(x(u.x) < x(second.x));
+    }
+    {
+      const g = build(),
+        u = spawn(g, side, t, 0, x(900));
+      advance(g);
+      assert(x(u.x) > 900);
+      advance(g, 120);
+      assert(!g.units.includes(u));
+    }
+    {
+      const g = build(),
+        u = spawn(g, side, t, 0, x(400)),
+        v = spawn(g, 1 - side, 0, 0, x(425));
+      advance(g, 2);
+      assert(v.hp < v.h);
+      assert.equal(u.x, x(400));
+    }
+    {
+      const g = build(),
+        u = spawn(g, side, t, 0, x(500));
+      spawn(g, side, 0, 0, x(350));
+      const v = spawn(g, 1 - side, 0, 0, x(485));
+      advance(g);
+      assert(x(u.x) > x(v.x));
+    }
+  }
+console.log(
+  "OK: four supports on both sides, hold, follow, regroup, root, defence, final stretch",
+);

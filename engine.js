@@ -1663,6 +1663,7 @@ function prepare(G, u) {
   u.prevX = u.x;
   u.prevDistance = u.distance;
   u.walk = false;
+  u.waiting = u.retreating = false;
   u.age += step;
   u.fogRank = -1;
   if (p.f === 6) {
@@ -1830,6 +1831,50 @@ function leapX(u, prey) {
   const d = dir(u.s);
   return clamp(prey.x - d * min(24, max(0, (prey.x - u.x) * d)), 0, 1000);
 }
+// Valkyrie, Quetzalcoatl, Patupaiarehe and Manaia follow a fighting ally.
+// Two supports cannot escort each other. Work in the direction of travel.
+const supportRole = (f, t) =>
+  (f === 2 && t === 7) ||
+  (f === 4 && t === 9) ||
+  (f === 6 && (t === 8 || t === 9));
+const isEscort = (u) => live(u) && !u.doom && !supportRole(u.f, u.t);
+const inFinalStretch = (u) => (u.s ? u.x <= 100 : u.x >= 900);
+function supportMove(u, troops, foes, target, stride) {
+  const d = dir(u.s);
+  let lead = -Infinity;
+  for (const v of troops) {
+    if (v.lane !== u.lane || !isEscort(v)) continue;
+    lead = max(lead, (v.x - u.x) * d);
+  }
+  if (lead === -Infinity) {
+    u.waiting = !target || abs(target.x - u.x) > u.r;
+    return;
+  }
+  // Stay close enough for the mist to reach enemies and for Manaia to attack.
+  const gap = keyOf(u) === 69 ? 15 : 70;
+  let delta = lead - gap;
+  if (delta < 0) {
+    // Ignore small changes in spacing. Never retreat through an enemy.
+    if (delta > -10 || (target && abs(target.x - u.x) <= 55)) return;
+    delta = max(delta, -stride * 0.65, d === 1 ? -u.x : u.x - 1000);
+    for (const v of foes) {
+      if (!live(v) || v.lane !== u.lane) continue;
+      const dx = (v.x - u.x) * d;
+      if (dx < 0) delta = max(delta, min(0, dx + 30));
+    }
+  } else {
+    delta = min(
+      delta,
+      stride,
+      target ? max(0, (target.x - u.x) * d - 30) : Infinity,
+    );
+  }
+  if (abs(delta) < 0.001) return;
+  u.x += d * delta;
+  u.distance += abs(delta);
+  u.walk = true;
+  u.retreating = delta < 0;
+}
 function actUnit(G, u, lanes) {
   const foes = lanes[u.lane][1 - u.s];
   let p = G.ps[u.s],
@@ -1994,6 +2039,12 @@ function actUnit(G, u, lanes) {
   )
     aps *= 1.2;
   u.cd = max(0, u.cd - step * aps);
+  if (supportRole(u.f, u.t) && !inFinalStretch(u)) {
+    if (engaged && u.cd <= 0.000001 && !u.blind && !u.silence) strike(G, u, en);
+    if (!u.root && !u.swing)
+      supportMove(u, lanes[u.lane][u.s], foes, q, step * u.v * speed);
+    return;
+  }
   if (engaged) {
     if (k === 3 && l === 4 && !u.skipped && !u.root) {
       u.x = q.x + d * min(5, en[1] ? abs(q.x - en[1].x) / 2 : 5);
@@ -2237,6 +2288,10 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
       (u) =>
         u.r < 120 && u.t !== 3 && u.hp > 0 && (!q || (q.x - u.x) * dir(s) >= 0),
     );
+    const hasEscort = v.army.some(isEscort);
+    const waiting =
+      !hasEscort &&
+      v.army.some((u) => supportRole(u.f, u.t) && !inFinalStretch(u));
     const surplus = v.a - v.b;
     const pressure = q ? max(0, v.b - v.a) : 0;
     const urgent =
@@ -2248,9 +2303,11 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
         max(0, surplus - 6) * 0.6
       : 7 - max(0, v.a - 1) * 1.0;
     for (const [t, a] of statsBy) {
+      if (supportRole(p.f, t) && !hasEscort) continue;
       const left = max(0, a.time - elapsed);
       if (urgent && left >= threat) continue;
       let value = laneScore;
+      if (waiting && t !== 3 && a.r < 120) value += 6;
       {
         if (q && !q.doom && q.kind !== "shade") {
           if (q.t === 4 && t === 1) value += 2;
@@ -2992,7 +3049,8 @@ function ai(G, s = 1, dif = G.level) {
     return;
   }
   if (p.t >= 6 && elapsed > 0) {
-    if (!lanes[p.lane].q && def.b > 8) p.lane = def.i;
+    if (!lanes[p.lane].q && def.b > 8 && !supportRole(p.f, p.t)) p.lane = def.i;
+    if (supportRole(p.f, p.t) && !lanes[p.lane].army.some(isEscort)) p.t = 0;
     return;
   }
   let lane =
@@ -3124,6 +3182,7 @@ function ai(G, s = 1, dif = G.level) {
     p.t = 3;
     p.lane = open[0].i;
   }
+  if (supportRole(p.f, p.t) && !lanes[p.lane].army.some(isEscort)) p.t = 0;
 }
 
 function synergyWeight(f, t, lane) {
