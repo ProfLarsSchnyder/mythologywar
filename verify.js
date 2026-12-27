@@ -259,12 +259,9 @@ for (const side of [0, 1])
       assert(Math.abs(target.hp - (1000 - damage)) < 1e-6);
       assert.equal(a.lane, target.lane);
       assert.equal(a.jumps, 1);
-      assert(
-        g.fx.some(
-          (e) =>
-            e.type === "leapHit" &&
-            e.text === (guard ? "Block" : "−" + round(damage) + " LP"),
-        ),
+      assert.deepEqual(
+        g.fx.filter((e) => e.type === "leapHit").map((e) => e.text),
+        guard ? ["Block"] : [],
       );
     }
 {
