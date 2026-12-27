@@ -480,7 +480,7 @@ Formationsbrecher|Jeder zweite Hieb stösst zurück.|Betäubt dabei 1 s.|Kollisi
 Versteinerung|Vier Treffer auf dasselbe Ziel versteinern für 2 s.|Bremst 3 s um 30 %.|Drei Treffer genügen.|Versteinert +30 % erlittener Schaden.|Erster Treffer je Ziel versteinert sofort.
 Belagerung|Fels trifft weitere Feinde im Radius 75 für 50 %.|Radius 100.|Flächenschaden 75 %.|Direkttreffer senkt Fernschutz 5 s um 20 Punkte bis 0.|Jeder dritte Fels doppelt, Radius 150 über Linien.
 Vielköpfigkeit|Zwei Köpfe mit je 50 % Schaden. Unter 75, 50 und 25 % Leben wächst je einer nach.|Gift: 5/s für 3 s.|Köpfe verteilen Angriffe.|Bis fünf Giftstapel.|Je zwei neue Köpfe bis acht.
-Wiederauferstehung|Kehrt einmal nach 1 s mit 40 % Leben zurück.|60 % Leben.|Bezwinger 5 s −25 % Schaden.|Rückkehr nach 5 s, damit Gegner vorbeiziehen können.|Zweite Rückkehr. Hinrichtungen verhindern sie.
+Wiederauferstehung|Kehrt einmal nach 3 s mit 40 % Leben zurück.|60 % Leben.|Bezwinger 5 s −25 % Schaden.|Ewiger Hunger: Nach der Rückkehr heilt jeder Treffer 5 % der maximalen LP.|Zweite Rückkehr. Hinrichtungen verhindern sie.
 Giftstachel|10 Giftschaden/s für 5 s.|Vergiftete greifen 20 % langsamer an.|Unter 50 % Leben doppeltes Gift.|20 Giftschaden/s.|Seuche bei Tod im Radius 150 über Linien.
 Lebensraub|Heilt 25 % des Waffenschadens.|Abschuss heilt 15 %.|35 % Lebensraub.|Je Abschuss +15 % Schaden.|Nach Abschuss nächster Treffer doppelt.
 Fluch|Je Treffer −10 % Schaden für 8 s, bis drei Stapel.|Je Stapel −5 % Angriffstempo.|Je Stapel 5 % Waffenschaden zurück.|Fünf Stapel.|Fluch im Radius 150 über Linien.
@@ -494,7 +494,7 @@ Rüstungsraub|Je Treffer −5 Punkte Nah- und Fernschutz.|−10 Punkte.|Übernim
 Feueratem|Trifft alle Ziele vor sich in Reichweite.|Verbrennt 3 s für 5/s.|Reicht 100 hinter erstes Ziel.|+30 % gegen brennende Ziele.|Jeder dritte Atem entzündet Boden 5 s für 20/s.
 Hinterhalt|Abgetaucht nicht direkt durch Fernangriffe anvisierbar. Taucht nach Abschuss ab.|Auftauchen 150 % Schaden.|Unter Wasser +30 % Lauftempo.|Auftauchen betäubt 1 s.|Auftauchen 300 % Schaden.
 Todesmal|Markiert 8 s. Bei Tod Explosion im Radius 100 für 40.|60 Schaden.|Markierte nehmen +15 % Schaden.|70 Schaden im Radius 150 über Linien.|Explosion überträgt Todesmal.
-Raubtiersprung|Sprung aus 150 mit 150 % Schaden. Nach jedem eigenen Abschuss in 0,65 s erneut bereit, auch bei Mumien.|Reichweite 250.|200 % Schaden.|Je Folgesprung +50 Prozentpunkte, verfällt nach 8 s ohne Sprung.|Springt auch auf Nachbarlinien.
+Raubtiersprung|Sprung aus 150 mit 150 % Schaden. Nach jedem eigenen Abschuss in 0,65 s erneut bereit, auch bei Mumien.|Reichweite 250.|200 % Schaden.|Je Folgesprung +25 Prozentpunkte bis 300 % Schaden. Verfällt nach 8 s ohne Sprung.|Springt auch auf Nachbarlinien.
 Rückenwind|Verbündete im Radius 150 laufen 20 % schneller.|+15 % Angriffstempo.|Radius 250 über Linien.|Jeder dritte Angriff 175 % und Rückstoss.|Aura halbiert Fernkampfschaden.
 Gestaltwandler|Heim Bär, auswärts Wolf: 20 s Laufzeit, 1,2 Angriffe/s, Schutz 10/5 %.|Bär heilt 2 %/s.|Wolf trifft jedes Ziel zuerst doppelt.|Wechsel heilt einmal 30 %.|Beide Formen gleichzeitig.
 Todesprophezeiung|Erster Treffer markiert 6 s. Bei Tod fliehen Gegner im Radius 100 für 1,5 s.|Markierte −20 % Schaden.|Panik 2,5 s.|Radius 175 über Linien.|Panik überträgt Prophezeiung.
@@ -1050,7 +1050,7 @@ function death(G, u) {
   if (k === 16) {
     if (l >= 2 && v) v.hex = 5;
     if (!u.executed && u.revives < (l === 4 ? 2 : 1)) {
-      p.wrapped.push({ u, at: G.time + (l >= 3 ? 5 : 1) });
+      p.wrapped.push({ u, at: G.time + 3 });
       return;
     }
   }
@@ -1079,7 +1079,10 @@ function death(G, u) {
     return;
   }
   p.matchStats.losses[u.t]++;
-  m.defeats[u.t]++;
+  const killerType = v?.summoned ? v.originType : v?.t;
+  if (v?.s === 1 - u.s && Number.isInteger(killerType) && killerType >= 0 && killerType < m.defeats.length)
+    m.defeats[killerType]++;
+  else m.unattendedKills++;
   b.kills++;
   if (p.f === 1) {
     if (u.t >= 6) p.fallen.push({ lane: u.lane, x: u.x });
@@ -1266,7 +1269,7 @@ function strike(G, u, targets) {
   if (horn && l >= 3) d *= 1.5;
   if (id === 26 && l >= 2) heal(G, u, 0.02 * u.h);
   if (id === 46 && diving && l) d *= l === 4 ? 3 : 1.5;
-  if (id === 48 && jump) d *= (l >= 2 ? 2 : 1.5) + (l >= 3 ? 0.5 * u.jumps : 0);
+  if (id === 48 && jump) d *= (l >= 2 ? 2 : 1.5) + (l >= 3 ? 0.25 * min(4, u.jumps) : 0);
   if (id === 49 && l >= 3 && third) d *= 1.75;
   if (id === 56 && u.wolf && l >= 2 && fresh) d *= 2;
   if (id === 38 && l >= 3 && third) d *= 2;
@@ -1343,6 +1346,7 @@ function strike(G, u, targets) {
       effect(G, b, "leapHit", 0.65, { text });
     }
     if (hit === null) continue;
+    if (id === 16 && l >= 3 && u.revives > 0) heal(G, u, 0.05 * u.h);
     if (!ranged) effect(G, b, "hit", 0.18);
     switch (id) {
       case 0:

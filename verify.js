@@ -254,7 +254,7 @@ for (const side of [0, 1])
         if (i === 21) assert.equal(a.prey, target);
         if (i < 28) assert.equal(target.hp, 1000);
       }
-      const multiplier = rank >= 3 ? 2.5 : rank === 2 ? 2 : 1.5;
+      const multiplier = rank >= 3 ? 2.25 : rank === 2 ? 2 : 1.5;
       const damage = guard ? 0 : a.d * 1.35 * multiplier * (1 - target.m / 100);
       assert(Math.abs(target.hp - (1000 - damage)) < 1e-6);
       assert.equal(a.lane, target.lane);
@@ -273,7 +273,7 @@ for (const side of [0, 1])
   for (let i = 0; i < 7; i++) tick(g, false);
   assert(a.ready && !a.prey && a.hits === 0);
 }
-// Mummies return on the same tile. Late resurrection lets the enemy pass.
+// Mummies return on the same tile. Every rank takes three seconds.
 for (let rank = 0; rank <= 4; rank++) {
   const g = fixture(1, 0);
   g.ps[0].levels[6] = rank;
@@ -281,22 +281,46 @@ for (let rank = 0; rank <= 4; rank++) {
   const foe = spawn(g, 1, 0, 3, 525);
   take(g, mummy, 9999);
   resolve(g);
-  const ticks = rank >= 3 ? 100 : 20;
+  const ticks = 60;
   for (let i = 1; i < ticks; i++) tick(g, false);
   assert.equal(g.ps[0].matchStats.revivals, 0);
   tick(g, false);
   assert.equal(g.ps[0].matchStats.revivals, 1);
   const back = g.units.find((u) => u.s === 0 && u.t === 6);
   assert.equal(back.revives, 1);
-  assert.equal(foe.x < back.x, rank >= 3);
+  const hp = back.hp;
+  strike(g, back, [foe]);
+  assert.equal(back.hp, hp + (rank >= 3 ? back.h * 0.05 : 0));
   if (rank === 4) {
     take(g, back, 9999);
     resolve(g);
-    for (let i = 0; i < 99; i++) tick(g, false);
+    for (let i = 0; i < ticks - 1; i++) tick(g, false);
     assert.equal(g.ps[0].matchStats.revivals, 1);
     tick(g, false);
     assert.equal(g.ps[0].matchStats.revivals, 2);
   }
+}
+for (const n of [0, 1, 2, 3, 4, 5, 20]) {
+  const g = fixture(4, 0);
+  g.ps[0].levels[8] = 4;
+  const a = spawn(g, 0, 8, 3, 450), b = spawn(g, 1, 5, 3, 465);
+  a.jump = true;
+  a.jumps = n;
+  b.m = 0;
+  b.hp = 1000;
+  strike(g, a, [b]);
+  assert.equal(1000 - b.hp, a.d * Math.min(3, 2 + n * 0.25));
+}
+{
+  const g = fixture(1, 0);
+  g.ps[0].levels[6] = 4;
+  const a = spawn(g, 0, 6, 3, 450), b = spawn(g, 1, 0, 3, 465);
+  a.hp = 50;
+  strike(g, a, [b]);
+  assert.equal(a.hp, 50);
+  take(g, b, 9999);
+  resolve(g);
+  assert.equal(g.ps[0].matchStats.unattendedKills, 1);
 }
 // Each test selects just one legendary branch, as in a live match.
 function myth(f, j) {
@@ -468,7 +492,8 @@ for (const side of [0, 1])
       assert(tepe.ready);
       assert.equal(tepe.leapWait, 0.65);
       assert.equal(p.kills, i === lives - 1 ? 1 : 0);
-      assert.equal(p.matchStats.defeats[6], p.kills);
+      assert.equal(p.matchStats.defeats[8], p.kills);
+      assert.equal(p.matchStats.defeats[6], 0);
       if (i + 1 < lives) {
         assert.equal(enemy.wrapped.length, 1);
         g.time = enemy.wrapped[0].at;
