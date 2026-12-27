@@ -217,7 +217,7 @@ for (let f = 0; f < 6; f++)
         p.path = level ? 1 : -1;
         p.faith = level;
         const extra = (t === 3 ? 4 : 8) * level;
-        const gain = (f === 3 ? 5 : 0) + (t === 3 ? 30 : 5) + extra;
+        const gain = (f === 3 ? 5 : 0) + (t === 3 ? 25 : 5) + extra;
         const before = p.g;
         const unit = spawn(g, side, t, 3, side ? 0 : 1000);
         updateBattle(g);
@@ -227,7 +227,7 @@ for (let f = 0; f < 6; f++)
         assert.equal(p.tributePotential, t === 3 ? 4 : 8);
         assert.equal(Math.abs(g.bar - 50), points(unit, 0));
         for (let rank = 0; rank <= 4; rank++) {
-          const base = rank === 4 ? 30 : rank >= 2 ? 25 : 15;
+          const base = rank >= 2 ? 25 : 15;
           assert.equal(breakthrough(p, 3, rank), base + (f === 3 ? 5 : 0) + 4 * level);
         }
       }
