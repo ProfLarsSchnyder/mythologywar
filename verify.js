@@ -807,3 +807,16 @@ for (const [f, t] of [
 console.log(
   "OK: four supports on both sides, hold, follow, regroup, root, defence, final stretch",
 );
+for (const rank of [0, 1, 2, 3, 4]) {
+  const g = fixture(6, 1);
+  g.ps[0].levels[8] = rank;
+  const foe = spawn(g, 1, 0, 3, 460);
+  foe.cd = 1;
+  spawn(g, 0, 8, 3, 390);
+  spawn(g, 0, 8, 3, 400);
+  updateBattle(g);
+  const factor = rank >= 3 ? 0.7 : 0.8;
+  assert(Math.abs(foe.cd - (1 - step * factor)) < 1e-8);
+  assert(info(6, 8)[rank >= 3 ? 3 : 0].includes(rank >= 3 ? "30 %" : "20 %"));
+}
+console.log("OK: overlapping mist uses one attack speed penalty at all ranks");

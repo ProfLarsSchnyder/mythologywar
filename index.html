@@ -660,8 +660,8 @@ const roster = [
   ],
   [
     [10, 30, 300, 30, 0.75, 45, 20, 15, 4],
-    [6, 15, 150, 30, 1.25, 40, 5, 10, 3],
-    [7, 25, 125, 15, 0.75, 150, 5, 5, 2],
+    [6, 15, 150, 30, 1.2, 40, 5, 10, 3],
+    [7, 25, 125, 20, 0.75, 150, 5, 5, 2],
     [13, 30, 350, 35, 0.75, 50, 20, 20, 6],
   ],
 ];
@@ -719,7 +719,7 @@ Hinrichtung|Richtet beim selben Treffer ab 15 % Restleben hin, umgeht Rettung.|S
 Wurzelgriff|Alle 6 s nächstes Ziel im Radius 200 für 3 s festhalten.|15 Schaden/s, mit Todesprophezeiung 25/s.|Während des Griffs −25 % erlittener Schaden.|Bis drei Ziele über Linien.|Gehaltene können nicht angreifen.
 Flutwelle|Jeder dritte Angriff trifft Feinde bis 150 hinter dem Ziel für 50 % und schiebt sie um 50 zurück.|Reichweite 200.|100 % Schaden.|Im Sturm jeder zweite Angriff.|Auch Nachbarlinien. Rückstoss 100.
 Jagd aus der Luft|Nach drei Angriffen 1 s unverwundbar in der Luft. Sturzflug mit 150 % Schaden.|200 % Schaden.|Landung betäubt 1 s.|Im Sturm nach zwei Angriffen.|300 % Schaden. Weitere Gegner im Radius 100 erleiden die Hälfte.
-Verzaubernder Nebel|Feinde im Radius 150 greifen 15 % langsamer an. Nicht stapelbar.|Radius 200.|Auch −20 % Lauftempo.|−25 % Angriffstempo.|25 % Chance, dass ein gegnerischer Angriff verfehlt.
+Verzaubernder Nebel|Feinde im Radius 150 greifen 20 % langsamer an. Nicht stapelbar.|Radius 200.|Auch −20 % Lauftempo.|−30 % Angriffstempo.|25 % Chance, dass ein gegnerischer Angriff verfehlt.
 Geisterbindung|Übernimmt 25 % Schaden eines Verbündeten im Radius 200. Kämpft nach dem Tod noch 3 s als Geist ohne Durchbruch.|Übernimmt 40 %.|Halbiert den übernommenen Schaden.|Schützt zwei Verbündete.|8 s Geisterform mit aktiven Bindungen.`
   .trim()
   .split("\n")
@@ -2163,7 +2163,7 @@ function actUnit(G, u, lanes) {
   if (u.curse && u.sphinx.l) aps *= 1 - 0.05 * u.stacks;
   if (u.venom && u.scorpion.l) aps *= 0.8;
   if (u.frost) aps *= 0.8;
-  if (u.fogRank >= 0) aps *= u.fogRank >= 3 ? 0.75 : 0.85;
+  if (u.fogRank >= 0) aps *= u.fogRank >= 3 ? 0.7 : 0.8;
   if (
     p.f === 6 &&
     u.echoUntil > G.time &&
