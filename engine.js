@@ -514,10 +514,11 @@ function divineCost(p, j) {
     : divinePrices[l];
 }
 
-const overtime = 900;
+const overtime = 600;
+const tripleBreakthrough = 1200;
 const breakthroughScale = 0.55;
 const breakthroughMultiplier = (seconds = 0) =>
-  seconds < overtime ? 1 : 2 + floor((seconds - overtime) / 300);
+  seconds < overtime ? 1 : seconds < tripleBreakthrough ? 2 : 3 + floor((seconds - tripleBreakthrough) / 300);
 const points = (unit, seconds = 0) =>
   round(unit.score * breakthroughScale) * breakthroughMultiplier(seconds);
 function matchStats() {
