@@ -5585,6 +5585,180 @@ function unitMagic(u, w, h, k) {
       "#fff3a2",
     );
 }
+// Painted wisps are cached once. All movement follows match time, including pauses.
+const windArt = [];
+function windBrush(side) {
+  if (windArt[side]) return windArt[side];
+  const silk = side ? "#ff865e" : "#45eadf",
+    deep = side ? "#a83216" : "#006589",
+    light = side ? "#fff1bc" : "#edffff";
+  function brush(w, h, paint) {
+    const c = document.createElement("canvas");
+    c.width = w * 2;
+    c.height = h * 2;
+    const g = c.getContext("2d");
+    g.scale(2, 2);
+    paint(g, w, h);
+    return c;
+  }
+  const mist = brush(300, 64, (g, w, h) => {
+    g.translate(150, 32);
+    g.scale(4.65, 1);
+    const col = g.createRadialGradient(0, 0, 0, 0, 0, 32);
+    col.addColorStop(0, deep + "86");
+    col.addColorStop(0.55, deep + "45");
+    col.addColorStop(1, deep + "00");
+    g.fillStyle = col;
+    g.fillRect(-32, -32, 64, 64);
+  });
+  const dust = brush(150, 42, (g) => {
+    for (let i = 0; i < 20; i++) {
+      const x = 20 + i * 5.6,
+        y = 23 + Math.sin(3 * i) * 5,
+        r = 7 + 9 * Math.sin(i * 0.165);
+      const grad = g.createRadialGradient(x, y, 0, x, y, r);
+      grad.addColorStop(0, i % 3 ? "#ffedbd66" : "#a357264d");
+      grad.addColorStop(1, "#ffdaa000");
+      g.fillStyle = grad;
+      g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+  });
+  const curl = brush(300, 70, (g) => {
+    const grad = g.createLinearGradient(0, 0, 287, 0);
+    for (const [f, c] of [
+      [0, deep + "00"],
+      [0.32, deep + "aa"],
+      [0.66, silk],
+      [0.9, light],
+      [1, silk],
+    ])
+      grad.addColorStop(f, c);
+    for (const shape of [
+      "M4 42 C96 6 183 73 247 47 C287 31 264 2 242 16 C226 26 241 42 251 28 C246 37 236 29 242 23 C252 12 275 31 244 43 C177 65 100 4 4 42",
+      "M46 51 C112 15 172 80 256 50 C198 81 105 22 46 51",
+      "M119 27 Q199 52 230 38 Q207 55 119 27",
+      "M179 59 Q261 77 281 33 Q274 72 179 59",
+    ]) {
+      const path = new Path2D(shape);
+      g.shadowColor = deep;
+      g.shadowBlur = 6;
+      g.fillStyle = grad;
+      g.fill(path);
+      g.shadowBlur = 0;
+      g.strokeStyle = grad;
+      g.lineWidth = 0.75;
+      g.stroke(path);
+    }
+  });
+  const rush = brush(300, 70, (g) => {
+    const grad = g.createLinearGradient(12, 0, 282, 0);
+    grad.addColorStop(0, deep + "00");
+    grad.addColorStop(0.45, silk);
+    grad.addColorStop(0.75, light);
+    grad.addColorStop(1, silk + "00");
+    g.fillStyle = grad;
+    for (const d of [
+      "M8 52 C135 37 170 4 297 24 C196 14 135 43 8 52",
+      "M60 37 Q199 1 231 16 Q185 8 60 37",
+      "M85 50 C163 45 238 6 291 38 C227 16 190 44 85 50",
+    ]) {
+      g.fill(new Path2D(d));
+    }
+  });
+  return (windArt[side] = { mist, dust, curl, rush, silk, deep, light });
+}
+function windLane(s, i, t, sky, shared) {
+  const { mist, dust, curl, rush, silk, deep, light } = windBrush(s);
+  const phase = t + i * 2.37 + s * 1.93,
+    y = cy(i),
+    strength = sky ? 1.28 : 1;
+  ctx.save();
+  ctx.translate(s ? 1544 : 98, y);
+  ctx.scale(dir(s), 1);
+  ctx.globalAlpha = shared ? 0.57 : 1;
+  const alpha = ctx.globalAlpha;
+  // A small cyclone marks the source even when the lane is full.
+  const origin = G.ps[0].lane === i && !s ? 79 : 33;
+  ctx.drawImage(mist, origin - 94, -31, 188, 62);
+  ctx.drawImage(mist, origin - 79, -31, 158, 62);
+  for (let j = 0; j < 6; j++) {
+    const a = phase * 5 + j * 1.82,
+      f = j / 5;
+    const x = origin + Math.sin(phase * 3 + f * 2) * 5 + f * 6,
+      yy = 20 - f * 38,
+      radius = 5 + f * 21;
+    ctx.beginPath();
+    ctx.ellipse(x, yy, radius, 2 + f * 4, -0.16, a, a + 4.75);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = deep + "bc";
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = j % 2 ? light : silk;
+    ctx.stroke();
+    ellipse(x + radius * Math.cos(a), yy + Math.sin(a) * 4, 2, 1.4, light);
+  }
+  // Stagger the currents so neighbouring lanes never look like a tiled texture.
+  for (let j = 0; j < 6; j++) {
+    const u =
+        (phase * strength * (0.145 + 0.019 * (j % 3)) +
+          j / 6 +
+          0.027 * Math.sin(j * 4 + i)) %
+        1,
+      x = u * 1690 - 120;
+    const bend = Math.sin(phase * 2 + j * 5);
+    const spiral = j === 0 || j === 3;
+    const size = (spiral ? 0.64 : 1.03) + 0.21 * Math.cos(j * 7.2 + i * 3);
+    ctx.globalAlpha =
+      alpha * clamp(min((x - 45) / 135, (1400 - x) / 135), 0, 1);
+    ctx.drawImage(mist, x - 201, -30 + bend * 6, 402, 61);
+    ctx.drawImage(dust, x - 90, 2 + 5 * bend, 164, 30);
+    ctx.save();
+    ctx.translate(x, bend * 9);
+    ctx.scale(size, (j % 3 === 1 ? -1 : 1) * (0.61 + 0.08 * bend));
+    ctx.globalAlpha *= spiral ? 0.88 : 0.8;
+    ctx.drawImage(spiral ? curl : rush, -150, -35, 300, 70);
+    ctx.restore();
+  }
+  for (let j = 0; j < 31; j++) {
+    const u = (phase * strength * (0.22 + 0.035 * (j % 6)) + j * 0.618) % 1;
+    const x = 14 + u * 1418,
+      a = j * 11 + phase * 4;
+    const yy = 18 * Math.sin(a * 0.47) + 6 * Math.cos(a);
+    ctx.globalAlpha = alpha * min(1, u * 14, (1 - u) * 14);
+    if (j % 4 === 0) {
+      ctx.save();
+      ctx.translate(x, yy);
+      ctx.rotate(a);
+      ellipse(0, 0, 5, 2, j % 8 ? "#776127" : "#547036");
+      line(-4, 0, 4, 0, "#eed478", 1);
+      ctx.restore();
+    } else {
+      const len = 12 + (j % 5) * 8;
+      ctx.beginPath();
+      ctx.moveTo(x - len, yy + Math.cos(a) * 6);
+      ctx.quadraticCurveTo(x - 8, yy + 3, x, yy);
+      ctx.strokeStyle = light + "b0";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ellipse(x, yy, 2, 1, light);
+    }
+  }
+  if (sky) {
+    ctx.globalAlpha = alpha * 0.65;
+    ctx.beginPath();
+    for (let j = 0; j < 65; j++) {
+      const x = 12 + ((j * 137 + phase * 835) % 1400),
+        yy = -28 + ((j * 17 + phase * 395) % 55);
+      ctx.moveTo(x, yy);
+      ctx.lineTo(x + 16, yy + 8);
+    }
+    ctx.strokeStyle = light;
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function weather() {
   const t = G.time + acc;
   ctx.save();
@@ -5594,43 +5768,19 @@ function weather() {
     const sky = p.skyUntil > G.time,
       first = stormLane(p, G.time),
       next = stormLane(p, G.time + 15);
-    const color = s ? "#ff865c" : "#42f5ff",
-      rgb = s ? "183,55,28" : "0,105,139";
-    const start = sky ? 0 : first,
-      end = sky ? 6 : first + 1;
-    for (let i = start; i <= end; i++) {
-      let y = cy(i);
-      const g = ctx.createLinearGradient(96, y, 1550, y);
-      g.addColorStop(s ? 1 : 0, "rgba(" + rgb + ",.42)");
-      g.addColorStop(s ? 0 : 1, "rgba(" + rgb + ",.16)");
-      ctx.fillStyle = g;
-      ctx.fillRect(97, y - 29, 1450, 58);
-      for (let j = 0; j < 25; j++) {
-        const x = 110 + ((j * 197 + 37 * i + t * (90 + (j % 4) * 38)) % 1350),
-          yy = y + Math.sin(j * 32 + i + t * 1.7) * 23;
-        line(
-          s ? 1640 - x : x,
-          yy,
-          s ? 1640 - x - 35 : x + 35,
-          yy - 3,
-          "#f1ffff72",
-          1.4,
-        );
-      }
-      line(98, y - 28, 1545, y - 28, color, 1.4);
-      if (sky)
-        for (let j = 0; j < 44; j++) {
-          const x = 107 + ((j * 137 + t * 280) % 1420),
-            yy = y - 27 + ((j * 17 + t * 330) % 44);
-          line(x, yy, x - 6, yy + 10, "#e4ffff96", 1.3);
-        }
-    }
-    const x = s ? 1387 : 213;
+    const color = windBrush(s).silk;
+    for (let i = 0; i < 7; i++)
+      if (inStorm(p, i, G.time))
+        windLane(s, i, t, sky, inStorm(G.ps[1 - s], i, G.time));
+    ctx.save();
+    ctx.translate(0, -20);
+    ctx.lineWidth = 1.5;
+    const x = s ? 1210 : 390;
     ctx.fillStyle = "#061627db";
     ctx.beginPath();
     ctx.roundRect(x - 127, 109, 254, 34, 9);
     ctx.fill();
-    ctx.strokeStyle = color;
+    ctx.strokeStyle = "#d6aa61";
     ctx.stroke();
     textAt(
       sky
@@ -5651,6 +5801,7 @@ function weather() {
       18,
       color,
     );
+    ctx.restore();
     if (sky) {
       const eye = s ? 1464 : 136;
       ctx.save();
@@ -5658,14 +5809,30 @@ function weather() {
       ctx.shadowBlur = 12;
       ellipse(eye, 62, 5 + Math.sin(t * 8), 2.5, "#ddffff");
       ctx.restore();
-      const z = (t * 2) % 1;
-      if (z < 0.25) {
-        ctx.globalAlpha = 1 - z * 4;
-        const a = 400 + ((floor(t * 2) * 337) % 790);
-        line(a, 0, a - 42, 66, "#c2ffff", 4);
-        line(a - 42, 66, a, 56, "white", 4);
-        line(a, 56, a - 53, 137, "#ddffff", 3);
-        ctx.globalAlpha = 1;
+      // Lightning stays in the sky, away from the health bars.
+      const beat = floor(t / 1.9),
+        age = t - 1.9 * beat;
+      if (age < 0.32) {
+        ctx.save();
+        ctx.globalAlpha = (1 - age / 0.32) * (0.75 + 0.24 * Math.cos(age * 50));
+        ctx.shadowColor = "#8eeaff";
+        ctx.shadowBlur = 9;
+        const x0 = 580 + ((beat * 217) % 440);
+        let px = x0,
+          py = 0;
+        for (let i = 1; i <= 15; i++) {
+          const xx = x0 - i * 2 + Math.sin(i * 31.8 + beat * 5 + i * i) * 12,
+            yy = i * 7;
+          line(px, py, xx, yy, "#edffff", 2.6 - i * 0.12);
+          if (i === 5 || i === 9) {
+            const d = i === 5 ? 1 : -1;
+            line(xx, yy, xx + d * 17, yy + 5, "#d2fcff", 1.5);
+            line(xx + d * 17, yy + 5, xx + d * 24, yy + 23, "#d2fcff", 1);
+          }
+          px = xx;
+          py = yy;
+        }
+        ctx.restore();
       }
     }
   }
@@ -5760,14 +5927,25 @@ function specialEffect(e, x, y, v, r) {
   ctx.globalAlpha = min(1, v * 2);
   let t = G.time + acc;
   switch (e.type) {
-    case "gust":
+    case "gust": {
+      const { curl, mist, dust } = windBrush(e.s);
+      ctx.save();
+      ctx.translate(e.s ? 1600 * (1 - r) : 1600 * r, y);
+      ctx.scale(dir(e.s), 1);
+      ctx.drawImage(mist, -350, -37, 470, 74);
+      ctx.drawImage(dust, -280, -6, 295, 43);
+      for (let j = 0; j < 3; j++) {
+        ctx.save();
+        ctx.translate(-j * 58, Math.sin(t * 9 + j * 3) * 13);
+        ctx.scale(1, j === 1 ? -1 : 1);
+        ctx.drawImage(curl, -335, -28, 390, 56);
+        ctx.restore();
+      }
+      ctx.restore();
+      break;
+    }
     case "tide": {
-      const gust = e.type === "gust",
-        front = gust
-          ? e.s
-            ? 1600 * (1 - r)
-            : 1600 * r
-          : x + dir(e.s) * r * e.range * 1.435;
+      const front = x + dir(e.s) * r * e.range * 1.435;
       for (let j = e.wide ? -1 : 0; j <= (e.wide ? 1 : 0); j++) {
         const a = y + j * 69;
         if (a < 155 || a > 640) continue;
@@ -5776,7 +5954,7 @@ function specialEffect(e, x, y, v, r) {
           line(
             front,
             dy,
-            front - dir(e.s) * (gust ? 195 : 74) * (1 - i / 14),
+            front - dir(e.s) * 74 * (1 - i / 14),
             dy + 11,
             i % 2 ? "#aefffd" : "#1ac1d9",
             3,
