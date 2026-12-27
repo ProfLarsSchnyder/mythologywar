@@ -105,6 +105,18 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .powers .legendRow.held{color:#8eeccb}
 .powers .powerText{padding:10px 0;min-height:85px}
 .powers .steps{margin-bottom:10px}
+
+#menu.counting:before{background:none}
+#countdown{position:absolute;top:24%;left:50%;transform:translate(-50%,-50%);width:144px;height:144px;display:grid;place-items:center;background:radial-gradient(circle,#08172ec9 40%,#061529b3 66%,transparent 67%);filter:drop-shadow(0 4px 9px #02091799);color:#ffebae}
+#countdown strong{font: bold 86px/1 Georgia;text-shadow:0 3px 4px #020913;margin-top:-5px}
+#countdown svg{position:absolute;inset:0;fill:none;stroke:#edbf6b;stroke-width:1.5;transform:rotate(-90deg)}
+#countdown circle:last-child{stroke:#ffedab;stroke-linecap:round;stroke-width:4}
+
+#overlay section:has(.result-header){width:1350px;padding:19px 28px}
+.result-tabs{margin:10px 0 12px;padding-bottom:9px}
+.result-footer{margin-top:11px;padding-top:10px}
+.result-metric{margin:7px 0;grid-template-columns:86px 1fr 86px}
+.result-tables .result-unit th,.result-tables .result-unit td{padding-block:2px}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>

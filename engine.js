@@ -1976,10 +1976,14 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
   for (const v of lanes) {
     const q = v.q,
       threat = q ? eta(q) : 999;
-    const screen = v.army.some((u) => u.r < 120 && u.hp > 0);
+    const screen = v.army.some(
+      (u) =>
+        u.r < 120 && u.t !== 3 && u.hp > 0 && (!q || (q.x - u.x) * dir(s) >= 0),
+    );
     const surplus = v.a - v.b;
     const pressure = q ? max(0, v.b - v.a) : 0;
-    const urgent = q && !screen && v.a < 3 && threat < 12;
+    const urgent =
+      q && !screen && threat < 10 && !(q.doom || q.kind === "shade");
     const laneScore = q
       ? 3 +
         min(14, pressure * 0.85) +
@@ -1988,12 +1992,38 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
       : 7 - max(0, v.a - 1) * 1.0;
     for (const [t, a] of statsBy) {
       const left = max(0, a.time - elapsed);
-      if (urgent && left > threat - 0.05) continue;
+      if (urgent && left >= threat) continue;
       let value = laneScore;
+      {
+        if (q && !q.doom && q.kind !== "shade") {
+          if (q.t === 4 && t === 1) value += 2;
+          if (q.t === 5 && t === 2) value += 2;
+          if (q.t === 2 && t === 4) value += 4;
+          if (t === 5 && keyOf(q) === 58) value += 4;
+          if (q.t === 3 && q.l === 4 && !screen && a.r < 120) value -= 6;
+          if (urgent && t === 3) continue;
+          if (!screen && threat < 6 && left < threat) value += 2;
+        } else if (q) value -= 9;
+        if (p.f === 0 && t !== 3 && v.formation > 0 && surplus < 6)
+          value += min(1.8, v.formation);
+        if (portalLane(p, v.i, G.time + left)) {
+          // A midpoint spawn cannot intercept a runner already past the portal.
+          if (urgent && threat * q.v <= 500 + left * q.v) continue;
+          if (!q || threat * q.v > 500 + left * q.v) value += 9;
+        }
+        if (t === main && t >= 6 && (!urgent || left < threat - 1))
+          value += dif === 2 ? 3 : 1.5;
+        if (!q && t >= 6 && a.v > 36) value += dif === 2 ? 3 : 1.5;
+      }
       if (q) {
         value += aiAffinity(p, t, p.levels[t], v) + p.levels[t] * 0.95;
         if (urgent) value += 4 + max(0, 8 - threat) * 0.9;
         if (t === 3) value -= 10;
+        if (q.t >= 6 && t === 5 && !screen && left < threat && !q.dive)
+          value += 1.5;
+        if (q.t === 1 && t === 4 && !screen) value -= 7;
+        if (q.t === 5 && t >= 6 && !screen && a.r < 120) value -= 2;
+        if (q.t === 2 && t === 5 && !screen) value -= 5;
       } else {
         value +=
           (points(a, G.time) / a.time) * 4 + a.v * 0.045 + p.levels[t] * 0.85;
@@ -2013,6 +2043,15 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
         if (t >= 6 && share < 0.08 && q) value += 0.75;
       }
       if (t === signatureType[p.f]) value += 0.65;
+      if (t >= 6 && t !== main && p.levels[t] >= 1 && q && screen) value += 1;
+      if (
+        !urgent &&
+        t === main &&
+        p.f === 2 &&
+        t === 6 &&
+        v.foes.some((a) => keyOf(a) === 58)
+      )
+        value -= 6;
       if (!urgent) {
         if (
           t === 3 &&
@@ -2040,6 +2079,15 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
       // Prefer completing a production cycle instead of endlessly extending it.
       value -= max(0, left - currentLeft) * (elapsed > 1.5 ? 0.9 : 0.25);
       if (p.t === t && p.lane === v.i) value += elapsed > 1.5 ? 2.8 : 0.6;
+      if (
+        t === 3 &&
+        !q &&
+        v.a === 0 &&
+        p.path === 1 &&
+        G.time >= (p.raidAt || 0)
+      )
+        value += 5;
+      if (p.f === 5 && t === 6 && p.levels[t] >= 2) value += 2;
       if (margin >= 75 && urgent) value += 5;
       if (!q && margin >= 78) value -= 3;
       if (dif === 1) value += Math.random() * 1.8;
@@ -2061,7 +2109,7 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
 }
 function ai(G, s = 1, dif = G.level) {
   const p = G.ps[s];
-  if (p.portal?.until > G.time) p.lane = p.portal.lane;
+
   if (G.time < (p.thinkAt ?? 0.5)) return;
   const modern = dif > 0 && !p.policy;
   p.thinkAt = G.time + [3.6, 1.65, 1.45][dif];
@@ -2090,19 +2138,26 @@ function ai(G, s = 1, dif = G.level) {
     if (q && !a && eta(q) < max(0.2, 4 - elapsed)) score -= 14;
     if (p.lane === i) score += 1;
     score += Math.random() * [14, 5, 4.5][dif];
-    return { i, q, score, a, b, army, foes };
+    const formation =
+      p.f === 0
+        ? own.filter(
+            (u) => abs(u.lane - i) <= 1 && (s ? 1000 - u.x : u.x) < 200,
+          ).length
+        : 0;
+    return { i, q, score, a, b, army, foes, formation };
   });
   let ranked = lanes.slice().sort((a, b) => b.score - a.score),
     def = ranked[0];
   let open = ranked.filter((v) => !v.q && !v.a);
   const focus = signatureType[p.f];
+  // Opening priorities. Pair support units with a front instead of massing them alone.
   const plans = [
-    [5, 6, 6, 7, 7, 8],
-    [5, 5, 6, 7, 7, 8],
-    [4, 5, 5, 6, 7, 8],
-    [3, 5, 6, 7, 7, 8],
-    [1, 5, 5, 6, 7, 7, 8],
-    [4, 5, 5, 6, 7, 8],
+    [5, 5, 6, 6, 7, 7, 7, 8],
+    [5, 6, 6, 6, 7, 6],
+    [5, 5, 5, 7, 8],
+    [6, 6, 6, 7, 7, 7, 7],
+    [5, 5, 6, 7, 7, 7],
+    [5, 5, 5, 5, 7, 8],
   ][p.f];
   if (p.aiPlan == null) p.aiPlan = plans[floor(Math.random() * plans.length)];
   const plan = p.aiPlan,
@@ -2128,9 +2183,41 @@ function ai(G, s = 1, dif = G.level) {
   const heavyCounter = mythThreat >= 3 && mythThreat >= en.length * 0.35;
   const plannedResearch = (t) => {
     if (!plan) return 0;
-    if (t === 6 && p.f === 0 && p.levels[6] < 0 && p.levels[0] > 0) return 55;
-    if (t === 3 && p.path === 1 && p.levels[3] < 0 && open.length >= 2)
-      return 45;
+    if (modern && t < 10) {
+      if (t === 0 && p.levels[0] < 1) return 12;
+      if (t === 1 && en.filter((v) => v.t === 4).length >= 2) return 10;
+      if (t === 4 && rushCounter) return 18;
+      const partner =
+        p.f === 0 && plan === 8
+          ? 6
+          : p.f === 2 && plan === 5
+            ? 7
+            : p.f === 4 && plan === 7
+              ? 9
+              : p.f === 5 && plan === 8
+                ? 7
+                : p.f === 3 && plan === 7
+                  ? 6
+                  : p.f === 3 && plan === 6
+                    ? 9
+                    : p.f === 1 && plan === 7
+                      ? 9
+                      : -1;
+      if (t === partner && p.levels[planCore] >= 1 && p.levels[t] < 0)
+        return 28;
+      if (p.f === 5 && t === planCore && p.levels[t] >= 2) return 38;
+      if (
+        p.f === 1 &&
+        t === 7 &&
+        plan !== 6 &&
+        p.levels[planCore] >= 1 &&
+        p.levels[t] < 0
+      )
+        return 35;
+      if (t === 5 && heavyCounter && p.levels[5] < 0) return 10;
+      if (t === planCore && t >= 6 && p.levels[0] >= 1)
+        return p.levels[t] < 0 ? 65 : p.levels[t] < 3 ? 30 : 15;
+    }
     if (t === planCore)
       return modern
         ? p.levels[t] < 0
@@ -2194,6 +2281,8 @@ function ai(G, s = 1, dif = G.level) {
       if ([1, 4, 5].includes(p.f)) forecast[2] += 0.035;
       // Avoid betting on a single early breakthrough.
       if (p.passed < 2) forecast[1] *= 0.7;
+      // Keep the path decision open until the first combats yield information.
+      if (!p.kills && !p.passed && G.time < 48) forecast.fill(-1);
       if (p.levels[3] >= 0 || plan === 1) forecast[1] += 0.35;
       if (plan === 8 && lanes.filter((v) => !v.q).length >= 4 && p.f !== 1)
         forecast[1] += 0.3;
@@ -2203,7 +2292,11 @@ function ai(G, s = 1, dif = G.level) {
       }
       if (p.passed >= 1 && p.passed * 3 >= p.kills) forecast[1] += 0.15;
       p.strategy =
-        p.pathPlan >= 0 ? p.pathPlan : forecast.indexOf(max(...forecast));
+        p.pathPlan >= 0
+          ? p.pathPlan
+          : max(...forecast) < 0
+            ? null
+            : forecast.indexOf(max(...forecast));
     }
   } else if (p.strategy == null && (G.time >= 30 || p.g >= 65))
     p.strategy =
@@ -2418,7 +2511,7 @@ function ai(G, s = 1, dif = G.level) {
     );
     add(
       10,
-      coreLevels >= 3 && G.time > 125 ? 72 + (G.time > 210 ? 10 : 0) : 28,
+      coreLevels >= 3 && G.time > 125 ? 81 + (G.time > 210 ? 13 : 0) : 28,
     );
     add(
       12,
@@ -2583,13 +2676,34 @@ function ai(G, s = 1, dif = G.level) {
     p.g >= spellCost(p.f, 1) &&
     (G.time >= 130 || margin >= 75)
   ) {
-    if (p.f === 4) p.lane = open[0]?.i ?? p.lane;
+    if (p.f === 4) {
+      // Choose the widest safe portal corridor when adjacent lanes are available.
+      const radius = p.div[2] === 4 ? 1 : 0;
+      const corridor = lanes.map((v) => ({
+        i: v.i,
+        score: lanes.reduce(
+          (n, a) =>
+            abs(a.i - v.i) > radius
+              ? n
+              : n + (a.q ? 1 : 4) + (a.i === v.i && !a.q ? 2 : 0),
+          0,
+        ),
+      }));
+      p.lane = corridor.sort(
+        (a, b) => b.score - a.score || abs(a.i - p.lane) - abs(b.i - p.lane),
+      )[0].i;
+    }
     if (cast(G, s, 1)) {
       p.aiUlts = (p.aiUlts || 0) + 1;
       p.lastUltSave = null;
     }
   }
   if (dif > 0 && !p.policy) {
+    for (const v of lanes) {
+      v.foes = v.foes.filter(live);
+      v.army = v.army.filter(live);
+      v.q = v.foes[0];
+    }
     smartOrder(G, s, lanes, eta, plan, dif);
     return;
   }
@@ -2696,7 +2810,7 @@ function ai(G, s = 1, dif = G.level) {
     t = floor(Math.random() * 3);
     lane = lanes[floor(Math.random() * 7)];
   }
-  p.lane = lane.i;
+  p.lane = p.portal?.until > G.time ? p.portal.lane : lane.i;
   if (elapsed < 3.8 || (q && eta(q) < 5) || (p.t === 3 && q)) p.t = t;
   if (dif > 0 && plan) {
     if (elapsed < 1.65) {
@@ -2931,7 +3045,6 @@ function tick(G, bot = true) {
   }
   if (bot) {
     ai(G);
-    if (G.ps[1].portal?.until > G.time) G.ps[1].lane = G.ps[1].portal.lane;
   }
   G.fx = G.fx.filter((e) =>
     e.delay > 0 ? ((e.delay -= dt), true) : (e.life -= dt) > 0,

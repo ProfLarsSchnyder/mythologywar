@@ -81,11 +81,21 @@ function landscape() {
   let c = background.getContext("2d"),
     g = art.ground;
   c.drawImage(g, 0, 252, 1672, 689, 0, 156, 1600, 488);
+  // Blend the two horizons once at match start, preserving the aspect ratio.
+  const overlap = 28;
+  const strip = document.createElement("canvas");
+  strip.width = 800 + overlap;
+  strip.height = 161;
   for (let s of [0, 1]) {
+    const c = strip.getContext("2d");
+    c.clearRect(0, 0, strip.width, strip.height);
     let f = choices[s];
     c.save();
-    c.translate(s * 1600, 0);
+    c.translate(s * strip.width, 0);
     if (s) c.scale(-1, 1);
+    const zoom = strip.width / 800;
+    c.translate(0, 157 * (1 - zoom));
+    c.scale(zoom, zoom);
     if (f === 1) {
       c.translate(800, 0);
       c.scale(-1, 1);
@@ -107,6 +117,17 @@ function landscape() {
     } else c.drawImage(g, f * 836, 5, 836, 164, 0, 0, 800, 157);
     c.drawImage(g, f === 1 ? 836 : 0, 243, 836, 14, 0, 151, 800, 10);
     c.restore();
+    if (s) {
+      const gradient = c.createLinearGradient(0, 0, overlap * 2, 0);
+      gradient.addColorStop(0, "transparent");
+      gradient.addColorStop(1, "black");
+      c.save();
+      c.globalCompositeOperation = "destination-in";
+      c.fillStyle = gradient;
+      c.fillRect(0, 0, strip.width, strip.height);
+      c.restore();
+    }
+    background.getContext("2d").drawImage(strip, s * (800 - overlap), 0);
   }
   for (let i = 0; i < 7; i++)
     for (let s of [0, 1]) {
@@ -276,14 +297,23 @@ function unit(u, fall = 0) {
     ctx.globalAlpha = fall;
     ctx.rotate((fall - 1) * 1.4);
   }
-  if (!fall && (u.shield || u.l === 4)) {
-    ellipse(
-      0,
-      -h * 0.48,
-      w * 0.53,
-      h * 0.6,
-      u.shield ? "#88ddff55" : "#ffc44855",
-    );
+  if (!fall && u.shield && !u.iron) {
+    const power = clamp(u.shield / u.shieldMax, 0, 1);
+    const radius = min(w * 0.52, h * 0.64);
+    ctx.save();
+    ctx.translate(0, -h * 0.48);
+    const glow = ctx.createRadialGradient(0, 0, radius * 0.45, 0, 0, radius);
+    glow.addColorStop(0, "#7cf2ff03");
+    glow.addColorStop(1, "#52dfff40");
+    ellipse(0, 0, radius, h * 0.55, glow);
+    ctx.globalAlpha = 0.5 + 0.5 * power;
+    ring(0, 0, radius, h * 0.55, "#79dfff", 1.5);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, radius - 2, h * 0.55 - 2, 0, -1.15, -0.18);
+    ctx.strokeStyle = "#eeffff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
   }
   if (u.kind === "ghost" || u.kind === "shade") ctx.globalAlpha *= 0.62;
   let filter =
@@ -441,8 +471,8 @@ function hydra(u, h, impact) {
 }
 function unitMagic(u, w, h, k) {
   const t = G.time + acc;
-  if (u.shield || u.iron) {
-    let color = u.iron ? "#fffbe0" : "#ffde81";
+  if (u.iron) {
+    const color = "#fffbe0";
     ring(0, -h * 0.49, w * 0.56, h * 0.59, color, 2.5);
     ctx.beginPath();
     ctx.ellipse(0, -h * 0.49, w * 0.51, h * 0.55, 0, t, t + 1.7);
@@ -941,7 +971,9 @@ function draw() {
       const blend =
         1 - Math.exp(-16 * max(0, G.time + acc - (u.lastDraw ?? G.time)));
       u.lastDraw = G.time + acc;
-      u.depth = (u.depth || 0) * (1 - blend) + clamp(depth, -15, 15) * blend;
+      const depthLimit = u.lane === 6 ? 4 : 10;
+      u.depth =
+        (u.depth || 0) * (1 - blend) + clamp(depth, -10, depthLimit) * blend;
       u.spread = (u.spread || 0) * (1 - blend) - d * min(stack, 34) * blend;
     }
   }
@@ -956,7 +988,8 @@ function draw() {
     (a, b) => a.lane - b.lane || a.barX - b.barX || a.id - b.id,
   )) {
     const origin = u.barY;
-    for (let dy of [0, -13, 13, -26, 26]) {
+    u.barX = clamp(u.barX, 38, 1562);
+    for (let dy of [0, -14, -28, 14, -42, 28]) {
       if (
         !placed.some(
           (v) =>
@@ -975,7 +1008,8 @@ function draw() {
 function frame(now) {
   const dt = max(0, (now - previous) / 1000);
   previous = max(previous, now);
-  if (G && !panel && !document.hidden) {
+  if (countdown) countFrame(now);
+  else if (G && !panel && !document.hidden) {
     let old = G.id;
     acc = advance(G, dt);
     if (old !== G.id) beep(215, 0.09, 0.022);

@@ -118,7 +118,44 @@ function refreshTitleScene() {
 document.addEventListener("visibilitychange", refreshTitleScene);
 window.addEventListener("pageshow", refreshTitleScene);
 
+let countdown = null;
+function beginCountdown() {
+  if (countdown) return;
+  G = null;
+  closePanel();
+  $("battle").hidden = true;
+  $("toast").hidden = true;
+  const menu = $("menu");
+  menu.hidden = false;
+  menu.classList.add("counting");
+  menu.innerHTML =
+    '<div id="countdown" role="timer" aria-label="Schlacht beginnt"><svg viewBox="0 0 144 144" aria-hidden="true"><circle cx="72" cy="72" r="68"/><circle cx="72" cy="72" r="62" pathLength="100" stroke-dasharray="100"/></svg><strong>5</strong></div>';
+  refreshTitleScene();
+  countdown = { left: 5000, last: performance.now(), digit: 5 };
+}
+function countFrame(now) {
+  const c = countdown;
+  if (!c || document.hidden) return;
+  c.left -= max(0, now - c.last);
+  c.last = max(now, c.last);
+  if (c.left <= 0) {
+    countdown = null;
+    $("menu").classList.remove("counting");
+    start();
+    return;
+  }
+  const digit = ceil(c.left / 1000);
+  if (c.digit !== digit) {
+    c.digit = digit;
+    $("countdown").querySelector("strong").textContent = digit;
+    beep(330, 0.06, 0.016);
+  }
+  $("countdown").querySelector("circle:last-child").style.strokeDashoffset =
+    100 - c.left / 50;
+}
 function home() {
+  countdown = null;
+  $("menu").classList.remove("counting");
   G = null;
   panel = "";
   overlay.hidden = true;
@@ -297,6 +334,7 @@ function hud() {
   let key = [t, ...p.levels].join(":");
   if (key !== lastHud) {
     lastHud = key;
+    $("tooltip").hidden = true;
     $("roster").innerHTML = p.levels
       .map((l, i) => card(p.f, i, l, t === i))
       .join("");
@@ -313,14 +351,19 @@ function hud() {
     setLabel(
       "status" + i,
       p.f === 1 && !i
-        ? p.fallen.length +
+        ? !p.fallen.length && !p.cd[i]
+          ? "Keine Gerippe"
+          : p.fallen.length +
             " ☠ · " +
             (p.cd[i] ? ceil(p.cd[i]) + " s" : "Bereit")
         : txt,
     );
     $("orb" + i).parentElement.classList.toggle(
       "cool",
-      !!p.cd[i] || (i && !p.ult) || p.g < spellCost(p.f, i),
+      !!p.cd[i] ||
+        (i && !p.ult) ||
+        p.g < spellCost(p.f, i) ||
+        (p.f === 1 && !i && !p.fallen.length),
     );
   }
 }
@@ -1031,6 +1074,7 @@ function choose(t) {
 }
 function power(i) {
   let p = G.ps[0];
+  $("tooltip").hidden = true;
   if (i && !p.ult) {
     book(10);
     return;
@@ -1046,7 +1090,11 @@ function power(i) {
               ? "Kein Ziel unter der Schwelle"
               : "Keine Gerippe verfügbar"
             : p.f === 4
-              ? "Basiseinheit und Verbündeten auf dieser Linie nötig"
+              ? i
+                ? "Sonnenportal nicht verfügbar"
+                : p.div[1] === 4
+                  ? "Eigene Einheit auf dieser Linie nötig"
+                  : "Basiseinheit und Verbündeten auf dieser Linie nötig"
               : "Kein gültiges Ziel",
     );
   else {
@@ -1079,7 +1127,7 @@ function act(key) {
       home();
       break;
     case "start":
-      start();
+      beginCountdown();
       break;
     case "results":
       if (G && G.winner >= 0) resultPage(i);
@@ -1274,6 +1322,10 @@ onkeydown = (e) => {
   }
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   let k = e.key.toLowerCase();
+  if (countdown) {
+    if (k === "escape") home();
+    return;
+  }
   if (panel === "end" && k !== "escape") return;
   if (k === "escape") {
     if (panel === "end") home();
@@ -1300,5 +1352,6 @@ onkeydown = (e) => {
   }
 };
 document.addEventListener("visibilitychange", () => {
+  if (countdown) countdown.last = performance.now();
   if (document.hidden && G && !panel) pause();
 });

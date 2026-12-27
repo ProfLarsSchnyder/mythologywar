@@ -522,3 +522,58 @@ for (const kind of ["bone", "ghost", "shade", "child"]) {
 console.log(
   "OK: Tepeyollotl chains, summons and each mummy life on both sides",
 );
+// The AI must defend the home side of a breach, even with an ally already past it.
+for (const side of [0, 1]) {
+  const g = fixture(0, 0),
+    p = g.ps[side];
+  p.levels.fill(-1);
+  p.levels[0] = 0;
+  p.levels[1] = 0;
+  p.t = 0;
+  p.lane = 0;
+  p.productionTicks = 76;
+  p.cd = [50, 150];
+  p.buyAt = 999;
+  p.thinkAt = 0;
+  const x = (v) => (side ? 1000 - v : v);
+  spawn(g, side, 0, 4, x(710));
+  spawn(g, 1 - side, 4, 4, x(185));
+  ai(g, side, 2);
+  assert.equal(p.lane, 4);
+  assert.equal(p.t, 1);
+}
+{
+  const g = fixture(4, 0),
+    p = g.ps[0];
+  p.portal = { lane: 3, radius: 1, until: 20 };
+  p.lane = 2;
+  p.productionTicks = productionDuration(p) - 1;
+  tick(g, false);
+  assert(g.units[0].x >= 500);
+  p.lane = 5;
+  p.productionTicks = productionDuration(p) - 1;
+  tick(g, false);
+  assert(g.units[1].x < 10);
+}
+for (let f = 0; f < 6; f++) {
+  const g = match(f, (f + 1) % 6, 2);
+  for (let i = 0; i < 900; i++) {
+    ai(g, 0, 2);
+    tick(g, true);
+  }
+  for (const p of g.ps) {
+    const m = p.matchStats;
+    const earned = m.income + m.refunds + m.killGunst + m.breachGunst;
+    const spent =
+      m.spentUnlocks +
+      m.spentUnits +
+      m.spentFaith +
+      m.spentDivine +
+      m.spentSpells;
+    assert(Math.abs(p.g - (30 + earned - spent)) < 1e-5);
+    assert(p.g >= 0 && p.levels[p.t] >= 0);
+    assert(p.lane >= 0 && p.lane <= 6);
+    assert(Math.abs(m.damage - m.laneDamage.reduce((x, y) => x + y, 0)) < 1e-6);
+  }
+}
+console.log("OK: interception, portal lanes and favour accounting");
