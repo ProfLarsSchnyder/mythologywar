@@ -561,14 +561,15 @@ function unitMagic(u, w, h, k) {
 function worldMagic() {
   const t = G.time + acc;
   for (let p of G.ps) {
-    if (p.portal?.until > G.time) {
-      let y = cy(p.portal.lane),
-        center = X(500);
-      ellipse(center, y, 46, 46, "#611a19d9");
-      glyph(center, y, 43, "#ffb12e", t);
-      glyph(center, y, 29, "#ffee80", -t);
-      textAt(ceil(p.portal.until - G.time), center, y + 7, 23);
-    }
+    for (let lane = 0; lane < 7; lane++)
+      if (portalLane(p, lane, G.time)) {
+        let y = cy(lane),
+          center = X(500);
+        ellipse(center, y, 46, 46, "#611a19d9");
+        glyph(center, y, 43, "#ffb12e", t);
+        glyph(center, y, 29, "#ffee80", -t);
+        textAt(ceil(p.portal.until - G.time), center, y + 7, 23);
+      }
     if (p.mist > G.time) {
       ctx.fillStyle = "#25174235";
       ctx.fillRect(0, 0, 1600, 640);
@@ -613,6 +614,24 @@ function specialEffect(e, x, y, v, r) {
   ctx.globalAlpha = min(1, v * 2);
   let t = G.time + acc;
   switch (e.type) {
+    case "thunderbreak": {
+      for (let i = 0; i < 12; i++) {
+        const a = (tau * i) / 12,
+          dx = Math.cos(a),
+          dy = Math.sin(a),
+          radius = 12 + 85 * r;
+        line(
+          x + dx * radius * 0.48,
+          y + dy * radius * 0.32,
+          x + dx * radius,
+          y + dy * radius * 0.7,
+          i % 2 ? "#fff2a8" : "#88efff",
+          3 * v,
+        );
+      }
+      ring(x, y, 98 * r, 70 * r, "#c6faff", 3 * v);
+      break;
+    }
     case "ward":
     case "gate":
     case "sacrifice":

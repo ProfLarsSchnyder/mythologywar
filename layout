@@ -94,6 +94,17 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .spell i{background-size:cover;background-position:center}
 .spell span{display:grid;align-content:center;min-height:34px;margin:2px 0;text-wrap:balance}
 .spell b{margin-top:0}
+
+.powers .step{padding:6px;gap:7px}
+.powers .step strong{flex:none}
+.powers .step.legendRow{display:grid;grid-template-columns:24px 1fr auto;row-gap:5px;background:linear-gradient(110deg,#49341f91,#9a68151f);border-top:1px solid #c39447aa;color:#fff0c1;padding:8px 6px}
+.powers .legendRow.next{box-shadow:inset 3px 0 #ffda74}
+.legendInfo{grid-column:1/-1;font:15px/1.23 Arial;color:#f5e8d1}
+.legendInfo b{color:#ffda81;font:bold 17px Georgia;margin-right:4px}
+.legendRow.unavailable{opacity:.62}
+.powers .legendRow.held{color:#8eeccb}
+.powers .powerText{padding:10px 0;min-height:85px}
+.powers .steps{margin-bottom:10px}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>

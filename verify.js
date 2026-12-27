@@ -215,12 +215,12 @@ assert.equal(ultimateUnlockCost, 100);
     if (i) spawn(g, 0, 1, i === 1 ? 2 : 3, 300 + 20 * i);
     aura(g, u);
     assert.equal(u.phalanx, resist);
-    assert.equal(u.shield, i < 2 ? 0 : 85);
+    assert.equal(u.shield, i < 2 ? 0 : 125);
   }
   u.x = 800;
   aura(g, u);
   assert.equal(u.phalanx, 0);
-  assert.equal(u.shield, 85);
+  assert.equal(u.shield, 125);
 }
 {
   const g = fixture(1);
@@ -299,3 +299,151 @@ for (let rank = 0; rank <= 4; rank++) {
     assert.equal(g.ps[0].matchStats.revivals, 2);
   }
 }
+// Each test selects just one legendary branch, as in a live match.
+function myth(f, j) {
+  const g = fixture(f, 1),
+    p = g.ps[0];
+  p.lane = 3;
+  assert(buy(g, 0, 10));
+  for (const price of [50, 80, 120, 200]) {
+    assert.equal(divineCost(p, j), price);
+    assert(buy(g, 0, 11 + j));
+  }
+  assert(powerText(p)[j].includes(legends[f][j][1]));
+  return g;
+}
+{
+  const g = myth(0, 0),
+    a = spawn(g, 0, 0, 3, 300),
+    b = spawn(g, 1, 0, 3, 320);
+  spawn(g, 0, 0, 3, 200);
+  spawn(g, 0, 1, 3, 220);
+  aura(g, a);
+  take(g, a, 200);
+  assert.equal(b.stun, 1);
+}
+for (const j of [1, 2]) {
+  const g = myth(0, j),
+    foes = [1, 2, 3, 4].map((i) => spawn(g, 1, 0, 3, 300 + 10 * i));
+  for (const u of foes) u.hp = u.h = 500;
+  assert(cast(g, 0, j - 1));
+  assert.deepEqual(
+    foes.map((u) => u.hp),
+    j === 1 ? [260, 380, 380, 500] : [340, 420, 420, 500],
+  );
+  if (j === 2) assert.equal(foes[2].stun, 2);
+}
+{
+  const g = myth(1, 0),
+    a = spawn(g, 0, 0, 3, 100, "bone"),
+    b = spawn(g, 1, 1, 3, 125);
+  assert.equal(weaponHit(g, b, a, 10, false), null);
+  assert(weaponHit(g, b, a, 10, false) > 0);
+}
+{
+  const g = myth(1, 1);
+  g.ps[0].fallen.push({ x: 200, lane: 2 });
+  assert(cast(g, 0, 0));
+  assert.equal(g.units[0].shield, 50);
+}
+{
+  const g = myth(1, 2);
+  spawn(g, 1, 0, 3, 300).hp = 1;
+  assert(cast(g, 0, 1));
+  assert.equal(g.ps[0].fallen.length, 0);
+  assert.equal(g.units.filter((a) => a.kind === "bone").length, 1);
+}
+{
+  const g = myth(2, 0),
+    u = spawn(g, 1, 0, 2, 300);
+  u.hp = 400;
+  u.h = 1000;
+  g.time = 20;
+  divineTick(g, g.ps[0], 0);
+  assert.equal(g.fx.filter((e) => e.type === "raven").length, 4);
+}
+{
+  const g = myth(2, 1),
+    nearby = spawn(g, 0, 0, 2, 100),
+    far = spawn(g, 0, 0, 1, 100);
+  assert(cast(g, 0, 0));
+  assert.equal(nearby.shout, 6);
+  assert(!far.shout);
+}
+{
+  const g = myth(2, 2);
+  assert(cast(g, 0, 1));
+  assert.equal(g.units.length, 7);
+  assert(g.units.every((u) => u.x === 500));
+}
+{
+  const g = myth(3, 0),
+    a = spawn(g, 0, 0, 3, 100),
+    b = spawn(g, 1, 0, 3, 120);
+  take(g, b, 999, a);
+  resolve(g);
+  assert.equal(a.rage, 5);
+}
+{
+  const g = myth(3, 1),
+    a = spawn(g, 1, 0, 3, 100),
+    b = spawn(g, 1, 0, 4, 100);
+  assert(cast(g, 0, 0));
+  assert.equal(a.blind, 5);
+  assert.equal(b.blind, 2.5);
+}
+{
+  const g = myth(3, 2),
+    a = spawn(g, 0, 0, 1, 100);
+  assert(cast(g, 0, 1));
+  assert.equal(a.shield, 75);
+}
+{
+  const g = myth(4, 0);
+  g.ps[0].kills = 4;
+  const a = spawn(g, 1, 0, 3, 310),
+    b = spawn(g, 1, 0, 3, 320);
+  a.hp = b.hp = 500;
+  take(g, spawn(g, 1, 0, 3, 300), 999);
+  resolve(g);
+  assert.equal(a.hp, 300);
+  assert.equal(b.hp, 300);
+}
+{
+  const g = myth(4, 1),
+    a = spawn(g, 0, 8, 3, 100);
+  a.hp = 1;
+  assert(cast(g, 0, 0));
+  assert(a.hp > 1 && a.offering);
+  assert.equal(g.ps[0].matchStats.sacrifices, 0);
+}
+{
+  const g = myth(4, 2);
+  assert(cast(g, 0, 1));
+  assert(portalLane(g.ps[0], 4, 1));
+  assert(!portalLane(g.ps[0], 1, 1));
+  assert(!portalLane(g.ps[0], 4, 30));
+}
+{
+  const g = myth(5, 0),
+    a = spawn(g, 1, 0, 3, 300);
+  prepare(g, a);
+  assert.equal(a.root, 2);
+  a.root = 0;
+  prepare(g, a);
+  assert(!a.root);
+}
+{
+  const g = myth(5, 1),
+    a = spawn(g, 1, 0, 3, 300);
+  assert(cast(g, 0, 0));
+  assert.equal(a.blind - a.fear, 3);
+}
+{
+  const g = myth(5, 2),
+    a = spawn(g, 1, 0, 3, 700);
+  assert(cast(g, 0, 1));
+  tick(g, false);
+  assert(Math.abs(700 - a.x - a.v * step * 0.7) < 1e-6);
+}
+console.log("OK: all 18 legendary effects, descriptions and price tiers");

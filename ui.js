@@ -791,14 +791,23 @@ function divinePanel(p, preview) {
               blocked = r === 4 && level < 4 && p.div.includes(4);
             return (
               '<div class="step ' +
-              (held ? "held" : next ? "next" : "") +
+              (r === 4 ? "legendRow " : "") +
+              (held ? "held" : next ? "next" : blocked ? "unavailable" : "") +
               '"><strong>' +
               roman[r] +
               "</strong><span>" +
               rankEffect(f, j, r) +
               "</span><em>" +
-              (held ? "✓" : blocked ? "Belegt" : upCost[1][r - 1] + " ☀") +
-              "</em></div>"
+              (held ? "✓" : blocked ? "Belegt" : divinePrices[r - 1] + " ☀") +
+              "</em>" +
+              (r === 4
+                ? '<div class="legendInfo"><b>✦ ' +
+                  legends[f][j][0] +
+                  "</b> " +
+                  legends[f][j][1] +
+                  "</div>"
+                : "") +
+              "</div>"
             );
           })
           .join("");
@@ -833,7 +842,7 @@ function divinePanel(p, preview) {
           '</h3></div></header><div class="powerText"><b>' +
           state +
           " · </b>" +
-          powerText(p)[j] +
+          powerText(p, false)[j] +
           '</div><div class="steps">' +
           ranks +
           "</div>" +
@@ -845,50 +854,6 @@ function divinePanel(p, preview) {
     "</div>"
   );
 }
-function rankEffect(f, j, n) {
-  const k = fmt(2 + 0.5 * n);
-  return [
-    [
-      aegisHP[n] + " LP Schild",
-      100 +
-        25 * n +
-        " Schaden · " +
-        fmt(1 + 0.5 * floor(n / 2)) +
-        " s Betäubung",
-      60 + 20 * n + " + 2 × " + (30 + 10 * n) + " Schaden",
-    ],
-    [
-      "+" + (10 + 5 * n) + " % Lauftempo",
-      80 + 10 * n + " LP · " + [15, 20, 25, 30, 35][n] + " Schaden",
-      "Hinrichtung bis " + (15 + 5 * n) + " % LP",
-    ],
-    [
-      "2 × " +
-        [10, 15, 15, 20, 25][n] +
-        " Schaden alle " +
-        (n < 2 ? 25 : 20) +
-        " s",
-      "+" + (10 + 5 * n) + " % Schaden",
-      100 + 15 * n + " LP · " + (15 + 5 * n) + " Schaden",
-    ],
-    [
-      "+" + (10 + 5 * n) + " % Angriffstempo",
-      k + " s Blendung",
-      "+" + (20 + 5 * n) + " % Tempo",
-    ],
-    [
-      75 + 15 * n + " Sonnenschaden",
-      15 + 5 * n + " % Heilung",
-      fmt(10 + 2.5 * n) + " s Portalzeit",
-    ],
-    [
-      "+" + (10 + 5 * n) + " % erlittener Schaden",
-      k + " s Flucht",
-      10 + 5 * n + " s Nebel",
-    ],
-  ][f][j];
-}
-
 function opponentPage() {
   if (!G || G.winner >= 0) return;
   panel = "opponent";
@@ -1188,7 +1153,15 @@ function act(key) {
         show(
           "<h2>" +
             powers[G.ps[0].f][i - 11] +
-            "</h2><p>Diese Kraft als einzige auf Stufe IV bringen?</p>" +
+            "</h2><p><b>✦ " +
+            legends[G.ps[0].f][i - 11][0] +
+            "</b><br>" +
+            rankEffect(G.ps[0].f, i - 11, 4) +
+            "<br>" +
+            legends[G.ps[0].f][i - 11][1] +
+            "</p><p>Für " +
+            divinePrices[3] +
+            " Gunst als einzige Götterkraft auf Stufe IV bringen?</p>" +
             btn("god", "Zurück") +
             btn("confirm:" + i, "Legendär verbessern", "gold"),
           true,

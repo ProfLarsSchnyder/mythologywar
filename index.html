@@ -94,6 +94,17 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .spell i{background-size:cover;background-position:center}
 .spell span{display:grid;align-content:center;min-height:34px;margin:2px 0;text-wrap:balance}
 .spell b{margin-top:0}
+
+.powers .step{padding:6px;gap:7px}
+.powers .step strong{flex:none}
+.powers .step.legendRow{display:grid;grid-template-columns:24px 1fr auto;row-gap:5px;background:linear-gradient(110deg,#49341f91,#9a68151f);border-top:1px solid #c39447aa;color:#fff0c1;padding:8px 6px}
+.powers .legendRow.next{box-shadow:inset 3px 0 #ffda74}
+.legendInfo{grid-column:1/-1;font:15px/1.23 Arial;color:#f5e8d1}
+.legendInfo b{color:#ffda81;font:bold 17px Georgia;margin-right:4px}
+.legendRow.unavailable{opacity:.62}
+.powers .legendRow.held{color:#8eeccb}
+.powers .powerText{padding:10px 0;min-height:85px}
+.powers .steps{margin-bottom:10px}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>
@@ -314,79 +325,198 @@ const spellCooldown = (f, k) =>
       [55, 150],
     ][f][k],
   spellCost = (f, k) => (k ? 45 : 0);
-const aegisHP = [35, 45, 55, 70, 85];
-function powerText(p) {
-  const [a, b, c] = p.div;
+// Shared by simulation, opponent view, tooltips and upgrade cards.
+const divinePrices = [50, 80, 120, 200];
+const divine = {
+  aegis: [35, 50, 70, 95, 125],
+  bolt: [100, 120, 150, 190, 240],
+  stun: [1, 1, 1.5, 2, 2.5],
+  storm: [60, 70, 90, 120, 160],
+  march: [10, 15, 25, 40, 60],
+  boneHP: [80, 90, 105, 125, 150],
+  boneD: [15, 20, 25, 35, 45],
+  judge: [15, 20, 25, 35, 45],
+  raven: [10, 15, 20, 25, 35],
+  period: [25, 25, 25, 20, 20],
+  cry: [10, 15, 25, 35, 50],
+  ghostHP: [100, 115, 140, 175, 220],
+  ghostD: [15, 20, 25, 35, 50],
+  rage: [10, 15, 25, 35, 50],
+  blind: [2, 2.5, 3, 4, 5],
+  dawn: [20, 25, 35, 50, 70],
+  ray: [75, 90, 115, 150, 200],
+  offering: [15, 20, 30, 45, 65],
+  portal: [10, 12.5, 15, 20, 30],
+  omen: [10, 15, 25, 40, 60],
+  fear: [2, 2.5, 3, 4, 5],
+  mist: [10, 15, 25, 40, 60],
+};
+const legends = [
+  [
+    [
+      "Donnerschild",
+      "Bricht die Aigis, betäubt sie Feinde im Umkreis 100 für 1 s.",
+    ],
+    [
+      "Kettenblitz",
+      "Zwei weitere Feinde der Linie erleiden je 50 % Blitzschaden.",
+    ],
+    ["Donnersturm", "Alle getroffenen Gegner sind 2 s betäubt."],
+  ],
+  [
+    ["Geisterschritt", "Skelette weichen dem ersten Waffentreffer aus."],
+    ["Grabwache", "Jedes erweckte Skelett erhält 50 Schildpunkte."],
+    ["Seelenernte", "Aus jedem regulären Opfer steigt sofort ein Skelett auf."],
+  ],
+  [
+    ["Rabenschwarm", "Vier Raben greifen statt zwei an."],
+    ["Hall der Berge", "Der Ruf erreicht auch beide Nachbarlinien."],
+    ["Bifröst", "Alle sieben Einherjer starten in der Feldmitte."],
+  ],
+  [
+    [
+      "Ewige Flamme",
+      "Jeder eigene Abschuss erneuert den Temposchub des Angreifers.",
+    ],
+    ["Sonnenfinsternis", "Nachbarlinien werden halb so lange geblendet."],
+    ["Sonnenmantel", "Jede betroffene Einheit erhält einen Schild mit 75 LP."],
+  ],
+  [
+    ["Zwillingssonne", "Ein zweiter Gegner wird mit voller Kraft getroffen."],
+    [
+      "Göttergabe",
+      "Die ganze Linie profitiert, ohne dass jemand geopfert wird.",
+    ],
+    ["Sonnentor", "Auch auf den Nachbarlinien starten Truppen in der Mitte."],
+  ],
+  [
+    ["Bann der Morrígan", "Das Omen verwurzelt sein Ziel zusätzlich für 2 s."],
+    ["Nachhall", "Nach der Flucht können Gegner weitere 3 s nicht angreifen."],
+    ["Geistermoor", "Im Nebel laufen alle Feinde 30 % langsamer."],
+  ],
+];
+const numberDE = (n) => String(n).replace(".", ",");
+function rankEffect(f, j, n) {
+  const v = divine;
   return [
     [
-      "Ab drei Einheiten im Umkreis 200 einmal pro Einheit Schild mit " +
-        aegisHP[a] +
-        " LP.",
-      "Stärkstes Ziel der Linie: " +
-        (100 + 25 * b) +
-        " Schaden, " +
-        (1 + 0.5 * floor(b / 2)) +
+      v.aegis[n] + " LP Schild",
+      v.bolt[n] + " Schaden · " + numberDE(v.stun[n]) + " s Betäubung",
+      v.storm[n] + " + 2 × " + v.storm[n] / 2 + " Schaden",
+    ],
+    [
+      "+" + v.march[n] + " % Lauftempo",
+      v.boneHP[n] + " LP · " + v.boneD[n] + " Schaden",
+      "Hinrichtung bis " + v.judge[n] + " % LP",
+    ],
+    [
+      (n === 4 ? 4 : 2) +
+        " × " +
+        v.raven[n] +
+        " Schaden alle " +
+        v.period[n] +
+        " s",
+      "+" + v.cry[n] + " % Schaden",
+      v.ghostHP[n] + " LP · " + v.ghostD[n] + " Schaden",
+    ],
+    [
+      "+" + v.rage[n] + " % Angriffstempo",
+      numberDE(v.blind[n]) + " s Blendung",
+      "+" + v.dawn[n] + " % Lauf- und Angriffstempo",
+    ],
+    [
+      v.ray[n] + " Sonnenschaden",
+      v.offering[n] + " % Heilung",
+      numberDE(v.portal[n]) + " s Portalzeit",
+    ],
+    [
+      "+" + v.omen[n] + " % erlittener Schaden",
+      numberDE(v.fear[n]) + " s Flucht",
+      v.mist[n] + " s Nebel",
+    ],
+  ][f][j];
+}
+function powerText(p, withLegend = true) {
+  const [a, b, c] = p.div,
+    v = divine;
+  return [
+    [
+      "Ab drei eigenen Einheiten im Umkreis 200 einmalig " +
+        v.aegis[a] +
+        " Schildpunkte pro Einheit.",
+      "Stärkster Feind der Linie erhält " +
+        v.bolt[b] +
+        " Schaden und ist " +
+        numberDE(v.stun[b]) +
         " s betäubt.",
       "Je Linie " +
-        (60 + 20 * c) +
-        " Blitzschaden aufs stärkste Ziel und je " +
-        (30 + 10 * c) +
-        " auf zwei weitere Gegner.",
+        v.storm[c] +
+        " Schaden aufs stärkste Ziel und je " +
+        v.storm[c] / 2 +
+        " auf zwei weitere.",
     ],
     [
-      "Skelette laufen " + (10 + 5 * a) + " % schneller.",
-      "Alle Gerippe werden Skelette mit " +
-        (80 + 10 * b) +
+      "Skelette laufen " + v.march[a] + " % schneller.",
+      "Alle Gerippe erheben sich mit " +
+        v.boneHP[b] +
         " LP und " +
-        [15, 20, 25, 30, 35][b] +
-        " Schaden. Schwertstufen ab II erhöhen beim Erwecken den Schaden um 5 / 10 / 15 %. Durchbruch: 1 % und 3 Gunst.",
-      "Richtet alle Feinde bis " +
-        (15 + 5 * c) +
-        " % Leben hin. Reguläre Opfer hinterlassen Gerippe.",
+        v.boneD[b] +
+        " Schaden. Schwert II/III/IV gibt +5/10/15 % Schaden. Durchbruch 1 % und 3 Gunst.",
+      "Richtet Feinde bis " +
+        v.judge[c] +
+        " % Leben hin. " +
+        (c === 4 ? "" : "Reguläre Opfer hinterlassen Gerippe."),
     ],
     [
-      "Zwei Raben treffen alle " +
-        (a < 2 ? 25 : 20) +
-        " s das am schwersten verwundete Ziel unter 50 % für je " +
-        [10, 15, 15, 20, 25][a] +
+      (a === 4 ? "Vier" : "Zwei") +
+        " Raben treffen alle " +
+        v.period[a] +
+        " s das am schwersten verwundete Ziel unter 50 % Leben für je " +
+        v.raven[a] +
         ".",
-      "Reinigt die Linie und gewährt 6 s lang +" + (10 + 5 * b) + " % Schaden.",
+      "Reinigt die Linie und gewährt 6 s lang +" + v.cry[b] + " % Schaden.",
       "Je Linie ein Einherjer mit " +
-        (100 + 15 * c) +
+        v.ghostHP[c] +
         " LP und " +
-        (15 + 5 * c) +
-        " Schaden. Durchbruch: 1 %.",
+        v.ghostD[c] +
+        " Schaden. Durchbruch 1 %.",
     ],
     [
-      "Im ersten Kampf 5 s lang +" + (10 + 5 * a) + " % Angriffstempo.",
-      "Feinde der Linie können " + (2 + 0.5 * b) + " s nicht angreifen.",
+      "Im ersten Kampf 5 s lang +" + v.rage[a] + " % Angriffstempo.",
+      "Feinde der Linie können " + numberDE(v.blind[b]) + " s nicht angreifen.",
       "Reinigt die Armee. 10 s lang +" +
-        (20 + 5 * c) +
+        v.dawn[c] +
         " % Lauf- und Angriffstempo.",
     ],
     [
       "Jeder fünfte Abschuss trifft den nächsten Feind mit " +
-        (75 + 15 * a) +
+        v.ray[a] +
         " Sonnenschaden.",
-      "Opfert die prozentual schwächste Basiseinheit der Linie. Rest: " +
-        (15 + 5 * b) +
+      (b === 4
+        ? "Ganze Linie"
+        : "Opfert die prozentual schwächste Basiseinheit der Linie. Rest") +
+        ": " +
+        v.offering[b] +
         " % Heilung und 8 s +25 % Angriffstempo.",
       "Neue Einheiten der Linie starten " +
-        (10 + 2.5 * c) +
+        numberDE(v.portal[c]) +
         " s lang in der Feldmitte.",
     ],
     [
       "Beim ersten Betreten deiner Hälfte erleiden Gegner 8 s lang +" +
-        (10 + 5 * a) +
+        v.omen[a] +
         " % Schaden.",
       "Feinde der Linie fliehen " +
-        (2 + 0.5 * b) +
+        numberDE(v.fear[b]) +
         " s und können nicht angreifen.",
       "Heimatbonus und beide Púca-Formen überall für " +
-        (10 + 5 * c) +
+        v.mist[c] +
         " s. Markiert neue Ziele mit Todesomen.",
     ],
-  ][p.f].map((text) => text.replace(/(\d)\.(\d)/g, "$1,$2"));
+  ][p.f].map(
+    (t, j) =>
+      t + (withLegend && p.div[j] === 4 ? " " + legends[p.f][j][1] : ""),
+  );
 }
 const signatureType = [0, 6, 5, 4, 8, 9],
   undead = (u) => u.f === 1 && (u.t === 6 || u.kind === "bone");
@@ -501,7 +631,7 @@ function divineCost(p, j) {
   let l = p.div[j];
   return (j === 2 && !p.ult) || l >= 4 || (l === 3 && p.div.includes(4))
     ? Infinity
-    : upCost[1][l];
+    : divinePrices[l];
 }
 
 const overtime = 900;
@@ -665,11 +795,11 @@ function spawn(G, s, t, lane, x = s ? 1000 : 0, kind = "", mult = 1) {
 
   if (kind === "bone")
     Object.assign(a, {
-      h: 80 + 10 * p.div[1],
-      d: [15, 20, 25, 30, 35][p.div[1]],
+      h: divine.boneHP[p.div[1]],
+      d: divine.boneD[p.div[1]],
       rate: 1,
       r: 30,
-      v: (1000 / 30) * (1.1 + 0.05 * p.div[0]),
+      v: (1000 / 30) * (1 + divine.march[p.div[0]] / 100),
       p: 0,
       m: 10,
     });
@@ -679,8 +809,8 @@ function spawn(G, s, t, lane, x = s ? 1000 : 0, kind = "", mult = 1) {
   }
   if (kind === "ghost")
     Object.assign(a, {
-      h: 100 + 15 * p.div[2],
-      d: 15 + 5 * p.div[2],
+      h: divine.ghostHP[p.div[2]],
+      d: divine.ghostD[p.div[2]],
       rate: 1,
       r: 30,
       v: 40,
@@ -794,6 +924,7 @@ function omen(G, u) {
   if (u.seen) return;
   u.seen = true;
   u.omen = 8;
+  if (G.ps[1 - u.s].div[0] === 4) control(u, "root", 2);
   effect(G, u, "raven", 0.7);
 }
 function grip(G, u) {
@@ -808,7 +939,7 @@ function take(G, u, n, src, execute = false) {
   else {
     if (u.phalanx) n *= 1 - u.phalanx / 100;
     if (u.f === 5 && (p.mist > G.time || dir(u.s) * (u.x - 500) <= 0)) n *= 0.8;
-    if (u.omen) n *= 1.1 + 0.05 * enemy.div[0];
+    if (u.omen) n *= 1 + divine.omen[enemy.div[0]] / 100;
     if (u.mark && u.marker.l >= 2) n *= 1.15;
     if (u.stone && u.brittle) n *= 1.3;
     if (k === 59 && u.l >= 2 && grip(G, u)) n *= 0.75;
@@ -832,6 +963,11 @@ function take(G, u, n, src, execute = false) {
     else attacker.damageOther += effective;
   } else attacker.damageOther += effective;
   u.shield -= block;
+  if (block && !u.shield && u.thunderShield) {
+    u.thunderShield = false;
+    effect(G, u, "thunderbreak", 0.55);
+    for (const a of near(G, u, 100, 1 - u.s)) control(a, "stun", 1);
+  }
   u.hp -= n - block;
   if (n > 2) u.flash = 0.1;
 
@@ -866,6 +1002,13 @@ function grow(G, u) {
     effect(G, u, "grow", 0.6);
   }
 }
+function raiseBone(G, s, b) {
+  const u = spawn(G, s, 0, b.lane, b.x, "bone");
+  if (G.ps[s].div[1] === 4) shield(G, u, 50);
+  effect(G, u, "rise", 0.85);
+}
+const portalLane = (p, lane, time) =>
+  p.portal?.until > time && abs(p.portal.lane - lane) <= p.portal.radius;
 function cast(G, s, k) {
   const p = G.ps[s],
     f = p.f,
@@ -885,19 +1028,25 @@ function cast(G, s, k) {
       case 0:
         if (!foes.length) return false;
         effect(G, foes[0], "bolt", 0.6);
-        control(foes[0], "stun", 1 + floor(l / 2) * 0.5);
-        take(G, foes[0], 100 + 25 * l);
+        control(foes[0], "stun", divine.stun[l]);
+        take(G, foes[0], divine.bolt[l]);
+        if (l === 4)
+          for (const other of foes.slice(1, 3)) {
+            effect(G, other, "arc", 0.55, { end: foes[0].x });
+            take(G, other, divine.bolt[l] / 2);
+          }
         break;
       case 1:
         if (!p.fallen.length) return false;
         for (let b of p.fallen.splice(0)) {
-          let u = spawn(G, s, 0, b.lane, b.x, "bone");
-          effect(G, u, "rise", 0.85);
+          raiseBone(G, s, b);
         }
         break;
       case 2:
-        if (!army.length) return false;
-        for (let u of army) {
+        const warriors =
+          l === 4 ? own.filter((u) => abs(u.lane - lane) <= 1) : army;
+        if (!warriors.length) return false;
+        for (let u of warriors) {
           clean(u);
           u.shout = 6;
           effect(G, u, "ward", 0.5);
@@ -906,25 +1055,37 @@ function cast(G, s, k) {
         break;
       case 3:
         if (!foes.length) return false;
-        for (let u of foes) u.blind = 2 + 0.5 * l;
+        for (let u of foes) control(u, "blind", divine.blind[l]);
+        if (l === 4)
+          for (const a of enemy)
+            if (abs(a.lane - lane) === 1)
+              control(a, "blind", divine.blind[l] / 2);
         flash("sunburst");
         break;
       case 4: {
-        let v = army.filter((u) => !u.summoned && u.t < 6).sort(weakest)[0];
-        if (!v || army.length < 2) return false;
-        v.gone = true;
-        p.matchStats.sacrifices++;
-        effect(G, v, "sacrifice", 1);
+        let v =
+          l === 4
+            ? null
+            : army.filter((u) => !u.summoned && u.t < 6).sort(weakest)[0];
+        if (!army.length || (l < 4 && (!v || army.length < 2))) return false;
+        if (v) {
+          v.gone = true;
+          p.matchStats.sacrifices++;
+          effect(G, v, "sacrifice", 1);
+        } else flash("sunburst");
         for (let u of army)
           if (u !== v) {
-            heal(G, u, u.h * (0.15 + 0.05 * l));
+            heal(G, u, u.h * (divine.offering[l] / 100));
             u.offering = 8;
           }
         break;
       }
       case 5:
         if (!foes.length) return false;
-        for (let u of foes) u.fear = 2 + 0.5 * l;
+        for (let u of foes) {
+          control(u, "fear", divine.fear[l]);
+          if (l === 4) control(u, "blind", u.fear + 3);
+        }
         flash("flock", 1.3);
         break;
     }
@@ -939,23 +1100,29 @@ function cast(G, s, k) {
               end: targets[0].x,
               delay: i * 0.06,
             });
-            take(G, u, (60 + 20 * l) / (j ? 2 : 1));
+            take(G, u, divine.storm[l] / (j ? 2 : 1));
+            if (l === 4) control(u, "stun", 2);
           });
         }
         flash("thunder", 1.4);
         break;
       case 1: {
-        let victims = enemy.filter((u) => ratio(u) <= 0.15 + 0.05 * l + 1e-8);
+        let victims = enemy.filter(
+          (u) => ratio(u) <= divine.judge[l] / 100 + 1e-8,
+        );
         if (!victims.length) return false;
         for (let u of victims) {
           take(G, u, 0, null, true);
-          if (!u.summoned) p.fallen.push({ x: u.x, lane: u.lane });
+          if (!u.summoned) {
+            if (l === 4) raiseBone(G, s, u);
+            else p.fallen.push({ x: u.x, lane: u.lane });
+          }
         }
         break;
       }
       case 2:
         for (let i = 0; i < 7; i++) {
-          let v = spawn(G, s, 0, i, s ? 1000 : 0, "ghost");
+          let v = spawn(G, s, 0, i, l === 4 ? 500 : s ? 1000 : 0, "ghost");
           effect(G, v, "gate", 1);
         }
         break;
@@ -964,14 +1131,19 @@ function cast(G, s, k) {
         for (let u of own) {
           clean(u);
           u.sun = 10;
+          if (l === 4) shield(G, u, 75);
         }
         flash("dawn", 1.8);
         break;
       case 4:
-        p.portal = { lane, until: G.time + 10 + 2.5 * l };
+        p.portal = {
+          lane,
+          radius: l === 4 ? 1 : 0,
+          until: G.time + divine.portal[l],
+        };
         break;
       case 5:
-        p.mist = G.time + 10 + 5 * l;
+        p.mist = G.time + divine.mist[l];
         enemy.forEach((u) => omen(G, u));
         break;
     }
@@ -1040,6 +1212,10 @@ function death(G, u) {
   if (b.path === 2) b.bonus += pathBonus(2, b.faith);
   if (v && live(v)) {
     let id = keyOf(v);
+    if (v.f === 3 && b.div[0] === 4 && !v.summoned) {
+      v.rage = 5;
+      effect(G, v, "solar", 0.5);
+    }
     if (v.f === 4) {
       v.blood = 10;
       if (v.t >= 6) heal(G, v, 0.2 * v.h);
@@ -1059,12 +1235,12 @@ function death(G, u) {
     }
   }
   if (b.f === 4 && b.kills % 5 === 0) {
-    let q = G.units
+    for (const q of G.units
       .filter((a) => a.s === u.s && live(a))
-      .sort((a, c) => dist(a, u) - dist(c, u))[0];
-    if (q) {
+      .sort((a, c) => dist(a, u) - dist(c, u))
+      .slice(0, b.div[0] === 4 ? 2 : 1)) {
       effect(G, q, "solar", 0.55);
-      take(G, q, 75 + 15 * b.div[0]);
+      take(G, q, divine.ray[b.div[0]]);
     }
   }
   if (u.venom && u.scorpion.l === 4)
@@ -1136,6 +1312,10 @@ function weaponHit(G, u, q, d, ranged) {
   let id = keyOf(q),
     l = q.l;
   q.received = (q.received || 0) + 1;
+  if (q.kind === "bone" && q.received === 1 && G.ps[q.s].div[0] === 4) {
+    effect(G, q, "morph", 0.5);
+    return null;
+  }
   if (
     id === 0 &&
     ((l && q.received === 1) || (l === 4 && q.received % 4 === 0))
@@ -1190,7 +1370,7 @@ function strike(G, u, targets) {
     d *= id === 0 ? 1.5 : 2;
     u.counter = u.double = false;
   }
-  if (u.shout) d *= 1.1 + 0.05 * G.ps[u.s].div[1];
+  if (u.shout) d *= 1 + divine.cry[G.ps[u.s].div[1]] / 100;
   if (u.hex) d *= 0.75;
   if (u.blood) d *= 1.35;
   if (u.curse) d *= 1 - 0.1 * u.stacks;
@@ -1507,7 +1687,8 @@ function aura(G, u) {
       for (let a of group)
         if (!a.aigis) {
           a.aigis = true;
-          shield(G, a, aegisHP[G.ps[u.s].div[0]]);
+          a.thunderShield = !a.shield && G.ps[u.s].div[0] === 4;
+          shield(G, a, divine.aegis[G.ps[u.s].div[0]]);
         }
   }
   if (stopped(u) || u.fear) return;
@@ -1661,9 +1842,11 @@ function actUnit(G, u, lanes) {
   let speed =
     (u.blood ? 1.35 : 1) *
     (u.wind >= 0 ? 1.2 : 1) *
-    (u.sun ? 1.2 + 0.05 * p.div[2] : 1);
+    (u.sun ? 1 + divine.dawn[p.div[2]] / 100 : 1);
   if (u.f === 2 && u.t >= 6 && frac < 0.5) speed *= 1.4;
   if (u.slow) speed *= 1 - u.drag;
+  const rival = G.ps[1 - u.s];
+  if (rival.mist > G.time && rival.div[2] === 4) speed *= 0.7;
   if (k === 46 && u.dive && l >= 2) speed *= 1.3;
   if (k === 29 && l >= 2 && foes.some((a) => live(a) && ratio(a) < 0.5))
     speed *= 1.4;
@@ -1674,8 +1857,8 @@ function actUnit(G, u, lanes) {
     (u.fury ? 1.25 : 1) *
     (u.offering ? 1.25 : 1) *
     (u.wind >= 1 ? 1.15 : 1) *
-    (u.sun ? 1.2 + 0.05 * p.div[2] : 1) *
-    (u.rage ? 1.1 + 0.05 * p.div[0] : 1);
+    (u.sun ? 1 + divine.dawn[p.div[2]] / 100 : 1) *
+    (u.rage ? 1 + divine.rage[p.div[0]] / 100 : 1);
   if (u.curse && u.sphinx.l) aps *= 1 - 0.05 * u.stacks;
   if (u.venom && u.scorpion.l) aps *= 0.8;
   if (u.frost) aps *= 0.8;
@@ -1697,16 +1880,16 @@ function actUnit(G, u, lanes) {
   }
 }
 function divineTick(G, p, s) {
-  if (p.f === 2 && G.time >= (p.birdAt ?? (p.div[0] >= 2 ? 20 : 25))) {
+  if (p.f === 2 && G.time >= (p.birdAt ?? divine.period[p.div[0]])) {
     let l = p.div[0];
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < (l === 4 ? 4 : 2); i++) {
       let victim = G.units
         .filter((a) => live(a) && a.s !== s && ratio(a) < 0.5)
         .sort(weakest)[0];
       if (!victim) break;
-      p.birdAt = G.time + (l >= 2 ? 20 : 25);
+      p.birdAt = G.time + divine.period[l];
       effect(G, victim, "raven", 0.65, { delay: i * 0.12, s });
-      take(G, victim, [10, 15, 15, 20, 25][l]);
+      take(G, victim, divine.raven[l]);
     }
   }
   p.wrapped = p.wrapped.filter(({ u, at }) => {
@@ -2171,6 +2354,27 @@ function ai(G, s = 1, dif = G.level) {
     const choices = [];
     const add = (t, score) => {
       score += plannedResearch(t);
+      if (t >= 11 && t <= 13) {
+        // Prefer a branch that complements the army once a core is established.
+        const branch = t - 11;
+        const preference =
+          plan === 8 ? 2 : plan === 5 || plan === 3 || plan === 4 ? 0 : 1;
+        const canUsePassive =
+          p.f !== 1 || p.fallen.length >= 2 || p.matchStats.summoned > 0;
+        if (branch === 0 && !canUsePassive) score -= 20;
+        if (
+          coreLevels >= 3 &&
+          branch === preference &&
+          (branch !== 2 || p.aiUlts)
+        )
+          score +=
+            branch === 0
+              ? [26, 21, 15, 20, 20, 12][p.f]
+              : branch === 2
+                ? 12
+                : 6;
+        score += [0, 3, 7, 16][p.div[branch]] || 0;
+      }
       if (Number.isFinite(research(t)))
         choices.push({ t, score, cost: research(t) });
     };
@@ -2376,7 +2580,7 @@ function ai(G, s = 1, dif = G.level) {
       p.cd[1] <= 0 &&
       G.time > 125 &&
       (p.f === 1
-        ? en.some((u) => ratio(u) <= 0.15 + 0.05 * p.div[2])
+        ? en.some((u) => ratio(u) <= divine.judge[p.div[2]] / 100)
         : p.f === 4
           ? own.length >= 3
           : en.length >= 3);
@@ -2402,8 +2606,8 @@ function ai(G, s = 1, dif = G.level) {
     if (p.f === 0) {
       const target = v.foes.slice().sort((a, b) => b.hp - a.hp)[0];
       return target
-        ? min(target.hp, 100 + 25 * p.div[1]) *
-            (target.hp <= 100 + 25 * p.div[1] ? 1.3 : 1) *
+        ? min(target.hp, divine.bolt[p.div[1]]) *
+            (target.hp <= divine.bolt[p.div[1]] ? 1.3 : 1) *
             (engaged.length || near.length ? danger : 0.45)
         : 0;
     }
@@ -2422,6 +2626,7 @@ function ai(G, s = 1, dif = G.level) {
       );
     if (p.f === 3) return engaged.length * 85;
     if (p.f === 4) {
+      if (p.div[1] === 4) return engaged.length * 105;
       const sacrifice = v.army
         .filter((u) => !u.summoned && u.t < 6)
         .sort((a, b) => a.hp - b.hp)[0];
@@ -2477,7 +2682,7 @@ function ai(G, s = 1, dif = G.level) {
     p.f === 0
       ? lanes.filter((v) => v.q).length >= 3 || (!modern && en.length >= 7)
       : p.f === 1
-        ? en.some((a) => ratio(a) <= 0.15 + 0.05 * p.div[2])
+        ? en.some((a) => ratio(a) <= divine.judge[p.div[2]] / 100)
         : p.f === 2
           ? lanes.filter((v) => v.q && v.b > v.a).length >= 3 || margin >= 65
           : p.f === 3
@@ -2857,13 +3062,7 @@ function tick(G, bot = true) {
     if (p.path === 0) p.bonus += dt * pathBonus(0, p.faith);
     p.cd = p.cd.map((x) => max(0, round((x - dt) * 1000) / 1000));
     if (++p.productionTicks >= productionDuration(p)) {
-      spawn(
-        G,
-        s,
-        p.t,
-        p.lane,
-        p.portal?.until > G.time && p.portal.lane === p.lane ? 500 : undefined,
-      );
+      spawn(G, s, p.t, p.lane, portalLane(p, p.lane, G.time) ? 500 : undefined);
       if (p.t === 3) {
         p.raidAt = G.time + 30;
         p.thinkAt = G.time;
@@ -3672,14 +3871,23 @@ function divinePanel(p, preview) {
               blocked = r === 4 && level < 4 && p.div.includes(4);
             return (
               '<div class="step ' +
-              (held ? "held" : next ? "next" : "") +
+              (r === 4 ? "legendRow " : "") +
+              (held ? "held" : next ? "next" : blocked ? "unavailable" : "") +
               '"><strong>' +
               roman[r] +
               "</strong><span>" +
               rankEffect(f, j, r) +
               "</span><em>" +
-              (held ? "✓" : blocked ? "Belegt" : upCost[1][r - 1] + " ☀") +
-              "</em></div>"
+              (held ? "✓" : blocked ? "Belegt" : divinePrices[r - 1] + " ☀") +
+              "</em>" +
+              (r === 4
+                ? '<div class="legendInfo"><b>✦ ' +
+                  legends[f][j][0] +
+                  "</b> " +
+                  legends[f][j][1] +
+                  "</div>"
+                : "") +
+              "</div>"
             );
           })
           .join("");
@@ -3714,7 +3922,7 @@ function divinePanel(p, preview) {
           '</h3></div></header><div class="powerText"><b>' +
           state +
           " · </b>" +
-          powerText(p)[j] +
+          powerText(p, false)[j] +
           '</div><div class="steps">' +
           ranks +
           "</div>" +
@@ -3726,50 +3934,6 @@ function divinePanel(p, preview) {
     "</div>"
   );
 }
-function rankEffect(f, j, n) {
-  const k = fmt(2 + 0.5 * n);
-  return [
-    [
-      aegisHP[n] + " LP Schild",
-      100 +
-        25 * n +
-        " Schaden · " +
-        fmt(1 + 0.5 * floor(n / 2)) +
-        " s Betäubung",
-      60 + 20 * n + " + 2 × " + (30 + 10 * n) + " Schaden",
-    ],
-    [
-      "+" + (10 + 5 * n) + " % Lauftempo",
-      80 + 10 * n + " LP · " + [15, 20, 25, 30, 35][n] + " Schaden",
-      "Hinrichtung bis " + (15 + 5 * n) + " % LP",
-    ],
-    [
-      "2 × " +
-        [10, 15, 15, 20, 25][n] +
-        " Schaden alle " +
-        (n < 2 ? 25 : 20) +
-        " s",
-      "+" + (10 + 5 * n) + " % Schaden",
-      100 + 15 * n + " LP · " + (15 + 5 * n) + " Schaden",
-    ],
-    [
-      "+" + (10 + 5 * n) + " % Angriffstempo",
-      k + " s Blendung",
-      "+" + (20 + 5 * n) + " % Tempo",
-    ],
-    [
-      75 + 15 * n + " Sonnenschaden",
-      15 + 5 * n + " % Heilung",
-      fmt(10 + 2.5 * n) + " s Portalzeit",
-    ],
-    [
-      "+" + (10 + 5 * n) + " % erlittener Schaden",
-      k + " s Flucht",
-      10 + 5 * n + " s Nebel",
-    ],
-  ][f][j];
-}
-
 function opponentPage() {
   if (!G || G.winner >= 0) return;
   panel = "opponent";
@@ -4069,7 +4233,15 @@ function act(key) {
         show(
           "<h2>" +
             powers[G.ps[0].f][i - 11] +
-            "</h2><p>Diese Kraft als einzige auf Stufe IV bringen?</p>" +
+            "</h2><p><b>✦ " +
+            legends[G.ps[0].f][i - 11][0] +
+            "</b><br>" +
+            rankEffect(G.ps[0].f, i - 11, 4) +
+            "<br>" +
+            legends[G.ps[0].f][i - 11][1] +
+            "</p><p>Für " +
+            divinePrices[3] +
+            " Gunst als einzige Götterkraft auf Stufe IV bringen?</p>" +
             btn("god", "Zurück") +
             btn("confirm:" + i, "Legendär verbessern", "gold"),
           true,
@@ -4774,14 +4946,15 @@ function unitMagic(u, w, h, k) {
 function worldMagic() {
   const t = G.time + acc;
   for (let p of G.ps) {
-    if (p.portal?.until > G.time) {
-      let y = cy(p.portal.lane),
-        center = X(500);
-      ellipse(center, y, 46, 46, "#611a19d9");
-      glyph(center, y, 43, "#ffb12e", t);
-      glyph(center, y, 29, "#ffee80", -t);
-      textAt(ceil(p.portal.until - G.time), center, y + 7, 23);
-    }
+    for (let lane = 0; lane < 7; lane++)
+      if (portalLane(p, lane, G.time)) {
+        let y = cy(lane),
+          center = X(500);
+        ellipse(center, y, 46, 46, "#611a19d9");
+        glyph(center, y, 43, "#ffb12e", t);
+        glyph(center, y, 29, "#ffee80", -t);
+        textAt(ceil(p.portal.until - G.time), center, y + 7, 23);
+      }
     if (p.mist > G.time) {
       ctx.fillStyle = "#25174235";
       ctx.fillRect(0, 0, 1600, 640);
@@ -4826,6 +4999,24 @@ function specialEffect(e, x, y, v, r) {
   ctx.globalAlpha = min(1, v * 2);
   let t = G.time + acc;
   switch (e.type) {
+    case "thunderbreak": {
+      for (let i = 0; i < 12; i++) {
+        const a = (tau * i) / 12,
+          dx = Math.cos(a),
+          dy = Math.sin(a),
+          radius = 12 + 85 * r;
+        line(
+          x + dx * radius * 0.48,
+          y + dy * radius * 0.32,
+          x + dx * radius,
+          y + dy * radius * 0.7,
+          i % 2 ? "#fff2a8" : "#88efff",
+          3 * v,
+        );
+      }
+      ring(x, y, 98 * r, 70 * r, "#c6faff", 3 * v);
+      break;
+    }
     case "ward":
     case "gate":
     case "sacrifice":
