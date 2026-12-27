@@ -101,13 +101,33 @@ function landscape() {
       c.scale(-1, 1);
     }
     // Crop at the horizon so both axes use the same scale, including mirrored factions.
-    if (f === 6) {
-      c.drawImage(art.maori, 0, 505, 1672, 328, 0, 0, 800, 157);
+    if (f === 6 || f === 7) {
+      c.drawImage(
+        f === 7 ? art.india : art.maori,
+        0,
+        f === 7 ? 600 : 505,
+        1672,
+        328,
+        0,
+        0,
+        800,
+        157,
+      );
       const face = document.createElement("canvas");
       face.width = 246;
       face.height = 157;
       const d = face.getContext("2d");
-      d.drawImage(art.maori, 0, 0, 810, 517, 0, 0, 246, 157);
+      d.drawImage(
+        f === 7 ? art.india : art.maori,
+        0,
+        0,
+        810,
+        517,
+        0,
+        0,
+        246,
+        157,
+      );
       d.globalCompositeOperation = "destination-in";
       for (const [x, y] of [
         [246, 0],
@@ -217,6 +237,81 @@ function textAt(txt, x, y, sz = 21, col = "#ffecad") {
 function screenX(u) {
   return X(u.prevX == null ? u.x : u.prevX + ((u.x - u.prevX) * acc) / step);
 }
+function lotus(x, y, r, a) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, 0.38);
+  ctx.rotate(a);
+  ring(0, 0, r, r, "#783ede99", 6);
+  ring(0, 0, r, r, "#ffe8a8", 2);
+  for (let i = 0; i < 12; i++) {
+    ctx.rotate(Math.PI / 6);
+    ring(0, r * 0.46, r * 0.19, r * 0.53, "#f8d0ff", 2);
+    star(0, r, 4, "#ffe5a0");
+  }
+  ctx.restore();
+}
+function drawTrishula(u, x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ellipse(0, 0, 28, 5, "#37203ea3");
+  lotus(0, -4, 33, G.time);
+  ctx.shadowColor = "#b572ff";
+  ctx.shadowBlur = 8;
+  for (let [color, w] of [
+    ["#492260", 7],
+    ["#efa446", 4],
+    ["#fff5bd", 1.6],
+  ]) {
+    line(0, -2, 0, -83, color, w);
+    for (let d of [-1, 1]) {
+      line(0, -45, d * 14, -56, color, w);
+      line(d * 14, -56, d * 16, -73, color, w);
+      line(d * 16, -73, d * 11, -66, color, w);
+      line(0, -83, d * 5, -69, color, w);
+    }
+  }
+  star(0, -46, 11, "#ffdb8b");
+  star(0, -46, 7, "#ae58ff");
+  ctx.restore();
+  u.barY = y - 95;
+  u.barX = x;
+}
+function skyStone(u) {
+  const a = u.stoneShot,
+    t = clamp(1 - (a.left - (frozen(G, u.s) ? 0 : acc)) / 0.45, 0, 1);
+  ctx.save();
+  ctx.translate(
+    X(a.x) * (1 - t) + screenX(a.q) * t,
+    cy(a.lane) * (1 - t) +
+      cy(a.q.lane) * t -
+      35 * (1 - t) -
+      64 * Math.sin(t * Math.PI),
+  );
+  ctx.rotate(t * dir(u.s) * 4);
+  if (u.l === 4) ctx.scale(1.65, 1.65);
+  ctx.shadowColor = "#ffb327";
+  ctx.shadowBlur = 9;
+  ctx.beginPath();
+  ctx.moveTo(-12, 0);
+  for (let pt of [
+    [-7, -10],
+    [5, -12],
+    [12, -3],
+    [9, 9],
+    [-4, 12],
+  ])
+    ctx.lineTo(...pt);
+  ctx.closePath();
+  ctx.fillStyle = "#633c3a";
+  ctx.fill();
+  ctx.strokeStyle = "#ffce73";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  line(-7, -6, 2, -8, "#df9758", 4);
+  line(2, -8, 7, -2, "#bc7455", 4);
+  ctx.restore();
+}
 function unit(u, fall = 0) {
   let x = screenX(u) + (u.spread || 0),
     y = cy(u.lane) + 28 + (u.depth || 0),
@@ -227,11 +322,38 @@ function unit(u, fall = 0) {
       (((u.distance || 0) - (u.prevDistance || 0)) * acc) / step,
     phase =
       (distance * Math.PI) / (t === 4 ? 13 : t === 3 ? 10 : 8.7) + u.id * 1.61,
-    swing = max(0, (u.swing || 0) - acc);
+    swing = max(0, (u.swing || 0) - (frozen(G, u.s) ? 0 : acc));
   // Keep sprite height independent of neighbours, weapon width and combat pose.
   let size =
     [64, 66, 62, 58, 72, 69, 80, 76, 80, 84][t] *
     (u.kind === "child" ? 0.68 : u.kind === "bone" ? 0.74 : 1);
+  if (isWall(u)) {
+    if (!fall) drawTrishula(u, x, y);
+    return;
+  }
+  if (f === 7 && t === 9) size = 102;
+  if (f === 7 && t === 6) size = 76;
+  const still = frozen(G, u.s),
+    dt = still ? 0 : acc;
+  if (u.toss) {
+    const a = u.toss,
+      r = clamp(1 - (a.left - dt) / 0.5, 0, 1);
+    y += (cy(a.to) - cy(a.start)) * r - 46 * Math.sin(Math.PI * r);
+  }
+  if (u.lift || u.carrier?.lift) {
+    const a = u.lift || u.carrier.lift,
+      r = clamp(
+        1 - (a.left - (frozen(G, u.lift ? u.s : u.carrier.s) ? 0 : acc)) / 0.8,
+        0,
+        1,
+      );
+    const arc = Math.sin(Math.PI * min(1, r / 0.8));
+    if (u.lift) {
+      const w = min(1, r * 6, (1 - r) * 4);
+      x += (screenX(a.q) - x) * w;
+      y -= arc * 86;
+    } else y -= arc * 43;
+  }
   const running = u.walk && !u.stun && !fall,
     ranged = u.r >= 120,
     beat = 1 - swing / 0.32,
@@ -242,6 +364,11 @@ function unit(u, fall = 0) {
     code = u.kind === "bone" ? 16 : 10 * f + t;
   let k = keyOf(u),
     img = sprites[frame][code] || sprites[0][code];
+  if (k === 78 && !fall) {
+    ellipse(x, y, 24, 4, "#34152d44");
+    y -= 8 + 3 * Math.sin(distance * 0.25);
+    if (u.lift) img = sprites[1][78];
+  }
   const form = u.wolf ? (u.bear ? 2 : 1) : 0;
   if (k === 56) {
     const cycle = distance / (form === 1 ? 34 : 28) + u.id * 0.37;
@@ -315,7 +442,8 @@ function unit(u, fall = 0) {
           ? Math.abs(stride) * (t === 4 ? 4.2 : 2.7)
           : 0,
     recoil = u.flash && !u.stun ? min(1, max(0, u.flash - acc) * 10) : 0;
-  if (k !== 67) ellipse(x, y, size * 0.4 - lift, 5 - lift * 0.35, "#35190e52");
+  if (k !== 67 && k !== 78 && !u.toss && !u.carrier)
+    ellipse(x, y, size * 0.4 - lift, 5 - lift * 0.35, "#35190e52");
   if (running) {
     let dust = (phase / Math.PI) % 1;
     for (let i = 0; i < 3; i++)
@@ -377,6 +505,7 @@ function unit(u, fall = 0) {
         : u.kind === "bone"
           ? "grayscale(1) brightness(1.35)"
           : "";
+  if (still && !fall) filter = "grayscale(1) brightness(1.25)";
   if (filter) {
     if (!img[filter]) {
       let c = document.createElement("canvas");
@@ -400,6 +529,13 @@ function unit(u, fall = 0) {
     ring(0, -6, 30, 7, "#78fafa", 1.8);
     star(22, -h, 5, "#ccffff");
   }
+  if (u.coil && live(u.coil))
+    for (let i = 0; i < 3; i++) {
+      let dy = -14 - i * 12;
+      ring(0, dy, 23, 7, "#14282b", 7);
+      ring(0, dy, 23, 7, "#26907f", 5);
+      ring(0, dy, 23, 7, "#fcd578", 1.3);
+    }
   if (!fall) unitMagic(u, w, h, k);
   if (attack && !ranged && t !== 1 && k !== 9 && !fall) {
     const end = -1.45 + beat * 3.1;
@@ -977,6 +1113,19 @@ function specialEffect(e, x, y, v, r) {
   ctx.globalAlpha = min(1, v * 2);
   let t = G.time + acc;
   switch (e.type) {
+    case "lotus":
+      lotus(x, y + 15, 10 + (e.big ? 185 : 115) * r, t);
+      break;
+    case "ash":
+      for (let j = 0; j < 24; j++)
+        ellipse(
+          x + Math.sin(j * 7) * r * 32,
+          y + 20 - j * 2 - 48 * r,
+          2 * v,
+          3 * v,
+          j % 3 ? "#593e6b" : "#ffbc57",
+        );
+      break;
     case "gust": {
       const { curl, mist, dust } = windBrush(e.s);
       ctx.save();
@@ -1332,6 +1481,27 @@ function draw() {
     textAt(i + 1, 32, y + 9, 26);
   }
   worldMagic();
+  for (let i = 0; i < 2; i++)
+    if (frozen(G, i)) {
+      ctx.save();
+      ctx.fillStyle = "#3815683b";
+      ctx.fillRect(0, 0, 1600, cy(6) + 34);
+      const x = i ? 122 : 1478;
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = "#cd81ff";
+      star(x, 55, 15 + Math.sin(8 * G.time) * 4, "#fff6ca");
+      lotus(800, cy(3), 193, -G.time * 0.4);
+      textAt(
+        "Mahakala  " +
+          max(1, Math.ceil(G.ps[i].freezeUntil - G.time - 1e-8)) +
+          " s",
+        800,
+        125,
+        24,
+        "#ffedbe",
+      );
+      ctx.restore();
+    }
   // Pass in depth. Keep the front position tied to the simulation instead
   // of pushing fast allies backwards as they switch order.
   const groups = Array.from({ length: 14 }, () => []);
@@ -1366,6 +1536,7 @@ function draw() {
     .slice()
     .sort((a, b) => a.lane - b.lane || a.depth - b.depth || a.id - b.id))
     unit(u);
+  for (const u of G.units) if (u.stoneShot) skyStone(u);
   for (let e of G.fx) renderEffect(e);
   // Keep nearby bars on their own lane, including mirrored duels.
   const placed = [];
@@ -1434,6 +1605,16 @@ async function boot() {
         ...myths.slice(i * 5, i * 5 + 5),
       ),
     );
+    const infantry = atlas(art.indiaArmy, 5, 3),
+      heroes = atlas(art.indiaMyths, 5, 3);
+    if (infantry.length !== 15 || heroes.length !== 15)
+      throw Error("Indische Figuren: " + infantry.length + "/" + heroes.length);
+    sprites.forEach((row, i) =>
+      row.push(
+        ...infantry.slice(i * 5, i * 5 + 5),
+        ...heroes.slice(i * 5, i * 5 + 5),
+      ),
+    );
     figures = atlas(art.legends, 4);
     beastFrames = atlas(art.puca, 6, 3);
     if (beastFrames.length !== 18) throw Error("Púca");
@@ -1491,11 +1672,45 @@ async function boot() {
       );
       spellIcons.push(tile.toDataURL());
     }
+    for (const eye of [false, true]) {
+      const c = document.createElement("canvas");
+      c.width = c.height = 152;
+      const g = c.getContext("2d");
+      g.drawImage(
+        art.india,
+        eye ? 241 : 0,
+        eye ? 64 : 100,
+        eye ? 310 : 223,
+        eye ? 310 : 223,
+        0,
+        0,
+        152,
+        152,
+      );
+      if (eye) {
+        g.strokeStyle = "#ffebbf";
+        g.lineWidth = 4;
+        g.shadowColor = "#b35fff";
+        g.shadowBlur = 12;
+        g.beginPath();
+        g.ellipse(76, 76, 57, 57, 0, 0, Math.PI * 2);
+        g.stroke();
+        for (let i = 0; i < 12; i++) {
+          g.translate(76, 76);
+          g.rotate(Math.PI / 6);
+          g.fillStyle = "#ffeaca";
+          g.fillRect(-2, 43, 4, 11);
+          g.translate(-76, -76);
+        }
+      }
+      spellIcons.push(c.toDataURL());
+    }
     portraits = factions.map((_, f) => {
       let c = document.createElement("canvas");
       c.width = c.height = 156;
       let g = c.getContext("2d");
-      if (f === 6) g.drawImage(art.maori, 72, 4, 485, 485, 0, 0, 156, 156);
+      if (f === 7) g.drawImage(art.india, 45, 10, 450, 450, 0, 0, 156, 156);
+      else if (f === 6) g.drawImage(art.maori, 72, 4, 485, 485, 0, 0, 156, 156);
       else if (f < 2)
         g.drawImage(art.hero, f ? 1120 : 110, 40, 435, 435, 0, 0, 156, 156);
       else

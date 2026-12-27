@@ -11,6 +11,9 @@ const embedded = previous.includes("const files=")
   : {};
 const data = {};
 for (const f of [
+  "india",
+  "indiaArmy",
+  "indiaMyths",
   "maoriArmy",
   "maoriMyths",
   "hero",

@@ -166,7 +166,7 @@ for (let f = 0; f < factions.length; f++) {
   assert(a.ready);
 }
 console.log(
-  "OK: seven factions, 350 unit/rank checks, 70 casts, AI decisions and ability regressions",
+  "OK: eight factions, 400 unit/rank checks, 80 casts, AI decisions and ability regressions",
 );
 // A half-health kill does not count. Below half it earns exactly two extra.
 for (const frac of [0.5, 0.25, 0.05]) {
@@ -216,6 +216,7 @@ for (let f = 0; f < factions.length; f++)
           p = g.ps[side];
         p.levels[t] = 4;
         p.path = level ? 1 : -1;
+        if (f === 7) p.paths[1] = level;
         p.faith = level;
         const extra = (t === 3 ? 4 : 8) * level;
         const gain = (f === 3 ? 5 : 0) + (t === 3 ? 25 : 5) + extra;
@@ -820,3 +821,131 @@ for (const rank of [0, 1, 2, 3, 4]) {
   assert(info(6, 8)[rank >= 3 ? 3 : 0].includes(rank >= 3 ? "30 %" : "20 %"));
 }
 console.log("OK: overlapping mist uses one attack speed penalty at all ranks");
+// Shiva. Exercise real ticks, including the exact expiry of time stop.
+{
+  const g = fixture(7),
+    p = g.ps[0];
+  for (let l = 1; l <= 10; l++)
+    for (let i = 0; i < 3; i++) {
+      assert(buy(g, 0, 14 + i));
+      assert.equal(pathRank(p, i), l);
+    }
+  assert.equal(income(p), 3.5);
+  assert(!buy(g, 0, 15));
+  assert(buy(g, 1, 14));
+  assert(!buy(g, 1, 15));
+  const old = spawn(g, 0, 7, 0, 300);
+  for (let i = 0; i < 20; i++) spawn(g, 0, i % 2 ? 6 : 0, 2, 400).hp = 0;
+  spawn(g, 0, 0, 2, 400, "bone").hp = 0;
+  resolve(g);
+  const next = spawn(g, 0, 7, 0, 300);
+  assert.equal(p.lost, 20);
+  assert.equal(p.mythLost, 10);
+  assert.equal(next.h, old.h * 1.05);
+  assert.equal(next.d, old.d * 1.05);
+  assert(next.rate < old.rate);
+  assert(buy(g, 0, 7));
+  assert(next.h > old.h);
+}
+for (let l = 0; l <= 4; l++) {
+  const g = fixture(7),
+    p = g.ps[0],
+    e = g.ps[1];
+  p.div[2] = l;
+  p.ult = true;
+  const a = spawn(g, 1, 6, 2, 700),
+    b = spawn(g, 1, 0, 0, 800);
+  assert(cast(g, 0, 1));
+  take(g, a, 9999, null);
+  resolve(g);
+  assert.equal(e.wrapped.length, l === 4 ? 0 : 1);
+  for (let j = 0; j < freezeTime[l] * tickRate; j++) tick(g, false);
+  assert.equal(b.x, 800);
+  if (l === 4) assert.equal(e.productionTicks, 0);
+  else assert(e.productionTicks || e.matchStats.trained[0]);
+  tick(g, false);
+  assert(b.x < 800);
+}
+{
+  const g = fixture(7);
+  g.ps[0].div[1] = 4;
+  g.ps[0].lane = 3;
+  const a = spawn(g, 1, 0, 3, 640);
+  assert(cast(g, 0, 0));
+  const walls = g.units.filter(isWall);
+  assert.equal(walls.length, 3);
+  let hp = a.hp;
+  take(g, walls[1], 100, a);
+  assert.equal(a.hp, hp - 30);
+  for (let i = 0; i < 15 * tickRate; i++) tick(g, false);
+  assert(!g.units.some(isWall));
+}
+for (const lane of [0, 6]) {
+  const g = fixture(7);
+  g.ps[0].div[0] = 4;
+  const a = spawn(g, 0, 6, lane, 500),
+    b = spawn(g, 1, 0, lane, 518);
+  a.hp = 0;
+  resolve(g);
+  assert(b.toss);
+  for (let i = 0; i < 10; i++) tick(g, false);
+  assert.equal(b.lane, lane ? 5 : 1);
+  assert(b.stun > 0);
+  assert(b.x >= 618);
+}
+{
+  const g = fixture(7);
+  g.ps[0].levels[6] = 4;
+  const a = spawn(g, 0, 6, 3, 500);
+  a.hits = 1;
+  for (let i = 0; i < 4; i++) spawn(g, 1, 0, 3, 510 + i).hp = 2000;
+  tick(g, false);
+  assert.equal(a.wrap.targets.length, 3);
+  const b = a.wrap.targets[0],
+    prior = b.hp;
+  tick(g, false);
+  assert.equal(prior - b.hp, 25 * step);
+}
+{
+  const g = fixture(7);
+  g.ps[0].levels[7] = 4;
+  const a = spawn(g, 0, 7, 3, 500),
+    q = spawn(g, 1, 0, 3, 690),
+    b = spawn(g, 1, 0, 2, 680);
+  q.hp = 5;
+  b.hp = 300;
+  tick(g, false);
+  assert(a.stoneShot);
+  for (let i = 0; i < 9; i++) tick(g, false);
+  assert(!live(q));
+  assert.equal(a.skill, 0);
+  assert.equal(b.hp, 150);
+}
+for (let s = 0; s < 2; s++) {
+  const g = fixture(7, 7);
+  g.ps[s].levels[8] = 4;
+  const a = spawn(g, s, 8, 3, s ? 140 : 860),
+    q = spawn(g, 1 - s, 0, 3, s ? 120 : 880);
+  q.hp = 1000;
+  tick(g, false);
+  assert(a.lift);
+  for (let i = 0; i < 16; i++) tick(g, false);
+  assert(!a.lift && !q.carrier);
+  assert.equal(q.hp, 850);
+  assert(a.grabbed.has(q.id));
+  a.skill = 0;
+  q.x = a.x + 5 * dir(s);
+  tick(g, false);
+  assert(!a.lift);
+  const h = fixture(7, 7);
+  h.ps[s].levels[9] = 4;
+  const e = spawn(h, s, 9, 3, s ? 8 : 992),
+    v = spawn(h, 1 - s, 0, 3, s ? 4 : 996);
+  v.hp = 2000;
+  for (let i = 0; i < 20; i++) tick(h, false);
+  assert(!live(e) && live(v));
+  assert.equal(h.bar, 50 + 10 * dir(s));
+}
+console.log(
+  "OK: Shiva, all three paths, future units, four Indian creatures and mirrored breakthroughs",
+);

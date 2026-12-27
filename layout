@@ -117,7 +117,7 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .result-footer{margin-top:11px;padding-top:10px}
 .result-metric{margin:7px 0;grid-template-columns:86px 1fr 86px}
 .result-tables .result-unit th,.result-tables .result-unit td{padding-block:2px}
-.pick .choice{grid-template-columns:repeat(12,1fr)}.pick .choice button{grid-column:span 4}.pick .choice button:nth-child(n+4){grid-column:span 3}.pick .desc{font-size:17px}.pick .choice button{font-size:17px}
+.pick .choice{grid-template-columns:repeat(12,1fr)}.pick .choice button{grid-column:span 3}.pick .choice button:nth-child(n+4){grid-column:span 3}.pick .desc{font-size:17px}.pick .choice button{font-size:17px}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>

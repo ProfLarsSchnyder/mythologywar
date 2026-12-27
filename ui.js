@@ -60,23 +60,25 @@ const btn = (action, html, cl = "", disabled = false, attr = "") =>
   html +
   "</button>";
 let portraits = [];
-const icons = ["Λ", "☥", "❄", "☀", "◆", "♣", "꩜"];
+const icons = ["Λ", "☥", "❄", "☀", "◆", "♣", "꩜", "♆"];
 const badge = (f) =>
-  f === 6
-    ? '<div class="emblem" style="background:radial-gradient(#106c72,#051b2a)"><svg viewBox="0 0 100 100"><path d="M17 85Q45 77 45 60C16 58 14 17 48 13C95 6 102 74 56 86Q78 69 77 46C76 17 35 15 34 40C34 52 49 54 53 45C43 46 40 32 53 31C78 30 69 82 17 85Z" fill="#ffdb88"/></svg></div>'
-    : f >= 2
-      ? '<div class="emblem" style="color:#ffda80;font-size:39px;background:radial-gradient(' +
-        ["#48839c", "#b72e46", "#148079", "#448633"][f - 2] +
-        ',#081124)">' +
-        icons[f] +
-        "</div>"
-      : '<div class="emblem ' +
-        (f ? "egypt" : "") +
-        '"><svg viewBox="0 0 100 100"><g fill="#ffda80" stroke="#ffd678" stroke-linejoin="round">' +
-        (f
-          ? '<path fill="none" stroke-width="8" d="M49 44 Q19 9 50 9 Q81 9 51 44 M50 42 V87 M21 46 H79"/><path d="M42 90 L50 60 58 90Z M17 39 L30 46 17 53 M83 39 L70 46 83 53"/>'
-          : '<path d="M10 55 Q6 5 54 7 Q79 9 92 31 L79 38 Q61 10 32 32 Q20 42 20 60Z M24 63 V50 Q38 15 68 33 Q80 40 80 55 L61 49 69 71 60 68 52 52 40 51 60 64 52 92 31 76 31 54Z"/>') +
-        "</g></svg></div>";
+  f === 7
+    ? '<div class="emblem" style="background:radial-gradient(#763ba1,#150a30)"><svg viewBox="0 0 100 100"><path fill="#ffde89" d="M50 6L60 33L54 29V46Q78 45 73 26L66 30L76 11Q99 49 54 54V65L62 69L54 73V92H46V73L38 69L46 65V54Q1 49 24 11L34 30L27 26Q22 45 46 46V29L40 33Z"/></svg></div>'
+    : f === 6
+      ? '<div class="emblem" style="background:radial-gradient(#106c72,#051b2a)"><svg viewBox="0 0 100 100"><path d="M17 85Q45 77 45 60C16 58 14 17 48 13C95 6 102 74 56 86Q78 69 77 46C76 17 35 15 34 40C34 52 49 54 53 45C43 46 40 32 53 31C78 30 69 82 17 85Z" fill="#ffdb88"/></svg></div>'
+      : f >= 2
+        ? '<div class="emblem" style="color:#ffda80;font-size:39px;background:radial-gradient(' +
+          ["#48839c", "#b72e46", "#148079", "#448633"][f - 2] +
+          ',#081124)">' +
+          icons[f] +
+          "</div>"
+        : '<div class="emblem ' +
+          (f ? "egypt" : "") +
+          '"><svg viewBox="0 0 100 100"><g fill="#ffda80" stroke="#ffd678" stroke-linejoin="round">' +
+          (f
+            ? '<path fill="none" stroke-width="8" d="M49 44 Q19 9 50 9 Q81 9 51 44 M50 42 V87 M21 46 H79"/><path d="M42 90 L50 60 58 90Z M17 39 L30 46 17 53 M83 39 L70 46 83 53"/>'
+            : '<path d="M10 55 Q6 5 54 7 Q79 9 92 31 L79 38 Q61 10 32 32 Q20 42 20 60Z M24 63 V50 Q38 15 68 33 Q80 40 80 55 L61 49 69 71 60 68 52 52 40 51 60 64 52 92 31 76 31 54Z"/>') +
+          "</g></svg></div>";
 function toast(msg) {
   clearTimeout(toastTimer);
   $("toast").textContent = msg;
@@ -91,6 +93,7 @@ const titleScenes = [
   "japaner",
   "kelten",
   "maori",
+  "india",
 ];
 const titleHour = 3600000;
 const firstTitleHour = Date.UTC(2026, 11, 26, 16);
@@ -116,7 +119,10 @@ function refreshTitleScene() {
     if (request === titleRequest && !menu.dataset.scene)
       menu.style.backgroundImage = "url(" + files.hero + ")";
   };
-  picture.src = scene === "maori" ? files.maori : "titles/" + scene + ".webp";
+  picture.src =
+    scene === "maori" || scene === "india"
+      ? files[scene]
+      : "titles/" + scene + ".webp";
 }
 document.addEventListener("visibilitychange", refreshTitleScene);
 window.addEventListener("pageshow", refreshTitleScene);
@@ -304,7 +310,11 @@ function hud() {
   setLabel("favor", floor(p.g + 1e-6));
   setLabel(
     "income",
-    (p.path < 0 ? "Ausbau" : paths[p.path] + " " + p.faith) +
+    (p.f === 7
+      ? p.paths.join(" / ")
+      : p.path < 0
+        ? "Ausbau"
+        : paths[p.path] + " " + p.faith) +
       " · +" +
       fmt(income(p)) +
       "/s",
@@ -312,8 +322,11 @@ function hud() {
   const enemy = G.ps[1];
   setLabel(
     "enemyFaith",
-    (enemy.path < 0 ? "Kein Gunstweg" : paths[enemy.path] + " " + enemy.faith) +
-      " · Infos ▸",
+    (enemy.f === 7
+      ? enemy.paths.join(" / ")
+      : enemy.path < 0
+        ? "Kein Gunstweg"
+        : paths[enemy.path] + " " + enemy.faith) + " · Infos ▸",
   );
   setLabel(
     "time",
@@ -393,7 +406,7 @@ function closePanel() {
 function help() {
   panel = "help";
   show(
-    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Ab Minute 10 zählen Durchbrüche doppelt, ab Minute 20 dreifach. Danach steigt der Faktor alle 5 Minuten um eins.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Beim Wechsel zählen die bereits verstrichenen Sekunden. Reichen sie schon aus, erscheint sofort eine Einheit. Danach beginnt die Produktion bei null.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Gunst gibt es pro Sekunde, für Abschüsse (3 oder 7) und Durchbrüche (5, bei Plünderern mehr). Mit <b>G</b> wählst du deinen Gunstweg für diese Partie. Skelette und Einherjer bringen 1 Gunst beim Abschuss.</p><p><b>Q</b> wirkt kostenlos je nach Volk lokal oder global, sobald die Abklingzeit abgelaufen ist. <b>E</b> aktiviert die kostenpflichtige ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten. Mit <b>B</b> oder Klick auf das gegnerische Volk öffnest du seine Übersicht. Erneut B bringt dich direkt ins Spiel zurück.</p>' +
+    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Ab Minute 10 zählen Durchbrüche doppelt, ab Minute 20 dreifach. Danach steigt der Faktor alle 5 Minuten um eins.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Beim Wechsel zählen die bereits verstrichenen Sekunden. Reichen sie schon aus, erscheint sofort eine Einheit. Danach beginnt die Produktion bei null.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Gunst gibt es pro Sekunde, für Abschüsse (3 oder 7) und Durchbrüche (5, bei Plünderern mehr). Mit <b>G</b> wählst du deinen Gunstweg für diese Partie. Die Inder können alle drei Wege ausbauen. Skelette und Einherjer bringen 1 Gunst beim Abschuss.</p><p><b>Q</b> wirkt kostenlos je nach Volk lokal oder global, sobald die Abklingzeit abgelaufen ist. <b>E</b> aktiviert die kostenpflichtige ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten. Mit <b>B</b> oder Klick auf das gegnerische Volk öffnest du seine Übersicht. Erneut B bringt dich direkt ins Spiel zurück.</p>' +
       btn("close", "Verstanden", "gold"),
     true,
   );
@@ -668,7 +681,11 @@ function resultPage(tab = 0) {
             '"><small>Gunstweg · ' +
             (s ? "KI" : "Du") +
             "</small><b>" +
-            (x.path < 0 ? "Keiner" : paths[x.path] + " " + x.faith) +
+            (x.f === 7
+              ? x.paths.join(" / ")
+              : x.path < 0
+                ? "Keiner"
+                : paths[x.path] + " " + x.faith) +
             "</b><small>Bonus: " +
             resultNumber(x.bonus) +
             " Gunst</small></div>",
@@ -761,12 +778,12 @@ function faith() {
       ? "+" + tributeBonus(0, l) + " · Plünderer +" + tributeBonus(3, l)
       : "+" + fmt(pathBonus(i, l)) + suffix[i];
   show(`<div class="row between"><div><div class="label">Partie pausiert</div><h2>Göttliche Gunst</h2></div><div class="row"><h3><b>☀ ${floor(p.g)} Gunst</b></h3>${btn("close", "Weiterspielen ×")}</div></div>
-  <p style="margin:20px 0">${chosen < 0 ? "Wähle einen Weg für die gesamte Partie. Jeder Weg lässt sich bis Stufe 10 ausbauen." : "Dein Weg ist festgelegt. Bisheriger Bonus: " + fmt(floor(p.bonus + 1e-6)) + " Gunst. Maximal Stufe 10, jede weitere Stufe wird teurer."}</p>
+  <p style="margin:20px 0">${p.f === 7 ? "Alle drei Wege bis Stufe 10 verfügbar. Zusätzliche Gunst bisher: " + floor(p.bonus) + " ☀" : chosen < 0 ? "Wähle einen Weg für die gesamte Partie. Jeder Weg lässt sich bis Stufe 10 ausbauen." : "Dein Weg ist festgelegt. Bisheriger Bonus: " + fmt(floor(p.bonus + 1e-6)) + " Gunst. Maximal Stufe 10, jede weitere Stufe wird teurer."}</p>
   <div class="paths">${paths
     .map((label, i) => {
-      const active = chosen === i,
-        disabled = chosen >= 0 && !active,
-        level = active ? p.faith : 0,
+      const active = p.f === 7 ? !!p.paths[i] : chosen === i,
+        disabled = p.f !== 7 && chosen >= 0 && !active,
+        level = pathRank(p, i),
         cost = pathPrice(p, i);
       return `<div class="profile ${active ? "activePath" : disabled ? "offPath" : ""}"><div class="label">${disabled ? "Gesperrt" : active ? "Dein Weg · Stufe " + level : "Zur Wahl"}</div><h2 style="margin:14px 0">${symbol[i]} ${label}</h2><p style="min-height:64px">${explain[i]}</p>
     <div class="row between level paid"><span>Aktueller Bonus</span><b>${bonusLabel(i, level)}</b></div>
@@ -809,7 +826,22 @@ function divinePanel(p, preview) {
   const f = p.f;
   return (
     '<div class="boons">' +
-    gifts[f]
+    (f === 7
+      ? [
+          gifts[f][0],
+          "Neue Truppen: +" +
+            legacy(p, 7).life +
+            " % LP · " +
+            (p.lost % 20) +
+            "/20 Verluste bis +5 %.",
+          "Neue Kreaturen: +" +
+            legacy(p, 7).power +
+            " % Schaden und Angriffstempo · " +
+            (p.mythLost % 10) +
+            "/10 bis +5 %.",
+        ]
+      : gifts[f]
+    )
       .map(
         (b, i) =>
           '<div><div class="label">' + boonTypes[i] + "</div>" + b + "</div>",
@@ -913,21 +945,29 @@ function opponentPage() {
     texts = powerText(p);
   const suffix = [" / Sekunde", " / Durchbruch", " / Abschuss"];
   const pathText =
-    p.path < 0
-      ? "Noch kein Gunstweg gewählt"
-      : paths[p.path] + " · Stufe " + p.faith + "/" + maxFaithLevel;
+    p.f === 7
+      ? p.paths.map((v, i) => paths[i] + " " + v).join(" · ")
+      : p.path < 0
+        ? "Noch kein Gunstweg gewählt"
+        : paths[p.path] + " · Stufe " + p.faith + "/" + maxFaithLevel;
   const bonusText =
-    p.path < 0
-      ? "Noch kein zusätzlicher Gunstbonus."
-      : "Aktueller Bonus: +" +
-        fmt(pathBonus(p.path, p.faith)) +
-        suffix[p.path] +
-        (p.path === 1 ? " · Plünderer +" + tributeBonus(3, p.faith) : "") +
-        ".";
+    p.f === 7
+      ? "Boni für neue Einheiten: +" +
+        legacy(p, 7).life +
+        " % Leben, Kreaturen zusätzlich +" +
+        legacy(p, 7).power +
+        " % Schaden und Angriffstempo."
+      : p.path < 0
+        ? "Noch kein zusätzlicher Gunstbonus."
+        : "Aktueller Bonus: +" +
+          fmt(pathBonus(p.path, p.faith)) +
+          suffix[p.path] +
+          (p.path === 1 ? " · Plünderer +" + tributeBonus(3, p.faith) : "") +
+          ".";
   const states = ["Passiv", "Aktive Fähigkeit · Q", "Ultimate · E"];
   show(`<div class="row between"><div class="row">${badge(f)}<div><div class="label">Gegnerübersicht</div><h2>${factions[f]} · ${gods[f]}</h2></div></div>${btn("close", "Weiterspielen ×")}</div>
     ${opponentCards(p)}<div class="content enemy-overview"><div><div class="profile"><div class="label">Volksboni</div>${gifts[f].map((x) => "<p>◆ " + x + "</p>").join("")}</div>
-      <div class="profile enemy-path"><div class="label">Gunstweg</div><h3>${pathText}</h3><p>${bonusText}</p>${p.path < 0 ? "" : '<div class="enemy-levels">' + Array.from({ length: maxFaithLevel }, (_, i) => '<i class="' + (i < p.faith ? "filled" : "") + '"></i>').join("") + "</div>"}</div></div>
+      <div class="profile enemy-path"><div class="label">Gunstweg</div><h3>${pathText}</h3><p>${bonusText}</p>${p.f === 7 || p.path < 0 ? "" : '<div class="enemy-levels">' + Array.from({ length: maxFaithLevel }, (_, i) => '<i class="' + (i < p.faith ? "filled" : "") + '"></i>').join("") + "</div>"}</div></div>
     <div><div class="label">Götterkräfte von ${gods[f]}</div>${powers[f]
       .map((v, j) => {
         const locked = j === 2 && !p.ult,
@@ -984,7 +1024,7 @@ function book(t = index, enemy = false) {
   if (t === 10) {
     body += divinePanel(p, preview);
   } else {
-    let a = stats(f, t, max(0, l)),
+    let a = inheritStats(stats(f, t, max(0, l)), f === 7 ? legacy(p, t) : null),
       txt = info(f, t),
       n = price(p, t);
     body +=
@@ -1191,7 +1231,7 @@ function act(key) {
       faith();
       break;
     case "path":
-      if (G.ps[0].path < 0) {
+      if (G.ps[0].f !== 7 && G.ps[0].path < 0) {
         panel = "confirmPath";
         show(
           "<h2>" +
@@ -1274,7 +1314,7 @@ $("hud").onpointerover = (e) => {
     k = +b.dataset.power,
     tt = $("tooltip");
   if (Number.isFinite(i)) {
-    let a = stats(p.f, i, p.levels[i]);
+    let a = inheritStats(stats(p.f, i, p.levels[i]), legacy(p, i));
     tt.innerHTML =
       "<b>" +
       names[p.f][i] +
