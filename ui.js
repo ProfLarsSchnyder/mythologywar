@@ -60,21 +60,23 @@ const btn = (action, html, cl = "", disabled = false, attr = "") =>
   html +
   "</button>";
 let portraits = [];
-const icons = ["Λ", "☥", "❄", "☀", "◆", "♣"];
+const icons = ["Λ", "☥", "❄", "☀", "◆", "♣", "꩜"];
 const badge = (f) =>
-  f >= 2
-    ? '<div class="emblem" style="color:#ffda80;font-size:39px;background:radial-gradient(' +
-      ["#48839c", "#b72e46", "#148079", "#448633"][f - 2] +
-      ',#081124)">' +
-      icons[f] +
-      "</div>"
-    : '<div class="emblem ' +
-      (f ? "egypt" : "") +
-      '"><svg viewBox="0 0 100 100"><g fill="#ffda80" stroke="#ffd678" stroke-linejoin="round">' +
-      (f
-        ? '<path fill="none" stroke-width="8" d="M49 44 Q19 9 50 9 Q81 9 51 44 M50 42 V87 M21 46 H79"/><path d="M42 90 L50 60 58 90Z M17 39 L30 46 17 53 M83 39 L70 46 83 53"/>'
-        : '<path d="M10 55 Q6 5 54 7 Q79 9 92 31 L79 38 Q61 10 32 32 Q20 42 20 60Z M24 63 V50 Q38 15 68 33 Q80 40 80 55 L61 49 69 71 60 68 52 52 40 51 60 64 52 92 31 76 31 54Z"/>') +
-      "</g></svg></div>";
+  f === 6
+    ? '<div class="emblem" style="background:radial-gradient(#106c72,#051b2a)"><svg viewBox="0 0 100 100"><path d="M17 85Q45 77 45 60C16 58 14 17 48 13C95 6 102 74 56 86Q78 69 77 46C76 17 35 15 34 40C34 52 49 54 53 45C43 46 40 32 53 31C78 30 69 82 17 85Z" fill="#ffdb88"/></svg></div>'
+    : f >= 2
+      ? '<div class="emblem" style="color:#ffda80;font-size:39px;background:radial-gradient(' +
+        ["#48839c", "#b72e46", "#148079", "#448633"][f - 2] +
+        ',#081124)">' +
+        icons[f] +
+        "</div>"
+      : '<div class="emblem ' +
+        (f ? "egypt" : "") +
+        '"><svg viewBox="0 0 100 100"><g fill="#ffda80" stroke="#ffd678" stroke-linejoin="round">' +
+        (f
+          ? '<path fill="none" stroke-width="8" d="M49 44 Q19 9 50 9 Q81 9 51 44 M50 42 V87 M21 46 H79"/><path d="M42 90 L50 60 58 90Z M17 39 L30 46 17 53 M83 39 L70 46 83 53"/>'
+          : '<path d="M10 55 Q6 5 54 7 Q79 9 92 31 L79 38 Q61 10 32 32 Q20 42 20 60Z M24 63 V50 Q38 15 68 33 Q80 40 80 55 L61 49 69 71 60 68 52 52 40 51 60 64 52 92 31 76 31 54Z"/>') +
+        "</g></svg></div>";
 function toast(msg) {
   clearTimeout(toastTimer);
   $("toast").textContent = msg;
@@ -88,6 +90,7 @@ const titleScenes = [
   "nordmaenner",
   "japaner",
   "kelten",
+  "maori",
 ];
 const titleHour = 3600000;
 const firstTitleHour = Date.UTC(2026, 11, 26, 16);
@@ -113,7 +116,7 @@ function refreshTitleScene() {
     if (request === titleRequest && !menu.dataset.scene)
       menu.style.backgroundImage = "url(" + files.hero + ")";
   };
-  picture.src = "titles/" + scene + ".webp";
+  picture.src = scene === "maori" ? files.maori : "titles/" + scene + ".webp";
 }
 document.addEventListener("visibilitychange", refreshTitleScene);
 window.addEventListener("pageshow", refreshTitleScene);
@@ -792,7 +795,9 @@ function opponentCards(p, t = 10) {
       '<div style="height:76px;background-size:cover;background-image:url(' +
         portraits[p.f] +
         ');background-position:center"></div><div class="rank godName">' +
-        gods[p.f] +
+        (p.f === 6
+          ? "<span style='font-size:11px'>" + gods[p.f] + "</span>"
+          : gods[p.f]) +
         "</div>",
       "card " + (t === 10 ? "current" : ""),
     ) +
@@ -964,7 +969,9 @@ function book(t = index, enemy = false) {
       '<div style="height:76px;background-size:cover;background-image:url(' +
         portraits[f] +
         ');background-position:center"></div><div class="rank godName">' +
-        gods[f] +
+        (f === 6
+          ? "<span style='font-size:11px'>" + gods[f] + "</span>"
+          : gods[f]) +
         "</div>",
       "card " + (t === 10 ? "current" : ""),
     ) +
@@ -1337,8 +1344,10 @@ onkeydown = (e) => {
     else if (G) pause();
     return;
   }
-  if ((k === "u" && panel === "upgrade") ||
-      (k === "b" && (panel === "opponent" || panel === "opponentUnit"))) {
+  if (
+    (k === "u" && panel === "upgrade") ||
+    (k === "b" && (panel === "opponent" || panel === "opponentUnit"))
+  ) {
     closePanel();
     return;
   }

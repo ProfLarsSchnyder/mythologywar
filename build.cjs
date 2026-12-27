@@ -11,6 +11,8 @@ const embedded = previous.includes("const files=")
   : {};
 const data = {};
 for (const f of [
+  "maoriArmy",
+  "maoriMyths",
   "hero",
   "ground",
   "army",
@@ -33,6 +35,10 @@ for (const f of [
     : embedded[f];
   if (!data[f]) throw Error("Missing " + name);
 }
+data.maori = fs.existsSync("titles/maori.webp")
+  ? "data:image/webp;base64," +
+    fs.readFileSync("titles/maori.webp").toString("base64")
+  : embedded.maori;
 fs.writeFileSync(
   "index.html",
   code +

@@ -7,9 +7,9 @@ function fixture(f, b = 1) {
   }
   return g;
 }
-for (let f = 0; f < 6; f++) {
+for (let f = 0; f < factions.length; f++) {
   for (let t = 0; t < 10; t++) {
-    const g = match(f, (f + 1) % 6),
+    const g = match(f, (f + 1) % factions.length),
       p = g.ps[0];
     p.g = 5000;
     while (p.levels[t] < 4) assert(buy(g, 0, t));
@@ -166,7 +166,7 @@ for (let f = 0; f < 6; f++) {
   assert(a.ready);
 }
 console.log(
-  "OK: six factions, 300 unit/rank checks, 60 casts, AI decisions and ability regressions",
+  "OK: seven factions, 350 unit/rank checks, 70 casts, AI decisions and ability regressions",
 );
 // A half-health kill does not count. Below half it earns exactly two extra.
 for (const frac of [0.5, 0.25, 0.05]) {
@@ -208,11 +208,12 @@ assert.equal(pathLevelCost(1, 1), 45);
 assert.equal(pathLevelCost(1, 10), 225);
 assert.equal(pathBonus(1, 3), 24);
 // Verify actual payouts on both sides, including the Japanese flat bonus.
-for (let f = 0; f < 6; f++)
+for (let f = 0; f < factions.length; f++)
   for (const side of [0, 1])
     for (let level = 0; level <= 10; level++)
       for (const t of [0, 3, 6]) {
-        const g = fixture(f, f), p = g.ps[side];
+        const g = fixture(f, f),
+          p = g.ps[side];
         p.levels[t] = 4;
         p.path = level ? 1 : -1;
         p.faith = level;
@@ -228,7 +229,10 @@ for (let f = 0; f < 6; f++)
         assert.equal(Math.abs(g.bar - 50), points(unit, 0));
         for (let rank = 0; rank <= 4; rank++) {
           const base = rank >= 2 ? 25 : 15;
-          assert.equal(breakthrough(p, 3, rank), base + (f === 3 ? 5 : 0) + 4 * level);
+          assert.equal(
+            breakthrough(p, 3, rank),
+            base + (f === 3 ? 5 : 0) + 4 * level,
+          );
         }
       }
 assert.equal(spellCost(2, 1), 45);
@@ -330,7 +334,8 @@ for (let rank = 0; rank <= 4; rank++) {
 for (const n of [0, 1, 2, 3, 4, 5, 20]) {
   const g = fixture(4, 0);
   g.ps[0].levels[8] = 4;
-  const a = spawn(g, 0, 8, 3, 450), b = spawn(g, 1, 5, 3, 465);
+  const a = spawn(g, 0, 8, 3, 450),
+    b = spawn(g, 1, 5, 3, 465);
   a.jump = true;
   a.jumps = n;
   b.m = 0;
@@ -341,7 +346,8 @@ for (const n of [0, 1, 2, 3, 4, 5, 20]) {
 {
   const g = fixture(1, 0);
   g.ps[0].levels[6] = 4;
-  const a = spawn(g, 0, 6, 3, 450), b = spawn(g, 1, 0, 3, 465);
+  const a = spawn(g, 0, 6, 3, 450),
+    b = spawn(g, 1, 0, 3, 465);
   a.hp = 50;
   strike(g, a, [b]);
   assert.equal(a.hp, 50);
@@ -496,7 +502,7 @@ for (const j of [1, 2]) {
   tick(g, false);
   assert(Math.abs(700 - a.x - a.v * step * 0.7) < 1e-6);
 }
-console.log("OK: all 18 legendary effects, descriptions and price tiers");
+console.log("OK: original 18 legendary effects, descriptions and price tiers");
 // Exercise each life through the real death and resurrection queues.
 for (const side of [0, 1])
   for (let level = 0; level <= 4; level++) {
@@ -607,8 +613,8 @@ for (const side of [0, 1]) {
   tick(g, false);
   assert(g.units[1].x < 10);
 }
-for (let f = 0; f < 6; f++) {
-  const g = match(f, (f + 1) % 6, 2);
+for (let f = 0; f < factions.length; f++) {
+  const g = match(f, (f + 1) % factions.length, 2);
   for (let i = 0; i < 900; i++) {
     ai(g, 0, 2);
     tick(g, true);
@@ -629,3 +635,106 @@ for (let f = 0; f < 6; f++) {
   }
 }
 console.log("OK: interception, portal lanes and favour accounting");
+{
+  const g = fixture(6),
+    p = g.ps[0];
+  p.stormStart = 0;
+  assert.deepEqual(
+    Array.from({ length: 11 }, (_, i) => stormLane(p, 15 * i)),
+    [0, 1, 2, 3, 4, 5, 4, 3, 2, 1, 0],
+  );
+  const a = spawn(g, 0, 0, 0, 300);
+  prepare(g, a);
+  g.time = 15;
+  prepare(g, a);
+  assert.equal(windPower(g, a), 0.2);
+  g.time = 18;
+  assert.equal(windPower(g, a), 0);
+  p.div.fill(4);
+  p.lane = 0;
+  p.ult = true;
+  const v = spawn(g, 1, 0, 0, 400);
+  assert(cast(g, 0, 0));
+  assert.equal(v.x, 600);
+  assert.equal(v.stun, 2);
+  assert(cast(g, 0, 1));
+  assert.equal(windPower(g, a), 0.4);
+  g.time += 20;
+  assert.equal(windPower(g, a), 0);
+}
+for (const t of [6, 7]) {
+  const g = fixture(6);
+  g.ps[0].levels[t] = 4;
+  g.ps[0].stormStart = 0;
+  const a = spawn(g, 0, t, 1, 400),
+    b = spawn(g, 1, 0, 1, 420),
+    c = spawn(g, 1, 0, 2, 465);
+  b.h = b.hp = 5000;
+  strike(g, a, [b]);
+  strike(g, a, [b]);
+  if (t === 6) {
+    assert(c.hp < c.h);
+    assert.equal(c.x, 565);
+  } else {
+    assert.equal(a.flightUntil, 1);
+    assert.equal(take(g, a, 100), 0);
+    const hp = b.hp;
+    g.time = 1;
+    updateBattle(g);
+    assert(b.hp < hp);
+    assert.equal(a.flightUntil, 0);
+  }
+}
+{
+  const g = fixture(6);
+  g.ps[0].levels[9] = 4;
+  const a = spawn(g, 0, 9, 3, 400),
+    b = spawn(g, 0, 0, 3, 440),
+    c = spawn(g, 0, 0, 3, 450),
+    d = spawn(g, 0, 0, 3, 490);
+  aura(g, a);
+  assert(b.guardian === a && c.guardian === a && !d.guardian);
+  take(g, b, 50);
+  assert.equal(b.h - b.hp, 30);
+  assert.equal(a.h - a.hp, 10);
+  take(g, a, 10000);
+  assert(a.spirit);
+  assert.equal(a.doom, 8);
+  g.ps[1].ult = true;
+  assert(!cast(g, 1, 1));
+  for (let i = 0; i < 8 * tickRate; i++) prepare(g, a);
+  assert(!live(a));
+}
+{
+  const g = fixture(6);
+  g.ps[0].levels[8] = 4;
+  const a = spawn(g, 0, 8, 3, 400),
+    b = spawn(g, 1, 0, 4, 450);
+  prepare(g, b);
+  aura(g, a);
+  assert.equal(b.fogRank, 4);
+  a.x = 30;
+  prepare(g, b);
+  aura(g, a);
+  assert.equal(b.fogRank, -1);
+}
+console.log(
+  "OK: storm reversal, echo, gust, hurricane, tide, flight, guardian, spirit and mist",
+);
+for (let i = 0; i < 3; i++) myth(6, i);
+for (const side of [0, 1]) {
+  const g = fixture(6, 6), p = g.ps[side];
+  p.stormStart = 0;
+  const a = spawn(g, side, 0, 0, 500);
+  prepare(g, a);
+  for (const time of [0, 15]) {
+    g.time = time;
+    prepare(g, a);
+    const b = spawn(g, 1 - side, 0, 0, 510);
+    const before = p.g;
+    take(g, b, 500, a);
+    resolve(g);
+    assert.equal(p.g - before, time === 0 ? 6 : 3);
+  }
+}
+console.log("OK: storm favour on both sides, no bonus during echo");

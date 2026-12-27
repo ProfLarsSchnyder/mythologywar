@@ -101,7 +101,26 @@ function landscape() {
       c.scale(-1, 1);
     }
     // Crop at the horizon so both axes use the same scale, including mirrored factions.
-    if (f >= 2) {
+    if (f === 6) {
+      c.drawImage(art.maori, 0, 505, 1672, 328, 0, 0, 800, 157);
+      const face = document.createElement("canvas");
+      face.width = 246;
+      face.height = 157;
+      const d = face.getContext("2d");
+      d.drawImage(art.maori, 0, 0, 810, 517, 0, 0, 246, 157);
+      d.globalCompositeOperation = "destination-in";
+      for (const [x, y] of [
+        [246, 0],
+        [0, 157],
+      ]) {
+        const mask = d.createLinearGradient(0, 0, x, y);
+        mask.addColorStop(0.68, "black");
+        mask.addColorStop(1, "transparent");
+        d.fillStyle = mask;
+        d.fillRect(0, 0, 246, 157);
+      }
+      c.drawImage(face, 0, 0);
+    } else if (f >= 2) {
       let h = art.gods.height / 4;
       c.drawImage(
         art.gods,
@@ -155,7 +174,17 @@ function landscape() {
       c.font = "bold 19px Georgia";
       c.textAlign = "center";
       if (s) c.scale(-1, 1);
-      c.fillText(icons[choices[s]], s ? -13 : 13, -6);
+      if (choices[s] === 6) {
+        c.beginPath();
+        for (let z = 0; z < 11; z += 0.2)
+          c.lineTo(
+            (s ? -13 : 13) + Math.cos(z) * z * 0.82,
+            -10 + Math.sin(z) * z * 0.82,
+          );
+        c.strokeStyle = "#ffeda7";
+        c.lineWidth = 2;
+        c.stroke();
+      } else c.fillText(icons[choices[s]], s ? -13 : 13, -6);
       c.restore();
     }
 }
@@ -240,7 +269,17 @@ function unit(u, fall = 0) {
     for (let j = 0; j < 6; j++)
       star(x - dir(u.s) * j * 9, y - 30 + j * 3, 6 - j, "#ffcf58");
   }
-  if ([27, 37, 39, 47, 49, 57].includes(k))
+  if (k === 67 && !fall) {
+    const airborne = u.flightUntil > G.time,
+      rise = airborne
+        ? Math.sin(Math.PI * clamp(u.flightUntil - G.time - acc, 0, 1))
+        : 0;
+    ellipse(x, y, 26 - rise * 9, 4, "#1b102448");
+    y -= 7 + rise * 67 + 3 * Math.sin(8 * (G.time + acc));
+    if (!attack || airborne)
+      img = sprites[[0, 2, 1, 2][floor((G.time + acc) * 8) % 4]][67];
+  }
+  if ([27, 37, 39, 47, 49, 57, 68].includes(k))
     y -= 4 + 4 * Math.sin(G.time * 5 + u.id);
   if (u.dive && !fall) {
     ellipse(x, y - 4, 38, 9, "#158bafb0");
@@ -258,7 +297,13 @@ function unit(u, fall = 0) {
     return;
   }
   const fit =
-    k === 56 ? size / beastFrames[form * 6].height : size / img.height;
+    k === 56
+      ? size / beastFrames[form * 6].height
+      : k === 67
+        ? 82 / max(img.height, img.width)
+        : k === 66
+          ? 102 / img.width
+          : size / img.height;
   const h = img.height * fit,
     w = img.width * fit;
   const lift =
@@ -270,7 +315,7 @@ function unit(u, fall = 0) {
           ? Math.abs(stride) * (t === 4 ? 4.2 : 2.7)
           : 0,
     recoil = u.flash && !u.stun ? min(1, max(0, u.flash - acc) * 10) : 0;
-  ellipse(x, y, size * 0.4 - lift, 5 - lift * 0.35, "#35190e52");
+  if (k !== 67) ellipse(x, y, size * 0.4 - lift, 5 - lift * 0.35, "#35190e52");
   if (running) {
     let dust = (phase / Math.PI) % 1;
     for (let i = 0; i < 3; i++)
@@ -315,6 +360,11 @@ function unit(u, fall = 0) {
     ctx.stroke();
     ctx.restore();
   }
+  if (u.spirit) {
+    ctx.globalAlpha = 0.62;
+    ctx.shadowColor = "#55fffa";
+    ctx.shadowBlur = 15;
+  }
   if (u.kind === "ghost" || u.kind === "shade") ctx.globalAlpha *= 0.62;
   let filter =
     u.stun || u.stone
@@ -343,6 +393,10 @@ function unit(u, fall = 0) {
     hydra(u, 90, impact);
     ctx.restore();
   } else ctx.drawImage(img, -w / 2, -h, w, h);
+  if (!fall && u.echoUntil > G.time && !inStorm(G.ps[u.s], u.lane, G.time)) {
+    ring(0, -6, 30, 7, "#78fafa", 1.8);
+    star(22, -h, 5, "#ccffff");
+  }
   if (!fall) unitMagic(u, w, h, k);
   if (attack && !ranged && t !== 1 && k !== 9 && !fall) {
     const end = -1.45 + beat * 3.1;
@@ -372,6 +426,10 @@ function health(u) {
   ctx.fillRect(x - 19, yy, 38, 6);
   ctx.fillStyle = red(u.s) ? "#ff4938" : "#26c6ff";
   ctx.fillRect(x - 18, yy + 1, 36 * clamp(u.hp / u.h, 0, 1), 4);
+  if (u.spirit) {
+    ctx.fillStyle = "#52ffed";
+    ctx.fillRect(x - 18, yy + 1, (36 * u.doom) / (u.l === 4 ? 8 : 3), 4);
+  }
   if (u.shield > 0) {
     ctx.fillStyle = "#ffe574";
     ctx.fillRect(x - 18, yy - 2, 36 * min(1, u.shield / u.shieldMax), 3);
@@ -588,6 +646,125 @@ function unitMagic(u, w, h, k) {
       "#fff3a2",
     );
 }
+function weather() {
+  const t = G.time + acc;
+  ctx.save();
+  for (let s = 0; s < 2; s++) {
+    const p = G.ps[s];
+    if (p.f !== 6) continue;
+    const sky = p.skyUntil > G.time,
+      first = stormLane(p, G.time),
+      next = stormLane(p, G.time + 15);
+    const color = s ? "#ff865c" : "#42f5ff",
+      rgb = s ? "183,55,28" : "0,105,139";
+    const start = sky ? 0 : first,
+      end = sky ? 6 : first + 1;
+    for (let i = start; i <= end; i++) {
+      let y = cy(i);
+      const g = ctx.createLinearGradient(96, y, 1550, y);
+      g.addColorStop(s ? 1 : 0, "rgba(" + rgb + ",.42)");
+      g.addColorStop(s ? 0 : 1, "rgba(" + rgb + ",.16)");
+      ctx.fillStyle = g;
+      ctx.fillRect(97, y - 29, 1450, 58);
+      for (let j = 0; j < 25; j++) {
+        const x = 110 + ((j * 197 + 37 * i + t * (90 + (j % 4) * 38)) % 1350),
+          yy = y + Math.sin(j * 32 + i + t * 1.7) * 23;
+        line(
+          s ? 1640 - x : x,
+          yy,
+          s ? 1640 - x - 35 : x + 35,
+          yy - 3,
+          "#f1ffff72",
+          1.4,
+        );
+      }
+      line(98, y - 28, 1545, y - 28, color, 1.4);
+      if (sky)
+        for (let j = 0; j < 44; j++) {
+          const x = 107 + ((j * 137 + t * 280) % 1420),
+            yy = y - 27 + ((j * 17 + t * 330) % 44);
+          line(x, yy, x - 6, yy + 10, "#e4ffff96", 1.3);
+        }
+    }
+    const x = s ? 1387 : 213;
+    ctx.fillStyle = "#061627db";
+    ctx.beginPath();
+    ctx.roundRect(x - 127, 109, 254, 34, 9);
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    textAt(
+      sky
+        ? "Orkan · " + ceil(p.skyUntil - G.time) + " s"
+        : "Sturm " +
+            (first + 1) +
+            "/" +
+            (first + 2) +
+            "  →  " +
+            (next + 1) +
+            "/" +
+            (next + 2) +
+            "  ·  " +
+            ceil(15 - (G.time % 15)) +
+            " s",
+      x,
+      132,
+      18,
+      color,
+    );
+    if (sky) {
+      const eye = s ? 1464 : 136;
+      ctx.save();
+      ctx.shadowColor = "#5bffff";
+      ctx.shadowBlur = 12;
+      ellipse(eye, 62, 5 + Math.sin(t * 8), 2.5, "#ddffff");
+      ctx.restore();
+      const z = (t * 2) % 1;
+      if (z < 0.25) {
+        ctx.globalAlpha = 1 - z * 4;
+        const a = 400 + ((floor(t * 2) * 337) % 790);
+        line(a, 0, a - 42, 66, "#c2ffff", 4);
+        line(a - 42, 66, a, 56, "white", 4);
+        line(a, 56, a - 53, 137, "#ddffff", 3);
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+  for (const u of G.units) {
+    let x = screenX(u),
+      y = cy(u.lane);
+    if (keyOf(u) === 68) {
+      const r = u.l ? 200 : 150;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1.435, 0.697);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      g.addColorStop(0, "#f3fdff80");
+      g.addColorStop(1, "#bbfaff05");
+      ellipse(0, 0, r, r, g);
+      ring(0, 0, r, r, "#e7fcff94", 1);
+      for (let j = 0; j < 9; j++)
+        ellipse(
+          Math.sin(t + j * 4) * r * 0.56,
+          Math.cos(t * 0.75 + j * 7) * r * 0.55,
+          52,
+          12,
+          "#e2f9ff48",
+        );
+      ctx.restore();
+    }
+    if (u.guardian && live(u.guardian)) {
+      const v = u.guardian,
+        a = screenX(v),
+        b = cy(v.lane);
+      line(x, y, a, b, "#04656699", 5);
+      line(x, y, a, b, "#9effef", 2);
+      const f = (t + u.id * 0.46) % 1;
+      star(x + (a - x) * f, y + (b - y) * f, 5, "#fffabd");
+    }
+  }
+  ctx.restore();
+}
 function worldMagic() {
   const t = G.time + acc;
   for (let p of G.ps) {
@@ -644,6 +821,46 @@ function specialEffect(e, x, y, v, r) {
   ctx.globalAlpha = min(1, v * 2);
   let t = G.time + acc;
   switch (e.type) {
+    case "gust":
+    case "tide": {
+      const gust = e.type === "gust",
+        front = gust
+          ? e.s
+            ? 1600 * (1 - r)
+            : 1600 * r
+          : x + dir(e.s) * r * e.range * 1.435;
+      for (let j = e.wide ? -1 : 0; j <= (e.wide ? 1 : 0); j++) {
+        const a = y + j * 69;
+        if (a < 155 || a > 640) continue;
+        for (let i = 0; i < 10; i++) {
+          const dy = a + Math.sin(i * 5 + r * 4) * 26;
+          line(
+            front,
+            dy,
+            front - dir(e.s) * (gust ? 195 : 74) * (1 - i / 14),
+            dy + 11,
+            i % 2 ? "#aefffd" : "#1ac1d9",
+            3,
+          );
+        }
+        ring(front, a, 13, 32, "#efffff", 3);
+      }
+      break;
+    }
+    case "landing":
+    case "spirit":
+      ring(x, y + 15, r * 72, r * 16, "#cbfffa", 3);
+      for (let j = 0; j < 10; j++)
+        star(
+          x + Math.cos(j * 4) * 57 * r,
+          y + 12 - (65 * r * ((j % 3) + 1)) / 3,
+          4,
+          "#faffec",
+        );
+      break;
+    case "miss":
+      textAt("Verfehlt", x, y - 28 - r * 25, 16, "#ddffff");
+      break;
     case "thunderbreak": {
       for (let i = 0; i < 12; i++) {
         const a = (tau * i) / 12,
@@ -911,6 +1128,7 @@ function renderEffect(e) {
 }
 function draw() {
   ctx.drawImage(background, 0, 0);
+  if (choices.includes(6)) weather();
   for (let i = 0; i < 7; i++) {
     let on = G.ps[0].lane === i,
       y = cy(i);
@@ -1040,6 +1258,15 @@ async function boot() {
     sprites = ["army", "attack", "walk"].map((key) =>
       ["", "2", "3"].flatMap((n) => atlas(art[key + n])),
     );
+    const army = atlas(art.maoriArmy, 5, 3),
+      myths = atlas(art.maoriMyths, 5, 3);
+    if (army.length !== 15 || myths.length !== 15) throw Error("Māori sprites");
+    sprites.forEach((row, i) =>
+      row.push(
+        ...army.slice(i * 5, i * 5 + 5),
+        ...myths.slice(i * 5, i * 5 + 5),
+      ),
+    );
     figures = atlas(art.legends, 4);
     beastFrames = atlas(art.puca, 6, 3);
     if (beastFrames.length !== 18) throw Error("Púca");
@@ -1066,11 +1293,43 @@ async function boot() {
       row[48] = figures[i];
       row[56] = figures[4];
     });
+    for (const ultimate of [false, true]) {
+      const tile = document.createElement("canvas");
+      tile.width = tile.height = 152;
+      const pen = tile.getContext("2d");
+      pen.drawImage(
+        art.maori,
+        ultimate ? 0 : 1180,
+        ultimate ? 0 : 235,
+        415,
+        415,
+        0,
+        0,
+        152,
+        152,
+      );
+      pen.fillStyle = "#04243785";
+      pen.fillRect(0, 0, 152, 152);
+      pen.strokeStyle = "#d9fffc";
+      pen.lineWidth = 6;
+      pen.lineCap = "round";
+      pen.shadowBlur = 12;
+      pen.shadowColor = "#00fff0";
+      pen.stroke(
+        new Path2D(
+          ultimate
+            ? "M90 17L43 87H76L59 136L114 62H79Z"
+            : "M25 66H81C110 66 103 26 81 35Q74 37 72 43 M15 79H112C136 79 131 48 114 51 M34 94H85C109 94 100 126 82 119",
+        ),
+      );
+      spellIcons.push(tile.toDataURL());
+    }
     portraits = factions.map((_, f) => {
       let c = document.createElement("canvas");
       c.width = c.height = 156;
       let g = c.getContext("2d");
-      if (f < 2)
+      if (f === 6) g.drawImage(art.maori, 72, 4, 485, 485, 0, 0, 156, 156);
+      else if (f < 2)
         g.drawImage(art.hero, f ? 1120 : 110, 40, 435, 435, 0, 0, 156, 156);
       else
         g.drawImage(

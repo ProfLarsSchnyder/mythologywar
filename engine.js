@@ -93,6 +93,20 @@ names.push(
     "Baumgeist",
   ],
 );
+factions.push("Māori");
+gods.push("Tāwhirimātea");
+names.push([
+  "Mere-Krieger",
+  "Taiaha-Wache",
+  "Bogenschütze",
+  "Kundschafter",
+  "Sturmläufer",
+  "Pā-Wächter",
+  "Taniwha",
+  "Pouākai",
+  "Patupaiarehe",
+  "Manaia",
+]);
 const civDescriptions = [
   "Formiere eine Armee, halte die Front und brich mit koordinierter Übermacht durch.",
   "Nutze Untote als Schutzschild, gewinne den Abnutzungskampf und baue eine zweite Welle auf.",
@@ -100,6 +114,7 @@ const civDescriptions = [
   "Täusche Gegner, schaffe kurze Gelegenheiten und nutze sie für schnelle Durchbrüche.",
   "Verwandle Abschüsse, Opfer und Flüche in immer stärkeren Druck.",
   "Kontrolliere Gegner mit Fesseln und Verlangsamung und gewinne mit gezielten Gegenangriffen.",
+  "Folge der Sturmfront und führe deine Krieger tief ins Feindesland.",
 ];
 const paths = ["Tempel", "Tribut", "Opfergabe"];
 const maxFaithLevel = 10;
@@ -189,6 +204,11 @@ const gifts = [
     "Auf der eigenen Hälfte 20 % weniger Schaden.",
     "Kreaturen verursachen gegen Ziele unter 40 % Leben +30 % Schaden.",
   ],
+  [
+    "Abschüsse in der Sturmfront bringen +3 Gunst.",
+    "Auf der gegnerischen Hälfte +15 % Schaden.",
+    "Zwei Linien erhalten +20 % Schaden und Lauftempo. Der Sturm zieht alle 15 s eine Linie weiter.",
+  ],
 ];
 const powers = [
   ["Aigis des Zeus", "Zeusblitz", "Zorn des Olymp"],
@@ -197,6 +217,7 @@ const powers = [
   ["Licht der Sonne", "Sonnenblendung", "Sonnenaufgang"],
   ["Sonnenstrahl", "Blutopfer", "Sonnenportal"],
   ["Todesomen", "Schrei der Morrígan", "Schleier der Anderswelt"],
+  ["Nachhall des Sturms", "Sturmstoss", "Zorn des Himmels"],
 ];
 const spellCooldown = (f, k) =>
     [
@@ -206,8 +227,9 @@ const spellCooldown = (f, k) =>
       [50, 150],
       [45, 150],
       [55, 150],
+      [50, 150],
     ][f][k],
-  spellCost = (f, k) => (k ? 45 : 0);
+  spellCost = (f, k) => (k ? (f === 6 ? 50 : 45) : 0);
 // Shared by simulation, opponent view, tooltips and upgrade cards.
 const divinePrices = [50, 80, 120, 200];
 const divine = {
@@ -277,9 +299,47 @@ const legends = [
     ["Nachhall", "Nach der Flucht können Gegner weitere 3 s nicht angreifen."],
     ["Geistermoor", "Im Nebel laufen alle Feinde 30 % langsamer."],
   ],
+  [
+    ["Sturmherz", "Im Nachhall zusätzlich +20 % Angriffstempo."],
+    ["Donnerfront", "Betäubt zusätzlich 2 s."],
+    ["Orkan", "Der Sturm gewährt +40 % Schaden und Lauftempo."],
+  ],
 ];
+const winds = {
+  echo: [3, 5, 8, 12, 15],
+  shove: [75, 100, 100, 150, 200],
+  slow: [25, 25, 40, 40, 40],
+  duration: [3, 3, 5, 5, 5],
+  sky: [8, 10, 13, 17, 20],
+};
+function stormLane(p, time) {
+  const phase = (p.stormStart + floor(time / 15)) % 10;
+  return min(phase, 10 - phase);
+}
+function inStorm(p, lane, time) {
+  if (p.f !== 6) return false;
+  const a = stormLane(p, time);
+  return p.skyUntil > time || lane === a || lane === a + 1;
+}
+function windPower(G, u) {
+  const p = G.ps[u.s];
+  if (p.f !== 6) return 0;
+  if (p.skyUntil > G.time && p.div[2] === 4) return 0.4;
+  return inStorm(p, u.lane, G.time) || u.echoUntil > G.time ? 0.2 : 0;
+}
 const numberDE = (n) => String(n).replace(".", ",");
 function rankEffect(f, j, n) {
+  if (f === 6)
+    return [
+      winds.echo[n] + " s Nachhall",
+      winds.shove[n] +
+        " Rückstoss · −" +
+        winds.slow[n] +
+        " % für " +
+        winds.duration[n] +
+        " s",
+      winds.sky[n] + " s auf allen Linien",
+    ][j];
   const v = divine;
   return [
     [
@@ -396,12 +456,27 @@ function powerText(p, withLegend = true) {
         v.mist[c] +
         " s. Markiert neue Ziele mit Todesomen.",
     ],
+    [
+      "Beim Weiterziehen bleiben die Sturmwerte " +
+        winds.echo[a] +
+        " s erhalten. Keine Zusatzgunst im Nachhall.",
+      "Stösst Feinde der Linie um " +
+        winds.shove[b] +
+        " zurück und bremst sie " +
+        winds.duration[b] +
+        " s um " +
+        winds.slow[b] +
+        " %.",
+      "Alle Linien im Sturm für " +
+        winds.sky[c] +
+        " s. Kein zusätzlicher Nachhall.",
+    ],
   ][p.f].map(
     (t, j) =>
       t + (withLegend && p.div[j] === 4 ? " " + legends[p.f][j][1] : ""),
   );
 }
-const signatureType = [0, 6, 5, 4, 8, 9],
+const signatureType = [0, 6, 5, 4, 8, 9, 6],
   undead = (u) => u.f === 1 && (u.t === 6 || u.kind === "bone");
 const bonuses = [0, 5, 10, 20, 30];
 // Produktion, Laufzeit, Leben, Schaden, Treffer/s, Reichweite, Nah/Fern, Punktgewicht
@@ -449,6 +524,12 @@ const roster = [
     [9, 27.5, 150, 30, 0.8, 200, 5, 10, 4],
     [11, 25, 250, 45, 0.8, 45, 20, 15, 4],
     [15, 50, 500, 50, 0.5, 75, 25, 25, 7],
+  ],
+  [
+    [10, 30, 300, 30, 0.75, 45, 20, 15, 4],
+    [6, 15, 150, 30, 1.25, 40, 5, 10, 3],
+    [7, 25, 125, 15, 0.75, 150, 5, 5, 2],
+    [13, 30, 350, 35, 0.75, 50, 20, 20, 6],
   ],
 ];
 function stats(f, t, l = 0) {
@@ -502,7 +583,11 @@ Rückenwind|Verbündete im Radius 150 laufen 20 % schneller.|+15 % Angriffstempo
 Gestaltwandler|Heim Bär, auswärts Wolf: 20 s Laufzeit, 1,2 Angriffe/s, Schutz 10/5 %.|Bär heilt 2 %/s.|Wolf trifft jedes Ziel zuerst doppelt.|Wechsel heilt einmal 30 %.|Beide Formen gleichzeitig.
 Todesprophezeiung|Erster Treffer markiert 6 s. Bei Tod fliehen Gegner im Radius 100 für 1,5 s.|Markierte −20 % Schaden.|Panik 2,5 s.|Radius 175 über Linien.|Panik überträgt Prophezeiung.
 Hinrichtung|Richtet beim selben Treffer ab 15 % Restleben hin, umgeht Rettung.|Schwelle 20 %.|+25 % gegen Ziele unter halbem Leben.|Je Hinrichtung +5 Punkte bis 35 %.|Obergrenze 60 %.
-Wurzelgriff|Alle 6 s nächstes Ziel im Radius 200 für 3 s festhalten.|15 Schaden/s, mit Todesprophezeiung 25/s.|Während des Griffs −25 % erlittener Schaden.|Bis drei Ziele über Linien.|Gehaltene können nicht angreifen.`
+Wurzelgriff|Alle 6 s nächstes Ziel im Radius 200 für 3 s festhalten.|15 Schaden/s, mit Todesprophezeiung 25/s.|Während des Griffs −25 % erlittener Schaden.|Bis drei Ziele über Linien.|Gehaltene können nicht angreifen.
+Flutwelle|Jeder dritte Angriff trifft Feinde bis 150 hinter dem Ziel für 50 % und schiebt sie um 50 zurück.|Reichweite 200.|100 % Schaden.|Im Sturm jeder zweite Angriff.|Auch Nachbarlinien. Rückstoss 100.
+Jagd aus der Luft|Nach drei Angriffen 1 s unverwundbar in der Luft. Sturzflug mit 150 % Schaden.|200 % Schaden.|Landung betäubt 1 s.|Im Sturm nach zwei Angriffen.|300 % Schaden. Weitere Gegner im Radius 100 erleiden die Hälfte.
+Verzaubernder Nebel|Feinde im Radius 150 greifen 15 % langsamer an. Nicht stapelbar.|Radius 200.|Auch −20 % Lauftempo.|−25 % Angriffstempo.|25 % Chance, dass ein gegnerischer Angriff verfehlt.
+Geisterbindung|Übernimmt 25 % Schaden eines Verbündeten im Radius 200. Kämpft nach dem Tod noch 3 s als Geist ohne Durchbruch.|Übernimmt 40 %.|Halbiert den übernommenen Schaden.|Schützt zwei Verbündete.|8 s Geisterform mit aktiven Bindungen.`
   .trim()
   .split("\n")
   .map((row) => row.split("|"));
@@ -521,7 +606,11 @@ const overtime = 600;
 const tripleBreakthrough = 1200;
 const breakthroughScale = 0.55;
 const breakthroughMultiplier = (seconds = 0) =>
-  seconds < overtime ? 1 : seconds < tripleBreakthrough ? 2 : 3 + floor((seconds - tripleBreakthrough) / 300);
+  seconds < overtime
+    ? 1
+    : seconds < tripleBreakthrough
+      ? 2
+      : 3 + floor((seconds - tripleBreakthrough) / 300);
 const points = (unit, seconds = 0) =>
   round(unit.score * breakthroughScale) * breakthroughMultiplier(seconds);
 function matchStats() {
@@ -580,6 +669,7 @@ function player(f) {
     tributePotential: 0,
     orders: 0,
     matchStats: matchStats(),
+    stormStart: f === 6 ? floor(Math.random() * 6) : 0,
   };
 }
 function match(a, b, level = 1) {
@@ -614,6 +704,7 @@ const creaturePrices = [
   [65, 90, 120, 125], // Japan
   [75, 90, 105, 110], // Aztecs
   [80, 110, 135, 155], // Celts
+  [100, 90, 95, 145],
 ];
 function unlockCost(p, t) {
   return t >= 6
@@ -815,13 +906,14 @@ function omen(G, u) {
 function grip(G, u) {
   return u.caught?.some((v) => live(v) && v.root && v.rootedBy === u);
 }
-function take(G, u, n, src, execute = false) {
+function take(G, u, n, src, execute = false, transfer = false) {
+  if (u.flightUntil > G.time || u.spirit) return 0;
   if (!live(u) || (!execute && (u.iron || u.doom))) return 0;
   const p = G.ps[u.s],
     enemy = G.ps[1 - u.s],
     k = keyOf(u);
   if (execute) n = u.hp + u.shield;
-  else {
+  else if (!transfer) {
     if (u.phalanx) n *= 1 - u.phalanx / 100;
     if (u.f === 5 && (p.mist > G.time || dir(u.s) * (u.x - 500) <= 0)) n *= 0.8;
     if (u.omen) n *= 1 + divine.omen[enemy.div[0]] / 100;
@@ -831,6 +923,19 @@ function take(G, u, n, src, execute = false) {
     if (src?.f === 5 && src.t >= 6 && ratio(u) < 0.4) n *= 1.3;
   }
   let block = min(u.shield, n);
+  const guardian = u.guardian;
+  if (
+    !execute &&
+    guardian &&
+    live(guardian) &&
+    (!guardian.spirit || guardian.l === 4) &&
+    dist(u, guardian) <= 200
+  ) {
+    const share = (n - block) * (guardian.l >= 1 ? 0.4 : 0.25);
+    n -= share;
+    if (!guardian.spirit)
+      take(G, guardian, share * (guardian.l >= 2 ? 0.5 : 1), src, false, true);
+  }
   const effective = min(u.hp, max(0, n - block));
   const received = G.ps[u.s].matchStats;
   const attacker = G.ps[1 - u.s].matchStats;
@@ -867,7 +972,14 @@ function take(G, u, n, src, execute = false) {
     effect(G, u, "execute", 0.72);
   }
   if (u.hp <= 0) {
-    if (!execute && k === 29 && u.l === 4 && !u.doom) {
+    if (!execute && k === 69 && !u.spirit) {
+      u.spirit = true;
+      u.doom = u.l === 4 ? 8 : 3;
+      u.hp = 1;
+      u.killer = src;
+      clean(u);
+      effect(G, u, "spirit", 0.7);
+    } else if (!execute && k === 29 && u.l === 4 && !u.doom) {
       u.doom = 4;
       u.killer = src;
       u.hp = 1;
@@ -901,7 +1013,9 @@ function cast(G, s, k) {
     lane = p.lane,
     all = G.units.filter(live),
     own = all.filter((u) => u.s === s),
-    enemy = all.filter((u) => u.s !== s).sort((a, b) => b.hp - a.hp),
+    enemy = all
+      .filter((u) => u.s !== s && !u.spirit && !(u.flightUntil > G.time))
+      .sort((a, b) => b.hp - a.hp),
     here = (u) => u.lane === lane,
     foes = enemy.filter(here),
     army = own.filter(here),
@@ -910,6 +1024,16 @@ function cast(G, s, k) {
   const flash = (type, life = 1) => effect(G, { lane, x: 500, s }, type, life);
   if (!k)
     switch (f) {
+      case 6:
+        if (!foes.length) return false;
+        for (const v of foes) {
+          windPush(v, s, winds.shove[l]);
+          control(v, "slow", winds.duration[l]);
+          v.drag = winds.slow[l] / 100;
+          if (l === 4) control(v, "stun", 2);
+        }
+        flash("gust", 0.85);
+        break;
       case 0:
         if (!foes.length) return false;
         effect(G, foes[0], "bolt", 0.6);
@@ -1031,6 +1155,10 @@ function cast(G, s, k) {
         p.mist = G.time + divine.mist[l];
         enemy.forEach((u) => omen(G, u));
         break;
+      case 6:
+        p.skyUntil = G.time + winds.sky[l];
+        flash("hurricane", 1.2);
+        break;
     }
   p.cd[k] = spellCooldown(f, k);
   p.g -= cost;
@@ -1085,7 +1213,12 @@ function death(G, u) {
   }
   p.matchStats.losses[u.t]++;
   const killerType = v?.summoned ? v.originType : v?.t;
-  if (v?.s === 1 - u.s && Number.isInteger(killerType) && killerType >= 0 && killerType < m.defeats.length)
+  if (
+    v?.s === 1 - u.s &&
+    Number.isInteger(killerType) &&
+    killerType >= 0 &&
+    killerType < m.defeats.length
+  )
     m.defeats[killerType]++;
   else m.unattendedKills++;
   b.kills++;
@@ -1100,6 +1233,8 @@ function death(G, u) {
   p.g += refund;
   p.matchStats.refunds += refund;
   let reward = killReward(b, u.t) + (v?.f === 2 && ratio(v) < 0.5 ? 2 : 0);
+
+  if (inStorm(b, v?.lane ?? u.lane, G.time)) reward += 3;
   m.killGunst += reward;
   b.g += reward;
   if (b.path === 2) b.bonus += pathBonus(2, b.faith);
@@ -1174,6 +1309,9 @@ function infect(q, u) {
   q.venom = 5;
   q.scorpion = u;
 }
+function windPush(v, s, n) {
+  if (!(keyOf(v) === 5 && v.l)) v.x = clamp(v.x + dir(s) * n, 0, 1000);
+}
 function push(G, u, q, chain = false, seen = new Set()) {
   if ((keyOf(q) === 5 && q.l) || seen.has(q)) return;
   seen.add(q);
@@ -1198,7 +1336,7 @@ function push(G, u, q, chain = false, seen = new Set()) {
   }
 }
 function weaponHit(G, u, q, d, ranged) {
-  if (!live(q) || q.iron) return null;
+  if (!live(q) || q.iron || q.flightUntil > G.time) return null;
   let id = keyOf(q),
     l = q.l;
   q.received = (q.received || 0) + 1;
@@ -1242,6 +1380,10 @@ function strike(G, u, targets) {
     first = u.first,
     jump = u.jump,
     diving = u.dive;
+  const landing = id === 67 && u.landing;
+  if (u.f === 6)
+    d *= (1 + windPower(G, u)) * (dir(u.s) * (u.x - 500) > 0 ? 1.15 : 1);
+  if (landing) d *= l === 4 ? 3 : l >= 1 ? 2 : 1.5;
   if (diving) effect(G, u, "splash", 0.5);
   u.hits++;
   u.first = false;
@@ -1251,6 +1393,10 @@ function strike(G, u, targets) {
   u.jump = false;
   u.dive = false;
   if (id === 4 && q.t === 1) u.chain = 0;
+  if (u.fogRank === 4 && Math.random() < 0.25) {
+    effect(G, u, "miss", 0.55);
+    return;
+  }
   const charge = id === 4 && first && q.t !== 1,
     horn = id === 6 && (l === 4 || u.hits % 2 === 0),
     third = u.hits % 3 === 0;
@@ -1274,7 +1420,8 @@ function strike(G, u, targets) {
   if (horn && l >= 3) d *= 1.5;
   if (id === 26 && l >= 2) heal(G, u, 0.02 * u.h);
   if (id === 46 && diving && l) d *= l === 4 ? 3 : 1.5;
-  if (id === 48 && jump) d *= (l >= 2 ? 2 : 1.5) + (l >= 3 ? 0.25 * min(4, u.jumps) : 0);
+  if (id === 48 && jump)
+    d *= (l >= 2 ? 2 : 1.5) + (l >= 3 ? 0.25 * min(4, u.jumps) : 0);
   if (id === 49 && l >= 3 && third) d *= 1.75;
   if (id === 56 && u.wolf && l >= 2 && fresh) d *= 2;
   if (id === 38 && l >= 3 && third) d *= 2;
@@ -1351,6 +1498,7 @@ function strike(G, u, targets) {
       effect(G, b, "leapHit", 0.65, { text });
     }
     if (hit === null) continue;
+    if (landing && l >= 2) control(b, "stun", 1);
     if (id === 16 && l >= 3 && u.revives > 0) heal(G, u, 0.05 * u.h);
     if (!ranged) effect(G, b, "hit", 0.18);
     switch (id) {
@@ -1463,7 +1611,7 @@ function strike(G, u, targets) {
         let cutoff =
           (l ? 20 : 15) +
           (l >= 3 ? min(l === 4 ? 40 : 15, (u.execs || 0) * 5) : 0);
-        if (b.hp <= (b.h * cutoff) / 100) {
+        if (!b.spirit && b.hp <= (b.h * cutoff) / 100) {
           if (live(b)) take(G, b, 0, u, true);
           else {
             b.executed = true;
@@ -1472,6 +1620,37 @@ function strike(G, u, targets) {
           u.execs = (u.execs || 0) + 1;
         }
         break;
+      }
+    }
+  }
+  if (id === 66 || id === 67) {
+    const every = l >= 3 && inStorm(G.ps[u.s], u.lane, G.time) ? 2 : 3;
+    if (landing) {
+      if (l === 4)
+        for (const v of near(G, q, 100, 1 - u.s))
+          if (v !== q) weaponHit(G, u, v, d * 0.5, false);
+    } else if ((u.rhythm = (u.rhythm || 0) + 1) >= every && live(u)) {
+      u.rhythm = 0;
+      if (id === 67) {
+        u.flightUntil = G.time + 1;
+        u.quarry = q;
+      } else {
+        const range = l ? 200 : 150;
+        effect(G, q, "tide", 0.65, { s: u.s, wide: l === 4, range });
+        for (const v of G.units) {
+          const dx = (v.x - q.x) * dir(u.s);
+          if (
+            v === q ||
+            !live(v) ||
+            v.s === u.s ||
+            abs(v.lane - q.lane) > (l === 4 ? 1 : 0) ||
+            dx < 0 ||
+            dx > range
+          )
+            continue;
+          weaponHit(G, u, v, d * (l >= 2 ? 1 : 0.5), false);
+          windPush(v, u.s, l === 4 ? 100 : 50);
+        }
       }
     }
   }
@@ -1485,6 +1664,22 @@ function prepare(G, u) {
   u.prevDistance = u.distance;
   u.walk = false;
   u.age += step;
+  u.fogRank = -1;
+  if (p.f === 6) {
+    const lane = stormLane(p, G.time),
+      here = u.lane === lane || u.lane === lane + 1;
+    if (u.onFront && !here && !(p.skyUntil > G.time))
+      u.echoUntil = G.time + winds.echo[p.div[0]];
+    if (here) u.echoUntil = 0;
+    u.onFront = here;
+    if (
+      u.guardian &&
+      (!live(u.guardian) ||
+        dist(u, u.guardian) > 200 ||
+        (u.guardian.spirit && u.guardian.l < 4))
+    )
+      u.guardian = null;
+  }
   if (u.doom && u.doom <= step + 0.00001) {
     u.hp = 0;
     u.gone = false;
@@ -1563,6 +1758,20 @@ const stopped = (u) => u.stun || u.stone || u.ice;
 function aura(G, u) {
   let k = keyOf(u),
     l = u.l;
+  if (k === 68) {
+    for (const v of near(G, u, l ? 200 : 150, 1 - u.s))
+      v.fogRank = max(v.fogRank, l);
+  }
+  if (k === 69 && (!u.spirit || l === 4)) {
+    const group = near(G, u, 200).filter((v) => keyOf(v) !== 69);
+    let slots = (l >= 3 ? 2 : 1) - group.filter((v) => v.guardian === u).length;
+    for (const v of group
+      .filter((v) => !v.guardian)
+      .sort((a, b) => dist(u, a) - dist(u, b))) {
+      if (slots-- <= 0) break;
+      v.guardian = u;
+    }
+  }
   if (!u.f) {
     let group = near(G, u, 200);
     u.phalanx =
@@ -1628,6 +1837,26 @@ function actUnit(G, u, lanes) {
     l = u.l,
     d = dir(u.s),
     frac = ratio(u);
+  if (k === 67 && u.flightUntil) {
+    if (u.flightUntil > G.time) return;
+    u.flightUntil = 0;
+    const available = (v) =>
+      live(v) &&
+      v.lane === u.lane &&
+      !(v.flightUntil > G.time) &&
+      dist(u, v) <= u.r + 1;
+    const prey = available(u.quarry)
+      ? u.quarry
+      : foes.filter(available).sort((a, b) => dist(u, a) - dist(u, b))[0];
+    u.quarry = null;
+    if (prey) {
+      u.landing = true;
+      strike(G, u, [prey]);
+      u.landing = false;
+    } else u.cd = 0;
+    effect(G, u, "landing", 0.45);
+    return;
+  }
   if (u.frost) {
     let a = u.frost;
     if (a.l >= 3) take(G, u, step * 10, a);
@@ -1689,6 +1918,7 @@ function actUnit(G, u, lanes) {
           live(v) &&
           v.lane === u.lane &&
           (v.x - u.x) * d >= 0 &&
+          !(v.flightUntil > G.time) &&
           !(ranged && v.dive),
       )
       .sort((a, b) => (a.x - b.x) * d || a.id - b.id),
@@ -1735,6 +1965,8 @@ function actUnit(G, u, lanes) {
     (u.wind >= 0 ? 1.2 : 1) *
     (u.sun ? 1 + divine.dawn[p.div[2]] / 100 : 1);
   if (u.f === 2 && u.t >= 6 && frac < 0.5) speed *= 1.4;
+  if (u.f === 6) speed *= 1 + windPower(G, u);
+  if (u.fogRank >= 2) speed *= 0.8;
   if (u.slow) speed *= 1 - u.drag;
   const rival = G.ps[1 - u.s];
   if (rival.mist > G.time && rival.div[2] === 4) speed *= 0.7;
@@ -1753,6 +1985,14 @@ function actUnit(G, u, lanes) {
   if (u.curse && u.sphinx.l) aps *= 1 - 0.05 * u.stacks;
   if (u.venom && u.scorpion.l) aps *= 0.8;
   if (u.frost) aps *= 0.8;
+  if (u.fogRank >= 0) aps *= u.fogRank >= 3 ? 0.75 : 0.85;
+  if (
+    p.f === 6 &&
+    u.echoUntil > G.time &&
+    p.div[0] === 4 &&
+    !inStorm(p, u.lane, G.time)
+  )
+    aps *= 1.2;
   u.cd = max(0, u.cd - step * aps);
   if (engaged) {
     if (k === 3 && l === 4 && !u.skipped && !u.root) {
@@ -1815,6 +2055,10 @@ function updateBattle(G) {
   resolve(G);
   for (let u of G.units)
     if (live(u) && (u.s ? u.x <= 0 : u.x >= 1000)) {
+      if (u.spirit) {
+        u.x = clamp(u.x, 0, 1000);
+        continue;
+      }
       u.gone = true;
       if (u.doom || u.kind === "shade") continue;
       let p = G.ps[u.s],
@@ -1901,6 +2145,7 @@ function aiAffinity(p, t, level, v) {
     [1.18, 1.43, 1.18, 1.1],
     [1.25, 1.1, 1.22, 1.12],
     [1.27, 1.22, 1.22, 1.15],
+    [1.24, 1.22, 1.05, 1.2],
   ];
   let factor = t >= 6 ? myth[p.f][t - 6] : 1;
   let dps = a.d / a.rate,
@@ -1968,17 +2213,19 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
   const margin = s ? G.bar : 100 - G.bar;
   const currentLeft = max(0, stats(p.f, p.t, p.levels[p.t]).time - elapsed);
   const main =
-    plan === 3
-      ? 2
-      : plan === 4
-        ? 5
-        : plan === 1
-          ? 3
-          : plan === 2
-            ? 1
-            : plan >= 5
-              ? plan + 1
-              : -1;
+    p.f === 6 && p.levels[7] >= 0 && plan >= 5
+      ? 7
+      : plan === 3
+        ? 2
+        : plan === 4
+          ? 5
+          : plan === 1
+            ? 3
+            : plan === 2
+              ? 1
+              : plan >= 5
+                ? plan + 1
+                : -1;
   const totalTrained = p.matchStats.trained.reduce((n, v) => n + v, 0);
   const support = plan === 3 ? 1 : plan === 4 ? 4 : plan >= 5 ? 0 : -1;
   let best = null,
@@ -2102,6 +2349,22 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
       if (!q && margin >= 78) value -= 3;
       if (dif === 1) value += Math.random() * 1.8;
       else value += Math.random() * 0.65;
+      if (p.f === 6 && !urgent) {
+        if (inStorm(p, v.i, G.time + left + 5)) value += 2.5;
+        if (t === 8 || t === 9)
+          value += screen && !v.army.some((x) => x.t === t) ? 2 : -4;
+        // Use the second creature for crowded lanes, not single-unit races.
+        if (t === 6 && v.foes.length > 1 && !v.army.some((x) => x.t === 6))
+          value += 17;
+        if (
+          (t === 8 || t === 9) &&
+          screen &&
+          v.foes.length &&
+          !v.army.some((x) => x.t === t)
+        )
+          value += t === 8 ? 13 : 16;
+        if (t === 7 && v.q?.t === 5 && !screen) value -= 4;
+      }
       const cand = { t, lane: v.i, value, urgent };
       if (t === p.t && v.i === p.lane) current = cand;
       if (!best || value > best.value) best = cand;
@@ -2168,21 +2431,24 @@ function ai(G, s = 1, dif = G.level) {
     [6, 6, 6, 7, 7, 7, 7],
     [5, 5, 6, 7, 7, 7],
     [5, 5, 5, 5, 7, 8],
+    [5, 6, 6, 6, 7, 8],
   ][p.f];
   if (p.aiPlan == null) p.aiPlan = plans[floor(Math.random() * plans.length)];
   const plan = p.aiPlan,
     planCore =
-      plan === 3
-        ? 2
-        : plan === 4
-          ? 5
-          : plan === 1
-            ? 3
-            : plan === 2
-              ? 1
-              : plan >= 5
-                ? plan + 1
-                : -1;
+      p.f === 6 && plan >= 5
+        ? 7
+        : plan === 3
+          ? 2
+          : plan === 4
+            ? 5
+            : plan === 1
+              ? 3
+              : plan === 2
+                ? 1
+                : plan >= 5
+                  ? plan + 1
+                  : -1;
   const planSupport = plan === 3 ? 1 : plan === 4 ? 4 : plan >= 5 ? 0 : -1;
   const actualType = p.t,
     actualLane = p.lane;
@@ -2198,21 +2464,25 @@ function ai(G, s = 1, dif = G.level) {
       if (t === 1 && en.filter((v) => v.t === 4).length >= 2) return 10;
       if (t === 4 && rushCounter) return 18;
       const partner =
-        p.f === 0 && plan === 8
-          ? 6
-          : p.f === 2 && plan === 5
-            ? 7
-            : p.f === 4 && plan === 7
-              ? 9
-              : p.f === 5 && plan === 8
-                ? 7
-                : p.f === 3 && plan === 7
-                  ? 6
-                  : p.f === 3 && plan === 6
-                    ? 9
-                    : p.f === 1 && plan === 7
+        p.f === 6 && plan !== 6 && plan >= 5
+          ? plan + 1
+          : p.f === 0 && plan === 8
+            ? 6
+            : p.f === 2 && plan === 5
+              ? 7
+              : p.f === 4 && plan === 7
+                ? 9
+                : p.f === 5 && plan === 8
+                  ? 7
+                  : p.f === 3 && plan === 7
+                    ? 6
+                    : p.f === 3 && plan === 6
                       ? 9
-                      : -1;
+                      : p.f === 1 && plan === 7
+                        ? 9
+                        : -1;
+      if (p.f === 6 && t === partner && p.levels[7] >= 2 && p.levels[t] < 0)
+        return 115;
       if (t === partner && p.levels[planCore] >= 1 && p.levels[t] < 0)
         return 28;
       if (p.f === 5 && t === planCore && p.levels[t] >= 2) return 38;
@@ -2354,7 +2624,7 @@ function ai(G, s = 1, dif = G.level) {
         )
           score +=
             branch === 0
-              ? [26, 21, 15, 20, 20, 12][p.f]
+              ? [26, 21, 15, 20, 20, 12, 18][p.f]
               : branch === 2
                 ? 12
                 : 6;
@@ -2609,6 +2879,7 @@ function ai(G, s = 1, dif = G.level) {
           n + min(u.hp, 100) * 0.85 + (modern ? (u.d / u.rate) * 0.45 : 0),
         0,
       );
+    if (p.f === 6) return v.foes.length * 45 + (v.q && eta(v.q) < 6 ? 70 : 0);
     if (p.f === 3) return engaged.length * 85;
     if (p.f === 4) {
       if (p.div[1] === 4) return engaged.length * 105;
@@ -2645,7 +2916,7 @@ function ai(G, s = 1, dif = G.level) {
   const urgent = margin >= 77 && target.v.q && eta(target.v.q) < 8;
   // Free tactical powers never compete with research or the ultimate reserve.
   // Require a worthwhile tactical situation, not a bank balance or arbitrary timer.
-  const worthwhile = [90, 125, 75, 50, 100, 90][p.f];
+  const worthwhile = [90, 125, 75, 50, 100, 90, 85][p.f];
   if (
     p.cd[0] <= 0 &&
     (p.f === 1
@@ -2664,21 +2935,24 @@ function ai(G, s = 1, dif = G.level) {
     en.some((v) => v.lane === u.lane && abs(v.x - u.x) < max(u.r, v.r) + 100),
   ).length;
   const ultValue =
-    p.f === 0
-      ? lanes.filter((v) => v.q).length >= 3 || (!modern && en.length >= 7)
-      : p.f === 1
-        ? en.some((a) => ratio(a) <= divine.judge[p.div[2]] / 100)
-        : p.f === 2
-          ? lanes.filter((v) => v.q && v.b > v.a).length >= 3 || margin >= 65
-          : p.f === 3
-            ? engagedCount >= 2 &&
-              en.length >= 3 &&
-              (!modern ||
-                lanes.filter((v) => v.q && v.army.length).length >= 2 ||
-                en.length >= 7)
-            : p.f === 4
-              ? own.length >= 3 && (open.length > 0 || engagedCount >= 2)
-              : en.length >= 4 && (engagedCount >= 2 || margin >= 65);
+    p.f === 6
+      ? own.filter((u) => !inStorm(p, u.lane, G.time)).length >= 3 &&
+        engagedCount >= 1
+      : p.f === 0
+        ? lanes.filter((v) => v.q).length >= 3 || (!modern && en.length >= 7)
+        : p.f === 1
+          ? en.some((a) => ratio(a) <= divine.judge[p.div[2]] / 100)
+          : p.f === 2
+            ? lanes.filter((v) => v.q && v.b > v.a).length >= 3 || margin >= 65
+            : p.f === 3
+              ? engagedCount >= 2 &&
+                en.length >= 3 &&
+                (!modern ||
+                  lanes.filter((v) => v.q && v.army.length).length >= 2 ||
+                  en.length >= 7)
+              : p.f === 4
+                ? own.length >= 3 && (open.length > 0 || engagedCount >= 2)
+                : en.length >= 4 && (engagedCount >= 2 || margin >= 65);
   if (
     p.ult &&
     p.cd[1] <= 0 &&
