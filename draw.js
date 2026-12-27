@@ -738,7 +738,7 @@ function windBrush(side) {
   return (windArt[side] = { mist, dust, curl, rush, silk, deep, light });
 }
 function windLane(s, i, t, sky, shared) {
-  const { mist, dust, curl, rush, silk, deep, light } = windBrush(s);
+  const { mist, dust, curl, rush, light } = windBrush(s);
   const phase = t + i * 2.37 + s * 1.93,
     y = cy(i),
     strength = sky ? 1.28 : 1;
@@ -747,26 +747,6 @@ function windLane(s, i, t, sky, shared) {
   ctx.scale(dir(s), 1);
   ctx.globalAlpha = shared ? 0.57 : 1;
   const alpha = ctx.globalAlpha;
-  // A small cyclone marks the source even when the lane is full.
-  const origin = G.ps[0].lane === i && !s ? 79 : 33;
-  ctx.drawImage(mist, origin - 94, -31, 188, 62);
-  ctx.drawImage(mist, origin - 79, -31, 158, 62);
-  for (let j = 0; j < 6; j++) {
-    const a = phase * 5 + j * 1.82,
-      f = j / 5;
-    const x = origin + Math.sin(phase * 3 + f * 2) * 5 + f * 6,
-      yy = 20 - f * 38,
-      radius = 5 + f * 21;
-    ctx.beginPath();
-    ctx.ellipse(x, yy, radius, 2 + f * 4, -0.16, a, a + 4.75);
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = deep + "bc";
-    ctx.stroke();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = j % 2 ? light : silk;
-    ctx.stroke();
-    ellipse(x + radius * Math.cos(a), yy + Math.sin(a) * 4, 2, 1.4, light);
-  }
   // Stagger the currents so neighbouring lanes never look like a tiled texture.
   for (let j = 0; j < 6; j++) {
     const u =
@@ -779,8 +759,8 @@ function windLane(s, i, t, sky, shared) {
     const spiral = j === 0 || j === 3;
     const size = (spiral ? 0.64 : 1.03) + 0.21 * Math.cos(j * 7.2 + i * 3);
     ctx.globalAlpha =
-      alpha * clamp(min((x - 45) / 135, (1400 - x) / 135), 0, 1);
-    ctx.drawImage(mist, x - 201, -30 + bend * 6, 402, 61);
+      alpha * clamp(min((x - 119) / 155, (1340 - x) / 155), 0, 1);
+    ctx.drawImage(mist, x - 173, -25 + bend * 6, 346, 51);
     ctx.drawImage(dust, x - 90, 2 + 5 * bend, 164, 30);
     ctx.save();
     ctx.translate(x, bend * 9);
