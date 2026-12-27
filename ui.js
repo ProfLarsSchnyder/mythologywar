@@ -748,12 +748,15 @@ function faith() {
     chosen = p.path;
   const explain = [
     "Beständiges Einkommen, auch ohne Kämpfe.",
-    "Gunst für jeden regulären Durchbruch, auch für Plünderer.",
+    "Gunst pro regulärem Durchbruch. Plünderer erhalten den halben Tributbonus.",
     "Gunst für besiegte reguläre Gegner und Kreaturen.",
   ];
   const suffix = [" / Sekunde", " / Durchbruch", " / Abschuss"];
   const symbol = ["🏛︎", "➤", "⚔︎"];
-  const bonusLabel = (i, l) => "+" + fmt(pathBonus(i, l)) + suffix[i];
+  const bonusLabel = (i, l) =>
+    i === 1
+      ? "+" + tributeBonus(0, l) + " · Plünderer +" + tributeBonus(3, l)
+      : "+" + fmt(pathBonus(i, l)) + suffix[i];
   show(`<div class="row between"><div><div class="label">Partie pausiert</div><h2>Göttliche Gunst</h2></div><div class="row"><h3><b>☀ ${floor(p.g)} Gunst</b></h3>${btn("close", "Weiterspielen ×")}</div></div>
   <p style="margin:20px 0">${chosen < 0 ? "Wähle einen Weg für die gesamte Partie. Jeder Weg lässt sich bis Stufe 10 ausbauen." : "Dein Weg ist festgelegt. Bisheriger Bonus: " + fmt(floor(p.bonus + 1e-6)) + " Gunst. Maximal Stufe 10, jede weitere Stufe wird teurer."}</p>
   <div class="paths">${paths
@@ -776,7 +779,7 @@ function faith() {
     </div>`;
     })
     .join("")}</div>
-  <div class="foot row between"><p>Aktuell <b>+${fmt(income(p))}/s</b> · Durchbruch <b>+${breakthrough(p, 0, 0)}</b> · Abschuss <b>+${fmt(killReward(p, 0))}</b> / Kreatur <b>+${fmt(killReward(p, 6))}</b></p>${btn("upgrade", "Einheiten und Gott")}</div>`);
+  <div class="foot row between"><p>Aktuell <b>+${fmt(income(p))}/s</b> · Standarddurchbruch <b>+${breakthrough(p, 0, 0)}</b> · Abschuss <b>+${fmt(killReward(p, 0))}</b> / Kreatur <b>+${fmt(killReward(p, 6))}</b></p>${btn("upgrade", "Einheiten und Gott")}</div>`);
 }
 function opponentCards(p, t = 10) {
   return (
@@ -914,6 +917,7 @@ function opponentPage() {
       : "Aktueller Bonus: +" +
         fmt(pathBonus(p.path, p.faith)) +
         suffix[p.path] +
+        (p.path === 1 ? " · Plünderer +" + tributeBonus(3, p.faith) : "") +
         ".";
   const states = ["Passiv", "Aktive Fähigkeit · Q", "Ultimate · E"];
   show(`<div class="row between"><div class="row">${badge(f)}<div><div class="label">Gegnerübersicht</div><h2>${factions[f]} · ${gods[f]}</h2></div></div>${btn("close", "Weiterspielen ×")}</div>

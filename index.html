@@ -265,11 +265,14 @@ function killReward(p, t) {
 }
 const tributePerLevel = 8;
 const ultimateUnlockCost = 100;
+function tributeBonus(t, level) {
+  return pathBonus(1, level) * (t === 3 ? 0.5 : 1);
+}
 function breakthrough(p, t, l) {
   return (
     (p.f === 3 ? 5 : 0) +
-    (t === 3 ? (l === 4 ? 35 : l >= 2 ? 25 : 15) : 5) +
-    (p.path === 1 ? pathBonus(1, p.faith) : 0)
+    (t === 3 ? (l === 4 ? 30 : l >= 2 ? 25 : 15) : 5) +
+    (p.path === 1 ? tributeBonus(t, p.faith) : 0)
   );
 }
 
@@ -605,7 +608,7 @@ const skills = `
 Schildkampf|+80 % gegen Speere. 50 % Fernschutz.|Blockt den ersten Waffentreffer.|Jeder dritte Treffer betäubt 0,5 s.|Nach Block nächster Hieb +50 %.|Blockt zusätzlich jeden vierten Treffer.
 Speerwall|+150 % gegen Reiter, stoppt Ansturm.|Erster Treffer bremst 3 s um 50 %.|Zweites Ziel dahinter erleidet 50 %.|Erster Treffer hält 2 s fest.|Jeder dritte Stich trifft drei Ziele voll und stösst zurück.
 Bogenschütze|Doppelter Schaden gegen schwere Infanterie.|Erster Pfeil +50 %.|Ignoriert 25 % Fernschutz.|Jeder dritte Pfeil trifft doppelt.|Jede Salve trifft bis zu drei Ziele.
-Plünderer|+10 Gunst pro Durchbruch.|Im letzten Drittel +30 % Lauftempo.|Weitere +10 Gunst.|Tod in Gegnerhälfte bringt 5 Gunst.|Umgeht ersten Feind, weicht erstem Angriff aus. Weitere +10 Gunst.
+Plünderer|+10 Gunst pro Durchbruch.|Im letzten Drittel +30 % Lauftempo.|Weitere +10 Gunst.|Tod in Gegnerhälfte bringt 5 Gunst.|Umgeht ersten Feind, weicht erstem Angriff aus. Weitere +5 Gunst.
 Kavallerie|Ansturm: 200 % ausser gegen Speere.|Stösst zurück.|Zweites Ziel nimmt 50 %.|250 % und 1 s Betäubung.|Abschuss erneuert Ansturm, jeweils +50 Prozentpunkte bis ein Speer stoppt.
 Schwere Infanterie|+30 % gegen Kreaturen.|Immun gegen Rückstösse.|Jeder dritte Schlag trifft alle in Reichweite.|Halbiert Betäubung, Verlangsamung und Fesseln.|Unter 30 % einmalig 4 s unverwundbar. Hinrichtungen wirken.
 Formationsbrecher|Jeder zweite Hieb stösst zurück.|Betäubt dabei 1 s.|Kollision trifft beide für 50 %.|Hörnerstoss +50 %.|Jeder Hieb stösst zurück und reisst weitere Gegner mit.
@@ -706,6 +709,7 @@ function player(f) {
     fallen: [],
     kills: 0,
     passed: 0,
+    tributePotential: 0,
     orders: 0,
     matchStats: matchStats(),
   };
@@ -1960,7 +1964,8 @@ function updateBattle(G) {
       p.passed++;
       if (!u.summoned) {
         m.breaches[u.t]++;
-        if (p.path === 1) p.bonus += pathBonus(1, p.faith);
+        p.tributePotential += tributeBonus(u.t, 1);
+        if (p.path === 1) p.bonus += tributeBonus(u.t, p.faith);
       }
       G.bar += dir(u.s) * score;
       effect(G, u, "score", 1.15, {
@@ -2393,7 +2398,7 @@ function ai(G, s = 1, dif = G.level) {
       p.ecoSample = {
         time: G.time,
         kills: p.kills,
-        passed: p.passed,
+        tribute: p.tributePotential,
         kr: 0,
         pr: 0,
       };
@@ -2401,15 +2406,15 @@ function ai(G, s = 1, dif = G.level) {
       delta = G.time - m.time;
     if (delta >= 20) {
       m.kr = 0.5 * m.kr + (0.5 * (p.kills - m.kills)) / delta;
-      m.pr = 0.5 * m.pr + (0.5 * (p.passed - m.passed)) / delta;
+      m.pr = 0.5 * m.pr + (0.5 * (p.tributePotential - m.tribute)) / delta;
       m.time = G.time;
       m.kills = p.kills;
-      m.passed = p.passed;
+      m.tribute = p.tributePotential;
     }
     const life = max(40, G.time);
     p.ecoRates = [
       0.25,
-      tributePerLevel * ((0.55 * p.passed) / life + 0.45 * m.pr),
+      (0.55 * p.tributePotential) / life + 0.45 * m.pr,
       2 * ((0.55 * p.kills) / life + 0.45 * m.kr),
     ];
     if (p.path < 0 && (G.time >= 30 || p.g >= 65)) {
@@ -2599,7 +2604,7 @@ function ai(G, s = 1, dif = G.level) {
         reward === 0
           ? 0.25
           : reward === 1
-            ? (tributePerLevel * p.passed) / max(25, G.time)
+            ? p.tributePotential / max(25, G.time)
             : (2 * p.kills) / max(25, G.time);
       if (modern) {
         const cost = research(path),
@@ -3960,12 +3965,15 @@ function faith() {
     chosen = p.path;
   const explain = [
     "Beständiges Einkommen, auch ohne Kämpfe.",
-    "Gunst für jeden regulären Durchbruch, auch für Plünderer.",
+    "Gunst pro regulärem Durchbruch. Plünderer erhalten den halben Tributbonus.",
     "Gunst für besiegte reguläre Gegner und Kreaturen.",
   ];
   const suffix = [" / Sekunde", " / Durchbruch", " / Abschuss"];
   const symbol = ["🏛︎", "➤", "⚔︎"];
-  const bonusLabel = (i, l) => "+" + fmt(pathBonus(i, l)) + suffix[i];
+  const bonusLabel = (i, l) =>
+    i === 1
+      ? "+" + tributeBonus(0, l) + " · Plünderer +" + tributeBonus(3, l)
+      : "+" + fmt(pathBonus(i, l)) + suffix[i];
   show(`<div class="row between"><div><div class="label">Partie pausiert</div><h2>Göttliche Gunst</h2></div><div class="row"><h3><b>☀ ${floor(p.g)} Gunst</b></h3>${btn("close", "Weiterspielen ×")}</div></div>
   <p style="margin:20px 0">${chosen < 0 ? "Wähle einen Weg für die gesamte Partie. Jeder Weg lässt sich bis Stufe 10 ausbauen." : "Dein Weg ist festgelegt. Bisheriger Bonus: " + fmt(floor(p.bonus + 1e-6)) + " Gunst. Maximal Stufe 10, jede weitere Stufe wird teurer."}</p>
   <div class="paths">${paths
@@ -3988,7 +3996,7 @@ function faith() {
     </div>`;
     })
     .join("")}</div>
-  <div class="foot row between"><p>Aktuell <b>+${fmt(income(p))}/s</b> · Durchbruch <b>+${breakthrough(p, 0, 0)}</b> · Abschuss <b>+${fmt(killReward(p, 0))}</b> / Kreatur <b>+${fmt(killReward(p, 6))}</b></p>${btn("upgrade", "Einheiten und Gott")}</div>`);
+  <div class="foot row between"><p>Aktuell <b>+${fmt(income(p))}/s</b> · Standarddurchbruch <b>+${breakthrough(p, 0, 0)}</b> · Abschuss <b>+${fmt(killReward(p, 0))}</b> / Kreatur <b>+${fmt(killReward(p, 6))}</b></p>${btn("upgrade", "Einheiten und Gott")}</div>`);
 }
 function opponentCards(p, t = 10) {
   return (
@@ -4126,6 +4134,7 @@ function opponentPage() {
       : "Aktueller Bonus: +" +
         fmt(pathBonus(p.path, p.faith)) +
         suffix[p.path] +
+        (p.path === 1 ? " · Plünderer +" + tributeBonus(3, p.faith) : "") +
         ".";
   const states = ["Passiv", "Aktive Fähigkeit · Q", "Ultimate · E"];
   show(`<div class="row between"><div class="row">${badge(f)}<div><div class="label">Gegnerübersicht</div><h2>${factions[f]} · ${gods[f]}</h2></div></div>${btn("close", "Weiterspielen ×")}</div>

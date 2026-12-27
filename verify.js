@@ -207,6 +207,30 @@ for (const frac of [0.5, 0.25, 0.05]) {
 assert.equal(pathLevelCost(1, 1), 45);
 assert.equal(pathLevelCost(1, 10), 225);
 assert.equal(pathBonus(1, 3), 24);
+// Verify actual payouts on both sides, including the Japanese flat bonus.
+for (let f = 0; f < 6; f++)
+  for (const side of [0, 1])
+    for (let level = 0; level <= 10; level++)
+      for (const t of [0, 3, 6]) {
+        const g = fixture(f, f), p = g.ps[side];
+        p.levels[t] = 4;
+        p.path = level ? 1 : -1;
+        p.faith = level;
+        const extra = (t === 3 ? 4 : 8) * level;
+        const gain = (f === 3 ? 5 : 0) + (t === 3 ? 30 : 5) + extra;
+        const before = p.g;
+        const unit = spawn(g, side, t, 3, side ? 0 : 1000);
+        updateBattle(g);
+        assert.equal(p.g - before, gain);
+        assert.equal(p.bonus, extra);
+        assert.equal(p.matchStats.breachGunst, gain);
+        assert.equal(p.tributePotential, t === 3 ? 4 : 8);
+        assert.equal(Math.abs(g.bar - 50), points(unit, 0));
+        for (let rank = 0; rank <= 4; rank++) {
+          const base = rank === 4 ? 30 : rank >= 2 ? 25 : 15;
+          assert.equal(breakthrough(p, 3, rank), base + (f === 3 ? 5 : 0) + 4 * level);
+        }
+      }
 assert.equal(spellCost(2, 1), 45);
 assert.equal(ultimateUnlockCost, 100);
 {
