@@ -949,3 +949,58 @@ for (let s = 0; s < 2; s++) {
 console.log(
   "OK: Shiva, all three paths, future units, four Indian creatures and mirrored breakthroughs",
 );
+// Equal duels must be symmetric on approach and at point blank range.
+for (const f of [4, 7])
+  for (const reverse of [false, true])
+    for (let rank = 0; rank < 5; rank++)
+      for (const t of [0, 1, 2, 4, 5])
+        for (const x of [0, 490]) {
+          const g = fixture(f, 11 - f);
+          for (const p of g.ps) p.levels[t] = rank;
+          const pair = [];
+          for (const s of reverse ? [1, 0] : [0, 1])
+            pair[s] = spawn(g, s, t, 3, s ? 1000 - x : x);
+          for (let i = 0; i < 1200 && pair.every(live); i++) {
+            g.time = ++g.ticks / tickRate;
+            updateBattle(g);
+            assert.equal(
+              pair[0].hp,
+              pair[1].hp,
+              JSON.stringify({ t, rank, x, f, reverse, i }),
+            );
+          }
+          assert(pair.every((u) => !live(u)));
+          for (const p of g.ps) {
+            assert.equal(p.kills, 1);
+            assert.equal(p.matchStats.defeats[t], 1);
+            assert.equal(p.matchStats.losses[t], 1);
+          }
+        }
+// Production order must not decide a simultaneous opening. A genuine
+// one-tick advantage, however, should still prevent a later retaliation.
+for (const f of [4, 7]) {
+  const g = match(f, 11 - f);
+  for (const p of g.ps) p.levels[0] = 1;
+  while (!g.units.length && g.time < 6) tick(g, false);
+  assert.equal(g.units.length, 2);
+  const pair = g.units.slice();
+  for (const p of g.ps) p.lane = 0;
+  while (g.time < 30 && pair.every(live)) tick(g, false);
+  for (const u of pair) {
+    assert(!live(u));
+    assert.equal(u.hits, 7);
+    assert.equal(g.ps[u.s].matchStats.killGunst, killReward(g.ps[u.s], 0));
+  }
+}
+for (const slower of [0, 1]) {
+  const g = fixture(7, 4);
+  const pair = [spawn(g, 0, 0, 3, 490), spawn(g, 1, 0, 3, 510)];
+  for (const u of pair) u.hp = 5;
+  pair[slower].cd = 2 * step;
+  tick(g, false);
+  assert.equal(pair[slower].hits, 0);
+  assert(live(pair[1 - slower]) && !live(pair[slower]));
+}
+console.log(
+  "OK: 200 mirrored duels, simultaneous production, kill rewards and real timing leads",
+);

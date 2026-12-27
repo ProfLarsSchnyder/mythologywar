@@ -1811,7 +1811,7 @@ function weaponHit(G, u, q, d, ranged) {
   if (u.curse && u.sphinx.l >= 2) take(G, u, effective * 0.05 * u.stacks, q);
   return effective;
 }
-function strike(G, u, targets) {
+function strike(G, u, targets, hits) {
   let q = targets[0],
     l = u.l,
     id = keyOf(u),
@@ -1910,197 +1910,203 @@ function strike(G, u, targets) {
       src: u,
     });
   if (id === 9) u.bite = G.time;
-  for (let [i, b] of list.entries()) {
-    if (!live(b)) continue;
-    let n = d;
-    if (id === 9) n *= 0.5;
-    if (i && (charge || (id === 1 && !(third && l === 4)))) n *= 0.5;
-    if (id === 0 && b.t === 1) n *= 1.8;
-    if (id === 1 && b.t === 4) n *= 2.5;
-    if (id === 2 && b.t === 5) n *= 2;
-    if (id === 5 && b.t >= 6) n *= 1.3;
-    if (id === 8 && third && l === 4) n *= 2;
-    if (id === 29 && ratio(b) < 0.5) n *= l >= 3 ? 2 : 1.5;
-    if (id === 39 && b.fire && l >= 3) n *= 1.3;
-    if (id === 58 && l >= 2 && ratio(b) < 0.5) n *= 1.25;
-    const shieldBefore = b.shield;
-    let hit = weaponHit(G, u, b, n, ranged);
-    if (jump && !hit) {
-      const dodged =
-        hit === null &&
-        !b.iron &&
-        (keyOf(b) === 36 || keyOf(b) === 3 || b.kind === "bone");
-      const text = dodged
-        ? "Ausgewichen"
-        : b.shield < shieldBefore
-          ? "Schild"
-          : "Block";
-      effect(G, b, "leapHit", 0.65, { text });
-    }
-    if (hit === null) continue;
-    if (landing && l >= 2) control(b, "stun", 1);
-    if (id === 16 && l >= 3 && u.revives > 0) heal(G, u, 0.05 * u.h);
-    if (!ranged) effect(G, b, "hit", 0.18);
-    switch (id) {
-      case 0:
-        if (l >= 2 && third) control(b, "stun", 0.5);
-        break;
-      case 1:
-        if (first && l) {
-          control(b, "slow", 3);
-          b.drag = 0.5;
-          if (l >= 3) control(b, "root", 2);
-        }
-        if (l === 4 && third) push(G, u, b);
-        break;
-      case 4:
-        if (charge && b.t !== 1) {
-          if (l) push(G, u, b);
-          if (l >= 3) control(b, "stun", 1);
-        }
-        break;
-      case 6:
-        if (horn) {
-          push(G, u, b, l === 4);
-          if (l) control(b, "stun", 1);
-        }
-        break;
-      case 7:
-        if (l) {
-          control(b, "slow", 3);
-          b.drag = 0.3;
-        }
-        u.count = u.target === b.id ? u.count + 1 : 1;
-        u.target = b.id;
-        if (
-          ((l === 4 && fresh) || u.count >= (l >= 2 ? 3 : 4)) &&
-          !b.stoneWard
-        ) {
-          control(b, "stone", 2);
-          b.brittle = l >= 3;
-          b.stoneWard = (b.stone || 0) + 2;
-          u.count = 0;
-        }
-        break;
-      case 8: {
-        if (l >= 3) b.torn = 5;
-        let big = third && l === 4;
-        for (let a of near(G, b, big ? 150 : l ? 100 : 75, b.s, big))
-          if (a !== b) weaponHit(G, u, a, n * (l >= 2 ? 0.75 : 0.5), true);
-        effect(G, b, "crater", 0.55, { radius: big ? 150 : 75 });
-        break;
+  // Lock in damage, counters and targets before either side takes a hit.
+  // A lethal hit or stun cannot cancel a simultaneous attack already committed.
+  if (hits) hits.push(applyHits);
+  else applyHits();
+  function applyHits() {
+    for (let [i, b] of list.entries()) {
+      if (!live(b)) continue;
+      let n = d;
+      if (id === 9) n *= 0.5;
+      if (i && (charge || (id === 1 && !(third && l === 4)))) n *= 0.5;
+      if (id === 0 && b.t === 1) n *= 1.8;
+      if (id === 1 && b.t === 4) n *= 2.5;
+      if (id === 2 && b.t === 5) n *= 2;
+      if (id === 5 && b.t >= 6) n *= 1.3;
+      if (id === 8 && third && l === 4) n *= 2;
+      if (id === 29 && ratio(b) < 0.5) n *= l >= 3 ? 2 : 1.5;
+      if (id === 39 && b.fire && l >= 3) n *= 1.3;
+      if (id === 58 && l >= 2 && ratio(b) < 0.5) n *= 1.25;
+      const shieldBefore = b.shield;
+      let hit = weaponHit(G, u, b, n, ranged);
+      if (jump && !hit) {
+        const dodged =
+          hit === null &&
+          !b.iron &&
+          (keyOf(b) === 36 || keyOf(b) === 3 || b.kind === "bone");
+        const text = dodged
+          ? "Ausgewichen"
+          : b.shield < shieldBefore
+            ? "Schild"
+            : "Block";
+        effect(G, b, "leapHit", 0.65, { text });
       }
-      case 9:
-        if (l) {
-          b.toxins = (b.toxins || [])
-            .filter((t) => t > G.time)
-            .slice(l >= 3 ? -4 : 0);
-          if (l < 3) b.toxins = [];
-          b.toxins.push(G.time + 3);
-          b.hydra = u;
-          b.poison = 3;
-        }
-        break;
-      case 17:
-        infect(b, u);
-        break;
-      case 18:
-        heal(G, u, hit * (l >= 2 ? 0.35 : 0.25));
-        break;
-      case 19:
-        for (let a of l === 4 ? near(G, b, 150) : [b]) {
-          a.stacks = min(l >= 3 ? 5 : 3, a.curse ? a.stacks + 1 : 1);
-          a.sphinx = u;
-          a.curse = 8;
-        }
-        break;
-      case 29:
-        if (l) {
-          b.bleed = 3;
-          b.fenrir = u;
-        }
-        break;
-      case 38:
-        for (let stat of ["m", "p"]) {
-          let loss = max(0, min(b[stat] + (l === 4 ? 25 : 0), l ? 10 : 5));
-          b[stat] -= loss;
-          if (l >= 2) u[stat] = min(50, u[stat] + loss * (l === 2 ? 0.5 : 1));
-        }
-        effect(G, b, "shatter", 0.4, { end: u.x });
-        break;
-      case 39:
-        if (l) {
-          b.fire = 3;
-          b.dragon = u;
-        }
-        break;
-      case 46:
-        if (l >= 3 && diving) control(b, "stun", 1);
-        break;
-      case 47:
-        b.mark = 8;
-        b.marker = u;
-        break;
-      case 57:
-        if (fresh) {
-          b.prophecy = 6;
-          b.banshee = u;
-        }
-        break;
-      case 58: {
-        let cutoff =
-          (l ? 20 : 15) +
-          (l >= 3 ? min(l === 4 ? 40 : 15, (u.execs || 0) * 5) : 0);
-        if (!b.spirit && b.hp <= (b.h * cutoff) / 100) {
-          if (live(b)) take(G, b, 0, u, true);
-          else {
-            b.executed = true;
-            effect(G, b, "execute", 0.72);
+      if (hit === null) continue;
+      if (landing && l >= 2) control(b, "stun", 1);
+      if (id === 16 && l >= 3 && u.revives > 0) heal(G, u, 0.05 * u.h);
+      if (!ranged) effect(G, b, "hit", 0.18);
+      switch (id) {
+        case 0:
+          if (l >= 2 && third) control(b, "stun", 0.5);
+          break;
+        case 1:
+          if (first && l) {
+            control(b, "slow", 3);
+            b.drag = 0.5;
+            if (l >= 3) control(b, "root", 2);
           }
-          u.execs = (u.execs || 0) + 1;
+          if (l === 4 && third) push(G, u, b);
+          break;
+        case 4:
+          if (charge && b.t !== 1) {
+            if (l) push(G, u, b);
+            if (l >= 3) control(b, "stun", 1);
+          }
+          break;
+        case 6:
+          if (horn) {
+            push(G, u, b, l === 4);
+            if (l) control(b, "stun", 1);
+          }
+          break;
+        case 7:
+          if (l) {
+            control(b, "slow", 3);
+            b.drag = 0.3;
+          }
+          u.count = u.target === b.id ? u.count + 1 : 1;
+          u.target = b.id;
+          if (
+            ((l === 4 && fresh) || u.count >= (l >= 2 ? 3 : 4)) &&
+            !b.stoneWard
+          ) {
+            control(b, "stone", 2);
+            b.brittle = l >= 3;
+            b.stoneWard = (b.stone || 0) + 2;
+            u.count = 0;
+          }
+          break;
+        case 8: {
+          if (l >= 3) b.torn = 5;
+          let big = third && l === 4;
+          for (let a of near(G, b, big ? 150 : l ? 100 : 75, b.s, big))
+            if (a !== b) weaponHit(G, u, a, n * (l >= 2 ? 0.75 : 0.5), true);
+          effect(G, b, "crater", 0.55, { radius: big ? 150 : 75 });
+          break;
         }
-        break;
+        case 9:
+          if (l) {
+            b.toxins = (b.toxins || [])
+              .filter((t) => t > G.time)
+              .slice(l >= 3 ? -4 : 0);
+            if (l < 3) b.toxins = [];
+            b.toxins.push(G.time + 3);
+            b.hydra = u;
+            b.poison = 3;
+          }
+          break;
+        case 17:
+          infect(b, u);
+          break;
+        case 18:
+          heal(G, u, hit * (l >= 2 ? 0.35 : 0.25));
+          break;
+        case 19:
+          for (let a of l === 4 ? near(G, b, 150) : [b]) {
+            a.stacks = min(l >= 3 ? 5 : 3, a.curse ? a.stacks + 1 : 1);
+            a.sphinx = u;
+            a.curse = 8;
+          }
+          break;
+        case 29:
+          if (l) {
+            b.bleed = 3;
+            b.fenrir = u;
+          }
+          break;
+        case 38:
+          for (let stat of ["m", "p"]) {
+            let loss = max(0, min(b[stat] + (l === 4 ? 25 : 0), l ? 10 : 5));
+            b[stat] -= loss;
+            if (l >= 2) u[stat] = min(50, u[stat] + loss * (l === 2 ? 0.5 : 1));
+          }
+          effect(G, b, "shatter", 0.4, { end: u.x });
+          break;
+        case 39:
+          if (l) {
+            b.fire = 3;
+            b.dragon = u;
+          }
+          break;
+        case 46:
+          if (l >= 3 && diving) control(b, "stun", 1);
+          break;
+        case 47:
+          b.mark = 8;
+          b.marker = u;
+          break;
+        case 57:
+          if (fresh) {
+            b.prophecy = 6;
+            b.banshee = u;
+          }
+          break;
+        case 58: {
+          let cutoff =
+            (l ? 20 : 15) +
+            (l >= 3 ? min(l === 4 ? 40 : 15, (u.execs || 0) * 5) : 0);
+          if (!b.spirit && b.hp <= (b.h * cutoff) / 100) {
+            if (live(b)) take(G, b, 0, u, true);
+            else {
+              b.executed = true;
+              effect(G, b, "execute", 0.72);
+            }
+            u.execs = (u.execs || 0) + 1;
+          }
+          break;
+        }
       }
     }
-  }
-  if (id === 76 && live(u) && u.hits % (l >= 3 ? 2 : 3) === 0) {
-    const held = range
-      .filter(
-        (v) => live(v) && !v.coil && !v.lift && !colossus(v) && !isWall(v),
-      )
-      .slice(0, l === 4 ? 3 : 1);
-    if (held.length) {
-      u.wrap = { targets: held, left: l === 4 ? 3 : 2 };
-      for (const v of held) v.coil = u;
+    if (id === 76 && live(u) && u.hits % (l >= 3 ? 2 : 3) === 0) {
+      const held = range
+        .filter(
+          (v) => live(v) && !v.coil && !v.lift && !colossus(v) && !isWall(v),
+        )
+        .slice(0, l === 4 ? 3 : 1);
+      if (held.length) {
+        u.wrap = { targets: held, left: l === 4 ? 3 : 2 };
+        for (const v of held) v.coil = u;
+      }
     }
-  }
-  if (id === 66 || id === 67) {
-    const every = l >= 3 && inStorm(G.ps[u.s], u.lane, G.time) ? 2 : 3;
-    if (landing) {
-      if (l === 4)
-        for (const v of near(G, q, 100, 1 - u.s))
-          if (v !== q) weaponHit(G, u, v, d * 0.5, false);
-    } else if ((u.rhythm = (u.rhythm || 0) + 1) >= every && live(u)) {
-      u.rhythm = 0;
-      if (id === 67) {
-        u.flightUntil = G.time + 1;
-        u.quarry = q;
-      } else {
-        const range = l ? 200 : 150;
-        effect(G, q, "tide", 0.65, { s: u.s, wide: l === 4, range });
-        for (const v of G.units) {
-          const dx = (v.x - q.x) * dir(u.s);
-          if (
-            v === q ||
-            !live(v) ||
-            v.s === u.s ||
-            abs(v.lane - q.lane) > (l === 4 ? 1 : 0) ||
-            dx < 0 ||
-            dx > range
-          )
-            continue;
-          weaponHit(G, u, v, d * (l >= 2 ? 1 : 0.5), false);
-          windPush(v, u.s, l === 4 ? 100 : 50);
+    if (id === 66 || id === 67) {
+      const every = l >= 3 && inStorm(G.ps[u.s], u.lane, G.time) ? 2 : 3;
+      if (landing) {
+        if (l === 4)
+          for (const v of near(G, q, 100, 1 - u.s))
+            if (v !== q) weaponHit(G, u, v, d * 0.5, false);
+      } else if ((u.rhythm = (u.rhythm || 0) + 1) >= every && live(u)) {
+        u.rhythm = 0;
+        if (id === 67) {
+          u.flightUntil = G.time + 1;
+          u.quarry = q;
+        } else {
+          const range = l ? 200 : 150;
+          effect(G, q, "tide", 0.65, { s: u.s, wide: l === 4, range });
+          for (const v of G.units) {
+            const dx = (v.x - q.x) * dir(u.s);
+            if (
+              v === q ||
+              !live(v) ||
+              v.s === u.s ||
+              abs(v.lane - q.lane) > (l === 4 ? 1 : 0) ||
+              dx < 0 ||
+              dx > range
+            )
+              continue;
+            weaponHit(G, u, v, d * (l >= 2 ? 1 : 0.5), false);
+            windPush(v, u.s, l === 4 ? 100 : 50);
+          }
         }
       }
     }
@@ -2333,7 +2339,7 @@ function supportMove(u, troops, foes, target, stride) {
   u.walk = true;
   u.retreating = delta < 0;
 }
-function actUnit(G, u, lanes) {
+function actUnit(G, u, lanes, { hits, marches, movers }) {
   if (isWall(u) || u.carrier || u.toss || (u.coil && live(u.coil))) return;
   if (u.lift) {
     fly(G, u);
@@ -2543,7 +2549,8 @@ function actUnit(G, u, lanes) {
     aps *= 1.2;
   u.cd = max(0, u.cd - step * aps);
   if (supportRole(u.f, u.t) && !inFinalStretch(u)) {
-    if (engaged && u.cd <= 0.000001 && !u.blind && !u.silence) strike(G, u, en);
+    if (engaged && u.cd <= 0.000001 && !u.blind && !u.silence)
+      strike(G, u, en, hits);
     if (!u.root && !u.swing)
       supportMove(u, lanes[u.lane][u.s], foes, q, step * u.v * speed);
     return;
@@ -2553,16 +2560,19 @@ function actUnit(G, u, lanes) {
       u.x = q.x + d * min(5, en[1] ? abs(q.x - en[1].x) / 2 : 5);
       u.skipped = true;
       effect(G, u, "magic");
-    } else if (u.cd <= 0.000001 && !u.blind && !u.silence) strike(G, u, en);
-    if (k === 79 && live(u) && !u.root) march(G, u, en, speed);
+    } else if (u.cd <= 0.000001 && !u.blind && !u.silence)
+      strike(G, u, en, hits);
+    if (k === 79 && !u.root)
+      marches.push(() => {
+        if (live(u) && !u.root && !stopped(u)) march(G, u, en, speed);
+      });
   } else if (!u.root) {
     let travel = min(
       step * u.v * speed,
       q ? max(0, abs(q.x - u.x) - u.r) : Infinity,
     );
-    u.x += d * travel;
-    u.distance += travel;
-    u.walk = true;
+    u.advance = d * travel;
+    movers.push(u);
   }
 }
 function divineTick(G, p, s) {
@@ -2614,8 +2624,20 @@ function updateBattle(G) {
   for (const u of G.units) if (live(u) && !frozen(G, u.s)) aura(G, u);
   const lanes = Array.from({ length: 7 }, () => [[], []]);
   for (let u of G.units) if (live(u)) lanes[u.lane][u.s].push(u);
+  // Both armies decide range before ordinary movement. Special landings
+  // still resolve on touchdown, independently of the weapon cooldown.
+  const pending = { hits: [], marches: [], movers: [] };
   for (const u of G.units.slice())
-    if (live(u) && !frozen(G, u.s)) actUnit(G, u, lanes);
+    if (live(u) && !frozen(G, u.s)) actUnit(G, u, lanes, pending);
+  for (const u of pending.movers) {
+    if (!live(u) || u.carrier || u.toss || u.coil || u.root || stopped(u))
+      continue;
+    u.x += u.advance;
+    u.distance += abs(u.advance);
+    u.walk = true;
+  }
+  for (const hit of pending.hits) hit();
+  for (const move of pending.marches) move();
   resolve(G);
   for (let u of G.units)
     if (
