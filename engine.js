@@ -494,7 +494,7 @@ Rüstungsraub|Je Treffer −5 Punkte Nah- und Fernschutz.|−10 Punkte.|Übernim
 Feueratem|Trifft alle Ziele vor sich in Reichweite.|Verbrennt 3 s für 5/s.|Reicht 100 hinter erstes Ziel.|+30 % gegen brennende Ziele.|Jeder dritte Atem entzündet Boden 5 s für 20/s.
 Hinterhalt|Abgetaucht nicht direkt durch Fernangriffe anvisierbar. Taucht nach Abschuss ab.|Auftauchen 150 % Schaden.|Unter Wasser +30 % Lauftempo.|Auftauchen betäubt 1 s.|Auftauchen 300 % Schaden.
 Todesmal|Markiert 8 s. Bei Tod Explosion im Radius 100 für 40.|60 Schaden.|Markierte nehmen +15 % Schaden.|70 Schaden im Radius 150 über Linien.|Explosion überträgt Todesmal.
-Raubtiersprung|Sprung aus 150 mit 150 % Schaden. Abschuss erneuert Sprung.|Reichweite 250.|200 % Schaden.|Je Folgesprung +50 Prozentpunkte, verfällt nach 8 s ohne Sprung.|Springt auch auf Nachbarlinien.
+Raubtiersprung|Sprung aus 150 mit 150 % Schaden. Nach jedem eigenen Abschuss in 0,65 s erneut bereit, auch bei Mumien.|Reichweite 250.|200 % Schaden.|Je Folgesprung +50 Prozentpunkte, verfällt nach 8 s ohne Sprung.|Springt auch auf Nachbarlinien.
 Rückenwind|Verbündete im Radius 150 laufen 20 % schneller.|+15 % Angriffstempo.|Radius 250 über Linien.|Jeder dritte Angriff 175 % und Rückstoss.|Aura halbiert Fernkampfschaden.
 Gestaltwandler|Heim Bär, auswärts Wolf: 20 s Laufzeit, 1,2 Angriffe/s, Schutz 10/5 %.|Bär heilt 2 %/s.|Wolf trifft jedes Ziel zuerst doppelt.|Wechsel heilt einmal 30 %.|Beide Formen gleichzeitig.
 Todesprophezeiung|Erster Treffer markiert 6 s. Bei Tod fliehen Gegner im Radius 100 für 1,5 s.|Markierte −20 % Schaden.|Panik 2,5 s.|Radius 175 über Linien.|Panik überträgt Prophezeiung.
@@ -1042,6 +1042,11 @@ function death(G, u) {
     m = b.matchStats,
     l = u.l;
   u.gone = true;
+  // Each defeated life refreshes the leap independently of final kill rewards.
+  if (v && live(v) && v.s !== u.s && keyOf(v) === 48) {
+    v.ready = true;
+    v.leapWait = leapRecovery;
+  }
   if (k === 16) {
     if (l >= 2 && v) v.hex = 5;
     if (!u.executed && u.revives < (l === 4 ? 2 : 1)) {
@@ -1110,9 +1115,6 @@ function death(G, u) {
       if (v.l === 4) v.double = true;
     }
     if (id === 46) v.dive = true;
-    if (id === 48) {
-      v.ready = true;
-    }
   }
   if (b.f === 4 && b.kills % 5 === 0) {
     for (const q of G.units
@@ -1330,10 +1332,12 @@ function strike(G, u, targets) {
     let hit = weaponHit(G, u, b, n, ranged);
     if (jump) {
       const dodged =
-        hit === null && !b.iron && (keyOf(b) === 36 || keyOf(b) === 3);
+        hit === null &&
+        !b.iron &&
+        (keyOf(b) === 36 || keyOf(b) === 3 || b.kind === "bone");
       const text =
         hit > 0
-          ? "−" + max(1, round(hit))
+          ? "−" + max(1, round(hit)) + " LP"
           : dodged
             ? "Ausgewichen"
             : b.shield < shieldBefore
@@ -1545,7 +1549,7 @@ function prepare(G, u) {
 }
 const timers = [
   ...debuffs,
-  ..."swing flash skill fury offering blood rage sun shout ward iron protect haste stoneWard doom burst jumpAnim dodge".split(
+  ..."swing flash skill fury offering blood rage sun shout ward iron protect haste stoneWard doom burst jumpAnim leapWait dodge".split(
     " ",
   ),
 ];
@@ -1605,7 +1609,8 @@ function aura(G, u) {
     }
   }
 }
-const leapTime = 0.35;
+const leapTime = 0.35,
+  leapRecovery = 0.65;
 function leapX(u, prey) {
   const d = dir(u.s);
   return clamp(prey.x - d * min(24, max(0, (prey.x - u.x) * d)), 0, 1000);
@@ -1682,7 +1687,7 @@ function actUnit(G, u, lanes) {
       )
       .sort((a, b) => (a.x - b.x) * d || a.id - b.id),
     q = en[0];
-  if (k === 48 && u.ready && !u.root && !u.blind && !u.silence) {
+  if (k === 48 && u.ready && !u.leapWait && !u.root && !u.blind && !u.silence) {
     let prey = near(G, u, l ? 250 : 150, 1 - u.s, l === 4)
       .filter((v) => (v.x - u.x) * d >= 0 && abs(v.lane - u.lane) <= 1)
       .sort((a, b) => dist(a, u) - dist(b, u))[0];

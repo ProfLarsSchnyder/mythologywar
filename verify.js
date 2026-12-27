@@ -247,10 +247,12 @@ for (const side of [0, 1])
       g.ps[1 - side].levels[0] = guard;
       const target = spawn(g, 1 - side, 0, rank === 4 ? 4 : 3, x(290));
       target.hp = target.h = 1000;
-      for (let i = 1; i <= 16; i++) {
+      for (let i = 1; i <= 28; i++) {
         tick(g, false);
-        assert.equal(a.hits, Math.floor(i / 8));
-        if (i < 16) assert.equal(target.hp, 1000);
+        assert.equal(a.hits, i < 8 ? 0 : i < 28 ? 1 : 2);
+        if (i >= 8 && i < 21) assert(a.ready && !a.prey);
+        if (i === 21) assert.equal(a.prey, target);
+        if (i < 28) assert.equal(target.hp, 1000);
       }
       const multiplier = rank >= 3 ? 2.5 : rank === 2 ? 2 : 1.5;
       const damage = guard ? 0 : a.d * 1.35 * multiplier * (1 - target.m / 100);
@@ -261,7 +263,7 @@ for (const side of [0, 1])
         g.fx.some(
           (e) =>
             e.type === "leapHit" &&
-            e.text === (guard ? "Block" : "−" + round(damage)),
+            e.text === (guard ? "Block" : "−" + round(damage) + " LP"),
         ),
       );
     }
@@ -447,3 +449,79 @@ for (const j of [1, 2]) {
   assert(Math.abs(700 - a.x - a.v * step * 0.7) < 1e-6);
 }
 console.log("OK: all 18 legendary effects, descriptions and price tiers");
+// Exercise each life through the real death and resurrection queues.
+for (const side of [0, 1])
+  for (let level = 0; level <= 4; level++) {
+    const g = side ? fixture(1, 4) : fixture(4, 1);
+    const p = g.ps[side],
+      enemy = g.ps[1 - side];
+    p.levels[8] = 4;
+    enemy.levels[6] = level;
+    const x = (n) => (side ? 1000 - n : n);
+    const tepe = spawn(g, side, 8, 3, x(100));
+    let mummy = spawn(g, 1 - side, 6, 3, x(170));
+    const lives = level === 4 ? 3 : 2;
+    for (let i = 0; i < lives; i++) {
+      assert.equal(mummy.revives, i);
+      tepe.ready = false;
+      tepe.leapWait = 0;
+      mummy.hp = 1;
+      strike(g, tepe, [mummy]);
+      resolve(g);
+      assert(tepe.ready);
+      assert.equal(tepe.leapWait, 0.65);
+      assert.equal(p.kills, i === lives - 1 ? 1 : 0);
+      assert.equal(p.matchStats.defeats[6], p.kills);
+      if (i + 1 < lives) {
+        assert.equal(enemy.wrapped.length, 1);
+        g.time = enemy.wrapped[0].at;
+        divineTick(g, enemy, 1 - side);
+        mummy = g.units.find((u) => u.s !== side);
+      }
+    }
+    assert.equal(enemy.matchStats.revivals, lives - 1);
+  }
+for (const kind of ["bone", "ghost", "shade", "child"]) {
+  const g = fixture(4, 1);
+  const a = spawn(g, 0, 8, 3, 100);
+  const b = spawn(g, 1, 0, 3, 180, kind);
+  b.hp = 1;
+  const c = spawn(g, 1, 1, 3, 275);
+  for (let i = 0; i < 28; i++) tick(g, false);
+  assert.equal(a.jumps, 1, kind);
+  assert(c.hp < c.h);
+}
+{
+  const g = fixture(4, 1);
+  g.ps[0].levels[8] = 4;
+  g.ps[1].levels[6] = 4;
+  const a = spawn(g, 0, 8, 3, 100);
+  spawn(g, 1, 6, 3, 180).hp = 1;
+  spawn(g, 1, 6, 4, 300).hp = 1;
+  const final = spawn(g, 1, 1, 5, 445);
+  final.hp = final.h = 1000;
+  const log = [];
+  for (let i = 1; i <= 48; i++) {
+    let last = a.hits;
+    tick(g, false);
+    if (last !== a.hits) log.push(i);
+  }
+  assert.deepEqual(log, [8, 28, 48]);
+  assert.equal(a.jumps, 2);
+  assert.equal(a.lane, 5);
+  assert(!a.ready);
+  assert.equal(g.ps[0].kills, 0);
+  assert.equal(g.ps[1].wrapped.length, 2);
+}
+{
+  const g = fixture(4, 1);
+  const a = spawn(g, 0, 8, 3, 100),
+    b = spawn(g, 1, 6, 3, 175);
+  a.ready = false;
+  take(g, b, 9999, spawn(g, 0, 0, 3, 135));
+  resolve(g);
+  assert(!a.ready);
+}
+console.log(
+  "OK: Tepeyollotl chains, summons and each mummy life on both sides",
+);
