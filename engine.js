@@ -237,7 +237,7 @@ const powers = [
   ["Todesomen", "Schrei der Morrígan", "Schleier der Anderswelt"],
   ["Nachhall des Sturms", "Sturmstoss", "Zorn des Himmels"],
 ];
-powers.push(["Kosmischer Tanz", "Trishula", "Mahakala"]);
+powers.push(["Vergeltung Shivas", "Trishula", "Mahakala"]);
 const spellCooldown = (f, k) =>
     [
       [48, 120],
@@ -327,8 +327,8 @@ const legends = [
 ];
 legends.push([
   [
-    "Göttliches Chaos",
-    "Landungen erzeugen eine zweite Welle mit Rückstoss und Betäubung.",
+    "Göttliches Urteil",
+    "Stirbt der Bezwinger binnen 5 s, verliert der nächste Gegner einmalig 25 % seiner maximalen LP.",
   ],
   ["Göttlicher Einschlag", "Auch auf beiden Nachbarlinien."],
   [
@@ -378,13 +378,7 @@ const numberDE = (n) => String(n).replace(".", ",");
 function rankEffect(f, j, n) {
   if (f === 7)
     return [
-      [
-        "Linienwechsel",
-        "+50 Rückstoss",
-        "1,5 s betäubt",
-        "Radius 150 über Linien, 100 Rückstoss",
-        "Zweite Schockwelle",
-      ][n],
+      n === 4 ? "Einmalige Übertragung" : vengeancePct[n] + " % Lebensverlust",
       wallHP[n] +
         " LP" +
         (n >= 2 ? " · " + (n >= 3 ? 30 : 20) + " % Reflexion" : ""),
@@ -533,11 +527,9 @@ function powerText(p, withLegend = true) {
         " s. Kein zusätzlicher Nachhall.",
     ],
     [
-      "Beim Tod eigener Kreaturen fliegen Feinde im Radius " +
-        (a >= 3 ? "150 über Linien" : "100") +
-        " eine Linie weiter." +
-        (a ? " Rückstoss " + (a >= 3 ? 100 : 50) + "." : "") +
-        (a >= 2 ? " 1,5 s betäubt." : ""),
+      "Besiegt ein Gegner eine eigene Kreatur, verliert er " +
+        vengeancePct[a] +
+        " % seiner maximalen LP. Ignoriert Rüstung und Schilde.",
       "Dreizack blockiert Gegner 15 s. " + rankEffect(7, 1, b) + ".",
       "Hält alle gegnerischen Einheiten " +
         freezeTime[c] +
@@ -995,35 +987,36 @@ function trishula(G, s, lane, l) {
     effect(G, u, "lotus", 0.55);
   }
 }
-function dance(G, u, l) {
-  effect(G, u, "lotus", 0.65, { big: l >= 3 });
-  for (const v of near(G, u, l >= 3 ? 150 : 100, 1 - u.s, l >= 3)) {
-    if (fixed(v) || v.toss || v.flightUntil > G.time || v.lift || v.carrier)
-      continue;
-    const to =
-      v.lane === 0
-        ? 1
-        : v.lane === 6
-          ? 5
-          : v.lane + (Math.random() < 0.5 ? -1 : 1);
-    v.toss = { start: v.lane, to, rank: l, left: 0.5 };
-    v.coil = null;
-  }
+const vengeancePct = [10, 15, 20, 25, 25];
+function shivaStrike(G, target, rank) {
+  // Divine damage has no unit killer. It cannot trigger reciprocal revenge.
+  const loss = take(
+    G,
+    target,
+    (target.h * vengeancePct[rank]) / 100,
+    null,
+    false,
+    false,
+    true,
+  );
+  if (!loss) return;
+  if (rank === 4) target.judgmentUntil = G.time + 5;
+  target.eyeUntil = G.time + 0.8;
+  if (!live(target)) effect(G, target, "thirdEye", 0.8);
 }
-function landDance(G, v) {
-  const a = v.toss;
-  v.toss = null;
-  v.lane = a.to;
-  windPush(v, 1 - v.s, a.rank >= 3 ? 100 : a.rank ? 50 : 0);
-  if (a.rank >= 2) control(v, "stun", 1.5);
-  if (a.rank === 4) {
-    effect(G, v, "lotus", 0.48);
-    for (const b of near(G, v, 100, v.s, false))
-      if (b !== v && !b.toss && !isWall(b)) {
-        windPush(b, 1 - v.s, 100);
-        control(b, "stun", 1.5);
-      }
+function passJudgment(G, u) {
+  let closest = null,
+    distance = Infinity;
+  for (const v of G.units) {
+    if (v.s !== u.s || !live(v) || isWall(v) || v.summoned) continue;
+    const d = dist(u, v);
+    if (d < distance) {
+      closest = v;
+      distance = d;
+    }
   }
+  // Rank III deals the same loss without marking a new carrier.
+  if (closest) shivaStrike(G, closest, 3);
 }
 function carry(G, u, q, en) {
   const d = dir(u.s);
@@ -1107,7 +1100,7 @@ function march(G, u, en, speed) {
     gap = 25;
   let dx = u.v * speed * step * (u.l === 4 ? 1 : u.l >= 2 ? 0.4 : 0.25);
   const crowd = en.filter(
-    (q) => live(q) && !q.carrier && !q.toss && (q.x - u.x) * d <= u.r + 1,
+    (q) => live(q) && !q.carrier && (q.x - u.x) * d <= u.r + 1,
   );
   if (crowd.some(fixed)) return;
   for (const q of crowd) {
@@ -1151,7 +1144,15 @@ function omen(G, u) {
 function grip(G, u) {
   return u.caught?.some((v) => live(v) && v.root && v.rootedBy === u);
 }
-function take(G, u, n, src, execute = false, transfer = false) {
+function take(
+  G,
+  u,
+  n,
+  src,
+  execute = false,
+  transfer = false,
+  lifeLoss = false,
+) {
   if (u.lift && u.l >= 3) return 0;
   if (u.flightUntil > G.time || u.spirit) return 0;
   if (!live(u) || (!execute && (u.iron || u.doom))) return 0;
@@ -1159,7 +1160,7 @@ function take(G, u, n, src, execute = false, transfer = false) {
     enemy = G.ps[1 - u.s],
     k = keyOf(u);
   if (execute) n = u.hp + u.shield;
-  else if (!transfer) {
+  else if (!transfer && !lifeLoss) {
     if (
       u.coil &&
       live(u.coil) &&
@@ -1177,10 +1178,11 @@ function take(G, u, n, src, execute = false, transfer = false) {
     if (k === 59 && u.l >= 2 && grip(G, u)) n *= 0.75;
     if (src?.f === 5 && src.t >= 6 && ratio(u) < 0.4) n *= 1.3;
   }
-  let block = min(u.shield, n);
+  let block = lifeLoss ? 0 : min(u.shield, n);
   const guardian = u.guardian;
   if (
     !execute &&
+    !lifeLoss &&
     guardian &&
     live(guardian) &&
     (!guardian.spirit || guardian.l === 4) &&
@@ -1469,12 +1471,14 @@ function death(G, u) {
     u.executed = true;
     effect(G, u, "ash", 0.7);
   }
+  if (!ash && u.judgmentUntil >= G.time - 1e-8) passJudgment(G, u);
   if (v && keyOf(v) === 77 && v.l >= 3) v.skill = 0;
   if (p.f === 7 && !u.summoned) {
     p.lost++;
     if (u.t >= 6) {
       p.mythLost++;
-      if (!ash) dance(G, u, p.div[0]);
+      if (!ash && v && v.s !== u.s && live(v) && !v.summoned && !isWall(v))
+        shivaStrike(G, v, p.div[0]);
     }
   }
   // Each defeated life refreshes the leap independently of final kill rewards.
@@ -1985,7 +1989,6 @@ function prepare(G, u) {
     if ((u.ttl -= step) < 1e-6) u.gone = true;
     return;
   }
-  if (u.toss && (u.toss.left -= step) < 1e-6) landDance(G, u);
   if (u.stoneShot && (u.stoneShot.left -= step) < 1e-6) impact(G, u);
   u.waiting = u.retreating = false;
   u.age += step;
@@ -2110,7 +2113,7 @@ function melody(G, u) {
   for (const v of front) restore(v, 80);
 }
 function aura(G, u) {
-  if (isWall(u) || u.toss || u.carrier || u.coil) return;
+  if (isWall(u) || u.carrier || u.coil) return;
   let k = keyOf(u),
     l = u.l;
   if (k === 69 && (!u.spirit || l === 4)) {
@@ -2227,7 +2230,7 @@ function supportMove(u, troops, foes, target, stride) {
   u.retreating = delta < 0;
 }
 function actUnit(G, u, lanes, { hits, marches, movers }) {
-  if (isWall(u) || u.carrier || u.toss || (u.coil && live(u.coil))) return;
+  if (isWall(u) || u.carrier || (u.coil && live(u.coil))) return;
   if (u.lift) {
     fly(G, u);
     return;
@@ -2338,7 +2341,6 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
         (v) =>
           live(v) &&
           !v.carrier &&
-          !v.toss &&
           !(v.lift && v.l >= 3) &&
           v.lane === u.lane &&
           (v.x - u.x) * d >= 0 &&
@@ -2517,8 +2519,7 @@ function updateBattle(G) {
   for (const u of G.units.slice())
     if (live(u) && !frozen(G, u.s)) actUnit(G, u, lanes, pending);
   for (const u of pending.movers) {
-    if (!live(u) || u.carrier || u.toss || u.coil || u.root || stopped(u))
-      continue;
+    if (!live(u) || u.carrier || u.coil || u.root || stopped(u)) continue;
     u.x += u.advance;
     u.distance += abs(u.advance);
     u.walk = true;
@@ -2529,7 +2530,6 @@ function updateBattle(G) {
   for (let u of G.units)
     if (
       live(u) &&
-      !u.toss &&
       !u.carrier &&
       !u.lift &&
       !isWall(u) &&

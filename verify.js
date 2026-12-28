@@ -955,18 +955,65 @@ for (let l = 0; l <= 4; l++) {
   for (let i = 0; i < 15 * tickRate; i++) tick(g, false);
   assert(!g.units.some(isWall));
 }
-for (const lane of [0, 6]) {
-  const g = fixture(7);
+for (const side of [0, 1])
+  for (let rank = 0; rank <= 4; rank++) {
+    const g = fixture(7, 7);
+    g.ps[side].div[0] = rank;
+    const u = spawn(g, side, 6, 0, 500),
+      killer = spawn(g, 1 - side, 7, 0, 518);
+    killer.h = 400;
+    killer.hp = 300;
+    killer.phalanx = 50;
+    killer.shield = 80;
+    take(g, u, 9999, killer);
+    resolve(g);
+    assert.equal(killer.hp, 300 - [40, 60, 80, 100, 100][rank]);
+    assert.equal(killer.shield, 80);
+    assert.equal(killer.lane, 0);
+    assert.equal(!!killer.judgmentUntil, rank === 4);
+    assert.equal(g.ps[side].matchStats.damageOther, 300 - killer.hp);
+  }
+for (const delay of [0, 5, 5.1]) {
+  const g = fixture(7, 7);
   g.ps[0].div[0] = 4;
-  const a = spawn(g, 0, 6, lane, 500),
-    b = spawn(g, 1, 0, lane, 518);
-  a.hp = 0;
+  const u = spawn(g, 0, 9, 0, 500),
+    killer = spawn(g, 1, 7, 0, 518),
+    next = spawn(g, 1, 6, 1, 518),
+    far = spawn(g, 1, 7, 0, 800);
+  killer.hp = delay ? killer.h : 1;
+  next.hp = 1;
+  take(g, u, 9999, killer);
   resolve(g);
-  assert(b.toss);
-  for (let i = 0; i < 10; i++) tick(g, false);
-  assert.equal(b.lane, lane ? 5 : 1);
-  assert(b.stun > 0);
-  assert(b.x >= 618);
+  if (delay) {
+    g.time += delay;
+    take(g, killer, 9999, null);
+    resolve(g);
+  }
+  assert.equal(live(next), delay > 5);
+  assert.equal(far.hp, far.h);
+  assert.equal(g.ps[0].kills, delay > 5 ? 1 : 2);
+}
+for (const kind of ["bone", "shade", "basic", "spell", "summon"]) {
+  const g = fixture(7);
+  const u = spawn(
+    g,
+    0,
+    kind === "basic" ? 0 : 6,
+    3,
+    500,
+    kind === "summon" ? "shade" : undefined,
+  );
+  const v = spawn(
+    g,
+    1,
+    0,
+    3,
+    505,
+    ["bone", "shade"].includes(kind) ? kind : undefined,
+  );
+  take(g, u, 9999, kind === "spell" ? null : v);
+  resolve(g);
+  assert.equal(v.hp, v.h);
 }
 {
   const g = fixture(7);

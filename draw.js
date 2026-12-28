@@ -335,11 +335,6 @@ function unit(u, fall = 0) {
   if (f === 7 && t === 6) size = 76;
   const still = frozen(G, u.s),
     dt = still ? 0 : acc;
-  if (u.toss) {
-    const a = u.toss,
-      r = clamp(1 - (a.left - dt) / 0.5, 0, 1);
-    y += (cy(a.to) - cy(a.start)) * r - 46 * Math.sin(Math.PI * r);
-  }
   if (u.lift || u.carrier?.lift) {
     const a = u.lift || u.carrier.lift,
       r = clamp(
@@ -442,7 +437,7 @@ function unit(u, fall = 0) {
           ? Math.abs(stride) * (t === 4 ? 4.2 : 2.7)
           : 0,
     recoil = u.flash && !u.stun ? min(1, max(0, u.flash - acc) * 10) : 0;
-  if (k !== 67 && k !== 78 && !u.toss && !u.carrier)
+  if (k !== 67 && k !== 78 && !u.carrier)
     ellipse(x, y, size * 0.4 - lift, 5 - lift * 0.35, "#35190e52");
   if (running) {
     let dust = (phase / Math.PI) % 1;
@@ -557,10 +552,39 @@ function unit(u, fall = 0) {
   u.barY = y - size - 9 - (k === 9 ? 9 : 0);
   u.barX = x;
 }
+function thirdEye(x, y, remaining, pulse) {
+  ctx.save();
+  ctx.translate(x, y);
+  const size = 1 + 0.32 * pulse;
+  ctx.scale(size, size);
+  ctx.shadowColor = "#8c24ff";
+  ctx.shadowBlur = 8;
+  ctx.fillStyle = "#290c49";
+  ctx.strokeStyle = "#f3ceff";
+  ctx.lineWidth = 1.45;
+  ctx.beginPath();
+  ctx.moveTo(-12, 0);
+  ctx.quadraticCurveTo(0, -13, 12, 0);
+  ctx.quadraticCurveTo(0, 13, -12, 0);
+  ctx.fill();
+  ctx.stroke();
+  ellipse(0, 0, 4.7, 4.7, "#b659ff");
+  ellipse(0, 0, 1.6, 4, "#fffaff");
+  if (remaining > 0) {
+    ctx.strokeStyle = "#ffe19d";
+    ctx.beginPath();
+    ctx.arc(0, 0, 9, -tau / 4, tau * (remaining - 0.25));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 function health(u) {
   let yy = u.barY,
     x = u.barX;
   if (!Number.isFinite(yy + x)) return;
+  const mark = max(0, (u.judgmentUntil || 0) - G.time - acc);
+  const pulse = max(0, (u.eyeUntil || 0) - G.time - acc);
+  if (mark || pulse) thirdEye(x, yy - 14, mark / 5, pulse / 0.8);
   ctx.fillStyle = "#0a0e20";
   ctx.fillRect(x - 19, yy, 38, 6);
   ctx.fillStyle = red(u.s) ? "#ff4938" : "#26c6ff";
@@ -1098,6 +1122,9 @@ function specialEffect(e, x, y, v, r) {
   ctx.globalAlpha = min(1, v * 2);
   let t = G.time + acc;
   switch (e.type) {
+    case "thirdEye":
+      thirdEye(x, y - 57, 0, v);
+      break;
     case "lotus":
       lotus(x, y + 15, 10 + (e.big ? 185 : 115) * r, t);
       break;
