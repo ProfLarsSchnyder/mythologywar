@@ -706,21 +706,8 @@ for (const t of [6, 7]) {
   for (let i = 0; i < 8 * tickRate; i++) prepare(g, a);
   assert(!live(a));
 }
-{
-  const g = fixture(6);
-  g.ps[0].levels[8] = 4;
-  const a = spawn(g, 0, 8, 3, 400),
-    b = spawn(g, 1, 0, 4, 450);
-  prepare(g, b);
-  aura(g, a);
-  assert.equal(b.fogRank, 4);
-  a.x = 30;
-  prepare(g, b);
-  aura(g, a);
-  assert.equal(b.fogRank, -1);
-}
 console.log(
-  "OK: storm reversal, echo, gust, hurricane, tide, flight, guardian, spirit and mist",
+  "OK: storm reversal, echo, gust, hurricane, tide, flight, guardian and spirit",
 );
 for (let i = 0; i < 3; i++) myth(6, i);
 for (const side of [0, 1]) {
@@ -808,19 +795,83 @@ for (const [f, t] of [
 console.log(
   "OK: four supports on both sides, hold, follow, regroup, root, defence, final stretch",
 );
-for (const rank of [0, 1, 2, 3, 4]) {
-  const g = fixture(6, 1);
-  g.ps[0].levels[8] = rank;
-  const foe = spawn(g, 1, 0, 3, 460);
-  foe.cd = 1;
-  spawn(g, 0, 8, 3, 390);
-  spawn(g, 0, 8, 3, 400);
+for (const side of [0, 1])
+  for (let rank = 0; rank <= 4; rank++) {
+    const g = fixture(6, 6),
+      p = g.ps[side];
+    p.levels[8] = rank;
+    p.stormStart = 0;
+    const h = spawn(g, side, 8, 4, 300);
+    h.hp -= 50;
+    aura(g, h);
+    assert.equal(h.skill, 0);
+    const wounded = (lane, x, loss) => {
+      const v = spawn(g, side, 6, lane, x);
+      v.hp -= loss;
+      return v;
+    };
+    const nearA = wounded(4, 325, 110),
+      nearB = wounded(5, 380, 190),
+      nearC = wounded(3, 340, 85),
+      far = wounded(6, 900, 220),
+      storm = wounded(1, 950, 200);
+    const foe = spawn(g, 1 - side, 0, 4, 360);
+    foe.hp = 2;
+    aura(g, h);
+    assert.equal(h.skill, 5);
+    assert.equal(h.hp, h.h - 50);
+    assert.equal(foe.hp, 2);
+    assert.equal(nearB.h - nearB.hp, 190 - (rank ? 60 : 40));
+    assert.equal(nearA.h - nearA.hp, 110 - (rank >= 2 ? 60 : 0));
+    assert.equal(nearC.h - nearC.hp, 85);
+    assert.equal(far.h - far.hp, 220);
+    assert.equal(storm.h - storm.hp, 200 - (rank === 4 ? 80 : 0));
+    assert.equal(nearB.melody || 0, rank >= 3 ? 5 : 0);
+    for (let i = 0; i < 99; i++) {
+      prepare(g, h);
+      aura(g, h);
+    }
+    assert.equal(nearB.h - nearB.hp, 190 - (rank ? 60 : 40));
+    prepare(g, h);
+    aura(g, h);
+    assert.equal(h.skill, 5);
+  }
+{
+  const g = fixture(6);
+  const p = g.ps[0];
+  p.levels[8] = 4;
+  p.skyUntil = 10;
+  const a = spawn(g, 0, 8, 0, 50),
+    b = spawn(g, 0, 8, 0, 50);
+  const targets = Array.from({ length: 7 }, (_, i) =>
+    spawn(g, 0, 6, i, i === 0 ? 60 : 880),
+  );
+  for (const t of targets) {
+    t.hp = 5;
+    t.cd = 1;
+  }
   updateBattle(g);
-  const factor = rank >= 3 ? 0.7 : 0.8;
-  assert(Math.abs(foe.cd - (1 - step * factor)) < 1e-8);
-  assert(info(6, 8)[rank >= 3 ? 3 : 0].includes(rank >= 3 ? "30 %" : "20 %"));
+  for (const t of targets) {
+    assert.equal(t.hp, 165);
+    assert.equal(t.melody, 5);
+    assert(Math.abs(t.cd - 0.94) < 1e-8);
+  }
+  assert.equal(p.matchStats.healed, 7 * 160);
 }
-console.log("OK: overlapping mist uses one attack speed penalty at all ranks");
+assert.equal(stats(2, 7).v, 1000 / 15);
+assert.equal(stats(6, 8).v, 1000 / 15);
+assert.equal(stats(6, 6).h, 350);
+assert.equal(stats(6, 6).v, 40);
+assert.equal(stats(7, 6).h, 200);
+assert.equal(stats(7, 6).d, 25);
+assert.equal(stats(7, 7).h, 250);
+assert.deepEqual(
+  [6, 7, 8, 9].map((t) => unlockCost({ f: 7 }, t)),
+  [60, 85, 100, 200],
+);
+console.log(
+  "OK: healing priorities, 5 second cadence, storm reach, stacking, stats and prices",
+);
 // Shiva. Exercise real ticks, including the exact expiry of time stop.
 {
   const g = fixture(7),
@@ -842,8 +893,29 @@ console.log("OK: overlapping mist uses one attack speed penalty at all ranks");
   assert.equal(p.lost, 20);
   assert.equal(p.mythLost, 10);
   assert.equal(next.h, old.h * 1.05);
-  assert.equal(next.d, old.d * 1.05);
-  assert(next.rate < old.rate);
+  assert.equal(next.d, old.d);
+  assert.equal(next.rate, old.rate);
+  assert.equal(productionTime(p, 7), 8.1);
+  for (let n = 0; n <= 60; n++) {
+    p.mythLost = n;
+    for (let t = 0; t < 10; t++) {
+      const expected = round(
+        (stats(7, t).time * tickRate * (t < 6 ? 100 : 100 - min(n, 50))) / 100,
+      );
+      assert.equal(productionDuration(p, t), expected);
+      assert.equal(recruitStats(p, t).time, expected / tickRate);
+    }
+  }
+  p.t = 9;
+  p.productionTicks = 100;
+  p.t = 6;
+  tick(g, false);
+  assert.equal(p.productionTicks, 0);
+  assert.equal(p.matchStats.trained[6], 11);
+  p.mythLost = 0;
+  spawn(g, 0, 6, 6, 1000);
+  tick(g, false);
+  assert.equal(p.mythLost, 0);
   assert(buy(g, 0, 7));
   assert(next.h > old.h);
 }

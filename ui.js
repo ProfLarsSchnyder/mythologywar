@@ -306,7 +306,7 @@ function setLabel(id, value) {
 function hud() {
   let p = G.ps[0],
     t = p.t,
-    ft = stats(p.f, t).time;
+    ft = productionTime(p, t);
   setLabel("favor", floor(p.g + 1e-6));
   setLabel(
     "income",
@@ -345,7 +345,8 @@ function hud() {
       (floor(produced * 10 + 1e-7) / 10).toFixed(1).replace(".", ",") +
       " / " +
       fmt(ft) +
-      " s",
+      " s" +
+      (p.f === 7 ? "   ·   Samsara −" + samsara(p) + " %" : ""),
   );
   let key = [t, ...p.levels].join(":");
   if (key !== lastHud) {
@@ -830,15 +831,16 @@ function divinePanel(p, preview) {
       ? [
           gifts[f][0],
           "Neue Truppen: +" +
-            legacy(p, 7).life +
+            legacy(p).life +
             " % LP · " +
             (p.lost % 20) +
             "/20 Verluste bis +5 %.",
-          "Neue Kreaturen: +" +
-            legacy(p, 7).power +
-            " % Schaden und Angriffstempo · " +
-            (p.mythLost % 10) +
-            "/10 bis +5 %.",
+          "Samsara · −" +
+            samsara(p) +
+            " % Produktionszeit für Kreaturen. " +
+            (samsara(p) === 50
+              ? "Maximum erreicht."
+              : "Pro Verlust einer Kreatur −1 %, bis −50 %."),
         ]
       : gifts[f]
     )
@@ -953,10 +955,10 @@ function opponentPage() {
   const bonusText =
     p.f === 7
       ? "Boni für neue Einheiten: +" +
-        legacy(p, 7).life +
-        " % Leben, Kreaturen zusätzlich +" +
-        legacy(p, 7).power +
-        " % Schaden und Angriffstempo."
+        legacy(p).life +
+        " % Leben. Samsara · −" +
+        samsara(p) +
+        " % Produktionszeit für Kreaturen."
       : p.path < 0
         ? "Noch kein zusätzlicher Gunstbonus."
         : "Aktueller Bonus: +" +
@@ -1024,7 +1026,7 @@ function book(t = index, enemy = false) {
   if (t === 10) {
     body += divinePanel(p, preview);
   } else {
-    let a = inheritStats(stats(f, t, max(0, l)), f === 7 ? legacy(p, t) : null),
+    let a = recruitStats(p, t, max(0, l)),
       txt = info(f, t),
       n = price(p, t);
     body +=
@@ -1314,7 +1316,7 @@ $("hud").onpointerover = (e) => {
     k = +b.dataset.power,
     tt = $("tooltip");
   if (Number.isFinite(i)) {
-    let a = inheritStats(stats(p.f, i, p.levels[i]), legacy(p, i));
+    let a = recruitStats(p, i, p.levels[i]);
     tt.innerHTML =
       "<b>" +
       names[p.f][i] +

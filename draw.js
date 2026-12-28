@@ -1025,25 +1025,10 @@ function weather() {
   for (const u of G.units) {
     let x = screenX(u),
       y = cy(u.lane);
-    if (keyOf(u) === 68) {
-      const r = u.l ? 200 : 150;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(1.435, 0.697);
-      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-      g.addColorStop(0, "#f3fdff80");
-      g.addColorStop(1, "#bbfaff05");
-      ellipse(0, 0, r, r, g);
-      ring(0, 0, r, r, "#e7fcff94", 1);
-      for (let j = 0; j < 9; j++)
-        ellipse(
-          Math.sin(t + j * 4) * r * 0.56,
-          Math.cos(t * 0.75 + j * 7) * r * 0.55,
-          52,
-          12,
-          "#e2f9ff48",
-        );
-      ctx.restore();
+    if (u.melody) {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 6);
+      ring(x, y + 26, 23 + 3 * pulse, 5, "#08746e", 3);
+      ring(x, y + 26, 23 + 3 * pulse, 5, "#84ffdd", 1.6);
     }
     if (u.guardian && live(u.guardian)) {
       const v = u.guardian,
@@ -1290,6 +1275,23 @@ function specialEffect(e, x, y, v, r) {
           "#ff50028c",
         );
         ellipse(x + (to - x) * f, y, 9, 5, "#fff892");
+      }
+      break;
+    }
+    case "song": {
+      for (let j = 0; j < 2; j++) {
+        const radius = 15 + 80 * r + 12 * j;
+        ring(x, y + 18, radius, radius * 0.23, "#036e7799", 4);
+        ring(x, y + 18, radius, radius * 0.23, "#80fff1", 2);
+      }
+      for (let j = 0; j < 3; j++) {
+        const xx = x + Math.sin(r * 3 + j * 2.1) * (25 + r * 30),
+          yy = y + 12 - 60 * r - 9 * j;
+        ctx.shadowColor = "#055363";
+        ctx.shadowBlur = 4;
+        ellipse(xx, yy, 5, 3.5, "#bcfff3");
+        line(xx + 4, yy, xx + 4, yy - 14, "#baffef", 2.5);
+        line(xx + 4, yy - 14, xx + 10, yy - 10, "#baffef", 2.5);
       }
       break;
     }

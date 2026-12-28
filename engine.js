@@ -226,7 +226,7 @@ const gifts = [
 gifts.push([
   "Alle drei Gunstwege lassen sich unabhängig bis Stufe 10 ausbauen.",
   "Je 20 eigene Verluste +5 % Leben für neue Truppen.",
-  "Je 10 gefallene Kreaturen +5 % Schaden und Angriffstempo für neue Kreaturen.",
+  "Samsara verkürzt die Produktion von Kreaturen um 1 % pro gefallener eigener Kreatur, maximal 50 %.",
 ]);
 const powers = [
   ["Aigis des Zeus", "Zeusblitz", "Zorn des Olymp"],
@@ -341,17 +341,15 @@ const wallHP = [150, 200, 200, 300, 300],
 function pathRank(p, i) {
   return p.f === 7 ? p.paths[i] : p.path === i ? p.faith : 0;
 }
-function legacy(p, t) {
+function legacy(p) {
   return {
     life: floor(p.lost / 20) * 5,
-    power: t >= 6 ? floor(p.mythLost / 10) * 5 : 0,
   };
 }
 function inheritStats(a, bonus) {
   if (!bonus) return a;
   a.h *= 1 + bonus.life / 100 / a.gain;
-  a.d *= 1 + bonus.power / 100 / a.gain;
-  a.rate /= 1 + bonus.power / 100 / a.gain;
+
   return a;
 }
 const winds = {
@@ -577,7 +575,7 @@ const roster = [
   ],
   [
     [9, 27.5, 250, 35, 0.75, 40, 15, 10, 4],
-    [8, 22.5, 150, 25, 0.8, 175, 10, 20, 3],
+    [8, 15, 150, 25, 0.8, 175, 10, 20, 3],
     [12, 40, 350, 55, 0.5, 60, 25, 15, 7],
     [11, 17.5, 250, 40, 1, 40, 15, 15, 5],
   ],
@@ -600,15 +598,15 @@ const roster = [
     [15, 50, 500, 50, 0.5, 75, 25, 25, 7],
   ],
   [
-    [10, 30, 300, 30, 0.75, 45, 20, 15, 4],
+    [10, 25, 350, 30, 0.75, 45, 20, 15, 4],
     [6, 15, 150, 30, 1.2, 40, 5, 10, 3],
-    [7, 25, 125, 20, 0.75, 150, 5, 5, 2],
+    [7, 15, 125, 20, 0.75, 150, 5, 5, 2],
     [13, 30, 350, 35, 0.75, 50, 20, 20, 6],
   ],
 ];
 roster.push([
-  [7, 25, 150, 20, 1, 40, 15, 5, 3],
-  [9, 25, 225, 35, 1, 45, 15, 15, 4],
+  [7, 25, 200, 25, 1, 40, 15, 5, 3],
+  [9, 25, 250, 35, 1, 45, 15, 15, 4],
   [11, 20, 225, 30, 1, 45, 15, 10, 5],
   [20, 40, 650, 80, 0.5, 50, 25, 20, 9],
 ]);
@@ -666,7 +664,7 @@ Hinrichtung|Richtet beim selben Treffer ab 15 % Restleben hin, umgeht Rettung.|S
 Wurzelgriff|Alle 6 s nächstes Ziel im Radius 200 für 3 s festhalten.|15 Schaden/s, mit Todesprophezeiung 25/s.|Während des Griffs −25 % erlittener Schaden.|Bis drei Ziele über Linien.|Gehaltene können nicht angreifen.
 Flutwelle|Jeder dritte Angriff trifft Feinde bis 150 hinter dem Ziel für 50 % und schiebt sie um 50 zurück.|Reichweite 200.|100 % Schaden.|Im Sturm jeder zweite Angriff.|Auch Nachbarlinien. Rückstoss 100.
 Jagd aus der Luft|Nach drei Angriffen 1 s unverwundbar in der Luft. Sturzflug mit 150 % Schaden.|200 % Schaden.|Landung betäubt 1 s.|Im Sturm nach zwei Angriffen.|300 % Schaden. Weitere Gegner im Radius 100 erleiden die Hälfte.
-Verzaubernder Nebel|Feinde im Radius 150 greifen 20 % langsamer an. Nicht stapelbar.|Radius 200.|Auch −20 % Lauftempo.|−30 % Angriffstempo.|25 % Chance, dass ein gegnerischer Angriff verfehlt.
+Melodie des Lebens|Heilt sofort, dann alle 5 s den prozentual am stärksten verwundeten Verbündeten im Radius 150 um 40 LP. Keine Selbstheilung.|60 LP je Heilung.|Heilt bis zu zwei Verbündete.|Geheilte erhalten 5 s +20 % Angriffstempo, nicht stapelbar.|Gesang des Sturms heilt alle Verbündeten in der Sturmfront um 80 LP, unabhängig von der Entfernung. Ausserhalb bleiben zwei lokale Ziele.
 Geisterbindung|Übernimmt 25 % Schaden eines Verbündeten im Radius 200. Kämpft nach dem Tod noch 3 s als Geist ohne Durchbruch.|Übernimmt 40 %.|Halbiert den übernommenen Schaden.|Schützt zwei Verbündete.|8 s Geisterform mit aktiven Bindungen.
 Umschlingen|Jeder dritte Angriff umschlingt das Ziel 2 s. Beide pausieren, Ziel erleidet 15 Schaden/s.|25 Würgeschaden/s.|Verbündete verursachen am Ziel +25 % Schaden.|Jeder zweite Angriff.|Bis drei Ziele für 3 s.
 Felswurf|Wirft alle 8 s einen Fels bis 250 weit für 50 Schaden. Kämpft mit der Keule weiter.|75 Schaden.|Betäubt 1,5 s.|Abschüsse erneuern den Wurf.|Berggipfel trifft die Ziellinie und beide Nachbarlinien bis 100 Entfernung für 150 Schaden.
@@ -793,7 +791,7 @@ const creaturePrices = [
   [80, 110, 135, 155], // Celts
   [100, 90, 95, 145],
 ];
-creaturePrices.push([80, 100, 120, 200]);
+creaturePrices.push([60, 85, 100, 200]);
 function unlockCost(p, t) {
   return t >= 6
     ? creaturePrices[p.f][t - 6]
@@ -881,7 +879,7 @@ function spawn(G, s, t, lane, x = s ? 1000 : 0, kind = "", mult = 1) {
       p: 15,
       m: 15,
     });
-  const boon = p.f === 7 && !kind ? legacy(p, t) : null;
+  const boon = p.f === 7 && !kind ? legacy(p) : null;
   inheritStats(a, boon);
   a.h *= mult;
   let u = {
@@ -1699,10 +1697,6 @@ function strike(G, u, targets, hits) {
   u.jump = false;
   u.dive = false;
   if (id === 4 && q.t === 1) u.chain = 0;
-  if (u.fogRank === 4 && Math.random() < 0.25) {
-    effect(G, u, "miss", 0.55);
-    return;
-  }
   const charge = id === 4 && first && q.t !== 1,
     horn = id === 6 && (l === 4 || u.hits % 2 === 0),
     third = u.hits % 3 === 0;
@@ -1995,7 +1989,7 @@ function prepare(G, u) {
   if (u.stoneShot && (u.stoneShot.left -= step) < 1e-6) impact(G, u);
   u.waiting = u.retreating = false;
   u.age += step;
-  u.fogRank = -1;
+
   if (p.f === 6) {
     const lane = stormLane(p, G.time),
       here = u.lane === lane || u.lane === lane + 1;
@@ -2081,19 +2075,44 @@ function prepare(G, u) {
 }
 const timers = [
   ...debuffs,
-  ..."swing flash skill fury offering blood rage sun shout ward iron protect haste stoneWard doom burst jumpAnim leapWait dodge".split(
+  ..."swing flash skill melody fury offering blood rage sun shout ward iron protect haste stoneWard doom burst jumpAnim leapWait dodge".split(
     " ",
   ),
 ];
 const stopped = (u) => u.stun || u.stone || u.ice;
+function melody(G, u) {
+  const local = [],
+    front = [];
+  for (const v of G.units) {
+    if (
+      v === u ||
+      v.s !== u.s ||
+      !live(v) ||
+      v.doom ||
+      v.spirit ||
+      isWall(v) ||
+      v.hp >= v.h
+    )
+      continue;
+    if (u.l === 4 && inStorm(G.ps[u.s], v.lane, G.time)) front.push(v);
+    else if (dist(u, v) <= 150) local.push(v);
+  }
+  local.sort(weakest);
+  const nearby = local.slice(0, u.l >= 2 ? 2 : 1);
+  if (!nearby.length && !front.length) return;
+  u.skill = 5;
+  effect(G, u, "song", 0.85);
+  function restore(v, hp) {
+    heal(G, v, hp);
+    if (u.l >= 3) v.melody = 5;
+  }
+  for (const v of nearby) restore(v, u.l ? 60 : 40);
+  for (const v of front) restore(v, 80);
+}
 function aura(G, u) {
   if (isWall(u) || u.toss || u.carrier || u.coil) return;
   let k = keyOf(u),
     l = u.l;
-  if (k === 68) {
-    for (const v of near(G, u, l ? 200 : 150, 1 - u.s))
-      v.fogRank = max(v.fogRank, l);
-  }
   if (k === 69 && (!u.spirit || l === 4)) {
     const group = near(G, u, 200).filter((v) => keyOf(v) !== 69);
     let slots = (l >= 3 ? 2 : 1) - group.filter((v) => v.guardian === u).length;
@@ -2129,6 +2148,7 @@ function aura(G, u) {
   if (k === 49)
     for (let a of near(G, u, l >= 2 ? 250 : 150, u.s, l >= 2))
       if (a !== u) a.wind = max(a.wind, l);
+  if (k === 68 && !u.skill && !u.silence) melody(G, u);
   if (k === 27 && !u.skill) {
     let allies = near(G, u, l >= 2 ? 250 : 150, u.s, l >= 2)
       .filter((v) => v !== u && v.hp < v.h && !v.shield && !v.doom)
@@ -2181,7 +2201,7 @@ function supportMove(u, troops, foes, target, stride) {
     u.waiting = !target || abs(target.x - u.x) > u.r;
     return;
   }
-  // Stay close enough for the mist to reach enemies and for Manaia to attack.
+  // Stay close enough to heal allies and for Manaia to attack.
   const gap = keyOf(u) === 69 ? 15 : 70;
   let delta = lead - gap;
   if (delta < 0) {
@@ -2387,7 +2407,7 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
     (u.sun ? 1 + divine.dawn[p.div[2]] / 100 : 1);
   if (u.f === 2 && u.t >= 6 && frac < 0.5) speed *= 1.4;
   if (u.f === 6) speed *= 1 + windPower(G, u);
-  if (u.fogRank >= 2) speed *= 0.8;
+
   if (u.slow) speed *= 1 - u.drag;
   const rival = G.ps[1 - u.s];
   if (rival.mist > G.time && rival.div[2] === 4) speed *= 0.7;
@@ -2406,7 +2426,7 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
   if (u.curse && u.sphinx.l) aps *= 1 - 0.05 * u.stacks;
   if (u.venom && u.scorpion.l) aps *= 0.8;
   if (u.frost) aps *= 0.8;
-  if (u.fogRank >= 0) aps *= u.fogRank >= 3 ? 0.7 : 0.8;
+  if (u.melody) aps *= 1.2;
   if (
     p.f === 6 &&
     u.echoUntil > G.time &&
@@ -2594,7 +2614,7 @@ function aiFactionSynergy(p, t, v) {
   return bonus;
 }
 function aiAffinity(p, t, level, v) {
-  const a = { ...stats(p.f, t, level), t, l: level },
+  const a = { ...recruitStats(p, t, level), t, l: level },
     q = v.q;
   const ownFront = v.army.filter((u) => u.r < 120 && u.t !== 3),
     ownBack = v.army.filter((u) => u.r >= 120);
@@ -2670,9 +2690,9 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
   const p = G.ps[s],
     elapsed = p.productionTicks / tickRate,
     available = p.levels.map((l, t) => (l >= 0 ? t : -1)).filter((t) => t >= 0);
-  const statsBy = available.map((t) => [t, stats(p.f, t, p.levels[t])]);
+  const statsBy = available.map((t) => [t, recruitStats(p, t, p.levels[t])]);
   const margin = s ? G.bar : 100 - G.bar;
-  const currentLeft = max(0, stats(p.f, p.t, p.levels[p.t]).time - elapsed);
+  const currentLeft = max(0, productionTime(p) - elapsed);
   const main =
     p.f >= 6 && p.levels[7] >= 0 && plan >= 5
       ? 7
@@ -3563,7 +3583,7 @@ function ai(G, s = 1, dif = G.level) {
       p.levels[t] * 1.3 + matchup(t) + (t === focus && focus !== 2 ? 0.6 : 0),
   );
   if (q && dif === 2 && eta(q) < 7) {
-    let timed = options.filter((j) => stats(p.f, j).time - elapsed < eta(q));
+    let timed = options.filter((j) => productionTime(p, j) - elapsed < eta(q));
     if (timed.length) {
       t = select(
         timed,
@@ -3577,7 +3597,7 @@ function ai(G, s = 1, dif = G.level) {
   let specs = [6, 7, 8, 9].filter(
     (j) =>
       p.levels[j] >= 0 &&
-      (!q || lane.a > 3 || stats(p.f, j).time - elapsed < eta(q) - 1),
+      (!q || lane.a > 3 || productionTime(p, j) - elapsed < eta(q) - 1),
   );
   if (
     specs.length &&
@@ -3799,7 +3819,7 @@ function plannedOrder(G, s, lanes, def, eta, i) {
   if (!candidates.length) return;
   if (q && pressure) {
     const choices = candidates.filter(
-      ([t]) => stats(p.f, t).time <= eta(q) - 0.1,
+      ([t]) => productionTime(p, t) <= eta(q) - 0.1,
     );
     if (choices.length) candidates = choices;
     else return;
@@ -3812,7 +3832,7 @@ function plannedOrder(G, s, lanes, def, eta, i) {
   if (q && Math.random() < (pressure ? 0.65 : 0.22)) {
     let possible = (
       q.t >= 6 ? (q.r >= 120 ? [4, 0, 5] : [5, 2]) : counters[q.t]
-    ).filter((t) => avail(t) && (!pressure || stats(p.f, t).time < eta(q)));
+    ).filter((t) => avail(t) && (!pressure || productionTime(p, t) < eta(q)));
     if (possible.length)
       picked = possible.sort((a, b) => p.levels[b] - p.levels[a])[0];
   }
@@ -3831,8 +3851,23 @@ function advance(g, seconds, bot = true) {
   return min(step, g.remainder);
 }
 // One elapsed clock per side. Switching units changes only the target duration.
-function productionDuration(p) {
-  return round(stats(p.f, p.t).time * tickRate);
+function samsara(p) {
+  return p.f === 7 ? min(50, p.mythLost) : 0;
+}
+function productionDuration(p, t = p.t) {
+  const pct = t >= 6 ? samsara(p) : 0;
+  return round((stats(p.f, t).time * tickRate * (100 - pct)) / 100);
+}
+function productionTime(p, t = p.t) {
+  return productionDuration(p, t) / tickRate;
+}
+function recruitStats(p, t, l = 0) {
+  const a = stats(p.f, t, l);
+  if (p.f === 7) {
+    a.time = productionTime(p, t);
+    inheritStats(a, legacy(p));
+  }
+  return a;
 }
 function tick(G, bot = true) {
   if (G.winner >= 0) return;
