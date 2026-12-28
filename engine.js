@@ -653,7 +653,7 @@ Schutz Walhallas|Alle 6 s Schild 50 für verwundeten Verbündeten im Radius 150,
 Frostaura|Im Radius 100 −20 % Angriffstempo.|Nahkämpfer erleiden 10 Frostschaden je Treffer.|Radius 150 über Linien.|10 Frostschaden/s.|Nach 5 s in Aura 2 s eingefroren.
 Blutgeruch|+50 % Schaden gegen Ziele unter halbem Leben.|Blutung 10/s für 3 s.|+40 % Lauftempo bei verwundetem Feind auf Linie.|+100 % statt +50 %.|Bei Tod 4 s Raserei ohne Durchbruch. Hinrichtungen wirken.
 Flinkheit|Weicht jedem fünften Waffentreffer aus.|Jedem vierten.|Nach Ausweichen nächster Schlag doppelt.|Danach 3 s +50 % Angriffstempo.|Jedem dritten. Wasserabbild schlägt einmal zu.
-Täuschung|Bei Kampfbeginn ein Abbild mit 25 % Leben.|Abbild verursacht 50 % Schaden.|Zwei Abbilder.|Zerstörung blendet Angreifer 1 s.|Im Kampf alle 8 s zwei Abbilder, maximal vier.
+Täuschung|Bei Kampfbeginn ein Abbild mit 25 % Leben.|Abbild verursacht 30 % Schaden.|Zwei Abbilder.|Zerstörung blendet Angreifer 1 s.|Im Kampf alle 8 s zwei Abbilder, maximal vier.
 Rüstungsraub|Je Treffer −5 Punkte Nah- und Fernschutz.|−10 Punkte.|Übernimmt die Hälfte bis 50 % je Schutz.|Übernimmt alles bis 60 %.|Senkt und stiehlt bis −25 %.
 Feueratem|Trifft alle Ziele vor sich in Reichweite.|Verbrennt 3 s für 5/s.|Reicht 100 hinter erstes Ziel.|+30 % gegen brennende Ziele.|Jeder dritte Atem entzündet Boden 5 s für 20/s.
 Hinterhalt|Abgetaucht nicht direkt durch Fernangriffe anvisierbar. Taucht nach Abschuss ab.|Auftauchen 150 % Schaden.|Unter Wasser +30 % Lauftempo.|Auftauchen betäubt 1 s.|Auftauchen 300 % Schaden.
@@ -2374,7 +2374,7 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
         0.25,
       );
       a.owner = u;
-      a.d = l ? u.d * 0.5 : 0;
+      a.d = l ? u.d * 0.3 : 0;
       a.originType = u.t;
       effect(G, a, "morph", 0.45);
     }

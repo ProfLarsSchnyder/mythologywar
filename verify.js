@@ -1004,3 +1004,22 @@ for (const slower of [0, 1]) {
 console.log(
   "OK: 200 mirrored duels, simultaneous production, kill rewards and real timing leads",
 );
+// Kitsune illusions retain their defensive role and gain damage at rank I.
+for (let rank = 0; rank <= 4; rank++) {
+  const g = fixture(3, 4);
+  g.ps[0].levels[7] = rank;
+  const fox = spawn(g, 0, 7, 3, 500);
+  const foe = spawn(g, 1, 5, 3, 520);
+  foe.cd = 10;
+  const images = () => g.units.filter((u) => u.owner === fox);
+  tick(g, false);
+  assert.equal(images().length, rank >= 2 ? 2 : 1);
+  for (const image of images()) {
+    assert.equal(image.h, fox.h * 0.25);
+    assert.equal(image.d, rank ? fox.d * 0.3 : 0);
+  }
+  fox.skill = 0;
+  tick(g, false);
+  assert.equal(images().length, rank === 4 ? 4 : rank >= 2 ? 2 : 1);
+}
+assert.match(info(3, 7)[1], /30 % Schaden/);
