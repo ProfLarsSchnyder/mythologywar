@@ -840,7 +840,7 @@ function divinePanel(p, preview) {
             " % Produktionszeit für Kreaturen. " +
             (samsara(p) === 50
               ? "Maximum erreicht."
-              : "Pro Verlust einer Kreatur −1 %, bis −50 %."),
+              : "Je zwei gefallene Kreaturen −1 %, bis −50 %."),
         ]
       : gifts[f]
     )

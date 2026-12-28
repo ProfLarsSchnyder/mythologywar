@@ -864,10 +864,10 @@ assert.equal(stats(6, 6).h, 350);
 assert.equal(stats(6, 6).v, 40);
 assert.equal(stats(7, 6).h, 200);
 assert.equal(stats(7, 6).d, 25);
-assert.equal(stats(7, 7).h, 250);
+assert.equal(stats(7, 7).h, 225);
 assert.deepEqual(
   [6, 7, 8, 9].map((t) => unlockCost({ f: 7 }, t)),
-  [60, 85, 100, 200],
+  [60, 100, 100, 200],
 );
 console.log(
   "OK: healing priorities, 5 second cadence, storm reach, stacking, stats and prices",
@@ -895,12 +895,15 @@ console.log(
   assert.equal(next.h, old.h * 1.05);
   assert.equal(next.d, old.d);
   assert.equal(next.rate, old.rate);
-  assert.equal(productionTime(p, 7), 8.1);
-  for (let n = 0; n <= 60; n++) {
+  assert.equal(productionTime(p, 7), 8.55);
+  for (let n = 0; n <= 110; n++) {
     p.mythLost = n;
     for (let t = 0; t < 10; t++) {
       const expected = round(
-        (stats(7, t).time * tickRate * (t < 6 ? 100 : 100 - min(n, 50))) / 100,
+        (stats(7, t).time *
+          tickRate *
+          (t < 6 ? 100 : 100 - min(floor(n / 2), 50))) /
+          100,
       );
       assert.equal(productionDuration(p, t), expected);
       assert.equal(recruitStats(p, t).time, expected / tickRate);

@@ -226,7 +226,7 @@ const gifts = [
 gifts.push([
   "Alle drei Gunstwege lassen sich unabhängig bis Stufe 10 ausbauen.",
   "Je 20 eigene Verluste +5 % Leben für neue Truppen.",
-  "Samsara verkürzt die Produktion von Kreaturen um 1 % pro gefallener eigener Kreatur, maximal 50 %.",
+  "Samsara verkürzt die Produktion von Kreaturen um 1 % je zwei gefallene eigene Kreaturen, maximal 50 %.",
 ]);
 const powers = [
   ["Aigis des Zeus", "Zeusblitz", "Zorn des Olymp"],
@@ -606,7 +606,7 @@ const roster = [
 ];
 roster.push([
   [7, 25, 200, 25, 1, 40, 15, 5, 3],
-  [9, 25, 250, 35, 1, 45, 15, 15, 4],
+  [9, 25, 225, 35, 1, 45, 15, 15, 4],
   [11, 20, 225, 30, 1, 45, 15, 10, 5],
   [20, 40, 650, 80, 0.5, 50, 25, 20, 9],
 ]);
@@ -791,7 +791,7 @@ const creaturePrices = [
   [80, 110, 135, 155], // Celts
   [100, 90, 95, 145],
 ];
-creaturePrices.push([60, 85, 100, 200]);
+creaturePrices.push([60, 100, 100, 200]);
 function unlockCost(p, t) {
   return t >= 6
     ? creaturePrices[p.f][t - 6]
@@ -3852,7 +3852,7 @@ function advance(g, seconds, bot = true) {
 }
 // One elapsed clock per side. Switching units changes only the target duration.
 function samsara(p) {
-  return p.f === 7 ? min(50, p.mythLost) : 0;
+  return p.f === 7 ? min(50, floor(p.mythLost / 2)) : 0;
 }
 function productionDuration(p, t = p.t) {
   const pct = t >= 6 ? samsara(p) : 0;
