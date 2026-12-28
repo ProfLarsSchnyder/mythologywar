@@ -2819,6 +2819,69 @@ function aiAffinity(p, t, level, v) {
     aiFactionSynergy(p, t, v) * 1.1
   );
 }
+// Pair a recently produced front with its complement. Avoid reinforcing a lost race.
+const formationPairs = [
+  [
+    [8, 7],
+    [8, 2],
+    [7, 4],
+    [7, 2],
+    [0, 7],
+  ],
+  [
+    [8, 4],
+    [7, 4],
+    [2, 0],
+  ],
+  [
+    [4, 7],
+    [0, 7],
+    [1, 7],
+    [6, 7],
+    [9, 7],
+  ],
+  [
+    [7, 4],
+    [7, 9],
+    [7, 0],
+  ],
+  [
+    [7, 4],
+    [8, 7],
+    [6, 8],
+  ],
+  [
+    [7, 2],
+    [2, 7],
+    [7, 4],
+  ],
+  [
+    [6, 8],
+    [7, 8],
+    [8, 0],
+    [8, 1],
+  ],
+  [
+    [7, 4],
+    [6, 4],
+    [2, 7],
+    [6, 7],
+  ],
+];
+function formationValue(p, v, t) {
+  const recent = v.army.filter(
+    (u) => live(u) && !u.summoned && !inFinalStretch(u),
+  );
+  if (!recent.length || recent.length >= 4 || recent.some((u) => u.t === t))
+    return 0;
+  if (t === 4 && v.foes.some((u) => u.t === 1)) return 0;
+  return formationPairs[p.f].some(
+    ([lead, follow]) =>
+      follow === t && recent.some((u) => u.t === lead && ratio(u) > 0.4),
+  )
+    ? 4
+    : 0;
+}
 function smartOrder(G, s, lanes, eta, plan, dif) {
   const p = G.ps[s],
     elapsed = p.productionTicks / tickRate,
@@ -2842,6 +2905,19 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
                 : -1;
   const totalTrained = p.matchStats.trained.reduce((n, v) => n + v, 0);
   const support = plan === 3 ? 1 : plan === 4 ? 4 : plan >= 5 ? 0 : -1;
+  const opener = p.f === 6 ? 8 : p.f === 2 ? 7 : -1;
+  const emergency = lanes.some(
+    (v) => v.q && eta(v.q) < 10 && !v.army.some(isEscort),
+  );
+  const canOpenSupport =
+    opener >= 0 &&
+    p.levels[opener] >= 0 &&
+    margin < 65 &&
+    !lanes.some(
+      (v) =>
+        v.army.some((u) => u.t === opener && live(u)) ||
+        (v.q && eta(v.q) < 12 && !v.army.some(isEscort)),
+    );
   let best = null,
     current = null;
   for (const v of lanes) {
@@ -2866,11 +2942,19 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
         max(0, surplus - 6) * 0.6
       : 7 - max(0, v.a - 1) * 1.0;
     for (const [t, a] of statsBy) {
-      if (supportRole(p.f, t) && !hasEscort) continue;
+      const supportFirst =
+        canOpenSupport &&
+        t === opener &&
+        !v.army.length &&
+        threat > max(0, a.time - elapsed) + productionTime(p, 0) + 6 &&
+        (p.f === 2 ||
+          plan === 7 ||
+          inStorm(p, v.i, G.time + max(0, a.time - elapsed) + 12));
+      if (supportRole(p.f, t) && !hasEscort && !supportFirst) continue;
       const left = max(0, a.time - elapsed);
       if (urgent && left >= threat) continue;
       let value = laneScore;
-      if (waiting && t !== 3 && a.r < 120) value += 6;
+      if (!emergency && waiting && t !== 3 && a.r < 120) value += 6;
       {
         if (q && !q.doom && q.kind !== "shade") {
           if (q.t === 4 && t === 1) value += 2;
@@ -2998,6 +3082,27 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
           value += t === 8 ? 13 : 16;
         if (t === 7 && v.q?.t === 5 && !screen) value -= 4;
       }
+      if (!urgent) {
+        value += formationValue(p, v, t);
+        if (supportFirst) value += p.f === 2 ? 14 : 19;
+        if (
+          !emergency &&
+          waiting &&
+          v.army.some((u) => [27, 68].includes(keyOf(u)))
+        ) {
+          const escort =
+            q?.t === 4
+              ? 1
+              : p.f === 2 &&
+                  p.levels[4] >= 0 &&
+                  !v.foes.some((u) => u.t === 1) &&
+                  threat > 10
+                ? 4
+                : 0;
+          if (t === escort) value += 23;
+        }
+        if (supportRole(p.f, t) && v.army.some((u) => u.t === t)) value -= 10;
+      }
       const cand = { t, lane: v.i, value, urgent };
       if (t === p.t && v.i === p.lane) current = cand;
       if (!best || value > best.value) best = cand;
@@ -3070,11 +3175,11 @@ function ai(G, s = 1, dif = G.level) {
   const plans = [
     [5, 5, 6, 6, 7, 7, 7, 8],
     [5, 6, 6, 6, 7, 6],
-    [5, 5, 5, 7, 8],
+    [5, 5, 6, 7, 8],
     [6, 6, 6, 7, 7, 7, 7],
     [5, 5, 6, 7, 7, 7],
     [5, 5, 5, 5, 7, 8],
-    [5, 6, 6, 6, 7, 8],
+    [5, 6, 6, 7, 7, 8],
     [5, 6, 6, 7, 8],
   ][p.f];
   if (p.aiPlan == null) p.aiPlan = plans[floor(Math.random() * plans.length)];
@@ -3127,7 +3232,12 @@ function ai(G, s = 1, dif = G.level) {
                         : -1;
       if (p.f === 7 && t === partner && p.levels[7] >= 1 && p.levels[t] < 0)
         return 155;
-      if (p.f === 6 && t === partner && p.levels[7] >= 2 && p.levels[t] < 0)
+      if (
+        p.f === 6 &&
+        t === partner &&
+        p.levels[7] >= (partner === 8 ? 1 : 2) &&
+        p.levels[t] < 0
+      )
         return 115;
       if (t === partner && p.levels[planCore] >= 1 && p.levels[t] < 0)
         return 28;

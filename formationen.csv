@@ -1,0 +1,1103 @@
+Volk,Produktionsfolge,Stufe,Tests,Vorne,Gleich,Hinten,Mittlere Balkenänderung in Prozentpunkten (75 s)
+Māori,Patupaiarehe → Mere-Krieger,Basis,32,25,4,3,8.19
+Māori,Patupaiarehe → Mere-Krieger,II,32,25,5,2,8.16
+Māori,Patupaiarehe → Mere-Krieger,III mit Unterstützer IV,32,24,4,4,7.31
+Māori,Mere-Krieger → Patupaiarehe,Basis,32,20,9,3,5.94
+Māori,Mere-Krieger → Patupaiarehe,II,32,20,9,3,4.5
+Māori,Mere-Krieger → Patupaiarehe,III mit Unterstützer IV,32,23,3,6,5.22
+Māori,Mere-Krieger → Mere-Krieger,Basis,32,1,19,12,-4.03
+Māori,Mere-Krieger → Mere-Krieger,II,32,7,13,12,-1.16
+Māori,Mere-Krieger → Mere-Krieger,III mit Unterstützer IV,32,3,5,24,-7.44
+Māori,Patupaiarehe → Patupaiarehe,Basis,32,0,29,3,-1.78
+Māori,Patupaiarehe → Patupaiarehe,II,32,0,29,3,-1.91
+Māori,Patupaiarehe → Patupaiarehe,III mit Unterstützer IV,32,0,29,3,-2.03
+Māori,Patupaiarehe → Pā-Wächter,Basis,32,5,27,0,1.56
+Māori,Patupaiarehe → Pā-Wächter,II,32,5,21,6,-0.12
+Māori,Patupaiarehe → Pā-Wächter,III mit Unterstützer IV,32,13,5,14,-0.5
+Māori,Pā-Wächter → Patupaiarehe,Basis,32,4,22,6,0.12
+Māori,Pā-Wächter → Patupaiarehe,II,32,10,11,11,-0.75
+Māori,Pā-Wächter → Patupaiarehe,III mit Unterstützer IV,32,12,7,13,-0.69
+Māori,Pā-Wächter → Pā-Wächter,Basis,32,5,14,13,-3.41
+Māori,Pā-Wächter → Pā-Wächter,II,32,1,14,17,-5.84
+Māori,Pā-Wächter → Pā-Wächter,III mit Unterstützer IV,32,1,10,21,-8.97
+Māori,Patupaiarehe → Taniwha,Basis,32,27,5,0,10.56
+Māori,Patupaiarehe → Taniwha,II,32,27,3,2,10.09
+Māori,Patupaiarehe → Taniwha,III mit Unterstützer IV,32,27,1,4,9.19
+Māori,Taniwha → Patupaiarehe,Basis,32,25,5,2,8.84
+Māori,Taniwha → Patupaiarehe,II,32,24,4,4,7.31
+Māori,Taniwha → Patupaiarehe,III mit Unterstützer IV,32,20,4,8,3.03
+Māori,Taniwha → Taniwha,Basis,32,6,24,2,1.66
+Māori,Taniwha → Taniwha,II,32,6,23,3,1.25
+Māori,Taniwha → Taniwha,III mit Unterstützer IV,32,4,13,15,-3.22
+Māori,Patupaiarehe → Pouākai,Basis,32,27,2,3,10.41
+Māori,Patupaiarehe → Pouākai,II,32,22,4,6,8.5
+Māori,Patupaiarehe → Pouākai,III mit Unterstützer IV,32,24,3,5,10.69
+Māori,Pouākai → Patupaiarehe,Basis,32,23,7,2,8.94
+Māori,Pouākai → Patupaiarehe,II,32,21,6,5,7.34
+Māori,Pouākai → Patupaiarehe,III mit Unterstützer IV,32,23,1,8,6.53
+Māori,Pouākai → Pouākai,Basis,32,19,10,3,9.75
+Māori,Pouākai → Pouākai,II,32,20,6,6,7.66
+Māori,Pouākai → Pouākai,III mit Unterstützer IV,32,16,4,12,3.88
+Māori,Patupaiarehe → Patupaiarehe → Mere-Krieger,Basis,32,25,5,2,10.06
+Māori,Patupaiarehe → Patupaiarehe → Mere-Krieger,II,32,26,3,3,9.88
+Māori,Patupaiarehe → Patupaiarehe → Mere-Krieger,III mit Unterstützer IV,32,26,2,4,9.12
+Māori,Patupaiarehe → Mere-Krieger → Mere-Krieger,Basis,32,23,6,3,7.28
+Māori,Patupaiarehe → Mere-Krieger → Mere-Krieger,II,32,27,3,2,8.66
+Māori,Patupaiarehe → Mere-Krieger → Mere-Krieger,III mit Unterstützer IV,32,22,5,5,6.53
+Māori,Mere-Krieger → Patupaiarehe → Mere-Krieger,Basis,32,18,13,1,5.75
+Māori,Mere-Krieger → Patupaiarehe → Mere-Krieger,II,32,18,11,3,4.59
+Māori,Mere-Krieger → Patupaiarehe → Mere-Krieger,III mit Unterstützer IV,32,18,9,5,3.09
+Māori,Patupaiarehe → Pā-Wächter → Mere-Krieger,Basis,32,5,27,0,1.62
+Māori,Patupaiarehe → Pā-Wächter → Mere-Krieger,II,32,7,21,4,0.94
+Māori,Patupaiarehe → Pā-Wächter → Mere-Krieger,III mit Unterstützer IV,32,14,10,8,1.47
+Māori,Pā-Wächter → Patupaiarehe → Mere-Krieger,Basis,32,6,25,1,1.25
+Māori,Pā-Wächter → Patupaiarehe → Mere-Krieger,II,32,9,16,7,1.09
+Māori,Pā-Wächter → Patupaiarehe → Mere-Krieger,III mit Unterstützer IV,32,14,6,12,0.41
+Māori,Manaia → Patupaiarehe → Mere-Krieger,Basis,32,0,31,1,-0.12
+Māori,Manaia → Patupaiarehe → Mere-Krieger,II,32,3,26,3,0.59
+Māori,Manaia → Patupaiarehe → Mere-Krieger,III mit Unterstützer IV,32,8,20,4,3.78
+Māori,Patupaiarehe → Manaia → Mere-Krieger,Basis,32,10,21,1,3.94
+Māori,Patupaiarehe → Manaia → Mere-Krieger,II,32,8,22,2,2.53
+Māori,Patupaiarehe → Manaia → Mere-Krieger,III mit Unterstützer IV,32,13,14,5,4.03
+Māori,Patupaiarehe → Pouākai → Mere-Krieger,Basis,32,28,3,1,10
+Māori,Patupaiarehe → Pouākai → Mere-Krieger,II,32,28,1,3,9.75
+Māori,Patupaiarehe → Pouākai → Mere-Krieger,III mit Unterstützer IV,32,24,2,6,6.66
+Māori,Pouākai → Mere-Krieger,Basis,32,12,19,1,3.84
+Māori,Pouākai → Mere-Krieger,II,32,16,13,3,4.41
+Māori,Pouākai → Mere-Krieger,III mit Unterstützer IV,32,12,6,14,-1.16
+Māori,Mere-Krieger → Pouākai,Basis,32,14,17,1,5.31
+Māori,Mere-Krieger → Pouākai,II,32,16,13,3,4.81
+Māori,Mere-Krieger → Pouākai,III mit Unterstützer IV,32,13,9,10,0.59
+Māori,Pouākai → Pā-Wächter,Basis,32,6,22,4,-0.03
+Māori,Pouākai → Pā-Wächter,II,32,6,15,11,-3.16
+Māori,Pouākai → Pā-Wächter,III mit Unterstützer IV,32,6,8,18,-5.19
+Māori,Pā-Wächter → Pouākai,Basis,32,6,19,7,0.94
+Māori,Pā-Wächter → Pouākai,II,32,7,11,14,-1.94
+Māori,Pā-Wächter → Pouākai,III mit Unterstützer IV,32,5,10,17,-3.62
+Māori,Pouākai → Taniwha,Basis,32,14,18,0,5.25
+Māori,Pouākai → Taniwha,II,32,16,14,2,4.75
+Māori,Pouākai → Taniwha,III mit Unterstützer IV,32,7,15,10,-1.16
+Māori,Taniwha → Pouākai,Basis,32,16,16,0,5.31
+Māori,Taniwha → Pouākai,II,32,15,16,1,5.16
+Māori,Taniwha → Pouākai,III mit Unterstützer IV,32,13,8,11,1.12
+Māori,Pouākai → Manaia,Basis,32,6,24,2,1.81
+Māori,Pouākai → Manaia,II,32,7,21,4,2.31
+Māori,Pouākai → Manaia,III mit Unterstützer IV,32,7,16,9,-1.19
+Māori,Manaia → Pouākai,Basis,32,4,25,3,0.97
+Māori,Manaia → Pouākai,II,32,5,25,2,1.38
+Māori,Manaia → Pouākai,III mit Unterstützer IV,32,4,19,9,0.72
+Māori,Manaia → Mere-Krieger,Basis,32,0,31,1,-0.38
+Māori,Manaia → Mere-Krieger,II,32,0,31,1,-0.38
+Māori,Manaia → Mere-Krieger,III mit Unterstützer IV,32,0,24,8,-2.62
+Māori,Mere-Krieger → Manaia,Basis,32,0,30,2,-0.47
+Māori,Mere-Krieger → Manaia,II,32,0,30,2,-0.69
+Māori,Mere-Krieger → Manaia,III mit Unterstützer IV,32,0,24,8,-2.72
+Māori,Manaia → Pā-Wächter,Basis,32,2,30,0,1.12
+Māori,Manaia → Pā-Wächter,II,32,2,21,9,-0.06
+Māori,Manaia → Pā-Wächter,III mit Unterstützer IV,32,1,16,15,-4.34
+Māori,Pā-Wächter → Manaia,Basis,32,3,23,6,-1.09
+Māori,Pā-Wächter → Manaia,II,32,1,19,12,-3.94
+Māori,Pā-Wächter → Manaia,III mit Unterstützer IV,32,0,15,17,-7.53
+Nordmänner,Frostriese → Wikinger,Basis,32,3,26,3,0.84
+Nordmänner,Frostriese → Wikinger,II,32,1,28,3,-0.38
+Nordmänner,Frostriese → Wikinger,III mit Unterstützer IV,32,4,22,6,-0.38
+Nordmänner,Wikinger → Frostriese,Basis,32,3,27,2,0.97
+Nordmänner,Wikinger → Frostriese,II,32,1,27,4,-0.88
+Nordmänner,Wikinger → Frostriese,III mit Unterstützer IV,32,4,20,8,-1.28
+Nordmänner,Wikinger → Wikinger,Basis,32,0,21,11,-4.41
+Nordmänner,Wikinger → Wikinger,II,32,2,13,17,-4.16
+Nordmänner,Wikinger → Wikinger,III mit Unterstützer IV,32,0,7,25,-7.97
+Nordmänner,Frostriese → Frostriese,Basis,32,3,27,2,1
+Nordmänner,Frostriese → Frostriese,II,32,2,26,4,0.22
+Nordmänner,Frostriese → Frostriese,III mit Unterstützer IV,32,1,22,9,-1.56
+Nordmänner,Frostriese → Berserker,Basis,32,3,27,2,0.53
+Nordmänner,Frostriese → Berserker,II,32,4,17,11,-1.03
+Nordmänner,Frostriese → Berserker,III mit Unterstützer IV,32,3,14,15,-2.16
+Nordmänner,Berserker → Frostriese,Basis,32,3,25,4,-0.06
+Nordmänner,Berserker → Frostriese,II,32,1,21,10,-3.16
+Nordmänner,Berserker → Frostriese,III mit Unterstützer IV,32,0,14,18,-5.91
+Nordmänner,Berserker → Berserker,Basis,32,5,15,12,-2.69
+Nordmänner,Berserker → Berserker,II,32,1,13,18,-6.19
+Nordmänner,Berserker → Berserker,III mit Unterstützer IV,32,0,10,22,-9.28
+Nordmänner,Frostriese → Troll,Basis,32,6,25,1,2.62
+Nordmänner,Frostriese → Troll,II,32,5,24,3,2.06
+Nordmänner,Frostriese → Troll,III mit Unterstützer IV,32,6,17,9,1.09
+Nordmänner,Troll → Frostriese,Basis,32,1,29,2,-0.44
+Nordmänner,Troll → Frostriese,II,32,0,27,5,-1.41
+Nordmänner,Troll → Frostriese,III mit Unterstützer IV,32,4,15,13,-1.81
+Nordmänner,Troll → Troll,Basis,32,5,22,5,0.22
+Nordmänner,Troll → Troll,II,32,4,16,12,-1.72
+Nordmänner,Troll → Troll,III mit Unterstützer IV,32,2,7,23,-7.97
+Nordmänner,Frostriese → Walküre,Basis,32,13,19,0,6.44
+Nordmänner,Frostriese → Walküre,II,32,19,13,0,10.22
+Nordmänner,Frostriese → Walküre,III mit Unterstützer IV,32,27,4,1,16.5
+Nordmänner,Walküre → Frostriese,Basis,32,14,18,0,7.06
+Nordmänner,Walküre → Frostriese,II,32,18,14,0,9.38
+Nordmänner,Walküre → Frostriese,III mit Unterstützer IV,32,23,9,0,11
+Nordmänner,Walküre → Walküre,Basis,32,0,29,3,-0.88
+Nordmänner,Walküre → Walküre,II,32,0,29,3,-1.28
+Nordmänner,Walküre → Walküre,III mit Unterstützer IV,32,0,29,3,-1.88
+Nordmänner,Frostriese → Frostriese → Wikinger,Basis,32,4,26,2,1
+Nordmänner,Frostriese → Frostriese → Wikinger,II,32,2,26,4,-0.31
+Nordmänner,Frostriese → Frostriese → Wikinger,III mit Unterstützer IV,32,4,24,4,-0.19
+Nordmänner,Frostriese → Wikinger → Wikinger,Basis,32,4,26,2,1.03
+Nordmänner,Frostriese → Wikinger → Wikinger,II,32,4,26,2,1.56
+Nordmänner,Frostriese → Wikinger → Wikinger,III mit Unterstützer IV,32,5,22,5,1.44
+Nordmänner,Wikinger → Frostriese → Wikinger,Basis,32,0,30,2,-0.66
+Nordmänner,Wikinger → Frostriese → Wikinger,II,32,4,25,3,-0.41
+Nordmänner,Wikinger → Frostriese → Wikinger,III mit Unterstützer IV,32,4,20,8,-0.94
+Nordmänner,Frostriese → Berserker → Wikinger,Basis,32,3,27,2,0.31
+Nordmänner,Frostriese → Berserker → Wikinger,II,32,2,22,8,-1.66
+Nordmänner,Frostriese → Berserker → Wikinger,III mit Unterstützer IV,32,4,13,15,-3.25
+Nordmänner,Berserker → Frostriese → Wikinger,Basis,32,5,22,5,0.91
+Nordmänner,Berserker → Frostriese → Wikinger,II,32,2,22,8,-1.62
+Nordmänner,Berserker → Frostriese → Wikinger,III mit Unterstützer IV,32,2,17,13,-2.56
+Nordmänner,Fenrir → Frostriese → Wikinger,Basis,32,6,24,2,1.47
+Nordmänner,Fenrir → Frostriese → Wikinger,II,32,5,25,2,1.09
+Nordmänner,Fenrir → Frostriese → Wikinger,III mit Unterstützer IV,32,5,22,5,-0.59
+Nordmänner,Frostriese → Fenrir → Wikinger,Basis,32,5,26,1,2.03
+Nordmänner,Frostriese → Fenrir → Wikinger,II,32,8,22,2,1.31
+Nordmänner,Frostriese → Fenrir → Wikinger,III mit Unterstützer IV,32,6,23,3,1.06
+Nordmänner,Frostriese → Walküre → Wikinger,Basis,32,11,21,0,4.91
+Nordmänner,Frostriese → Walküre → Wikinger,II,32,19,13,0,9.34
+Nordmänner,Frostriese → Walküre → Wikinger,III mit Unterstützer IV,32,26,5,1,17.09
+Nordmänner,Walküre → Wikinger,Basis,32,21,11,0,10.78
+Nordmänner,Walküre → Wikinger,II,32,26,6,0,13.44
+Nordmänner,Walküre → Wikinger,III mit Unterstützer IV,32,29,1,2,14.59
+Nordmänner,Wikinger → Walküre,Basis,32,20,10,2,7.81
+Nordmänner,Wikinger → Walküre,II,32,28,2,2,12.72
+Nordmänner,Wikinger → Walküre,III mit Unterstützer IV,32,26,4,2,11.03
+Nordmänner,Walküre → Berserker,Basis,32,7,25,0,2.84
+Nordmänner,Walküre → Berserker,II,32,6,23,3,1.75
+Nordmänner,Walküre → Berserker,III mit Unterstützer IV,32,9,19,4,1.88
+Nordmänner,Berserker → Walküre,Basis,32,4,25,3,0.81
+Nordmänner,Berserker → Walküre,II,32,7,17,8,1.22
+Nordmänner,Berserker → Walküre,III mit Unterstützer IV,32,14,12,6,4
+Nordmänner,Walküre → Troll,Basis,32,26,6,0,13.09
+Nordmänner,Walküre → Troll,II,32,27,5,0,13.47
+Nordmänner,Walküre → Troll,III mit Unterstützer IV,32,30,1,1,14.44
+Nordmänner,Troll → Walküre,Basis,32,24,7,1,10.19
+Nordmänner,Troll → Walküre,II,32,26,2,4,10.53
+Nordmänner,Troll → Walküre,III mit Unterstützer IV,32,27,0,5,11.91
+Nordmänner,Walküre → Fenrir,Basis,32,27,4,1,12.44
+Nordmänner,Walküre → Fenrir,II,32,29,1,2,15.44
+Nordmänner,Walküre → Fenrir,III mit Unterstützer IV,32,29,2,1,16.19
+Nordmänner,Fenrir → Walküre,Basis,32,24,5,3,9.81
+Nordmänner,Fenrir → Walküre,II,32,27,2,3,13.91
+Nordmänner,Fenrir → Walküre,III mit Unterstützer IV,32,20,3,9,6.81
+Nordmänner,Fenrir → Wikinger,Basis,32,6,24,2,1.56
+Nordmänner,Fenrir → Wikinger,II,32,6,21,5,1.12
+Nordmänner,Fenrir → Wikinger,III mit Unterstützer IV,32,1,16,15,-4.03
+Nordmänner,Wikinger → Fenrir,Basis,32,5,23,4,0.91
+Nordmänner,Wikinger → Fenrir,II,32,5,21,6,-0.28
+Nordmänner,Wikinger → Fenrir,III mit Unterstützer IV,32,0,15,17,-5.47
+Nordmänner,Fenrir → Berserker,Basis,32,3,27,2,0.41
+Nordmänner,Fenrir → Berserker,II,32,2,20,10,-1.59
+Nordmänner,Fenrir → Berserker,III mit Unterstützer IV,32,1,16,15,-3.91
+Nordmänner,Berserker → Fenrir,Basis,32,5,26,1,1.28
+Nordmänner,Berserker → Fenrir,II,32,5,21,6,-0.31
+Nordmänner,Berserker → Fenrir,III mit Unterstützer IV,32,2,14,16,-3.53
+Griechen,Myrmidone → Myrmidone,I,8,0,7,1,-2.62
+Griechen,Myrmidone → Hoplit,I,8,1,5,2,-2.88
+Griechen,Myrmidone → Kretischer Bogenschütze,I,8,3,5,0,2.12
+Griechen,Myrmidone → Hetairoi,I,8,3,4,1,3.12
+Griechen,Myrmidone → Spartaner,I,8,0,5,3,-2.88
+Griechen,Myrmidone → Minotaurus,I,8,2,3,3,-2.25
+Griechen,Myrmidone → Medusa,I,8,5,3,0,4.62
+Griechen,Myrmidone → Zyklop,I,8,2,6,0,4
+Griechen,Myrmidone → Hydra,I,8,0,7,1,-1.38
+Griechen,Hoplit → Myrmidone,I,8,3,3,2,-1.5
+Griechen,Hoplit → Hoplit,I,8,1,3,4,-4.5
+Griechen,Hoplit → Kretischer Bogenschütze,I,8,2,6,0,1.88
+Griechen,Hoplit → Hetairoi,I,8,4,2,2,2.5
+Griechen,Hoplit → Spartaner,I,8,0,5,3,-2.75
+Griechen,Hoplit → Minotaurus,I,8,1,4,3,-2.62
+Griechen,Hoplit → Medusa,I,8,4,4,0,4.25
+Griechen,Hoplit → Zyklop,I,8,2,6,0,2.25
+Griechen,Hoplit → Hydra,I,8,0,7,1,-1.5
+Griechen,Kretischer Bogenschütze → Myrmidone,I,8,3,5,0,3.88
+Griechen,Kretischer Bogenschütze → Hoplit,I,8,3,4,1,3.12
+Griechen,Kretischer Bogenschütze → Kretischer Bogenschütze,I,8,2,6,0,2.25
+Griechen,Kretischer Bogenschütze → Hetairoi,I,8,3,5,0,2.38
+Griechen,Kretischer Bogenschütze → Spartaner,I,8,0,6,2,-2.12
+Griechen,Kretischer Bogenschütze → Minotaurus,I,8,3,4,1,2.88
+Griechen,Kretischer Bogenschütze → Medusa,I,8,5,3,0,6.75
+Griechen,Kretischer Bogenschütze → Zyklop,I,8,2,5,1,1.62
+Griechen,Kretischer Bogenschütze → Hydra,I,8,0,6,2,-2.38
+Griechen,Hetairoi → Myrmidone,I,8,2,3,3,-1.38
+Griechen,Hetairoi → Hoplit,I,8,1,6,1,1
+Griechen,Hetairoi → Kretischer Bogenschütze,I,8,2,6,0,1.75
+Griechen,Hetairoi → Hetairoi,I,8,0,5,3,-4.12
+Griechen,Hetairoi → Spartaner,I,8,0,5,3,-2.12
+Griechen,Hetairoi → Minotaurus,I,8,2,4,2,-0.62
+Griechen,Hetairoi → Medusa,I,8,3,5,0,2.25
+Griechen,Hetairoi → Zyklop,I,8,3,5,0,3.25
+Griechen,Hetairoi → Hydra,I,8,0,7,1,-0.38
+Griechen,Spartaner → Myrmidone,I,8,0,5,3,-3.38
+Griechen,Spartaner → Hoplit,I,8,1,5,2,-2.12
+Griechen,Spartaner → Kretischer Bogenschütze,I,8,0,5,3,-1
+Griechen,Spartaner → Hetairoi,I,8,0,6,2,-1.75
+Griechen,Spartaner → Spartaner,I,8,0,5,3,-3.62
+Griechen,Spartaner → Minotaurus,I,8,0,7,1,-2.12
+Griechen,Spartaner → Medusa,I,8,0,7,1,-1.88
+Griechen,Spartaner → Zyklop,I,8,0,7,1,-1.62
+Griechen,Spartaner → Hydra,I,8,0,7,1,-2.12
+Griechen,Minotaurus → Myrmidone,I,8,2,5,1,1.38
+Griechen,Minotaurus → Hoplit,I,8,1,4,3,-1.88
+Griechen,Minotaurus → Kretischer Bogenschütze,I,8,2,5,1,-0.5
+Griechen,Minotaurus → Hetairoi,I,8,3,4,1,2.88
+Griechen,Minotaurus → Spartaner,I,8,0,5,3,-2.12
+Griechen,Minotaurus → Minotaurus,I,8,0,6,2,-2.38
+Griechen,Minotaurus → Medusa,I,8,2,4,2,-2.12
+Griechen,Minotaurus → Zyklop,I,8,2,5,1,-0.12
+Griechen,Minotaurus → Hydra,I,8,0,7,1,-1.88
+Griechen,Medusa → Myrmidone,I,8,5,3,0,7.12
+Griechen,Medusa → Hoplit,I,8,6,2,0,6.62
+Griechen,Medusa → Kretischer Bogenschütze,I,8,6,2,0,7.5
+Griechen,Medusa → Hetairoi,I,8,6,2,0,7.88
+Griechen,Medusa → Spartaner,I,8,0,6,2,-1.25
+Griechen,Medusa → Minotaurus,I,8,7,1,0,7.38
+Griechen,Medusa → Medusa,I,8,6,2,0,9
+Griechen,Medusa → Zyklop,I,8,3,5,0,3.75
+Griechen,Medusa → Hydra,I,8,0,7,1,-1.12
+Griechen,Zyklop → Myrmidone,I,8,2,5,1,3.12
+Griechen,Zyklop → Hoplit,I,8,5,3,0,8.25
+Griechen,Zyklop → Kretischer Bogenschütze,I,8,4,4,0,8.5
+Griechen,Zyklop → Hetairoi,I,8,3,5,0,5
+Griechen,Zyklop → Spartaner,I,8,1,6,1,0.62
+Griechen,Zyklop → Minotaurus,I,8,5,2,1,3
+Griechen,Zyklop → Medusa,I,8,4,4,0,10
+Griechen,Zyklop → Zyklop,I,8,3,4,1,6.62
+Griechen,Zyklop → Hydra,I,8,1,6,1,0.5
+Griechen,Hydra → Myrmidone,I,8,1,6,1,0.62
+Griechen,Hydra → Hoplit,I,8,0,7,1,-1.75
+Griechen,Hydra → Kretischer Bogenschütze,I,8,0,7,1,-1.75
+Griechen,Hydra → Hetairoi,I,8,0,7,1,-0.88
+Griechen,Hydra → Spartaner,I,8,0,7,1,-1.88
+Griechen,Hydra → Minotaurus,I,8,0,7,1,-1.75
+Griechen,Hydra → Medusa,I,8,0,7,1,-1.5
+Griechen,Hydra → Zyklop,I,8,1,6,1,-0.25
+Griechen,Hydra → Hydra,I,8,0,7,1,-0.62
+Griechen,Minotaurus → Myrmidone → Kretischer Bogenschütze,I,8,2,5,1,0.12
+Griechen,Minotaurus → Spartaner → Kretischer Bogenschütze,I,8,0,7,1,-1.88
+Griechen,Minotaurus → Myrmidone → Myrmidone,I,8,2,5,1,0.75
+Griechen,Minotaurus → Hetairoi → Hetairoi,I,8,4,3,1,6
+Griechen,Minotaurus → Minotaurus → Medusa,I,8,1,5,2,-1.62
+Griechen,Minotaurus → Zyklop → Medusa,I,8,3,5,0,2.75
+Griechen,Minotaurus → Minotaurus → Hydra,I,8,0,6,2,-2.25
+Griechen,Minotaurus → Spartaner → Spartaner,I,8,0,5,3,-4.12
+Griechen,Medusa → Myrmidone → Kretischer Bogenschütze,I,8,5,3,0,6.25
+Griechen,Medusa → Spartaner → Kretischer Bogenschütze,I,8,1,7,0,0.38
+Griechen,Medusa → Myrmidone → Myrmidone,I,8,5,3,0,6
+Griechen,Medusa → Hetairoi → Hetairoi,I,8,8,0,0,8.62
+Griechen,Medusa → Minotaurus → Medusa,I,8,7,1,0,8.38
+Griechen,Medusa → Zyklop → Medusa,I,8,4,4,0,5.25
+Griechen,Medusa → Minotaurus → Hydra,I,8,4,4,0,3.5
+Griechen,Medusa → Spartaner → Spartaner,I,8,0,5,3,-4.25
+Griechen,Zyklop → Myrmidone → Kretischer Bogenschütze,I,8,4,4,0,7
+Griechen,Zyklop → Spartaner → Kretischer Bogenschütze,I,8,2,5,1,0.5
+Griechen,Zyklop → Myrmidone → Myrmidone,I,8,5,3,0,3.75
+Griechen,Zyklop → Hetairoi → Hetairoi,I,8,8,0,0,8.75
+Griechen,Zyklop → Minotaurus → Medusa,I,8,2,5,1,1
+Griechen,Zyklop → Zyklop → Medusa,I,8,3,4,1,6
+Griechen,Zyklop → Minotaurus → Hydra,I,8,2,5,1,2.25
+Griechen,Zyklop → Spartaner → Spartaner,I,8,0,7,1,-1.62
+Griechen,Hydra → Myrmidone → Kretischer Bogenschütze,I,8,1,7,0,0.25
+Griechen,Hydra → Spartaner → Kretischer Bogenschütze,I,8,0,6,2,-2.12
+Griechen,Hydra → Myrmidone → Myrmidone,I,8,1,7,0,1.25
+Griechen,Hydra → Hetairoi → Hetairoi,I,8,0,7,1,-0.38
+Griechen,Hydra → Minotaurus → Medusa,I,8,2,5,1,0.75
+Griechen,Hydra → Zyklop → Medusa,I,8,1,6,1,-0.38
+Griechen,Hydra → Minotaurus → Hydra,I,8,0,7,1,-0.62
+Griechen,Hydra → Spartaner → Spartaner,I,8,0,7,1,-1.25
+Ägypter,Chepeschkrieger → Chepeschkrieger,I,8,0,3,5,-6.5
+Ägypter,Chepeschkrieger → Nilwache,I,8,1,3,4,-7
+Ägypter,Chepeschkrieger → Nubischer Bogenschütze,I,8,2,6,0,1.25
+Ägypter,Chepeschkrieger → Streitwagen,I,8,2,4,2,0.38
+Ägypter,Chepeschkrieger → Pharaonenwache,I,8,0,5,3,-2.75
+Ägypter,Chepeschkrieger → Mumie,I,8,0,4,4,-6.38
+Ägypter,Chepeschkrieger → Selkets Wächter,I,8,0,7,1,-2.5
+Ägypter,Chepeschkrieger → Anubiskrieger,I,8,1,5,2,-1.25
+Ägypter,Chepeschkrieger → Sphinx,I,8,0,6,2,-2.12
+Ägypter,Nilwache → Chepeschkrieger,I,8,1,3,4,-5.38
+Ägypter,Nilwache → Nilwache,I,8,0,3,5,-7.75
+Ägypter,Nilwache → Nubischer Bogenschütze,I,8,2,5,1,0
+Ägypter,Nilwache → Streitwagen,I,8,2,3,3,-1.75
+Ägypter,Nilwache → Pharaonenwache,I,8,0,5,3,-3.88
+Ägypter,Nilwache → Mumie,I,8,0,3,5,-6.25
+Ägypter,Nilwache → Selkets Wächter,I,8,0,5,3,-2.38
+Ägypter,Nilwache → Anubiskrieger,I,8,1,4,3,-1.38
+Ägypter,Nilwache → Sphinx,I,8,0,6,2,-2.12
+Ägypter,Nubischer Bogenschütze → Chepeschkrieger,I,8,2,6,0,2
+Ägypter,Nubischer Bogenschütze → Nilwache,I,8,3,4,1,0.88
+Ägypter,Nubischer Bogenschütze → Nubischer Bogenschütze,I,8,1,5,2,-3.12
+Ägypter,Nubischer Bogenschütze → Streitwagen,I,8,1,6,1,0.25
+Ägypter,Nubischer Bogenschütze → Pharaonenwache,I,8,0,6,2,-3
+Ägypter,Nubischer Bogenschütze → Mumie,I,8,2,5,1,0.38
+Ägypter,Nubischer Bogenschütze → Selkets Wächter,I,8,2,5,1,0.12
+Ägypter,Nubischer Bogenschütze → Anubiskrieger,I,8,2,5,1,1.38
+Ägypter,Nubischer Bogenschütze → Sphinx,I,8,1,5,2,-2.5
+Ägypter,Streitwagen → Chepeschkrieger,I,8,0,4,4,-3.62
+Ägypter,Streitwagen → Nilwache,I,8,0,6,2,-1.75
+Ägypter,Streitwagen → Nubischer Bogenschütze,I,8,1,6,1,-0.75
+Ägypter,Streitwagen → Streitwagen,I,8,0,5,3,-3.75
+Ägypter,Streitwagen → Pharaonenwache,I,8,0,5,3,-1.88
+Ägypter,Streitwagen → Mumie,I,8,0,5,3,-4.25
+Ägypter,Streitwagen → Selkets Wächter,I,8,0,6,2,-1.88
+Ägypter,Streitwagen → Anubiskrieger,I,8,0,7,1,-1.12
+Ägypter,Streitwagen → Sphinx,I,8,0,8,0,0
+Ägypter,Pharaonenwache → Chepeschkrieger,I,8,0,5,3,-4.75
+Ägypter,Pharaonenwache → Nilwache,I,8,0,5,3,-4.62
+Ägypter,Pharaonenwache → Nubischer Bogenschütze,I,8,0,5,3,-2.75
+Ägypter,Pharaonenwache → Streitwagen,I,8,0,5,3,-3.12
+Ägypter,Pharaonenwache → Pharaonenwache,I,8,0,5,3,-3.62
+Ägypter,Pharaonenwache → Mumie,I,8,0,6,2,-2.25
+Ägypter,Pharaonenwache → Selkets Wächter,I,8,0,6,2,-2.5
+Ägypter,Pharaonenwache → Anubiskrieger,I,8,0,7,1,-0.38
+Ägypter,Pharaonenwache → Sphinx,I,8,0,6,2,-3.75
+Ägypter,Mumie → Chepeschkrieger,I,8,0,5,3,-4.75
+Ägypter,Mumie → Nilwache,I,8,1,3,4,-5.62
+Ägypter,Mumie → Nubischer Bogenschütze,I,8,2,6,0,0.88
+Ägypter,Mumie → Streitwagen,I,8,0,7,1,-1.38
+Ägypter,Mumie → Pharaonenwache,I,8,1,4,3,-2.25
+Ägypter,Mumie → Mumie,I,8,1,3,4,-4.5
+Ägypter,Mumie → Selkets Wächter,I,8,1,6,1,0
+Ägypter,Mumie → Anubiskrieger,I,8,2,4,2,-1
+Ägypter,Mumie → Sphinx,I,8,1,5,2,-2
+Ägypter,Selkets Wächter → Chepeschkrieger,I,8,0,7,1,-2.5
+Ägypter,Selkets Wächter → Nilwache,I,8,0,7,1,-2.12
+Ägypter,Selkets Wächter → Nubischer Bogenschütze,I,8,0,7,1,-0.88
+Ägypter,Selkets Wächter → Streitwagen,I,8,3,4,1,2.5
+Ägypter,Selkets Wächter → Pharaonenwache,I,8,0,6,2,-1.88
+Ägypter,Selkets Wächter → Mumie,I,8,0,6,2,-2.12
+Ägypter,Selkets Wächter → Selkets Wächter,I,8,0,6,2,-2.62
+Ägypter,Selkets Wächter → Anubiskrieger,I,8,0,6,2,-3.5
+Ägypter,Selkets Wächter → Sphinx,I,8,0,7,1,-1.25
+Ägypter,Anubiskrieger → Chepeschkrieger,I,8,1,6,1,0.88
+Ägypter,Anubiskrieger → Nilwache,I,8,1,5,2,-1.38
+Ägypter,Anubiskrieger → Nubischer Bogenschütze,I,8,0,7,1,-0.75
+Ägypter,Anubiskrieger → Streitwagen,I,8,2,5,1,3.25
+Ägypter,Anubiskrieger → Pharaonenwache,I,8,0,5,3,-3.5
+Ägypter,Anubiskrieger → Mumie,I,8,0,6,2,-2.25
+Ägypter,Anubiskrieger → Selkets Wächter,I,8,0,7,1,-2.25
+Ägypter,Anubiskrieger → Anubiskrieger,I,8,1,5,2,-2.62
+Ägypter,Anubiskrieger → Sphinx,I,8,0,6,2,-2.75
+Ägypter,Sphinx → Chepeschkrieger,I,8,0,7,1,-0.38
+Ägypter,Sphinx → Nilwache,I,8,1,6,1,0.25
+Ägypter,Sphinx → Nubischer Bogenschütze,I,8,2,4,2,-1.38
+Ägypter,Sphinx → Streitwagen,I,8,0,8,0,0
+Ägypter,Sphinx → Pharaonenwache,I,8,0,5,3,-3
+Ägypter,Sphinx → Mumie,I,8,0,7,1,-0.62
+Ägypter,Sphinx → Selkets Wächter,I,8,0,7,1,-1.25
+Ägypter,Sphinx → Anubiskrieger,I,8,1,6,1,0
+Ägypter,Sphinx → Sphinx,I,8,0,6,2,-2.12
+Ägypter,Mumie → Chepeschkrieger → Nubischer Bogenschütze,I,8,0,8,0,0
+Ägypter,Mumie → Pharaonenwache → Nubischer Bogenschütze,I,8,1,4,3,-2.5
+Ägypter,Mumie → Chepeschkrieger → Chepeschkrieger,I,8,0,4,4,-4.62
+Ägypter,Mumie → Streitwagen → Streitwagen,I,8,1,5,2,-0.25
+Ägypter,Mumie → Mumie → Selkets Wächter,I,8,1,4,3,-4.5
+Ägypter,Mumie → Anubiskrieger → Selkets Wächter,I,8,2,4,2,0
+Ägypter,Mumie → Mumie → Sphinx,I,8,1,6,1,-0.5
+Ägypter,Mumie → Pharaonenwache → Pharaonenwache,I,8,1,4,3,-4.75
+Ägypter,Selkets Wächter → Chepeschkrieger → Nubischer Bogenschütze,I,8,0,7,1,-1.25
+Ägypter,Selkets Wächter → Pharaonenwache → Nubischer Bogenschütze,I,8,0,5,3,-3.25
+Ägypter,Selkets Wächter → Chepeschkrieger → Chepeschkrieger,I,8,0,7,1,-2.12
+Ägypter,Selkets Wächter → Streitwagen → Streitwagen,I,8,4,3,1,3.75
+Ägypter,Selkets Wächter → Mumie → Selkets Wächter,I,8,0,6,2,-1.38
+Ägypter,Selkets Wächter → Anubiskrieger → Selkets Wächter,I,8,0,6,2,-3.5
+Ägypter,Selkets Wächter → Mumie → Sphinx,I,8,0,7,1,-1.5
+Ägypter,Selkets Wächter → Pharaonenwache → Pharaonenwache,I,8,0,5,3,-3.75
+Ägypter,Anubiskrieger → Chepeschkrieger → Nubischer Bogenschütze,I,8,0,7,1,-1.25
+Ägypter,Anubiskrieger → Pharaonenwache → Nubischer Bogenschütze,I,8,0,6,2,-1.12
+Ägypter,Anubiskrieger → Chepeschkrieger → Chepeschkrieger,I,8,1,6,1,0.5
+Ägypter,Anubiskrieger → Streitwagen → Streitwagen,I,8,5,2,1,5
+Ägypter,Anubiskrieger → Mumie → Selkets Wächter,I,8,0,7,1,-0.88
+Ägypter,Anubiskrieger → Anubiskrieger → Selkets Wächter,I,8,1,5,2,-0.62
+Ägypter,Anubiskrieger → Mumie → Sphinx,I,8,0,7,1,-1.38
+Ägypter,Anubiskrieger → Pharaonenwache → Pharaonenwache,I,8,0,4,4,-4.88
+Ägypter,Sphinx → Chepeschkrieger → Nubischer Bogenschütze,I,8,2,6,0,2
+Ägypter,Sphinx → Pharaonenwache → Nubischer Bogenschütze,I,8,0,5,3,-4.12
+Ägypter,Sphinx → Chepeschkrieger → Chepeschkrieger,I,8,1,6,1,-0.88
+Ägypter,Sphinx → Streitwagen → Streitwagen,I,8,0,7,1,-0.38
+Ägypter,Sphinx → Mumie → Selkets Wächter,I,8,0,7,1,-1.12
+Ägypter,Sphinx → Anubiskrieger → Selkets Wächter,I,8,2,5,1,0.62
+Ägypter,Sphinx → Mumie → Sphinx,I,8,0,6,2,-2.25
+Ägypter,Sphinx → Pharaonenwache → Pharaonenwache,I,8,0,5,3,-4.12
+Nordmänner,Wikinger → Wikinger,I,8,0,4,4,-6.25
+Nordmänner,Wikinger → Speerwache,I,8,1,3,4,-6.25
+Nordmänner,Wikinger → Nordischer Jäger,I,8,0,8,0,0
+Nordmänner,Wikinger → Nordischer Reiter,I,8,0,6,2,-2.38
+Nordmänner,Wikinger → Berserker,I,8,0,5,3,-3.62
+Nordmänner,Wikinger → Troll,I,8,0,4,4,-4.5
+Nordmänner,Wikinger → Walküre,I,8,5,2,1,6.5
+Nordmänner,Wikinger → Frostriese,I,8,0,7,1,-1.12
+Nordmänner,Wikinger → Fenrir,I,8,0,7,1,-2
+Nordmänner,Speerwache → Wikinger,I,8,1,3,4,-4.62
+Nordmänner,Speerwache → Speerwache,I,8,1,2,5,-6.62
+Nordmänner,Speerwache → Nordischer Jäger,I,8,2,5,1,0
+Nordmänner,Speerwache → Nordischer Reiter,I,8,2,4,2,-0.12
+Nordmänner,Speerwache → Berserker,I,8,0,6,2,-2.75
+Nordmänner,Speerwache → Troll,I,8,0,5,3,-3.5
+Nordmänner,Speerwache → Walküre,I,8,4,4,0,7.38
+Nordmänner,Speerwache → Frostriese,I,8,0,8,0,0
+Nordmänner,Speerwache → Fenrir,I,8,1,6,1,1
+Nordmänner,Nordischer Jäger → Wikinger,I,8,1,7,0,0.25
+Nordmänner,Nordischer Jäger → Speerwache,I,8,3,4,1,1
+Nordmänner,Nordischer Jäger → Nordischer Jäger,I,8,2,6,0,1.5
+Nordmänner,Nordischer Jäger → Nordischer Reiter,I,8,0,7,1,-1.12
+Nordmänner,Nordischer Jäger → Berserker,I,8,0,6,2,-2.38
+Nordmänner,Nordischer Jäger → Troll,I,8,1,6,1,-1.75
+Nordmänner,Nordischer Jäger → Walküre,I,8,2,6,0,4.12
+Nordmänner,Nordischer Jäger → Frostriese,I,8,0,7,1,-1.75
+Nordmänner,Nordischer Jäger → Fenrir,I,8,3,4,1,3.38
+Nordmänner,Nordischer Reiter → Wikinger,I,8,1,4,3,-1.25
+Nordmänner,Nordischer Reiter → Speerwache,I,8,1,5,2,-0.75
+Nordmänner,Nordischer Reiter → Nordischer Jäger,I,8,1,6,1,-0.25
+Nordmänner,Nordischer Reiter → Nordischer Reiter,I,8,1,5,2,-1.5
+Nordmänner,Nordischer Reiter → Berserker,I,8,0,6,2,-2.88
+Nordmänner,Nordischer Reiter → Troll,I,8,1,7,0,1
+Nordmänner,Nordischer Reiter → Walküre,I,8,8,0,0,10.5
+Nordmänner,Nordischer Reiter → Frostriese,I,8,0,8,0,0
+Nordmänner,Nordischer Reiter → Fenrir,I,8,2,6,0,2
+Nordmänner,Berserker → Wikinger,I,8,0,6,2,-2.62
+Nordmänner,Berserker → Speerwache,I,8,0,5,3,-4.38
+Nordmänner,Berserker → Nordischer Jäger,I,8,0,6,2,-2
+Nordmänner,Berserker → Nordischer Reiter,I,8,0,6,2,-1.88
+Nordmänner,Berserker → Berserker,I,8,0,5,3,-3.62
+Nordmänner,Berserker → Troll,I,8,0,6,2,-1.5
+Nordmänner,Berserker → Walküre,I,8,1,7,0,1.25
+Nordmänner,Berserker → Frostriese,I,8,0,6,2,-1
+Nordmänner,Berserker → Fenrir,I,8,0,7,1,-1.62
+Nordmänner,Troll → Wikinger,I,8,0,6,2,-3.25
+Nordmänner,Troll → Speerwache,I,8,1,4,3,-1.88
+Nordmänner,Troll → Nordischer Jäger,I,8,1,6,1,-0.88
+Nordmänner,Troll → Nordischer Reiter,I,8,2,5,1,1.88
+Nordmänner,Troll → Berserker,I,8,0,6,2,-2.12
+Nordmänner,Troll → Troll,I,8,0,4,4,-4.75
+Nordmänner,Troll → Walküre,I,8,8,0,0,14.75
+Nordmänner,Troll → Frostriese,I,8,0,7,1,-1.5
+Nordmänner,Troll → Fenrir,I,8,3,4,1,2.62
+Nordmänner,Walküre → Wikinger,I,8,7,1,0,14.88
+Nordmänner,Walküre → Speerwache,I,8,7,1,0,13.75
+Nordmänner,Walküre → Nordischer Jäger,I,8,1,7,0,2.25
+Nordmänner,Walküre → Nordischer Reiter,I,8,8,0,0,17.75
+Nordmänner,Walküre → Berserker,I,8,1,7,0,1.62
+Nordmänner,Walküre → Troll,I,8,6,2,0,12.75
+Nordmänner,Walküre → Walküre,I,8,0,8,0,0
+Nordmänner,Walküre → Frostriese,I,8,4,4,0,8.12
+Nordmänner,Walküre → Fenrir,I,8,8,0,0,17.25
+Nordmänner,Frostriese → Wikinger,I,8,0,7,1,-1.5
+Nordmänner,Frostriese → Speerwache,I,8,0,7,1,-0.38
+Nordmänner,Frostriese → Nordischer Jäger,I,8,1,7,0,1
+Nordmänner,Frostriese → Nordischer Reiter,I,8,0,7,1,-1.12
+Nordmänner,Frostriese → Berserker,I,8,0,7,1,-1.5
+Nordmänner,Frostriese → Troll,I,8,1,6,1,1.12
+Nordmänner,Frostriese → Walküre,I,8,4,4,0,9
+Nordmänner,Frostriese → Frostriese,I,8,0,7,1,-1.5
+Nordmänner,Frostriese → Fenrir,I,8,1,6,1,-0.75
+Nordmänner,Fenrir → Wikinger,I,8,1,6,1,1.38
+Nordmänner,Fenrir → Speerwache,I,8,2,5,1,1.75
+Nordmänner,Fenrir → Nordischer Jäger,I,8,1,7,0,0.75
+Nordmänner,Fenrir → Nordischer Reiter,I,8,2,5,1,1.25
+Nordmänner,Fenrir → Berserker,I,8,0,5,3,-0.88
+Nordmänner,Fenrir → Troll,I,8,1,6,1,0.5
+Nordmänner,Fenrir → Walküre,I,8,8,0,0,16.12
+Nordmänner,Fenrir → Frostriese,I,8,0,7,1,-0.38
+Nordmänner,Fenrir → Fenrir,I,8,1,7,0,0.38
+Nordmänner,Troll → Wikinger → Nordischer Jäger,I,8,0,7,1,-1.88
+Nordmänner,Troll → Berserker → Nordischer Jäger,I,8,0,5,3,-3.88
+Nordmänner,Troll → Wikinger → Wikinger,I,8,1,6,1,-1.12
+Nordmänner,Troll → Nordischer Reiter → Nordischer Reiter,I,8,3,4,1,3.5
+Nordmänner,Troll → Troll → Walküre,I,8,4,3,1,5.25
+Nordmänner,Troll → Frostriese → Walküre,I,8,1,7,0,1.88
+Nordmänner,Troll → Troll → Fenrir,I,8,0,7,1,-2.25
+Nordmänner,Troll → Berserker → Berserker,I,8,0,4,4,-4.62
+Nordmänner,Walküre → Wikinger → Nordischer Jäger,I,8,6,2,0,9.12
+Nordmänner,Walküre → Berserker → Nordischer Jäger,I,8,2,6,0,2.12
+Nordmänner,Walküre → Wikinger → Wikinger,I,8,8,0,0,15.25
+Nordmänner,Walküre → Nordischer Reiter → Nordischer Reiter,I,8,8,0,0,17
+Nordmänner,Walküre → Troll → Walküre,I,8,7,1,0,16.38
+Nordmänner,Walküre → Frostriese → Walküre,I,8,4,4,0,8.12
+Nordmänner,Walküre → Troll → Fenrir,I,8,8,0,0,15.62
+Nordmänner,Walküre → Berserker → Berserker,I,8,0,8,0,0
+Nordmänner,Frostriese → Wikinger → Nordischer Jäger,I,8,0,7,1,-1.75
+Nordmänner,Frostriese → Berserker → Nordischer Jäger,I,8,0,6,2,-2.62
+Nordmänner,Frostriese → Wikinger → Wikinger,I,8,0,8,0,0
+Nordmänner,Frostriese → Nordischer Reiter → Nordischer Reiter,I,8,0,7,1,-1.12
+Nordmänner,Frostriese → Troll → Walküre,I,8,5,3,0,7.88
+Nordmänner,Frostriese → Frostriese → Walküre,I,8,1,7,0,1.38
+Nordmänner,Frostriese → Troll → Fenrir,I,8,4,4,0,4.75
+Nordmänner,Frostriese → Berserker → Berserker,I,8,0,6,2,-1.62
+Nordmänner,Fenrir → Wikinger → Nordischer Jäger,I,8,1,7,0,0.75
+Nordmänner,Fenrir → Berserker → Nordischer Jäger,I,8,1,6,1,0.38
+Nordmänner,Fenrir → Wikinger → Wikinger,I,8,1,6,1,-0.5
+Nordmänner,Fenrir → Nordischer Reiter → Nordischer Reiter,I,8,2,5,1,1.5
+Nordmänner,Fenrir → Troll → Walküre,I,8,7,1,0,11.12
+Nordmänner,Fenrir → Frostriese → Walküre,I,8,6,2,0,8.88
+Nordmänner,Fenrir → Troll → Fenrir,I,8,1,6,1,0.5
+Nordmänner,Fenrir → Berserker → Berserker,I,8,0,5,3,-4
+Japaner,Samurai → Samurai,I,8,0,2,6,-8
+Japaner,Samurai → Yari-Ashigaru,I,8,1,3,4,-6.75
+Japaner,Samurai → Yumi-Schütze,I,8,0,7,1,-2
+Japaner,Samurai → Samurai-Reiter,I,8,1,5,2,-1.62
+Japaner,Samurai → Kanabō-Krieger,I,8,0,5,3,-2.88
+Japaner,Samurai → Kappa,I,8,0,3,5,-5.38
+Japaner,Samurai → Kitsune,I,8,7,0,1,9.88
+Japaner,Samurai → Oni,I,8,0,7,1,-1.12
+Japaner,Samurai → Ryū,I,8,4,4,0,8.12
+Japaner,Yari-Ashigaru → Samurai,I,8,1,3,4,-4.62
+Japaner,Yari-Ashigaru → Yari-Ashigaru,I,8,1,2,5,-6.75
+Japaner,Yari-Ashigaru → Yumi-Schütze,I,8,1,6,1,-0.25
+Japaner,Yari-Ashigaru → Samurai-Reiter,I,8,2,4,2,-0.12
+Japaner,Yari-Ashigaru → Kanabō-Krieger,I,8,0,5,3,-3.5
+Japaner,Yari-Ashigaru → Kappa,I,8,1,4,3,-2.38
+Japaner,Yari-Ashigaru → Kitsune,I,8,6,1,1,7
+Japaner,Yari-Ashigaru → Oni,I,8,1,5,2,-0.5
+Japaner,Yari-Ashigaru → Ryū,I,8,3,5,0,4
+Japaner,Yumi-Schütze → Samurai,I,8,2,6,0,2.62
+Japaner,Yumi-Schütze → Yari-Ashigaru,I,8,3,4,1,1.12
+Japaner,Yumi-Schütze → Yumi-Schütze,I,8,3,2,3,0.75
+Japaner,Yumi-Schütze → Samurai-Reiter,I,8,1,6,1,-0.25
+Japaner,Yumi-Schütze → Kanabō-Krieger,I,8,0,5,3,-3.62
+Japaner,Yumi-Schütze → Kappa,I,8,1,4,3,-2.88
+Japaner,Yumi-Schütze → Kitsune,I,8,7,1,0,10.5
+Japaner,Yumi-Schütze → Oni,I,8,1,6,1,0.25
+Japaner,Yumi-Schütze → Ryū,I,8,3,4,1,4.75
+Japaner,Samurai-Reiter → Samurai,I,8,0,4,4,-4.62
+Japaner,Samurai-Reiter → Yari-Ashigaru,I,8,1,4,3,-1.5
+Japaner,Samurai-Reiter → Yumi-Schütze,I,8,1,6,1,0.12
+Japaner,Samurai-Reiter → Samurai-Reiter,I,8,0,5,3,-3
+Japaner,Samurai-Reiter → Kanabō-Krieger,I,8,0,6,2,-2.12
+Japaner,Samurai-Reiter → Kappa,I,8,0,4,4,-5.5
+Japaner,Samurai-Reiter → Kitsune,I,8,7,1,0,9.75
+Japaner,Samurai-Reiter → Oni,I,8,0,7,1,-1.25
+Japaner,Samurai-Reiter → Ryū,I,8,3,5,0,4.12
+Japaner,Kanabō-Krieger → Samurai,I,8,0,6,2,-3
+Japaner,Kanabō-Krieger → Yari-Ashigaru,I,8,0,5,3,-4.38
+Japaner,Kanabō-Krieger → Yumi-Schütze,I,8,0,5,3,-2.75
+Japaner,Kanabō-Krieger → Samurai-Reiter,I,8,0,6,2,-2
+Japaner,Kanabō-Krieger → Kanabō-Krieger,I,8,0,5,3,-4.5
+Japaner,Kanabō-Krieger → Kappa,I,8,0,5,3,-3.25
+Japaner,Kanabō-Krieger → Kitsune,I,8,6,2,0,4.25
+Japaner,Kanabō-Krieger → Oni,I,8,0,5,3,-2.75
+Japaner,Kanabō-Krieger → Ryū,I,8,0,7,1,-0.75
+Japaner,Kappa → Samurai,I,8,0,3,5,-7
+Japaner,Kappa → Yari-Ashigaru,I,8,0,3,5,-4.75
+Japaner,Kappa → Yumi-Schütze,I,8,1,4,3,-5.12
+Japaner,Kappa → Samurai-Reiter,I,8,0,4,4,-4.62
+Japaner,Kappa → Kanabō-Krieger,I,8,0,5,3,-3
+Japaner,Kappa → Kappa,I,8,0,3,5,-9
+Japaner,Kappa → Kitsune,I,8,6,1,1,6.38
+Japaner,Kappa → Oni,I,8,0,8,0,0
+Japaner,Kappa → Ryū,I,8,2,6,0,3.38
+Japaner,Kitsune → Samurai,I,8,8,0,0,12.62
+Japaner,Kitsune → Yari-Ashigaru,I,8,5,3,0,7.38
+Japaner,Kitsune → Yumi-Schütze,I,8,6,2,0,8.25
+Japaner,Kitsune → Samurai-Reiter,I,8,8,0,0,16
+Japaner,Kitsune → Kanabō-Krieger,I,8,3,5,0,2.75
+Japaner,Kitsune → Kappa,I,8,8,0,0,12.38
+Japaner,Kitsune → Kitsune,I,8,8,0,0,17.25
+Japaner,Kitsune → Oni,I,8,7,1,0,10.88
+Japaner,Kitsune → Ryū,I,8,7,1,0,15
+Japaner,Oni → Samurai,I,8,0,7,1,-1.25
+Japaner,Oni → Yari-Ashigaru,I,8,3,4,1,3.38
+Japaner,Oni → Yumi-Schütze,I,8,0,8,0,0
+Japaner,Oni → Samurai-Reiter,I,8,6,2,0,7.25
+Japaner,Oni → Kanabō-Krieger,I,8,0,5,3,-2.75
+Japaner,Oni → Kappa,I,8,2,5,1,2.75
+Japaner,Oni → Kitsune,I,8,7,1,0,12.75
+Japaner,Oni → Oni,I,8,0,7,1,-1
+Japaner,Oni → Ryū,I,8,2,5,1,2.5
+Japaner,Ryū → Samurai,I,8,5,3,0,10.75
+Japaner,Ryū → Yari-Ashigaru,I,8,4,4,0,5.5
+Japaner,Ryū → Yumi-Schütze,I,8,4,3,1,8.5
+Japaner,Ryū → Samurai-Reiter,I,8,5,3,0,9
+Japaner,Ryū → Kanabō-Krieger,I,8,2,5,1,2.75
+Japaner,Ryū → Kappa,I,8,4,3,1,6.38
+Japaner,Ryū → Kitsune,I,8,7,1,0,14.62
+Japaner,Ryū → Oni,I,8,4,3,1,5
+Japaner,Ryū → Ryū,I,8,4,3,1,9.25
+Japaner,Kappa → Samurai → Yumi-Schütze,I,8,1,3,4,-3
+Japaner,Kappa → Kanabō-Krieger → Yumi-Schütze,I,8,0,5,3,-3.75
+Japaner,Kappa → Samurai → Samurai,I,8,0,3,5,-7.62
+Japaner,Kappa → Samurai-Reiter → Samurai-Reiter,I,8,0,4,4,-6.38
+Japaner,Kappa → Kappa → Kitsune,I,8,3,4,1,1.75
+Japaner,Kappa → Oni → Kitsune,I,8,7,1,0,10.5
+Japaner,Kappa → Kappa → Ryū,I,8,1,6,1,0.75
+Japaner,Kappa → Kanabō-Krieger → Kanabō-Krieger,I,8,0,4,4,-6.25
+Japaner,Kitsune → Samurai → Yumi-Schütze,I,8,6,1,1,6.12
+Japaner,Kitsune → Kanabō-Krieger → Yumi-Schütze,I,8,2,6,0,2.38
+Japaner,Kitsune → Samurai → Samurai,I,8,7,0,1,9.62
+Japaner,Kitsune → Samurai-Reiter → Samurai-Reiter,I,8,7,0,1,10.62
+Japaner,Kitsune → Kappa → Kitsune,I,8,8,0,0,14.62
+Japaner,Kitsune → Oni → Kitsune,I,8,8,0,0,13.88
+Japaner,Kitsune → Kappa → Ryū,I,8,7,1,0,11.12
+Japaner,Kitsune → Kanabō-Krieger → Kanabō-Krieger,I,8,1,6,1,-0.5
+Japaner,Oni → Samurai → Yumi-Schütze,I,8,2,5,1,-0.38
+Japaner,Oni → Kanabō-Krieger → Yumi-Schütze,I,8,0,5,3,-2.75
+Japaner,Oni → Samurai → Samurai,I,8,2,5,1,2.75
+Japaner,Oni → Samurai-Reiter → Samurai-Reiter,I,8,6,2,0,10.25
+Japaner,Oni → Kappa → Kitsune,I,8,4,3,1,3.88
+Japaner,Oni → Oni → Kitsune,I,8,4,4,0,6.75
+Japaner,Oni → Kappa → Ryū,I,8,4,4,0,4.25
+Japaner,Oni → Kanabō-Krieger → Kanabō-Krieger,I,8,0,5,3,-3.62
+Japaner,Ryū → Samurai → Yumi-Schütze,I,8,6,2,0,8.12
+Japaner,Ryū → Kanabō-Krieger → Yumi-Schütze,I,8,3,4,1,5.38
+Japaner,Ryū → Samurai → Samurai,I,8,5,3,0,9.88
+Japaner,Ryū → Samurai-Reiter → Samurai-Reiter,I,8,7,1,0,8.5
+Japaner,Ryū → Kappa → Kitsune,I,8,7,1,0,14.88
+Japaner,Ryū → Oni → Kitsune,I,8,6,1,1,10.25
+Japaner,Ryū → Kappa → Ryū,I,8,4,4,0,7.62
+Japaner,Ryū → Kanabō-Krieger → Kanabō-Krieger,I,8,1,6,1,2.38
+Azteken,Macuahuitl-Krieger → Macuahuitl-Krieger,I,8,0,3,5,-7.25
+Azteken,Macuahuitl-Krieger → Tempelwache,I,8,1,3,4,-6.5
+Azteken,Macuahuitl-Krieger → Dschungelschütze,I,8,2,6,0,2.62
+Azteken,Macuahuitl-Krieger → Jaguarläufer,I,8,2,3,3,-1.75
+Azteken,Macuahuitl-Krieger → Adlerkrieger,I,8,0,5,3,-2.75
+Azteken,Macuahuitl-Krieger → Ahuizotl,I,8,2,3,3,-1.12
+Azteken,Macuahuitl-Krieger → Tzitzimitl,I,8,5,3,0,7.75
+Azteken,Macuahuitl-Krieger → Tepeyollotl,I,8,3,4,1,4.25
+Azteken,Macuahuitl-Krieger → Quetzalcoatl,I,8,0,5,3,-2.62
+Azteken,Tempelwache → Macuahuitl-Krieger,I,8,1,3,4,-5
+Azteken,Tempelwache → Tempelwache,I,8,1,2,5,-6.75
+Azteken,Tempelwache → Dschungelschütze,I,8,2,5,1,0.12
+Azteken,Tempelwache → Jaguarläufer,I,8,2,4,2,-0.88
+Azteken,Tempelwache → Adlerkrieger,I,8,0,5,3,-3.12
+Azteken,Tempelwache → Ahuizotl,I,8,2,5,1,-0.25
+Azteken,Tempelwache → Tzitzimitl,I,8,5,2,1,4.38
+Azteken,Tempelwache → Tepeyollotl,I,8,4,4,0,6.75
+Azteken,Tempelwache → Quetzalcoatl,I,8,1,4,3,-3.25
+Azteken,Dschungelschütze → Macuahuitl-Krieger,I,8,3,5,0,2.88
+Azteken,Dschungelschütze → Tempelwache,I,8,3,4,1,1.12
+Azteken,Dschungelschütze → Dschungelschütze,I,8,3,5,0,2.25
+Azteken,Dschungelschütze → Jaguarläufer,I,8,1,6,1,0.12
+Azteken,Dschungelschütze → Adlerkrieger,I,8,0,5,3,-4.25
+Azteken,Dschungelschütze → Ahuizotl,I,8,2,5,1,0
+Azteken,Dschungelschütze → Tzitzimitl,I,8,6,2,0,6.88
+Azteken,Dschungelschütze → Tepeyollotl,I,8,3,4,1,3
+Azteken,Dschungelschütze → Quetzalcoatl,I,8,0,6,2,-4.25
+Azteken,Jaguarläufer → Macuahuitl-Krieger,I,8,0,4,4,-4.75
+Azteken,Jaguarläufer → Tempelwache,I,8,1,3,4,-3.25
+Azteken,Jaguarläufer → Dschungelschütze,I,8,1,7,0,0.5
+Azteken,Jaguarläufer → Jaguarläufer,I,8,0,5,3,-3
+Azteken,Jaguarläufer → Adlerkrieger,I,8,1,4,3,-2.38
+Azteken,Jaguarläufer → Ahuizotl,I,8,1,4,3,-2.88
+Azteken,Jaguarläufer → Tzitzimitl,I,8,7,1,0,6.5
+Azteken,Jaguarläufer → Tepeyollotl,I,8,3,4,1,3.88
+Azteken,Jaguarläufer → Quetzalcoatl,I,8,0,8,0,0
+Azteken,Adlerkrieger → Macuahuitl-Krieger,I,8,0,5,3,-3.88
+Azteken,Adlerkrieger → Tempelwache,I,8,0,5,3,-3.25
+Azteken,Adlerkrieger → Dschungelschütze,I,8,0,5,3,-3.5
+Azteken,Adlerkrieger → Jaguarläufer,I,8,0,7,1,-1.25
+Azteken,Adlerkrieger → Adlerkrieger,I,8,0,5,3,-3.62
+Azteken,Adlerkrieger → Ahuizotl,I,8,1,6,1,-0.38
+Azteken,Adlerkrieger → Tzitzimitl,I,8,3,5,0,2
+Azteken,Adlerkrieger → Tepeyollotl,I,8,2,6,0,1.5
+Azteken,Adlerkrieger → Quetzalcoatl,I,8,0,5,3,-4.38
+Azteken,Ahuizotl → Macuahuitl-Krieger,I,8,1,5,2,-2
+Azteken,Ahuizotl → Tempelwache,I,8,3,3,2,-1.88
+Azteken,Ahuizotl → Dschungelschütze,I,8,1,6,1,-1.62
+Azteken,Ahuizotl → Jaguarläufer,I,8,3,3,2,2.88
+Azteken,Ahuizotl → Adlerkrieger,I,8,0,6,2,-2.62
+Azteken,Ahuizotl → Ahuizotl,I,8,3,3,2,1.88
+Azteken,Ahuizotl → Tzitzimitl,I,8,6,1,1,5.88
+Azteken,Ahuizotl → Tepeyollotl,I,8,6,2,0,8.88
+Azteken,Ahuizotl → Quetzalcoatl,I,8,2,5,1,-1.25
+Azteken,Tzitzimitl → Macuahuitl-Krieger,I,8,5,2,1,7.62
+Azteken,Tzitzimitl → Tempelwache,I,8,5,2,1,5.62
+Azteken,Tzitzimitl → Dschungelschütze,I,8,5,3,0,7.38
+Azteken,Tzitzimitl → Jaguarläufer,I,8,7,1,0,11.5
+Azteken,Tzitzimitl → Adlerkrieger,I,8,3,4,1,3
+Azteken,Tzitzimitl → Ahuizotl,I,8,5,2,1,7.62
+Azteken,Tzitzimitl → Tzitzimitl,I,8,5,2,1,6.62
+Azteken,Tzitzimitl → Tepeyollotl,I,8,6,1,1,8.25
+Azteken,Tzitzimitl → Quetzalcoatl,I,8,4,3,1,4.38
+Azteken,Tepeyollotl → Macuahuitl-Krieger,I,8,3,5,0,5.25
+Azteken,Tepeyollotl → Tempelwache,I,8,3,4,1,2.5
+Azteken,Tepeyollotl → Dschungelschütze,I,8,3,4,1,1
+Azteken,Tepeyollotl → Jaguarläufer,I,8,2,4,2,-0.88
+Azteken,Tepeyollotl → Adlerkrieger,I,8,1,5,2,-1.25
+Azteken,Tepeyollotl → Ahuizotl,I,8,2,4,2,-0.12
+Azteken,Tepeyollotl → Tzitzimitl,I,8,7,1,0,9
+Azteken,Tepeyollotl → Tepeyollotl,I,8,2,5,1,1.5
+Azteken,Tepeyollotl → Quetzalcoatl,I,8,2,5,1,0.5
+Azteken,Quetzalcoatl → Macuahuitl-Krieger,I,8,0,6,2,-3
+Azteken,Quetzalcoatl → Tempelwache,I,8,0,5,3,-5.25
+Azteken,Quetzalcoatl → Dschungelschütze,I,8,0,6,2,-2.88
+Azteken,Quetzalcoatl → Jaguarläufer,I,8,0,6,2,-2.88
+Azteken,Quetzalcoatl → Adlerkrieger,I,8,0,7,1,-2.5
+Azteken,Quetzalcoatl → Ahuizotl,I,8,2,5,1,1
+Azteken,Quetzalcoatl → Tzitzimitl,I,8,3,4,1,3
+Azteken,Quetzalcoatl → Tepeyollotl,I,8,2,5,1,0.25
+Azteken,Quetzalcoatl → Quetzalcoatl,I,8,0,5,3,-6
+Azteken,Ahuizotl → Macuahuitl-Krieger → Dschungelschütze,I,8,1,6,1,-1.62
+Azteken,Ahuizotl → Adlerkrieger → Dschungelschütze,I,8,0,7,1,-1
+Azteken,Ahuizotl → Macuahuitl-Krieger → Macuahuitl-Krieger,I,8,0,4,4,-4.5
+Azteken,Ahuizotl → Jaguarläufer → Jaguarläufer,I,8,2,4,2,1.62
+Azteken,Ahuizotl → Ahuizotl → Tzitzimitl,I,8,5,3,0,4.25
+Azteken,Ahuizotl → Tepeyollotl → Tzitzimitl,I,8,5,3,0,6.88
+Azteken,Ahuizotl → Ahuizotl → Quetzalcoatl,I,8,3,4,1,-0.5
+Azteken,Ahuizotl → Adlerkrieger → Adlerkrieger,I,8,0,5,3,-1.62
+Azteken,Tzitzimitl → Macuahuitl-Krieger → Dschungelschütze,I,8,5,3,0,6.5
+Azteken,Tzitzimitl → Adlerkrieger → Dschungelschütze,I,8,3,4,1,2
+Azteken,Tzitzimitl → Macuahuitl-Krieger → Macuahuitl-Krieger,I,8,6,1,1,6.75
+Azteken,Tzitzimitl → Jaguarläufer → Jaguarläufer,I,8,7,0,1,12.25
+Azteken,Tzitzimitl → Ahuizotl → Tzitzimitl,I,8,6,1,1,9.75
+Azteken,Tzitzimitl → Tepeyollotl → Tzitzimitl,I,8,8,0,0,13.12
+Azteken,Tzitzimitl → Ahuizotl → Quetzalcoatl,I,8,5,2,1,8.75
+Azteken,Tzitzimitl → Adlerkrieger → Adlerkrieger,I,8,3,4,1,0.88
+Azteken,Tepeyollotl → Macuahuitl-Krieger → Dschungelschütze,I,8,1,6,1,-1.25
+Azteken,Tepeyollotl → Adlerkrieger → Dschungelschütze,I,8,1,6,1,0.12
+Azteken,Tepeyollotl → Macuahuitl-Krieger → Macuahuitl-Krieger,I,8,2,5,1,1.25
+Azteken,Tepeyollotl → Jaguarläufer → Jaguarläufer,I,8,2,5,1,0.38
+Azteken,Tepeyollotl → Ahuizotl → Tzitzimitl,I,8,4,3,1,2.88
+Azteken,Tepeyollotl → Tepeyollotl → Tzitzimitl,I,8,5,2,1,3.75
+Azteken,Tepeyollotl → Ahuizotl → Quetzalcoatl,I,8,1,6,1,-0.38
+Azteken,Tepeyollotl → Adlerkrieger → Adlerkrieger,I,8,1,5,2,-2.62
+Azteken,Quetzalcoatl → Macuahuitl-Krieger → Dschungelschütze,I,8,0,7,1,-1.5
+Azteken,Quetzalcoatl → Adlerkrieger → Dschungelschütze,I,8,0,6,2,-1.75
+Azteken,Quetzalcoatl → Macuahuitl-Krieger → Macuahuitl-Krieger,I,8,1,6,1,-1
+Azteken,Quetzalcoatl → Jaguarläufer → Jaguarläufer,I,8,1,6,1,-2
+Azteken,Quetzalcoatl → Ahuizotl → Tzitzimitl,I,8,6,1,1,5.12
+Azteken,Quetzalcoatl → Tepeyollotl → Tzitzimitl,I,8,6,1,1,7.25
+Azteken,Quetzalcoatl → Ahuizotl → Quetzalcoatl,I,8,2,5,1,-1
+Azteken,Quetzalcoatl → Adlerkrieger → Adlerkrieger,I,8,0,7,1,-2.12
+Kelten,Clan-Krieger → Clan-Krieger,I,8,0,4,4,-5.88
+Kelten,Clan-Krieger → Stammeswache,I,8,1,3,4,-3.25
+Kelten,Clan-Krieger → Waldläufer,I,8,2,6,0,0.88
+Kelten,Clan-Krieger → Clan-Reiter,I,8,0,7,1,-0.25
+Kelten,Clan-Krieger → Clanwächter,I,8,0,5,3,-2
+Kelten,Clan-Krieger → Púca,I,8,1,6,1,-0.25
+Kelten,Clan-Krieger → Banshee,I,8,1,6,1,-1.25
+Kelten,Clan-Krieger → Dullahan,I,8,0,6,2,-1.5
+Kelten,Clan-Krieger → Baumgeist,I,8,0,7,1,-2.12
+Kelten,Stammeswache → Clan-Krieger,I,8,1,4,3,-4.75
+Kelten,Stammeswache → Stammeswache,I,8,1,2,5,-6.75
+Kelten,Stammeswache → Waldläufer,I,8,2,6,0,2
+Kelten,Stammeswache → Clan-Reiter,I,8,1,5,2,-0.38
+Kelten,Stammeswache → Clanwächter,I,8,0,6,2,-0.5
+Kelten,Stammeswache → Púca,I,8,0,7,1,-2
+Kelten,Stammeswache → Banshee,I,8,1,5,2,-0.88
+Kelten,Stammeswache → Dullahan,I,8,0,7,1,-1.5
+Kelten,Stammeswache → Baumgeist,I,8,0,7,1,-0.75
+Kelten,Waldläufer → Clan-Krieger,I,8,2,6,0,0.5
+Kelten,Waldläufer → Stammeswache,I,8,3,4,1,1.75
+Kelten,Waldläufer → Waldläufer,I,8,2,5,1,-0.5
+Kelten,Waldläufer → Clan-Reiter,I,8,0,8,0,0
+Kelten,Waldläufer → Clanwächter,I,8,0,7,1,-0.38
+Kelten,Waldläufer → Púca,I,8,1,6,1,-0.38
+Kelten,Waldläufer → Banshee,I,8,3,5,0,3.12
+Kelten,Waldläufer → Dullahan,I,8,1,6,1,-0.38
+Kelten,Waldläufer → Baumgeist,I,8,0,7,1,-0.5
+Kelten,Clan-Reiter → Clan-Krieger,I,8,0,7,1,-1.5
+Kelten,Clan-Reiter → Stammeswache,I,8,1,6,1,-1
+Kelten,Clan-Reiter → Waldläufer,I,8,1,7,0,0.5
+Kelten,Clan-Reiter → Clan-Reiter,I,8,0,7,1,-1
+Kelten,Clan-Reiter → Clanwächter,I,8,0,7,1,-1.38
+Kelten,Clan-Reiter → Púca,I,8,1,7,0,0.88
+Kelten,Clan-Reiter → Banshee,I,8,1,7,0,0.5
+Kelten,Clan-Reiter → Dullahan,I,8,1,7,0,0.5
+Kelten,Clan-Reiter → Baumgeist,I,8,0,7,1,-0.38
+Kelten,Clanwächter → Clan-Krieger,I,8,0,5,3,-2.25
+Kelten,Clanwächter → Stammeswache,I,8,0,6,2,-2.25
+Kelten,Clanwächter → Waldläufer,I,8,0,7,1,-1.38
+Kelten,Clanwächter → Clan-Reiter,I,8,0,7,1,-1
+Kelten,Clanwächter → Clanwächter,I,8,0,5,3,-4.12
+Kelten,Clanwächter → Púca,I,8,0,6,2,-2.12
+Kelten,Clanwächter → Banshee,I,8,0,6,2,-2
+Kelten,Clanwächter → Dullahan,I,8,0,7,1,-1.12
+Kelten,Clanwächter → Baumgeist,I,8,0,7,1,-1.25
+Kelten,Púca → Clan-Krieger,I,8,2,5,1,1.12
+Kelten,Púca → Stammeswache,I,8,1,6,1,-0.38
+Kelten,Púca → Waldläufer,I,8,0,7,1,-0.88
+Kelten,Púca → Clan-Reiter,I,8,2,5,1,0.62
+Kelten,Púca → Clanwächter,I,8,0,6,2,-1.75
+Kelten,Púca → Púca,I,8,1,6,1,-1.25
+Kelten,Púca → Banshee,I,8,1,6,1,-0.12
+Kelten,Púca → Dullahan,I,8,2,5,1,0.62
+Kelten,Púca → Baumgeist,I,8,0,8,0,0
+Kelten,Banshee → Clan-Krieger,I,8,2,5,1,0
+Kelten,Banshee → Stammeswache,I,8,1,6,1,-0.12
+Kelten,Banshee → Waldläufer,I,8,3,5,0,4
+Kelten,Banshee → Clan-Reiter,I,8,2,6,0,2
+Kelten,Banshee → Clanwächter,I,8,0,7,1,-1.75
+Kelten,Banshee → Púca,I,8,0,7,1,-1.5
+Kelten,Banshee → Banshee,I,8,2,5,1,2.75
+Kelten,Banshee → Dullahan,I,8,1,6,1,0
+Kelten,Banshee → Baumgeist,I,8,1,7,0,1
+Kelten,Dullahan → Clan-Krieger,I,8,0,7,1,-1.25
+Kelten,Dullahan → Stammeswache,I,8,0,6,2,-2.88
+Kelten,Dullahan → Waldläufer,I,8,0,7,1,-0.38
+Kelten,Dullahan → Clan-Reiter,I,8,1,6,1,0.62
+Kelten,Dullahan → Clanwächter,I,8,0,7,1,-1.12
+Kelten,Dullahan → Púca,I,8,1,6,1,0.12
+Kelten,Dullahan → Banshee,I,8,0,7,1,-0.88
+Kelten,Dullahan → Dullahan,I,8,0,7,1,-1.25
+Kelten,Dullahan → Baumgeist,I,8,0,7,1,-1.25
+Kelten,Baumgeist → Clan-Krieger,I,8,0,7,1,-1.25
+Kelten,Baumgeist → Stammeswache,I,8,0,7,1,-2.12
+Kelten,Baumgeist → Waldläufer,I,8,0,8,0,0
+Kelten,Baumgeist → Clan-Reiter,I,8,0,8,0,0
+Kelten,Baumgeist → Clanwächter,I,8,0,7,1,-1.5
+Kelten,Baumgeist → Púca,I,8,0,8,0,0
+Kelten,Baumgeist → Banshee,I,8,0,8,0,0
+Kelten,Baumgeist → Dullahan,I,8,0,8,0,0
+Kelten,Baumgeist → Baumgeist,I,8,0,7,1,-0.75
+Kelten,Púca → Clan-Krieger → Waldläufer,I,8,0,8,0,0
+Kelten,Púca → Clanwächter → Waldläufer,I,8,0,6,2,-1.75
+Kelten,Púca → Clan-Krieger → Clan-Krieger,I,8,2,6,0,2.38
+Kelten,Púca → Clan-Reiter → Clan-Reiter,I,8,4,3,1,4.38
+Kelten,Púca → Púca → Banshee,I,8,1,6,1,-0.25
+Kelten,Púca → Dullahan → Banshee,I,8,1,6,1,0.12
+Kelten,Púca → Púca → Baumgeist,I,8,0,7,1,-1.38
+Kelten,Púca → Clanwächter → Clanwächter,I,8,0,6,2,-2.12
+Kelten,Banshee → Clan-Krieger → Waldläufer,I,8,0,8,0,0
+Kelten,Banshee → Clanwächter → Waldläufer,I,8,0,7,1,-1.62
+Kelten,Banshee → Clan-Krieger → Clan-Krieger,I,8,2,6,0,2
+Kelten,Banshee → Clan-Reiter → Clan-Reiter,I,8,6,2,0,7
+Kelten,Banshee → Púca → Banshee,I,8,2,5,1,-0.75
+Kelten,Banshee → Dullahan → Banshee,I,8,1,6,1,-0.88
+Kelten,Banshee → Púca → Baumgeist,I,8,0,7,1,-1.5
+Kelten,Banshee → Clanwächter → Clanwächter,I,8,0,6,2,-1.75
+Kelten,Dullahan → Clan-Krieger → Waldläufer,I,8,0,7,1,-1.25
+Kelten,Dullahan → Clanwächter → Waldläufer,I,8,0,7,1,-0.88
+Kelten,Dullahan → Clan-Krieger → Clan-Krieger,I,8,1,6,1,-0.25
+Kelten,Dullahan → Clan-Reiter → Clan-Reiter,I,8,4,3,1,3
+Kelten,Dullahan → Púca → Banshee,I,8,1,6,1,-0.75
+Kelten,Dullahan → Dullahan → Banshee,I,8,0,7,1,-0.88
+Kelten,Dullahan → Púca → Baumgeist,I,8,0,7,1,-1.88
+Kelten,Dullahan → Clanwächter → Clanwächter,I,8,0,5,3,-2.12
+Kelten,Baumgeist → Clan-Krieger → Waldläufer,I,8,0,8,0,0
+Kelten,Baumgeist → Clanwächter → Waldläufer,I,8,0,7,1,-0.88
+Kelten,Baumgeist → Clan-Krieger → Clan-Krieger,I,8,0,7,1,-2.12
+Kelten,Baumgeist → Clan-Reiter → Clan-Reiter,I,8,0,7,1,-1.5
+Kelten,Baumgeist → Púca → Banshee,I,8,0,8,0,0
+Kelten,Baumgeist → Dullahan → Banshee,I,8,0,8,0,0
+Kelten,Baumgeist → Púca → Baumgeist,I,8,0,8,0,0
+Kelten,Baumgeist → Clanwächter → Clanwächter,I,8,0,7,1,-0.88
+Māori,Mere-Krieger → Mere-Krieger,I,8,1,5,2,-2.12
+Māori,Mere-Krieger → Taiaha-Wache,I,8,1,4,3,-2.88
+Māori,Mere-Krieger → Bogenschütze,I,8,1,7,0,0.25
+Māori,Mere-Krieger → Sturmläufer,I,8,6,2,0,7.75
+Māori,Mere-Krieger → Pā-Wächter,I,8,0,5,3,-2.75
+Māori,Mere-Krieger → Taniwha,I,8,0,7,1,-1.62
+Māori,Mere-Krieger → Pouākai,I,8,4,4,0,5.62
+Māori,Mere-Krieger → Patupaiarehe,I,8,6,1,1,6.38
+Māori,Mere-Krieger → Manaia,I,8,0,7,1,-1.12
+Māori,Taiaha-Wache → Mere-Krieger,I,8,1,5,2,-2.5
+Māori,Taiaha-Wache → Taiaha-Wache,I,8,1,2,5,-7.12
+Māori,Taiaha-Wache → Bogenschütze,I,8,2,6,0,2.88
+Māori,Taiaha-Wache → Sturmläufer,I,8,3,4,1,3
+Māori,Taiaha-Wache → Pā-Wächter,I,8,0,6,2,-2.75
+Māori,Taiaha-Wache → Taniwha,I,8,1,5,2,-2
+Māori,Taiaha-Wache → Pouākai,I,8,3,4,1,3.25
+Māori,Taiaha-Wache → Patupaiarehe,I,8,4,4,0,5.25
+Māori,Taiaha-Wache → Manaia,I,8,0,6,2,-2
+Māori,Bogenschütze → Mere-Krieger,I,8,4,4,0,3.62
+Māori,Bogenschütze → Taiaha-Wache,I,8,3,5,0,2.5
+Māori,Bogenschütze → Bogenschütze,I,8,3,5,0,3.75
+Māori,Bogenschütze → Sturmläufer,I,8,4,4,0,3.38
+Māori,Bogenschütze → Pā-Wächter,I,8,0,5,3,-3.38
+Māori,Bogenschütze → Taniwha,I,8,1,6,1,0.25
+Māori,Bogenschütze → Pouākai,I,8,4,4,0,1.88
+Māori,Bogenschütze → Patupaiarehe,I,8,2,6,0,3.25
+Māori,Bogenschütze → Manaia,I,8,0,7,1,-1.88
+Māori,Sturmläufer → Mere-Krieger,I,8,2,5,1,1.5
+Māori,Sturmläufer → Taiaha-Wache,I,8,2,6,0,1
+Māori,Sturmläufer → Bogenschütze,I,8,2,6,0,2
+Māori,Sturmläufer → Sturmläufer,I,8,3,4,1,1.5
+Māori,Sturmläufer → Pā-Wächter,I,8,0,7,1,-1.62
+Māori,Sturmläufer → Taniwha,I,8,2,6,0,3.5
+Māori,Sturmläufer → Pouākai,I,8,5,2,1,7.88
+Māori,Sturmläufer → Patupaiarehe,I,8,5,2,1,4.88
+Māori,Sturmläufer → Manaia,I,8,0,7,1,-0.75
+Māori,Pā-Wächter → Mere-Krieger,I,8,0,5,3,-4.75
+Māori,Pā-Wächter → Taiaha-Wache,I,8,0,6,2,-2.5
+Māori,Pā-Wächter → Bogenschütze,I,8,0,5,3,-4.12
+Māori,Pā-Wächter → Sturmläufer,I,8,0,6,2,-1
+Māori,Pā-Wächter → Pā-Wächter,I,8,0,5,3,-3.38
+Māori,Pā-Wächter → Taniwha,I,8,0,7,1,-1.12
+Māori,Pā-Wächter → Pouākai,I,8,0,5,3,-2.75
+Māori,Pā-Wächter → Patupaiarehe,I,8,2,5,1,2.5
+Māori,Pā-Wächter → Manaia,I,8,0,5,3,-2.62
+Māori,Taniwha → Mere-Krieger,I,8,1,6,1,0
+Māori,Taniwha → Taiaha-Wache,I,8,2,5,1,1
+Māori,Taniwha → Bogenschütze,I,8,1,6,1,-0.38
+Māori,Taniwha → Sturmläufer,I,8,3,5,0,4.5
+Māori,Taniwha → Pā-Wächter,I,8,0,5,3,-1.75
+Māori,Taniwha → Taniwha,I,8,1,6,1,-0.5
+Māori,Taniwha → Pouākai,I,8,4,4,0,3.88
+Māori,Taniwha → Patupaiarehe,I,8,8,0,0,11.62
+Māori,Taniwha → Manaia,I,8,0,7,1,-0.75
+Māori,Pouākai → Mere-Krieger,I,8,3,4,1,2.5
+Māori,Pouākai → Taiaha-Wache,I,8,3,4,1,1.75
+Māori,Pouākai → Bogenschütze,I,8,2,6,0,1.12
+Māori,Pouākai → Sturmläufer,I,8,5,3,0,7.5
+Māori,Pouākai → Pā-Wächter,I,8,1,4,3,-2.75
+Māori,Pouākai → Taniwha,I,8,5,3,0,6
+Māori,Pouākai → Pouākai,I,8,6,2,0,10.5
+Māori,Pouākai → Patupaiarehe,I,8,6,1,1,9.5
+Māori,Pouākai → Manaia,I,8,2,5,1,2.12
+Māori,Patupaiarehe → Mere-Krieger,I,8,8,0,0,11.75
+Māori,Patupaiarehe → Taiaha-Wache,I,8,7,1,0,9.75
+Māori,Patupaiarehe → Bogenschütze,I,8,2,6,0,4.25
+Māori,Patupaiarehe → Sturmläufer,I,8,7,1,0,12.5
+Māori,Patupaiarehe → Pā-Wächter,I,8,1,7,0,1.25
+Māori,Patupaiarehe → Taniwha,I,8,8,0,0,13.75
+Māori,Patupaiarehe → Pouākai,I,8,6,1,1,8.62
+Māori,Patupaiarehe → Patupaiarehe,I,8,0,8,0,0
+Māori,Patupaiarehe → Manaia,I,8,0,8,0,0
+Māori,Manaia → Mere-Krieger,I,8,0,7,1,-1.88
+Māori,Manaia → Taiaha-Wache,I,8,0,7,1,-1.62
+Māori,Manaia → Bogenschütze,I,8,0,7,1,-1.25
+Māori,Manaia → Sturmläufer,I,8,0,7,1,-0.25
+Māori,Manaia → Pā-Wächter,I,8,0,7,1,-0.25
+Māori,Manaia → Taniwha,I,8,0,7,1,-0.38
+Māori,Manaia → Pouākai,I,8,0,7,1,-1
+Māori,Manaia → Patupaiarehe,I,8,0,8,0,0
+Māori,Manaia → Manaia,I,8,0,8,0,0
+Māori,Taniwha → Mere-Krieger → Bogenschütze,I,8,0,8,0,0
+Māori,Taniwha → Pā-Wächter → Bogenschütze,I,8,0,7,1,-1.12
+Māori,Taniwha → Mere-Krieger → Mere-Krieger,I,8,1,6,1,0.88
+Māori,Taniwha → Sturmläufer → Sturmläufer,I,8,5,3,0,6.5
+Māori,Taniwha → Taniwha → Pouākai,I,8,2,6,0,2.25
+Māori,Taniwha → Patupaiarehe → Pouākai,I,8,8,0,0,13
+Māori,Taniwha → Taniwha → Manaia,I,8,0,7,1,-1.88
+Māori,Taniwha → Pā-Wächter → Pā-Wächter,I,8,0,5,3,-3.75
+Māori,Pouākai → Mere-Krieger → Bogenschütze,I,8,3,5,0,1.88
+Māori,Pouākai → Pā-Wächter → Bogenschütze,I,8,3,4,1,0.12
+Māori,Pouākai → Mere-Krieger → Mere-Krieger,I,8,6,2,0,5.75
+Māori,Pouākai → Sturmläufer → Sturmläufer,I,8,4,4,0,5.62
+Māori,Pouākai → Taniwha → Pouākai,I,8,8,0,0,13.88
+Māori,Pouākai → Patupaiarehe → Pouākai,I,8,7,1,0,9.5
+Māori,Pouākai → Taniwha → Manaia,I,8,2,5,1,1.75
+Māori,Pouākai → Pā-Wächter → Pā-Wächter,I,8,1,5,2,-1.5
+Māori,Patupaiarehe → Mere-Krieger → Bogenschütze,I,8,6,2,0,7
+Māori,Patupaiarehe → Pā-Wächter → Bogenschütze,I,8,2,6,0,2
+Māori,Patupaiarehe → Mere-Krieger → Mere-Krieger,I,8,8,0,0,12.25
+Māori,Patupaiarehe → Sturmläufer → Sturmläufer,I,8,7,1,0,11
+Māori,Patupaiarehe → Taniwha → Pouākai,I,8,8,0,0,14.38
+Māori,Patupaiarehe → Patupaiarehe → Pouākai,I,8,7,1,0,11
+Māori,Patupaiarehe → Taniwha → Manaia,I,8,1,6,1,-0.12
+Māori,Patupaiarehe → Pā-Wächter → Pā-Wächter,I,8,0,6,2,-1.62
+Māori,Manaia → Mere-Krieger → Bogenschütze,I,8,0,7,1,-1.5
+Māori,Manaia → Pā-Wächter → Bogenschütze,I,8,0,6,2,-2
+Māori,Manaia → Mere-Krieger → Mere-Krieger,I,8,0,7,1,-1.5
+Māori,Manaia → Sturmläufer → Sturmläufer,I,8,2,6,0,4.12
+Māori,Manaia → Taniwha → Pouākai,I,8,1,7,0,0.88
+Māori,Manaia → Patupaiarehe → Pouākai,I,8,1,7,0,3
+Māori,Manaia → Taniwha → Manaia,I,8,0,7,1,-0.75
+Māori,Manaia → Pā-Wächter → Pā-Wächter,I,8,0,6,2,-3.12
+Inder,Khadga-Krieger → Khadga-Krieger,I,8,0,2,6,-7.5
+Inder,Khadga-Krieger → Speerwache,I,8,1,3,4,-7
+Inder,Khadga-Krieger → Dhanurdhara,I,8,0,8,0,0
+Inder,Khadga-Krieger → Ashva-Reiter,I,8,0,5,3,-3.5
+Inder,Khadga-Krieger → Palastwache,I,8,0,5,3,-2.75
+Inder,Khadga-Krieger → Vasuki,I,8,1,2,5,-4.25
+Inder,Khadga-Krieger → Hanuman,I,8,1,6,1,-1
+Inder,Khadga-Krieger → Garuda,I,8,0,3,5,-7
+Inder,Khadga-Krieger → Airavata,I,8,0,6,2,-3.25
+Inder,Speerwache → Khadga-Krieger,I,8,1,3,4,-5.5
+Inder,Speerwache → Speerwache,I,8,0,3,5,-8.38
+Inder,Speerwache → Dhanurdhara,I,8,2,5,1,-0.25
+Inder,Speerwache → Ashva-Reiter,I,8,1,4,3,-3
+Inder,Speerwache → Palastwache,I,8,0,5,3,-3.88
+Inder,Speerwache → Vasuki,I,8,1,3,4,-3.62
+Inder,Speerwache → Hanuman,I,8,0,7,1,-1.12
+Inder,Speerwache → Garuda,I,8,0,3,5,-6.75
+Inder,Speerwache → Airavata,I,8,0,5,3,-4.38
+Inder,Dhanurdhara → Khadga-Krieger,I,8,1,7,0,0.25
+Inder,Dhanurdhara → Speerwache,I,8,3,4,1,0.88
+Inder,Dhanurdhara → Dhanurdhara,I,8,1,4,3,-3.25
+Inder,Dhanurdhara → Ashva-Reiter,I,8,0,7,1,-1.12
+Inder,Dhanurdhara → Palastwache,I,8,0,5,3,-4.25
+Inder,Dhanurdhara → Vasuki,I,8,0,7,1,-1.88
+Inder,Dhanurdhara → Hanuman,I,8,3,5,0,2.75
+Inder,Dhanurdhara → Garuda,I,8,0,7,1,-2.5
+Inder,Dhanurdhara → Airavata,I,8,0,6,2,-1.25
+Inder,Ashva-Reiter → Khadga-Krieger,I,8,0,4,4,-5.75
+Inder,Ashva-Reiter → Speerwache,I,8,0,5,3,-2.12
+Inder,Ashva-Reiter → Dhanurdhara,I,8,1,6,1,-0.75
+Inder,Ashva-Reiter → Ashva-Reiter,I,8,0,5,3,-4.12
+Inder,Ashva-Reiter → Palastwache,I,8,0,5,3,-2.5
+Inder,Ashva-Reiter → Vasuki,I,8,2,2,4,-2
+Inder,Ashva-Reiter → Hanuman,I,8,0,7,1,-0.75
+Inder,Ashva-Reiter → Garuda,I,8,0,4,4,-4.5
+Inder,Ashva-Reiter → Airavata,I,8,0,5,3,-3.75
+Inder,Palastwache → Khadga-Krieger,I,8,0,5,3,-4.75
+Inder,Palastwache → Speerwache,I,8,0,5,3,-4.62
+Inder,Palastwache → Dhanurdhara,I,8,0,5,3,-3.5
+Inder,Palastwache → Ashva-Reiter,I,8,0,5,3,-3.12
+Inder,Palastwache → Palastwache,I,8,0,3,5,-5.88
+Inder,Palastwache → Vasuki,I,8,0,5,3,-3.5
+Inder,Palastwache → Hanuman,I,8,0,7,1,-2.12
+Inder,Palastwache → Garuda,I,8,0,6,2,-3
+Inder,Palastwache → Airavata,I,8,0,5,3,-4.12
+Inder,Vasuki → Khadga-Krieger,I,8,1,5,2,-1.12
+Inder,Vasuki → Speerwache,I,8,1,3,4,-3.62
+Inder,Vasuki → Dhanurdhara,I,8,1,6,1,-1.75
+Inder,Vasuki → Ashva-Reiter,I,8,4,2,2,4.12
+Inder,Vasuki → Palastwache,I,8,0,5,3,-5.12
+Inder,Vasuki → Vasuki,I,8,2,3,3,-0.75
+Inder,Vasuki → Hanuman,I,8,2,5,1,2
+Inder,Vasuki → Garuda,I,8,0,4,4,-4.5
+Inder,Vasuki → Airavata,I,8,0,6,2,-3.62
+Inder,Hanuman → Khadga-Krieger,I,8,1,6,1,-0.25
+Inder,Hanuman → Speerwache,I,8,1,4,3,-1
+Inder,Hanuman → Dhanurdhara,I,8,0,7,1,-1.5
+Inder,Hanuman → Ashva-Reiter,I,8,4,4,0,5
+Inder,Hanuman → Palastwache,I,8,0,7,1,-0.25
+Inder,Hanuman → Vasuki,I,8,3,4,1,2.88
+Inder,Hanuman → Hanuman,I,8,1,7,0,2
+Inder,Hanuman → Garuda,I,8,0,7,1,-1.5
+Inder,Hanuman → Airavata,I,8,0,6,2,-2.25
+Inder,Garuda → Khadga-Krieger,I,8,0,3,5,-6.12
+Inder,Garuda → Speerwache,I,8,0,3,5,-8.88
+Inder,Garuda → Dhanurdhara,I,8,0,5,3,-3
+Inder,Garuda → Ashva-Reiter,I,8,0,4,4,-5.88
+Inder,Garuda → Palastwache,I,8,0,5,3,-4.88
+Inder,Garuda → Vasuki,I,8,0,3,5,-4.5
+Inder,Garuda → Hanuman,I,8,0,6,2,-2.62
+Inder,Garuda → Garuda,I,8,0,2,6,-6.88
+Inder,Garuda → Airavata,I,8,0,6,2,-2
+Inder,Airavata → Khadga-Krieger,I,8,0,7,1,-0.38
+Inder,Airavata → Speerwache,I,8,0,6,2,-3.25
+Inder,Airavata → Dhanurdhara,I,8,0,7,1,-0.38
+Inder,Airavata → Ashva-Reiter,I,8,0,6,2,-3.88
+Inder,Airavata → Palastwache,I,8,0,5,3,-4.12
+Inder,Airavata → Vasuki,I,8,0,6,2,-3.88
+Inder,Airavata → Hanuman,I,8,0,7,1,-0.38
+Inder,Airavata → Garuda,I,8,0,6,2,-2.88
+Inder,Airavata → Airavata,I,8,0,6,2,-2.5
+Inder,Vasuki → Khadga-Krieger → Dhanurdhara,I,8,0,7,1,-1.25
+Inder,Vasuki → Palastwache → Dhanurdhara,I,8,0,5,3,-2.62
+Inder,Vasuki → Khadga-Krieger → Khadga-Krieger,I,8,1,5,2,-1
+Inder,Vasuki → Ashva-Reiter → Ashva-Reiter,I,8,4,2,2,6.12
+Inder,Vasuki → Vasuki → Hanuman,I,8,2,5,1,0.12
+Inder,Vasuki → Garuda → Hanuman,I,8,0,6,2,-2.12
+Inder,Vasuki → Vasuki → Airavata,I,8,0,7,1,-0.62
+Inder,Vasuki → Palastwache → Palastwache,I,8,0,5,3,-4.25
+Inder,Hanuman → Khadga-Krieger → Dhanurdhara,I,8,1,6,1,-1
+Inder,Hanuman → Palastwache → Dhanurdhara,I,8,0,6,2,-1.62
+Inder,Hanuman → Khadga-Krieger → Khadga-Krieger,I,8,1,6,1,-0.25
+Inder,Hanuman → Ashva-Reiter → Ashva-Reiter,I,8,4,4,0,5
+Inder,Hanuman → Vasuki → Hanuman,I,8,2,5,1,1.62
+Inder,Hanuman → Garuda → Hanuman,I,8,0,7,1,-1.75
+Inder,Hanuman → Vasuki → Airavata,I,8,0,7,1,-0.38
+Inder,Hanuman → Palastwache → Palastwache,I,8,0,5,3,-3.75
+Inder,Garuda → Khadga-Krieger → Dhanurdhara,I,8,0,3,5,-6.5
+Inder,Garuda → Palastwache → Dhanurdhara,I,8,0,5,3,-4
+Inder,Garuda → Khadga-Krieger → Khadga-Krieger,I,8,0,3,5,-6.12
+Inder,Garuda → Ashva-Reiter → Ashva-Reiter,I,8,0,4,4,-4.5
+Inder,Garuda → Vasuki → Hanuman,I,8,0,5,3,-1.88
+Inder,Garuda → Garuda → Hanuman,I,8,0,3,5,-5
+Inder,Garuda → Vasuki → Airavata,I,8,0,3,5,-5.75
+Inder,Garuda → Palastwache → Palastwache,I,8,0,4,4,-5.75
+Inder,Airavata → Khadga-Krieger → Dhanurdhara,I,8,0,7,1,-0.38
+Inder,Airavata → Palastwache → Dhanurdhara,I,8,0,7,1,-1.75
+Inder,Airavata → Khadga-Krieger → Khadga-Krieger,I,8,0,6,2,-2.88
+Inder,Airavata → Ashva-Reiter → Ashva-Reiter,I,8,0,7,1,-0.38
+Inder,Airavata → Vasuki → Hanuman,I,8,2,5,1,2.25
+Inder,Airavata → Garuda → Hanuman,I,8,0,7,1,-1.75
+Inder,Airavata → Vasuki → Airavata,I,8,0,7,1,-1.12
+Inder,Airavata → Palastwache → Palastwache,I,8,0,6,2,-2.75

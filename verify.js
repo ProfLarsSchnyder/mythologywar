@@ -1145,3 +1145,45 @@ for (let rank = 0; rank <= 4; rank++) {
   assert.equal(images().length, rank === 4 ? 4 : rank >= 2 ? 2 : 1);
 }
 assert.match(info(3, 7)[1], /30 % Schaden/);
+for (const f of [2, 6])
+  for (const side of [0, 1]) {
+    const g = fixture(f, f),
+      p = g.ps[side],
+      support = f === 2 ? 7 : 8;
+    p.levels.fill(-1);
+    for (const t of [0, 1, 4, support]) p.levels[t] = 0;
+    const lanes = Array.from({ length: 7 }, (_, i) => ({
+      i,
+      q: null,
+      a: 0,
+      b: 0,
+      army: [],
+      foes: [],
+      formation: 0,
+    }));
+    const order = () =>
+      smartOrder(
+        g,
+        side,
+        lanes,
+        (u) => (side ? 1000 - u.x : u.x) / u.v,
+        support - 1,
+        2,
+      );
+    order();
+    assert.equal(p.t, support);
+    const lane = lanes[p.lane];
+    lane.army.push(spawn(g, side, support, lane.i));
+    lane.a = 8;
+    order();
+    assert.equal(p.lane, lane.i);
+    assert.equal(p.t, f === 2 ? 4 : 0);
+    const danger = lanes[(lane.i + 1) % 7];
+    danger.q = spawn(g, 1 - side, 4, danger.i, side ? 600 : 400);
+    danger.foes.push(danger.q);
+    danger.b = 22;
+    order();
+    assert.equal(p.lane, danger.i);
+    assert.notEqual(p.t, support);
+  }
+console.log("OK: support openings, escorts and emergency interception");
