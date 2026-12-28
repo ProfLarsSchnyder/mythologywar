@@ -21,7 +21,14 @@ for (let f = 0; f < factions.length; f++) {
       const g = fixture(f),
         p = g.ps[0];
       p.levels[t] = l;
-      assert.equal(stats(f, t, l).time, stats(f, t).time);
+      const base = stats(f, t), upgraded = stats(f, t, l);
+      const factor = 1 + l * 0.05;
+      assert.deepEqual(upgraded, {
+        ...base,
+        h: base.h * factor,
+        d: base.d * factor,
+        gain: factor,
+      });
       let a = spawn(g, 0, t, 3, 400),
         b = spawn(g, 1, 5, 3, 415);
       b.h = b.hp = 10000;
@@ -196,6 +203,13 @@ for (const frac of [0.5, 0.25, 0.05]) {
   assert(u.wolf && !u.bear);
   assert.equal(u.m, 10);
   assert.equal(u.v, 50);
+  u.cd = 0.4;
+  assert(buy(g, 0, 6));
+  assert.equal(u.cd, 0.4);
+  assert.equal(u.v, 50);
+  prepare(g, u);
+  assert.equal(u.v, 50);
+  assert.equal(u.rate, 1 / 1.2);
   g.ps[0].mist = 4;
   prepare(g, u);
   assert(u.wolf && u.bear);

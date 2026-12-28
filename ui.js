@@ -1074,9 +1074,9 @@ function book(t = index, enemy = false) {
             (l > j ? "done" : "") +
             '"><b>' +
             roman[j + 1] +
-            '</b><p><span class="boost" title="Gesamtbonus auf Leben, Schaden, Angriffstempo, Lauftempo und Reichweite">+' +
+            '</b><p><span class="boost" title="Gesamtbonus auf Leben und Schaden gegenüber der Grundstufe">+' +
             bonuses[j + 1] +
-            " % Kampfwerte</span>" +
+            " % Leben und Schaden</span>" +
             v +
             "</p><b>" +
             (l > j

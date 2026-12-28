@@ -542,7 +542,7 @@ function powerText(p, withLegend = true) {
 }
 const signatureType = [0, 6, 5, 4, 8, 9, 6, 7],
   undead = (u) => u.f === 1 && (u.t === 6 || u.kind === "bone");
-const bonuses = [0, 5, 10, 20, 30];
+const bonuses = [0, 5, 10, 15, 20];
 // Produktion, Laufzeit, Leben, Schaden, Treffer/s, Reichweite, Nah/Fern, Punktgewicht
 const roster = [
   [
@@ -614,9 +614,9 @@ function stats(f, t, l = 0) {
     time,
     h: h * gain,
     d: d * gain,
-    rate: 1 / (aps * gain),
-    v: (1000 * gain) / run,
-    r: r * gain,
+    rate: 1 / aps,
+    v: 1000 / run,
+    r,
     m,
     p,
     score: score * 2,
@@ -831,11 +831,8 @@ function buy(G, s, t) {
       if (u.s === s && u.t === t && !u.summoned) {
         let a = inheritStats(stats(p.f, t, l), u.legacy);
         u.hp *= a.h / u.h;
-        u.cd *= a.rate / u.rate;
-        let old = stats(u.f, t, u.l);
-        a.m += u.m - old.m;
-        a.p += u.p - old.p;
-        Object.assign(u, a, { l });
+        // Preserve current form, attack cooldown and armour modifiers.
+        Object.assign(u, { h: a.h, d: a.d, gain: a.gain, l });
         if (u.f === 2 && t === 9 && l === 4) effect(G, u, "chain");
       }
   }
@@ -2039,8 +2036,8 @@ function prepare(G, u) {
     u.p += guard - (u.formP ?? 20);
     u.formM = m;
     u.formP = guard;
-    u.rate = 1 / ((u.wolf ? 1.2 : 0.7) * u.gain);
-    u.v = (1000 * u.gain) / (u.wolf ? 20 : 35);
+    u.rate = 1 / (u.wolf ? 1.2 : 0.7);
+    u.v = 1000 / (u.wolf ? 20 : 35);
     if (u.bear && l) heal(G, u, u.h * 0.02 * step);
   }
   if (k === 9) grow(G, u);
