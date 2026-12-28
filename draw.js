@@ -391,15 +391,34 @@ function unit(u, fall = 0) {
     for (let j = 0; j < 6; j++)
       star(x - dir(u.s) * j * 9, y - 30 + j * 3, 6 - j, "#ffcf58");
   }
+  let pitch = 0;
   if (k === 67 && !fall) {
-    const airborne = u.flightUntil > G.time,
-      rise = airborne
-        ? Math.sin(Math.PI * clamp(u.flightUntil - G.time - acc, 0, 1))
-        : 0;
-    ellipse(x, y, 26 - rise * 9, 4, "#1b102448");
-    y -= 7 + rise * 67 + 3 * Math.sin(8 * (G.time + acc));
-    if (!attack || airborne)
-      img = sprites[[0, 2, 1, 2][floor((G.time + acc) * 8) % 4]][67];
+    const airborne = u.flightUntil > G.time;
+    const t = airborne
+      ? clamp(1 - (u.flightUntil - G.time - dt) / diveSeconds, 0, 1)
+      : 0;
+    const climb = Math.sin((min(1, t / 0.38) * Math.PI) / 2);
+    const dive = clamp((t - 0.72) / 0.28, 0, 1);
+    const rise = climb * (1 - dive * dive);
+    const retreat = min(88, u.s ? 1580 - x : x - 70);
+    ellipse(x, y, 26 - rise * 11, 4, "#1b102448");
+    x -= dir(u.s) * max(0, retreat) * rise;
+    y -= 7 + min(145, y - 151) * rise + 3 * Math.sin(8 * (G.time + dt));
+    pitch =
+      rise * (dive > 0 ? 0.58 * Math.sin(Math.PI * dive) : -0.18 * (1 - climb));
+    if (dive > 0) {
+      for (let i = -1; i <= 1; i++)
+        line(
+          x - dir(u.s) * (15 + i * 9),
+          y - 42 + i * 6,
+          x - dir(u.s) * (15 + i * 9 + 38 * dive),
+          y - 42 + i * 6 - 52 * dive,
+          "#c8fcff91",
+          2,
+        );
+      img = sprites[1][67];
+    } else if (!attack || airborne)
+      img = sprites[[0, 2, 1, 2][floor((G.time + dt) * 8) % 4]][67];
   }
   if ([27, 37, 39, 47, 49, 57, 68].includes(k))
     y -= 4 + 4 * Math.sin(G.time * 5 + u.id);
@@ -459,7 +478,8 @@ function unit(u, fall = 0) {
   const reach = ranged ? -3 : min(11, abs((u.aim ?? u.x) - u.x) * 0.25);
   ctx.translate(impact * reach - recoil * 4, 0);
   ctx.rotate(
-    stride * (k === 56 ? 0 : 0.025) +
+    pitch +
+      stride * (k === 56 ? 0 : 0.025) +
       impact * (ranged ? -0.038 : 0.068) -
       recoil * 0.045,
   );

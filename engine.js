@@ -655,7 +655,7 @@ Todesprophezeiung|Erster Treffer markiert 6 s. Bei Tod fliehen Gegner im Radius 
 Hinrichtung|Richtet beim selben Treffer ab 15 % Restleben hin, umgeht Rettung.|Schwelle 20 %.|+25 % gegen Ziele unter halbem Leben.|Je Hinrichtung +5 Punkte bis 35 %.|Obergrenze 60 %.
 Wurzelgriff|Alle 6 s nächstes Ziel im Radius 200 für 3 s festhalten.|15 Schaden/s, mit Todesprophezeiung 25/s.|Während des Griffs −25 % erlittener Schaden.|Bis drei Ziele über Linien.|Gehaltene können nicht angreifen.
 Flutwelle|Jeder dritte Angriff trifft Feinde bis 150 hinter dem Ziel für 50 % und schiebt sie um 50 zurück.|Reichweite 200.|100 % Schaden.|Im Sturm jeder zweite Angriff.|Auch Nachbarlinien. Rückstoss 100.
-Jagd aus der Luft|Nach drei Angriffen 1 s unverwundbar in der Luft. Sturzflug mit 150 % Schaden.|200 % Schaden.|Landung betäubt 1 s.|Im Sturm nach zwei Angriffen.|300 % Schaden. Weitere Gegner im Radius 100 erleiden die Hälfte.
+Jagd aus der Luft|Nach drei Angriffen 2 s unverwundbar in der Luft. Hält die Front. Sturzflug mit 150 % Schaden.|200 % Schaden.|Landung betäubt 1 s.|Im Sturm nach zwei Angriffen.|300 % Schaden. Weitere Gegner im Radius 100 erleiden die Hälfte.
 Melodie des Lebens|Heilt sofort, dann alle 5 s den prozentual am stärksten verwundeten Verbündeten im Radius 150 um 40 LP. Keine Selbstheilung.|60 LP je Heilung.|Heilt bis zu zwei Verbündete.|Geheilte erhalten 5 s +20 % Angriffstempo, nicht stapelbar.|Gesang des Sturms heilt alle Verbündeten in der Sturmfront um 80 LP, unabhängig von der Entfernung. Ausserhalb bleiben zwei lokale Ziele.
 Geisterbindung|Übernimmt 25 % Schaden eines Verbündeten im Radius 200. Kämpft nach dem Tod noch 3 s als Geist ohne Durchbruch.|Übernimmt 40 %.|Halbiert den übernommenen Schaden.|Schützt zwei Verbündete.|8 s Geisterform mit aktiven Bindungen.
 Umschlingen|Jeder dritte Angriff umschlingt das Ziel 2 s. Beide pausieren, Ziel erleidet 15 Schaden/s.|25 Würgeschaden/s.|Verbündete verursachen am Ziel +25 % Schaden.|Jeder zweite Angriff.|Bis drei Ziele für 3 s.
@@ -1642,6 +1642,7 @@ function push(G, u, q, chain = false, seen = new Set()) {
     if (chain) push(G, u, b, true, seen);
   }
 }
+const diveSeconds = 2;
 function weaponHit(G, u, q, d, ranged) {
   if (!live(q) || q.iron || (q.lift && q.l >= 3) || q.flightUntil > G.time)
     return null;
@@ -1953,7 +1954,7 @@ function strike(G, u, targets, hits) {
       } else if ((u.rhythm = (u.rhythm || 0) + 1) >= every && live(u)) {
         u.rhythm = 0;
         if (id === 67) {
-          u.flightUntil = G.time + 1;
+          u.flightUntil = G.time + diveSeconds;
           u.quarry = q;
         } else {
           const range = l ? 200 : 150;
@@ -2265,7 +2266,11 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
     if (u.flightUntil > G.time) return;
     u.flightUntil = 0;
     const available = (v) =>
+      v &&
       live(v) &&
+      !v.carrier &&
+      !(v.lift && v.l >= 3) &&
+      (v.x - u.x) * d >= 0 &&
       v.lane === u.lane &&
       !(v.flightUntil > G.time) &&
       dist(u, v) <= u.r + 1;
@@ -2335,6 +2340,14 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
     }
     return;
   }
+  // An airborne bird still holds its ground position for ordinary movement.
+  // It remains untargetable, so ranged attackers can fire past it.
+  let flightGap = Infinity;
+  for (const v of foes)
+    if (v.flightUntil > G.time && live(v)) {
+      const gap = (v.x - u.x) * d;
+      if (gap >= 0) flightGap = min(flightGap, max(0, gap - 30));
+    }
   let ranged = u.r >= 120;
   let en = foes
       .filter(
@@ -2351,7 +2364,12 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
     q = en[0];
   if (k === 48 && u.ready && !u.leapWait && !u.root && !u.blind && !u.silence) {
     let prey = near(G, u, l ? 250 : 150, 1 - u.s, l === 4)
-      .filter((v) => (v.x - u.x) * d >= 0 && abs(v.lane - u.lane) <= 1)
+      .filter(
+        (v) =>
+          !(v.flightUntil > G.time) &&
+          (v.x - u.x) * d >= 0 &&
+          abs(v.lane - u.lane) <= 1,
+      )
       .sort((a, b) => dist(a, u) - dist(b, u))[0];
     if (prey) {
       u.prey = prey;
@@ -2441,7 +2459,13 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
     if (engaged && u.cd <= 0.000001 && !u.blind && !u.silence)
       strike(G, u, en, hits);
     if (!u.root && !u.swing)
-      supportMove(u, lanes[u.lane][u.s], foes, q, step * u.v * speed);
+      supportMove(
+        u,
+        lanes[u.lane][u.s],
+        foes,
+        q,
+        min(flightGap, step * u.v * speed),
+      );
     return;
   }
   if (engaged) {
@@ -2457,6 +2481,7 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
       });
   } else if (!u.root) {
     let travel = min(
+      flightGap,
       step * u.v * speed,
       q ? max(0, abs(q.x - u.x) - u.r) : Infinity,
     );
@@ -2749,18 +2774,95 @@ function formationValue(p, v, t) {
     ? 4
     : 0;
 }
-// Defaults selected by paired matches. A benchmark may override them before play.
-const tacticalWeights = [];
-const trainedFocus = [0, 14, 100, 0],
-  trainedBaseline = [0, 0, 0, 0];
-function priorities(p) {
-  return tacticalWeights.length
-    ? tacticalWeights
-    : p.f === 5
-      ? trainedBaseline
-      : trainedFocus;
+// Prefer complementary recruits. Re-evaluate once per decision using visible opponents.
+const openingUnit = [7, 7, 7, 7, 8, 6, 7, 7];
+const companions = [
+  [6, 8, 7, 2],
+  [2, 4, 7, 2],
+  [7, 6, 7, 7],
+  [7, 8, 7, 7],
+  [8, 8, 7, 8],
+  [7, 9, 7, 7],
+  [8, 8, 7, 7],
+  [7, 6, 7, 7],
+];
+function readBattle(p, en, plan) {
+  const count = Array(10).fill(0);
+  for (const v of en) if (live(v) && !v.summoned && !v.doom) count[v.t]++;
+  const n = count.reduce((x, y) => x + y, 0);
+  const target = count.indexOf(max(...count));
+  const mass = n >= 2 && count[target] >= 3 && count[target] >= n * 0.5;
+  const sample = en.find((u) => u.t === target && !u.summoned);
+  const ranged = sample && sample.r >= 120;
+  const counter = !mass
+    ? -1
+    : target === 4
+      ? 1
+      : target === 5
+        ? 2
+        : target === 1
+          ? 0
+          : target === 3
+            ? 0
+            : target === 0
+              ? -1
+              : target === 2
+                ? 4
+                : ranged
+                  ? p.f === 4
+                    ? 8
+                    : 0
+                  : 5;
+  const primary = p.aiOpening ?? openingUnit[p.f];
+  let partner = companions[p.f][primary - 6];
+  // Once the frontline is established, respond to crowded lanes and wounded targets.
+  if (p.f === 5 && p.aiOpening == null && p.levels[6] >= 3) {
+    const injured = en.filter((v) => !v.summoned && ratio(v) < 0.55).length;
+    const busy = en.some(
+      (v) => en.filter((u) => u.lane === v.lane && !u.summoned).length >= 3,
+    );
+    partner =
+      busy && p.levels[7] >= 0
+        ? 9
+        : injured >= 2 || (p.aiPlan === 7 && !busy)
+          ? 8
+          : 7;
+  }
+  return { counter, target, primary, partner, mass: mass && counter >= 0 };
 }
-const openingUnit = [7, 7, 7, 7, 8, 9, 7, 7];
+function pairScore(p, v, t, b, threat) {
+  const front = v.army.filter(
+    (a) =>
+      isEscort(a) &&
+      a.t !== 3 &&
+      !a.summoned &&
+      a.r < 120 &&
+      !inFinalStretch(a),
+  );
+  const behind = v.army.filter(
+    (a) =>
+      !a.summoned &&
+      !inFinalStretch(a) &&
+      (a.r >= 120 || supportRole(p.f, a.t)),
+  );
+  const has = (i) => v.army.some((a) => a.t === i && !a.summoned);
+  if (supportRole(p.f, t)) {
+    if (has(t) || (!front.length && v.army.length)) return -13;
+    if (front.length && threat > 3) return 7 + min(4, front.length * 2);
+  }
+  if (t === 4 && v.foes.some((a) => a.t === 1)) return -10;
+  if (p.f === 5) {
+    if (t === 7 && front.length && !has(7)) return v.foes.length >= 2 ? 19 : 11;
+    if (t === 9 && has(7) && !has(9) && threat > 14) return 21;
+    if (t === 8 && (has(7) || has(9) || (v.q && ratio(v.q) < 0.5))) return 17;
+    if (t === 6 && v.q && threat < 14 && !front.length) return 6;
+  }
+  if (t === b.partner && has(b.primary) && !has(t)) return 11;
+  if (t === b.primary && has(b.partner) && !has(t)) return 5;
+  if (behind.length && !front.length && t === 0) return 4;
+  if (front.length && !behind.length && t === 2 && v.foes.length >= 2) return 5;
+  return 0;
+}
 function smartOrder(G, s, lanes, eta, plan, dif) {
   const p = G.ps[s],
     elapsed = p.productionTicks / tickRate,
@@ -2768,9 +2870,18 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
   const statsBy = available.map((t) => [t, recruitStats(p, t, p.levels[t])]);
   const margin = s ? G.bar : 100 - G.bar;
   const currentLeft = max(0, productionTime(p) - elapsed);
+  const battle =
+    p.battleRead ??
+    readBattle(
+      p,
+      lanes.flatMap((v) => v.foes),
+      plan,
+    );
   const main =
-    p.f >= 6 && p.levels[7] >= 0 && plan >= 5
-      ? 7
+    (p.f >= 6 || p.aiOpening != null) &&
+    p.levels[battle.primary] >= 0 &&
+    plan >= 5
+      ? battle.primary
       : plan === 3
         ? 2
         : plan === 4
@@ -2982,16 +3093,44 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
         }
         if (supportRole(p.f, t) && v.army.some((u) => u.t === t)) value -= 10;
       }
-      if (
-        !urgent &&
-        !emergency &&
-        t === openingUnit[p.f] &&
-        !supportRole(p.f, t) &&
-        (!q || q.t !== 5 || screen)
-      )
-        value += priorities(p)[1];
-      if (!urgent && t === 0 && p.levels[t] >= 1 && !q)
-        value += priorities(p)[3];
+      if (q && battle.mass && v.foes.some((u) => u.t === battle.target)) {
+        if (t === battle.counter && (t !== 4 || !v.foes.some((u) => u.t === 1)))
+          value += screen ? 3 : 6;
+        if (t === 5 && battle.target === 2) value -= 6;
+        if (t === 6 && p.f === 2 && keyOf(q) === 58) value -= 15;
+      }
+      if (!urgent && !emergency) {
+        if (
+          t === battle.primary &&
+          !supportRole(p.f, t) &&
+          (!q || q.t !== 5 || screen)
+        ) {
+          const repeated = v.army.some((u) => u.t === t);
+          const pressure =
+            battle.mass &&
+            q?.t === battle.target &&
+            p.levels[battle.counter] >= 0;
+          const crowded =
+            repeated &&
+            v.army.some((u) => u.t === t && ratio(u) > 0.35) &&
+            p.levels[battle.partner] >= 0;
+          value += pressure ? 8 : crowded ? 3 : repeated ? 11 : 14;
+        }
+        if (!supportFirst && v.army.length)
+          value += pairScore(p, v, t, battle, threat);
+        if (supportFirst && p.matchStats.trained[t] === 0) value += 16;
+        if (
+          t === battle.partner &&
+          !v.army.some((u) => u.t === t) &&
+          v.army.some(
+            (u) =>
+              u.t === battle.primary && ratio(u) > 0.45 && !inFinalStretch(u),
+          ) &&
+          (t !== 4 || !v.foes.some((u) => u.t === 1))
+        )
+          value += 8;
+      }
+      if (p.f === 5 && p.aiOpening == null && t === 6 && !urgent) value += 3;
       const cand = { t, lane: v.i, value, urgent };
       if (t === p.t && v.i === p.lane) current = cand;
       if (!best || value > best.value) best = cand;
@@ -3024,7 +3163,7 @@ function ai(G, s = 1, dif = G.level) {
     if (
       dif > 0 &&
       !p.policy &&
-      priorities(p)[0] &&
+      dif === 2 &&
       p.productionTicks + 1 >= productionDuration(p) &&
       !supportRole(p.f, p.t) &&
       p.t !== 3
@@ -3037,7 +3176,7 @@ function ai(G, s = 1, dif = G.level) {
           v.doom ||
           v.kind === "shade" ||
           isWall(v) ||
-          (v.t === 3 && v.l === 4 && !v.received)
+          (v.t === 3 && v.l === 4 && !v.skipped)
         )
           continue;
         const eta = (s ? 1000 - v.x : v.x) / v.v;
@@ -3107,15 +3246,16 @@ function ai(G, s = 1, dif = G.level) {
     [5, 5, 6, 7, 8],
     [6, 6, 6, 7, 7, 7, 7],
     [5, 5, 6, 7, 7, 7],
-    [5, 5, 5, 5, 7, 8],
+    [5, 5, 5, 6, 7, 7, 8],
     [5, 6, 6, 7, 7, 8],
     [5, 6, 6, 7, 8],
   ][p.f];
   if (p.aiPlan == null) p.aiPlan = plans[floor(Math.random() * plans.length)];
+  const battle = (p.battleRead = readBattle(p, en, p.aiPlan));
   const plan = p.aiPlan,
     planCore =
-      p.f >= 6 && plan >= 5
-        ? 7
+      (p.f >= 6 || p.aiOpening != null) && plan >= 5
+        ? battle.primary
         : plan === 3
           ? 2
           : plan === 4
@@ -3294,14 +3434,48 @@ function ai(G, s = 1, dif = G.level) {
     const choices = [];
     const add = (t, score) => {
       score += plannedResearch(t);
-      if (
-        modern &&
-        !(heavyCounter && p.f !== 2) &&
-        t === openingUnit[p.f] &&
-        p.levels[0] >= 1 &&
-        (p.levels[t] < 1 || p.matchStats.trained[t] >= 2)
-      )
-        score += priorities(p)[2] * (p.levels[t] < 0 ? 1 : 0.6);
+      if (modern && t < 10) {
+        if (p.f === 5 && p.aiOpening == null && t === 6 && p.levels[0] >= 1)
+          score += 85;
+        if (
+          t === battle.primary &&
+          p.levels[0] >= 1 &&
+          (p.levels[t] < 1 || p.matchStats.trained[t] >= 2)
+        )
+          score += p.levels[t] < 0 ? 110 : 72;
+        if (
+          t === battle.partner &&
+          p.levels[battle.primary] >=
+            (p.f === 5 && p.aiOpening == null
+              ? 3
+              : p.aiPlan === 7 || p.f === 5
+                ? 1
+                : 2) &&
+          p.levels[t] < 0 &&
+          (p.f === 5 ||
+            p.aiPlan === 7 ||
+            p.matchStats.trained[battle.primary] >= 5)
+        )
+          score +=
+            p.f === 5 && p.aiOpening == null
+              ? p.levels[6] === 4 ||
+                (s ? G.bar : 100 - G.bar) > 54 ||
+                en.length >= 5
+                ? 230
+                : 58
+              : p.aiPlan === 7 || p.f === 5
+                ? 188
+                : 148;
+        if (battle.mass && t === battle.counter && p.levels[t] <= 2)
+          score += p.levels[t] < 0 ? 32 : 15;
+        if (
+          t === battle.primary &&
+          battle.mass &&
+          p.levels[battle.counter] < 0 &&
+          p.levels[t] >= 1
+        )
+          score -= 10;
+      }
       if (t >= 11 && t <= 13) {
         // Prefer a branch that complements the army once a core is established.
         const branch = t - 11;
@@ -3538,6 +3712,15 @@ function ai(G, s = 1, dif = G.level) {
         p.aiSavingSince = G.time;
       }
     }
+    if (
+      modern &&
+      battle.mass &&
+      p.levels[battle.counter] < 0 &&
+      p.levels[battle.primary] >= 2 &&
+      choices.some((c) => c.t === battle.counter) &&
+      p.g >= price(p, battle.counter)
+    )
+      p.saveFor = battle.counter;
     const bank =
       p.ult &&
       p.cd[1] <= 0 &&

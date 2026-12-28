@@ -9,6 +9,10 @@ const cur = load("engine.js"),
   old = load(process.argv[2]),
   f = +process.argv[3],
   mode = process.argv[4];
+if (mode === "train" && !cur.w)
+  throw Error(
+    "Legacy parameter grid requires engine from 2c92e6b. Use ai-duel.cjs or tournament.cjs for the current version.",
+  );
 const variants =
   mode === "train"
     ? [

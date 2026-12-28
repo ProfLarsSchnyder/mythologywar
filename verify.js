@@ -677,10 +677,10 @@ for (const t of [6, 7]) {
     assert(c.hp < c.h);
     assert.equal(c.x, 565);
   } else {
-    assert.equal(a.flightUntil, 1);
+    assert.equal(a.flightUntil, 2);
     assert.equal(take(g, a, 100), 0);
     const hp = b.hp;
-    g.time = 1;
+    g.time = 2;
     updateBattle(g);
     assert(b.hp < hp);
     assert.equal(a.flightUntil, 0);
@@ -1187,3 +1187,82 @@ for (const f of [2, 6])
     assert.notEqual(p.t, support);
   }
 console.log("OK: support openings, escorts and emergency interception");
+
+for (const side of [0, 1])
+  for (const replace of [true, false]) {
+    const g = fixture(6, 6),
+      d = dir(side);
+    const bird = spawn(g, side, 7, 3, 500),
+      foe = spawn(g, 1 - side, 4, 3, 500 + 40 * d);
+    bird.rhythm = 2;
+    foe.h = foe.hp = 1500;
+    strike(g, bird, [foe]);
+    const target = replace ? spawn(g, 1 - side, 4, 3, 500 + 110 * d) : foe;
+    if (replace) foe.hp = 0;
+    const before = target.hp;
+    for (let n = 0; n < 39; n++) {
+      tick(g, false);
+      assert((target.x - bird.x) * d >= 29.99);
+      assert.equal(target.hp, before);
+    }
+    tick(g, false);
+    assert(target.hp < before);
+    assert.equal(bird.flightUntil, 0);
+    assert((target.x - bird.x) * d > 0);
+  }
+console.log(
+  "OK: mirrored two-second dive, blocking cavalry and replacing dead prey",
+);
+// Opposition is inferred exclusively from live regular units.
+for (const [type, counter] of [
+  [4, 1],
+  [5, 2],
+  [2, 4],
+  [3, 0],
+  [8, 5],
+]) {
+  const g = fixture(5, 1),
+    p = g.ps[0],
+    en = [0, 1, 2].map((l) => spawn(g, 1, type, l, 500));
+  assert.equal(readBattle(p, en, 5).counter, counter);
+  en[2].summoned = true;
+  assert(!readBattle(p, en, 5).mass);
+  en[2].summoned = false;
+  en[2].hp = 0;
+  assert(!readBattle(p, en, 5).mass);
+}
+{
+  const g = fixture(5, 1),
+    p = g.ps[0],
+    v = { army: [spawn(g, 0, 6, 1, 300)], foes: [] };
+  const b = readBattle(p, [], 5);
+  assert.equal(b.primary, 6);
+  assert.equal(b.partner, 7);
+  assert(pairScore(p, v, 7, b, 12) > 0);
+  p.levels[6] = 3;
+  const injured = [1, 2].map((l) => spawn(g, 1, 0, l, 400));
+  for (const enemy of injured) enemy.hp = 20;
+  assert.equal(readBattle(p, injured, 5).partner, 8);
+  const crowd = [0, 1, 2].map((i) => spawn(g, 1, 0, 0, 440 + i * 40));
+  assert.equal(readBattle(p, crowd, 5).partner, 9);
+  p.aiOpening = 8;
+  assert.equal(readBattle(p, [], 7).primary, 8);
+  v.army.push(spawn(g, 0, 7, 1, 255));
+  assert(pairScore(p, v, 8, b, 12) > 0);
+  assert(pairScore(p, v, 9, b, 20) > 0);
+}
+for (const side of [0, 1]) {
+  const g = fixture(5, 5),
+    p = g.ps[side];
+  p.t = 0;
+  p.lane = 2;
+  p.productionTicks = productionDuration(p) - 1;
+  p.thinkAt = 2;
+  spawn(g, 1 - side, 4, 5, side ? 950 : 50);
+  ai(g, side, 2);
+  assert.equal(p.lane, 5);
+  p.lane = 2;
+  ai(g, side, 1);
+  assert.equal(p.lane, 2);
+}
+console.log("OK: mass counters, Celtic formations and late lane interception");
