@@ -12,7 +12,8 @@ function ordersOf(ids) {
 }
 for (let f = 0; f < factions.length; f++) {
   for (const order of ordersOf([6, 7, 8, 9])) {
-    const p = player(f), shop = { ps: [p], units: [] };
+    const p = player(f),
+      shop = { ps: [p], units: [] };
     let spent = 0;
     for (const [i, t] of order.entries()) {
       const cost = 5 * Math.round((creaturePrices[f][t - 6] * (10 - i)) / 50);
@@ -51,7 +52,8 @@ for (let f = 0; f < factions.length; f++) {
       const g = fixture(f),
         p = g.ps[0];
       p.levels[t] = l;
-      const base = stats(f, t), upgraded = stats(f, t, l);
+      const base = stats(f, t),
+        upgraded = stats(f, t, l);
       const factor = 1 + l * 0.05;
       assert.deepEqual(upgraded, {
         ...base,
@@ -231,22 +233,22 @@ for (const frac of [0.5, 0.25, 0.05]) {
   u.x = 501;
   prepare(g, u);
   assert(u.wolf && !u.bear);
-  assert.equal(u.m, 10);
-  assert.equal(u.v, 50);
+  assert.equal(u.m, 5);
+  assert.equal(u.v, 1000 / 15);
   u.cd = 0.4;
   assert(buy(g, 0, 6));
   assert.equal(u.cd, 0.4);
-  assert.equal(u.v, 50);
+  assert.equal(u.v, 1000 / 15);
   prepare(g, u);
-  assert.equal(u.v, 50);
-  assert.equal(u.rate, 1 / 1.2);
+  assert.equal(u.v, 1000 / 15);
+  assert.equal(u.rate, 1 / 1.25);
   g.ps[0].mist = 4;
   prepare(g, u);
   assert(u.wolf && u.bear);
-  assert.equal(u.m, 30);
+  assert.equal(u.m, 40);
   g.time = 5;
   prepare(g, u);
-  assert.equal(u.m, 10);
+  assert.equal(u.m, 5);
 }
 assert.equal(pathLevelCost(1, 1), 45);
 assert.equal(pathLevelCost(1, 10), 225);
@@ -354,9 +356,11 @@ for (let rank = 0; rank <= 4; rank++) {
   const g = fixture(1, 0);
   g.ps[0].levels[6] = rank;
   const mummy = spawn(g, 0, 6, 3, 450);
+  const ally = spawn(g, 0, 1, 3, 10);
   const foe = spawn(g, 1, 0, 3, 525);
   take(g, mummy, 9999);
   resolve(g);
+  assert.equal(ally.fury || 0, rank >= 3 ? 5 : 0);
   const ticks = 60;
   for (let i = 1; i < ticks; i++) tick(g, false);
   assert.equal(g.ps[0].matchStats.revivals, 0);
@@ -366,7 +370,7 @@ for (let rank = 0; rank <= 4; rank++) {
   assert.equal(back.revives, 1);
   const hp = back.hp;
   strike(g, back, [foe]);
-  assert.equal(back.hp, hp + (rank >= 3 ? back.h * 0.05 : 0));
+  assert.equal(back.hp, hp);
   if (rank === 4) {
     take(g, back, 9999);
     resolve(g);
@@ -737,21 +741,32 @@ for (const t of [6, 7]) {
     b = spawn(g, 0, 0, 3, 440),
     c = spawn(g, 0, 0, 3, 450),
     d = spawn(g, 0, 0, 3, 490);
-  aura(g, a);
-  assert(b.guardian === a && c.guardian === a && !d.guardian);
-  take(g, b, 50);
-  assert.equal(b.h - b.hp, 30);
-  assert.equal(a.h - a.hp, 10);
+  const target = spawn(g, 1, 0, 3, 410);
+  target.h = target.hp = 1000;
+  g.ps[0].stormStart = 3;
+  strike(g, a, [target]);
+  assert.equal(target.soulMarks.length, 2);
+  const friend = spawn(g, 0, 9, 3, 418);
+  strike(g, friend, [target]);
+  assert.equal(target.soulMarks.length, 2);
+  let hp = target.hp;
+  strike(g, b, [target]);
+  assert.equal(target.soulMarks.length, 1);
+  assert(Math.abs(hp - target.hp - (b.d * 1.2 * 0.9 + 40)) < 1e-6);
+  strike(g, a, [target]);
   take(g, a, 10000);
   assert(a.spirit);
   assert.equal(a.doom, 8);
+  hp = target.hp;
+  strike(g, a, [target]);
+  assert(Math.abs(hp - target.hp - (a.d * 1.2 * 0.9 + 40)) < 1e-6);
   g.ps[1].ult = true;
   assert(!cast(g, 1, 1));
   for (let i = 0; i < 8 * tickRate; i++) prepare(g, a);
   assert(!live(a));
 }
 console.log(
-  "OK: storm reversal, echo, gust, hurricane, tide, flight, guardian and spirit",
+  "OK: storm reversal, echo, gust, hurricane, tide, flight, soul marks and spirit",
 );
 for (let i = 0; i < 3; i++) myth(6, i);
 for (const side of [0, 1]) {
@@ -775,7 +790,7 @@ for (const [f, t] of [
   [2, 7],
   [4, 9],
   [6, 8],
-  [6, 9],
+  [5, 7],
 ])
   for (const side of [0, 1]) {
     const x = (v) => (side ? 1000 - v : v);
@@ -1070,7 +1085,7 @@ for (const kind of ["bone", "shade", "basic", "spell", "summon"]) {
   const b = a.wrap.targets[0],
     prior = b.hp;
   tick(g, false);
-  assert.equal(prior - b.hp, 25 * step);
+  assert.equal(prior - b.hp, 30 * step);
 }
 {
   const g = fixture(7);
@@ -1085,7 +1100,7 @@ for (const kind of ["bone", "shade", "basic", "spell", "summon"]) {
   for (let i = 0; i < 9; i++) tick(g, false);
   assert(!live(q));
   assert.equal(a.skill, 0);
-  assert.equal(b.hp, 150);
+  assert.equal(b.hp, 200);
 }
 for (let s = 0; s < 2; s++) {
   const g = fixture(7, 7);
@@ -1181,14 +1196,14 @@ for (let rank = 0; rank <= 4; rank++) {
   tick(g, false);
   assert.equal(images().length, rank >= 2 ? 2 : 1);
   for (const image of images()) {
-    assert.equal(image.h, fox.h * 0.25);
-    assert.equal(image.d, rank ? fox.d * 0.3 : 0);
+    assert.equal(image.h, fox.h * 0.3);
+    assert.equal(image.d, rank ? fox.d * 0.2 : 0);
   }
   fox.skill = 0;
   tick(g, false);
   assert.equal(images().length, rank === 4 ? 4 : rank >= 2 ? 2 : 1);
 }
-assert.match(info(3, 7)[1], /30 % Schaden/);
+assert.match(info(3, 7)[1], /20 % Schaden/);
 for (const f of [2, 6])
   for (const side of [0, 1]) {
     const g = fixture(f, f),
@@ -1310,3 +1325,192 @@ for (const side of [0, 1]) {
   assert.equal(p.lane, 2);
 }
 console.log("OK: mass counters, Celtic formations and late lane interception");
+// Combat regressions for the eight-faction rework.
+for (const side of [0, 1]) {
+  const x = (n) => (side ? 1000 - n : n);
+  {
+    const g = fixture(0, 0);
+    g.ps[side].levels[6] = 4;
+    const bull = spawn(g, side, 6, 2, x(300));
+    const line = [340, 425, 505].map((z) => spawn(g, 1 - side, 5, 2, x(z)));
+    bull.hits = 1;
+    strike(g, bull, line);
+    assert.deepEqual(
+      line.map((v) => x(v.x)),
+      [440, 525, 605],
+    );
+    assert.deepEqual(
+      line.map((v) => v.h - v.hp),
+      [99, 60, 60],
+    );
+    assert(!line.some((v) => v.stun));
+  }
+  {
+    const g = fixture(0, 0);
+    g.ps[side].levels[9] = 4;
+    const h = spawn(g, side, 9, 3, x(350));
+    h.heads = 8;
+    const a = spawn(g, 1 - side, 5, 3, x(410)),
+      b = spawn(g, 1 - side, 5, 4, x(430));
+    strike(g, h, [a]);
+    assert.equal(a.received, 3);
+    assert.equal(b.received, 3);
+    assert.equal(a.toxins.length, 3);
+  }
+  {
+    const g = fixture(5, 5);
+    g.ps[side].levels[6] = 4;
+    const wolf = spawn(g, side, 6, 3, x(501));
+    prepare(g, wolf);
+    prepare(g, wolf);
+    assert(wolf.wolf && !wolf.bear);
+    const bears = g.units.filter((v) => v.kind === "bearSpirit");
+    assert.equal(bears.length, 1);
+    const bear = bears[0];
+    assert.equal(bear.h, wolf.h / 2);
+    assert.equal(bear.x, 500);
+    windPush(bear, side, 100);
+    updateBattle(g);
+    assert.equal(bear.x, 500);
+    assert.equal(g.ps[side].matchStats.trained[6], 1);
+  }
+  {
+    const g = fixture(5, 5);
+    g.ps[side].levels[7] = 3;
+    const b = spawn(g, side, 7, 3, x(350));
+    const a = spawn(g, 1 - side, 0, 3, x(510)),
+      c = spawn(g, 1 - side, 0, 4, x(520)),
+      d = spawn(g, 1 - side, 0, 2, x(550));
+    c.hp = 40;
+    d.hp = 50;
+    updateBattle(g);
+    assert(c.prophecy && !a.prophecy && !d.prophecy);
+    b.cd = 0;
+    updateBattle(g);
+    assert(d.prophecy && !a.prophecy);
+    b.cd = 0;
+    updateBattle(g);
+    assert(a.prophecy);
+    b.cd = 0;
+    updateBattle(g);
+    assert.equal(c.prophecy, 8);
+  }
+  {
+    const g = fixture(4, 4);
+    g.ps[side].levels[9] = 4;
+    const wind = spawn(g, side, 9, 3, x(300)),
+      a = spawn(g, side, 0, 3, x(400)),
+      b = spawn(g, side, 2, 4, x(350));
+    aura(g, wind);
+    take(g, spawn(g, 1 - side, 0, 3, x(420)), 999, a);
+    resolve(g);
+    assert.equal(a.blood, 15);
+    assert.equal(b.blood, 5);
+    assert(!wind.blood);
+  }
+  {
+    const g = fixture(7, 7);
+    g.ps[side].levels[6] = 4;
+    const snake = spawn(g, side, 6, 3, x(400)),
+      target = spawn(g, 1 - side, 5, 3, x(434)),
+      walker = spawn(g, 1 - side, 0, 3, x(454));
+    snake.hits = 1;
+    strike(g, snake, [target]);
+    assert(snake.wrap);
+    const hp = snake.hp;
+    snake.fire = 1;
+    snake.dragon = walker;
+    take(g, snake, 9999, walker);
+    take(g, snake, 1, walker, true);
+    shivaStrike(g, snake, 4);
+    for (let i = 0; i < 40; i++) updateBattle(g);
+    assert.equal(snake.hp, hp);
+    assert(x(walker.x) < 400);
+    for (let i = 0; i < 20; i++) updateBattle(g);
+    assert(!snake.wrap);
+    assert(take(g, snake, 1, walker) > 0);
+  }
+  {
+    const g = fixture(4, 4);
+    g.ps[side].levels[6] = 4;
+    const hunter = spawn(g, side, 6, 1, x(400));
+    const front = spawn(g, 1 - side, 5, 1, x(425));
+    const archer = spawn(g, 1 - side, 2, 1, x(480));
+    updateBattle(g);
+    assert(x(hunter.x) > x(front.x) && hunter.dive);
+    for (let i = 0; i < 16; i++) updateBattle(g);
+    assert(archer.silence && !hunter.dive);
+  }
+  {
+    const g = fixture(2, 2);
+    g.ps[side].levels[6] = 4;
+    const a = spawn(g, side, 6, 1, x(400));
+    take(g, a, 999);
+    assert.equal(a.hp, 1);
+    prepare(g, a);
+    assert(a.hp > 1);
+    take(g, a, 999);
+    assert(!live(a));
+    const b = spawn(g, side, 6, 1, x(400));
+    take(g, b, 999, null, true);
+    assert(!live(b));
+  }
+  {
+    const g = fixture(1, 1);
+    g.ps[side].levels[7] = 4;
+    const a = spawn(g, side, 7, 2, x(200)),
+      b = spawn(g, 1 - side, 0, 2, x(220));
+    b.h = b.hp = 1000;
+    for (let i = 0; i < 3; i++) infect(b, a);
+    for (let i = 0; i < 100; i++) prepare(g, b);
+    assert.equal(b.hp, 700);
+  }
+  {
+    const g = fixture(4, 4),
+      front = spawn(g, side, 5, 2, x(300)),
+      b = spawn(g, side, 2, 2, x(205));
+    updateBattle(g);
+    assert.equal(x(b.x), 205);
+    front.gone = true;
+    updateBattle(g);
+    assert(x(b.x) > 205);
+  }
+}
+console.log(
+  "OK: mirrored collisions, Hydra, bear spirit, Banshee priorities, aura, constriction, ambush, Troll, venom and formation",
+);
+for (const s of [0, 1]) {
+  const save = Math.random;
+  try {
+    for (const [rank, chance] of [0.25, 0.35, 0.35, 0.35, 0.45].entries()) {
+      const g = fixture(3, 3);
+      g.ps[s].levels[6] = rank;
+      const a = spawn(g, s, 6, 3, 500),
+        b = spawn(g, 1 - s, 5, 3, 500);
+      Math.random = () => chance - 0.0001;
+      assert.equal(weaponHit(g, b, a, 10, false), null);
+      assert.equal(a.hp, a.h);
+      assert.equal(a.counter, rank >= 2);
+      assert.equal(a.haste || 0, rank >= 3 ? 3 : 0);
+      assert.equal(b.hp, b.h - (rank === 4 ? a.d : 0));
+      Math.random = () => chance;
+      assert(weaponHit(g, b, a, 10, true) > 0);
+      assert(take(g, a, 10, b) > 0);
+    }
+  } finally {
+    Math.random = save;
+  }
+  for (const rank of [0, 1, 4]) {
+    const g = fixture(3, 3);
+    g.ps[s].levels[9] = rank;
+    const dragon = spawn(g, s, 9, 3, 500),
+      target = spawn(g, 1 - s, 5, 3, 500);
+    strike(g, dragon, [target]);
+    const initial = target.hp;
+    for (let i = 0; i <= 3 * tickRate; i++) prepare(g, target);
+    assert.equal(initial - target.hp, rank ? 30 : 0);
+  }
+}
+console.log(
+  "OK: Kappa dodge thresholds and counters, full three-second Ryū burn",
+);

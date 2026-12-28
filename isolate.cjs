@@ -37,9 +37,9 @@ const options = [
   ],
   [
     7,
-    "Felswurf mit 40 / 60 / 120 Schaden",
-    "take(G, v, u.l === 4 ? 150 : u.l ? 75 : 50, u);",
-    "take(G,v,u.l===4?120:u.l?60:40,u);",
+    "Felswurf mit 40 / 60 / 150 Schaden",
+    "take(G, v, u.l === 4 ? 100 : u.l ? 60 : 40, u);",
+    "take(G,v,u.l===4?150:u.l?60:40,u);",
   ],
   [
     7,

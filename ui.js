@@ -215,7 +215,8 @@ function home() {
     '</div><div id="hint">Sieben Linien &nbsp; ◆ &nbsp; Bringe deine Truppen auf die andere Seite und erobere 100 % des Balkens.</div>';
 }
 function card(p, t, l, current = false, preview = false, action = "unit") {
-  const f = p.f, lock = l < 0 && !preview;
+  const f = p.f,
+    lock = l < 0 && !preview;
   return btn(
     action + ":" + t,
     '<img alt="" draggable="false" src="' +
@@ -982,7 +983,9 @@ function opponentPage() {
 function escortHint(f, t) {
   return supportRole(f, t)
     ? "<br><b>Unterstützung</b> · Folgt der Front, wartet allein und läuft die letzten 10 % selbständig."
-    : "";
+    : stats(f, t).r >= 120
+      ? "<br><b>Fernkampf</b> · Hält hinter Nahkämpfern Abstand, rückt allein weiter vor."
+      : "";
 }
 function book(t = index, enemy = false) {
   if (enemy && t === 10) {
@@ -1040,8 +1043,12 @@ function book(t = index, enemy = false) {
       (l < 0
         ? enemy
           ? "Noch nicht freigeschaltet · Basiswerte"
-          : "Freischaltung für " + n + " Gunst" +
-            (t >= 6 && creatureDiscount(p) ? " · " + creatureDiscount(p) + " % Rabatt" : "")
+          : "Freischaltung für " +
+            n +
+            " Gunst" +
+            (t >= 6 && creatureDiscount(p)
+              ? " · " + creatureDiscount(p) + " % Rabatt"
+              : "")
         : l
           ? "Stufe " + roman[l]
           : "Grundstufe") +

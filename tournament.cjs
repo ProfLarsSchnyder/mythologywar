@@ -12,6 +12,17 @@ function league(process) {
     bot(g, 0, g.level);
     bot(g, 1, g.level);
   };
+  const realThrow = boulder;
+  boulder = function (g, u, q) {
+    const m = rows[u.s].rocks;
+    m.casts[u.l]++;
+    u.rockChain =
+      g.time - (u.lastStone ?? -100) < 9.99 ? (u.rockChain || 0) + 1 : 1;
+    u.lastStone = g.time;
+    m.longest = max(m.longest, u.rockChain);
+    if (u.rockChain > 1) m.early++;
+    return realThrow(g, u, q);
+  };
   const realTake = take;
   take = function (g, u, n, src, ...extra) {
     const loss = realTake(g, u, n, src, ...extra);
@@ -120,6 +131,7 @@ function league(process) {
               time: Array(10).fill(0),
               snap: [],
               dives: 0,
+              rocks: { casts: [0, 0, 0, 0, 0], early: 0, longest: 0 },
             };
           });
           for (let i = 0; i < 30000 && g.winner < 0; i++) {

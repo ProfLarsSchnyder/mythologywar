@@ -357,7 +357,8 @@ function unit(u, fall = 0) {
     attack = swing > 0.07 && !u.stun,
     frame = attack ? 1 : running && Math.cos(phase) < 0 ? 2 : 0,
     code = u.kind === "bone" ? 16 : 10 * f + t;
-  let k = keyOf(u),
+  const ancestralBear = u.kind === "bearSpirit";
+  let k = ancestralBear ? 56 : keyOf(u),
     img = sprites[frame][code] || sprites[0][code];
   if (k === 78 && !fall) {
     ellipse(x, y, 24, 4, "#34152d44");
@@ -506,6 +507,12 @@ function unit(u, fall = 0) {
     ctx.stroke();
     ctx.restore();
   }
+  if (ancestralBear) {
+    ring(0, -5, 33, 6, "#7af5ac", 1.6);
+    ctx.globalAlpha *= 0.68;
+    ctx.shadowColor = "#31ff91";
+    ctx.shadowBlur = 13;
+  }
   if (u.spirit) {
     ctx.globalAlpha = 0.62;
     ctx.shadowColor = "#55fffa";
@@ -520,6 +527,8 @@ function unit(u, fall = 0) {
         : u.kind === "bone"
           ? "grayscale(1) brightness(1.35)"
           : "";
+  if (ancestralBear && !filter)
+    filter = "sepia(1) saturate(3) hue-rotate(88deg) brightness(1.35)";
   if (still && !fall) filter = "grayscale(1) brightness(1.25)";
   if (filter) {
     if (!img[filter]) {
@@ -623,7 +632,7 @@ function health(u) {
     ctx.fillStyle = "#ffe574";
     ctx.fillRect(x - 18, yy - 2, 36 * min(1, u.shield / u.shieldMax), 3);
   }
-  if (u.l > 0)
+  if (u.l > 0 && u.kind !== "bearSpirit")
     textAt(u.l === 4 ? "★" : roman[u.l], x - 27 * dir(u.s), yy + 6, 13);
   if (u.stun || u.poison > 0 || u.slow)
     textAt(
@@ -759,6 +768,30 @@ function unitMagic(u, w, h, k) {
     ctx.strokeStyle = "white";
     ctx.stroke();
   }
+  if (u.wrap) {
+    ring(0, -h * 0.46, w * 0.53, h * 0.53, "#123e44", 3.5);
+    ring(0, -h * 0.46, w * 0.53, h * 0.53, "#8ffce5", 1.5);
+  }
+  if (u.soulMarks?.length) {
+    const active = u.soulMarks.filter((m) => m.until > G.time);
+    active.forEach((mark, i) => {
+      const x = w * 0.36,
+        y = -h * 0.64 + i * 15;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.PI / 4);
+      ctx.shadowColor = "#1af4dd";
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = "#032e41";
+      ctx.fillRect(-5, -5, 10, 10);
+      ctx.strokeStyle = "#68fff0";
+      ctx.lineWidth = 1.7;
+      ctx.strokeRect(-5, -5, 10, 10);
+      ctx.fillStyle = "#bafff2";
+      ctx.fillRect(-2, -2, 4, 4);
+      ctx.restore();
+    });
+  }
   if (u.omen || u.prophecy || u.mark || u.curse) {
     let col = u.mark ? "#f67bff" : u.curse ? "#ffd674" : "#e4adff";
     ellipse(0, -h * 0.76, 12, 12, "#21183dd9");
@@ -780,6 +813,8 @@ function unitMagic(u, w, h, k) {
     u.sun ||
     u.poison ||
     u.haste ||
+    u.wolfRush ||
+    u.burst ||
     u.execs ||
     u.souls
   ) {
@@ -1073,15 +1108,6 @@ function weather() {
       const pulse = 0.5 + 0.5 * Math.sin(t * 6);
       ring(x, y + 26, 23 + 3 * pulse, 5, "#08746e", 3);
       ring(x, y + 26, 23 + 3 * pulse, 5, "#84ffdd", 1.6);
-    }
-    if (u.guardian && live(u.guardian)) {
-      const v = u.guardian,
-        a = screenX(v),
-        b = cy(v.lane);
-      line(x, y, a, b, "#04656699", 5);
-      line(x, y, a, b, "#9effef", 2);
-      const f = (t + u.id * 0.46) % 1;
-      star(x + (a - x) * f, y + (b - y) * f, 5, "#fffabd");
     }
   }
   ctx.restore();
@@ -1477,7 +1503,8 @@ function renderEffect(e) {
     if (e.type === "rock") {
       ellipse(p, b, 15, 14, "#43352e");
       ellipse(p - 3, b - 3, 10, 9, "#948379");
-    } else if (e.type === "ray") line(x, y, a, y, "#d79aff", 4 * v);
+    } else if (e.type === "ray")
+      line(x, y, a, y + cy(e.endLane ?? e.lane) - cy(e.lane), "#d79aff", 4 * v);
     else {
       ctx.translate(p, b);
       ctx.rotate(Math.atan2(96 * (2 * r - 1), a - x));
