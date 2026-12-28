@@ -543,7 +543,7 @@ function powerText(p, withLegend = true) {
 const signatureType = [0, 6, 5, 4, 8, 9, 6, 7],
   undead = (u) => u.f === 1 && (u.t === 6 || u.kind === "bone");
 const bonuses = [0, 5, 10, 15, 20];
-// Produktion, Laufzeit, Leben, Schaden, Treffer/s, Reichweite, Nah/Fern, Punktgewicht
+// Produktion, Laufzeit, Leben, Schaden, Treffer/s, Reichweite, Nah/Fern, Durchbruch (nur Basis)
 const roster = [
   [
     [4, 30, 95, 20, 1, 30, 10, 50, 2],
@@ -554,57 +554,68 @@ const roster = [
     [12, 45, 310, 55, 0.6, 35, 35, 15, 4],
   ],
   [
-    [9, 25, 270, 50, 0.65, 45, 15, 15, 4],
-    [8, 30, 150, 30, 0.75, 225, 5, 5, 3],
-    [12, 35, 275, 65, 0.4, 275, 10, 15, 6],
-    [15, 30, 425, 30, 0.65, 75, 15, 10, 7],
+    [9, 25, 270, 50, 0.65, 45, 15, 15],
+    [8, 30, 150, 30, 0.75, 225, 5, 5],
+    [12, 35, 275, 65, 0.4, 275, 10, 15],
+    [15, 30, 425, 30, 0.65, 75, 15, 10],
   ],
   [
-    [5, 30, 115, 20, 0.75, 40, 15, 20, 2],
-    [9, 25, 235, 30, 0.75, 50, 15, 20, 4],
-    [10, 25, 275, 45, 0.6, 50, 20, 15, 5],
-    [13, 30, 350, 45, 0.5, 150, 20, 20, 6],
+    [5, 30, 115, 20, 0.75, 40, 15, 20],
+    [9, 25, 235, 30, 0.75, 50, 15, 20],
+    [10, 25, 275, 45, 0.6, 50, 20, 15],
+    [13, 30, 350, 45, 0.5, 150, 20, 20],
   ],
   [
-    [9, 27.5, 250, 35, 0.75, 40, 15, 10, 4],
-    [8, 15, 150, 25, 0.8, 175, 10, 20, 3],
-    [12, 40, 350, 55, 0.5, 60, 25, 15, 7],
-    [11, 17.5, 250, 40, 1, 40, 15, 15, 5],
+    [9, 27.5, 250, 35, 0.75, 40, 15, 10],
+    [8, 15, 150, 25, 0.8, 175, 10, 20],
+    [12, 40, 350, 55, 0.5, 60, 25, 15],
+    [11, 17.5, 250, 40, 1, 40, 15, 15],
   ],
   [
-    [6, 20, 125, 20, 1, 35, 10, 5, 3],
-    [8, 22.5, 150, 30, 0.9, 200, 5, 10, 3],
-    [12, 30, 300, 60, 0.6, 50, 20, 10, 5],
-    [15, 25, 300, 40, 0.65, 200, 10, 20, 6],
+    [6, 20, 125, 20, 1, 35, 10, 5],
+    [8, 22.5, 150, 30, 0.9, 200, 5, 10],
+    [12, 30, 300, 60, 0.6, 50, 20, 10],
+    [15, 25, 300, 40, 0.65, 200, 10, 20],
   ],
   [
-    [7, 22.5, 175, 30, 1, 35, 15, 10, 3],
-    [10, 30, 175, 40, 0.8, 225, 5, 10, 4],
-    [10, 20, 225, 35, 1, 40, 15, 10, 4],
-    [14, 25, 250, 35, 0.6, 225, 5, 10, 5],
+    [7, 22.5, 175, 30, 1, 35, 15, 10],
+    [10, 30, 175, 40, 0.8, 225, 5, 10],
+    [10, 20, 225, 35, 1, 40, 15, 10],
+    [14, 25, 250, 35, 0.6, 225, 5, 10],
   ],
   [
-    [8, 35, 200, 35, 0.7, 40, 30, 20, 3],
-    [9, 27.5, 150, 30, 0.8, 200, 5, 10, 4],
-    [11, 25, 250, 45, 0.8, 45, 20, 15, 4],
-    [15, 50, 500, 50, 0.5, 75, 25, 25, 7],
+    [8, 35, 200, 35, 0.7, 40, 30, 20],
+    [9, 27.5, 150, 30, 0.8, 200, 5, 10],
+    [11, 25, 250, 45, 0.8, 45, 20, 15],
+    [15, 50, 500, 50, 0.5, 75, 25, 25],
   ],
   [
-    [10, 25, 350, 30, 0.75, 45, 20, 15, 4],
-    [6, 15, 150, 30, 1.2, 40, 5, 10, 3],
-    [7, 15, 125, 20, 0.75, 150, 5, 5, 2],
-    [13, 30, 350, 35, 0.75, 50, 20, 20, 6],
+    [10, 25, 350, 30, 0.75, 45, 20, 15],
+    [6, 15, 150, 30, 1.2, 40, 5, 10],
+    [7, 15, 125, 20, 0.75, 150, 5, 5],
+    [13, 30, 350, 35, 0.75, 50, 20, 20],
   ],
 ];
 roster.push([
-  [7, 25, 200, 25, 1, 40, 15, 5, 3],
-  [9, 25, 225, 35, 1, 45, 15, 15, 4],
-  [11, 20, 225, 30, 1, 45, 15, 10, 5],
-  [20, 40, 650, 80, 0.5, 50, 25, 20, 9],
+  [7, 25, 200, 25, 1, 40, 15, 5],
+  [9, 25, 225, 35, 1, 45, 15, 15],
+  [11, 20, 225, 30, 1, 45, 15, 10],
+  [20, 40, 650, 80, 0.5, 50, 25, 20],
 ]);
+// Use the original duration before faction bonuses or Samsara.
+function creaturePoints(seconds) {
+  if (seconds <= 6) return 4;
+  if (seconds <= 8) return 5;
+  if (seconds <= 10) return 6;
+  if (seconds <= 12) return 8;
+  if (seconds <= 15) return 10;
+  if (seconds <= 18) return 12;
+  return 15;
+}
 function stats(f, t, l = 0) {
   let [time, run, h, d, aps, r, m, p, score] =
       t < 6 ? roster[0][t] : roster[f + 1][t - 6],
+    baseScore = t < 6 ? score : creaturePoints(time),
     gain = 1 + bonuses[clamp(l, 0, 4)] / 100;
   if (f === 3) {
     run /= 1.2;
@@ -619,7 +630,7 @@ function stats(f, t, l = 0) {
     r,
     m,
     p,
-    score: score * 2,
+    score: baseScore,
     gain,
   };
 }
@@ -678,7 +689,6 @@ function divineCost(p, j) {
 
 const overtime = 600;
 const tripleBreakthrough = 1200;
-const breakthroughScale = 0.55;
 const breakthroughMultiplier = (seconds = 0) =>
   seconds < overtime
     ? 1
@@ -686,7 +696,7 @@ const breakthroughMultiplier = (seconds = 0) =>
       ? 2
       : 3 + floor((seconds - tripleBreakthrough) / 300);
 const points = (unit, seconds = 0) =>
-  round(unit.score * breakthroughScale) * breakthroughMultiplier(seconds);
+  unit.score * breakthroughMultiplier(seconds);
 function matchStats() {
   const units = () => Array(10).fill(0);
   return {
@@ -784,12 +794,17 @@ const creaturePrices = [
   [100, 90, 95, 145],
 ];
 creaturePrices.push([60, 100, 100, 200]);
+function creatureDiscount(p) {
+  if (!p.levels) return 0;
+  const unlocked = p.levels.slice(6, 10).filter((level) => level >= 0).length;
+  return min(unlocked, 3) * 10;
+}
 function unlockCost(p, t) {
-  return t >= 6
-    ? creaturePrices[p.f][t - 6]
-    : p.f === 3
-      ? 5 * round((prices[t] * 0.8) / 5)
-      : prices[t];
+  if (t >= 6) {
+    const base = creaturePrices[p.f][t - 6];
+    return 5 * round((base * (100 - creatureDiscount(p))) / 500);
+  }
+  return p.f === 3 ? 5 * round((prices[t] * 0.8) / 5) : prices[t];
 }
 function price(p, t) {
   let l = p.levels[t];

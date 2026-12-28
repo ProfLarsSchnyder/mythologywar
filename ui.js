@@ -214,8 +214,8 @@ function home() {
     btn("start", "Schlacht starten", "gold") +
     '</div><div id="hint">Sieben Linien &nbsp; ◆ &nbsp; Bringe deine Truppen auf die andere Seite und erobere 100 % des Balkens.</div>';
 }
-function card(f, t, l, current = false, preview = false, action = "unit") {
-  let lock = l < 0 && !preview;
+function card(p, t, l, current = false, preview = false, action = "unit") {
+  const f = p.f, lock = l < 0 && !preview;
   return btn(
     action + ":" + t,
     '<img alt="" draggable="false" src="' +
@@ -224,7 +224,7 @@ function card(f, t, l, current = false, preview = false, action = "unit") {
       ((t + 1) % 10) +
       '</span><span class="rank">' +
       (lock
-        ? '<i class="lockmark"></i> ' + unlockCost({ f }, t) + " ☀"
+        ? '<i class="lockmark"></i> ' + unlockCost(p, t) + " ☀"
         : "◆".repeat(max(l, 0)) + "◇".repeat(4 - max(0, l))) +
       "</span>",
     "card " + (current ? "current " : "") + (lock ? "lock" : ""),
@@ -353,7 +353,7 @@ function hud() {
     lastHud = key;
     $("tooltip").hidden = true;
     $("roster").innerHTML = p.levels
-      .map((l, i) => card(p.f, i, l, t === i))
+      .map((l, i) => card(p, i, l, t === i))
       .join("");
   }
   for (let i = 0; i < 2; i++) {
@@ -407,7 +407,7 @@ function closePanel() {
 function help() {
   panel = "help";
   show(
-    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Ab Minute 10 zählen Durchbrüche doppelt, ab Minute 20 dreifach. Danach steigt der Faktor alle 5 Minuten um eins.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Beim Wechsel zählen die bereits verstrichenen Sekunden. Reichen sie schon aus, erscheint sofort eine Einheit. Danach beginnt die Produktion bei null.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Gunst gibt es pro Sekunde, für Abschüsse (3 oder 7) und Durchbrüche (5, bei Plünderern mehr). Mit <b>G</b> wählst du deinen Gunstweg für diese Partie. Die Inder können alle drei Wege ausbauen. Skelette und Einherjer bringen 1 Gunst beim Abschuss.</p><p><b>Q</b> wirkt kostenlos je nach Volk lokal oder global, sobald die Abklingzeit abgelaufen ist. <b>E</b> aktiviert die kostenpflichtige ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten. Mit <b>B</b> oder Klick auf das gegnerische Volk öffnest du seine Übersicht. Erneut B bringt dich direkt ins Spiel zurück.</p>' +
+    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Ab Minute 10 zählen Durchbrüche doppelt, ab Minute 20 dreifach. Danach steigt der Faktor alle 5 Minuten um eins. Kreaturen bringen je nach Grundproduktionszeit 4 bis 15 %.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Beim Wechsel zählen die bereits verstrichenen Sekunden. Reichen sie schon aus, erscheint sofort eine Einheit. Danach beginnt die Produktion bei null.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Die zweite, dritte und vierte Kreatur schaltest du mit 10, 20 und 30 % Rabatt frei. Gunst gibt es pro Sekunde, für Abschüsse (3 oder 7) und Durchbrüche (5, bei Plünderern mehr). Mit <b>G</b> öffnest und schliesst du die Gunstwege. Die Inder können alle drei Wege ausbauen. Skelette und Einherjer bringen 1 Gunst beim Abschuss.</p><p><b>Q</b> wirkt kostenlos je nach Volk lokal oder global, sobald die Abklingzeit abgelaufen ist. <b>E</b> aktiviert die kostenpflichtige ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten. Mit <b>B</b> oder Klick auf das gegnerische Volk öffnest du seine Übersicht. Erneut B bringt dich direkt ins Spiel zurück.</p>' +
       btn("close", "Verstanden", "gold"),
     true,
   );
@@ -778,7 +778,7 @@ function faith() {
     i === 1
       ? "+" + tributeBonus(0, l) + " · Plünderer +" + tributeBonus(3, l)
       : "+" + fmt(pathBonus(i, l)) + suffix[i];
-  show(`<div class="row between"><div><div class="label">Partie pausiert</div><h2>Göttliche Gunst</h2></div><div class="row"><h3><b>☀ ${floor(p.g)} Gunst</b></h3>${btn("close", "Weiterspielen ×")}</div></div>
+  show(`<div class="row between"><div><div class="label">Partie pausiert</div><h2>Göttliche Gunst</h2></div><div class="row"><h3><b>☀ ${floor(p.g)} Gunst</b></h3>${btn("close", "Weiterspielen · G")}</div></div>
   <p style="margin:20px 0">${p.f === 7 ? "Alle drei Wege bis Stufe 10 verfügbar. Zusätzliche Gunst bisher: " + floor(p.bonus) + " ☀" : chosen < 0 ? "Wähle einen Weg für die gesamte Partie. Jeder Weg lässt sich bis Stufe 10 ausbauen." : "Dein Weg ist festgelegt. Bisheriger Bonus: " + fmt(floor(p.bonus + 1e-6)) + " Gunst. Maximal Stufe 10, jede weitere Stufe wird teurer."}</p>
   <div class="paths">${paths
     .map((label, i) => {
@@ -806,7 +806,7 @@ function opponentCards(p, t = 10) {
   return (
     '<div class="cards">' +
     p.levels
-      .map((l, i) => card(p.f, i, l, t === i, false, "enemyUnit"))
+      .map((l, i) => card(p, i, l, t === i, false, "enemyUnit"))
       .join("") +
     btn(
       "opponent",
@@ -1009,7 +1009,7 @@ function book(t = index, enemy = false) {
     btn("close", G ? "Weiterspielen  ×" : "Zurück  ×") +
     '</div></div><div class="cards">' +
     p.levels
-      .map((v, i) => card(f, i, v, i === t, !G, enemy ? "enemyUnit" : "unit"))
+      .map((v, i) => card(p, i, v, i === t, !G, enemy ? "enemyUnit" : "unit"))
       .join("") +
     btn(
       enemy ? "opponent" : "god",
@@ -1040,7 +1040,8 @@ function book(t = index, enemy = false) {
       (l < 0
         ? enemy
           ? "Noch nicht freigeschaltet · Basiswerte"
-          : "Freischaltung für " + unlockCost({ f }, t) + " Gunst"
+          : "Freischaltung für " + n + " Gunst" +
+            (t >= 6 && creatureDiscount(p) ? " · " + creatureDiscount(p) + " % Rabatt" : "")
         : l
           ? "Stufe " + roman[l]
           : "Grundstufe") +
@@ -1394,6 +1395,7 @@ onkeydown = (e) => {
     return;
   }
   if (
+    (k === "g" && (panel === "faith" || panel === "confirmPath")) ||
     (k === "u" && panel === "upgrade") ||
     (k === "b" && (panel === "opponent" || panel === "opponentUnit"))
   ) {

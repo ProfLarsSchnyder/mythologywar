@@ -1,4 +1,34 @@
 const assert = require("node:assert/strict");
+// Pure scoring and purchase checks, no combat or clock advancement.
+assert.deepEqual(
+  [5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 18, 19, 20].map(creaturePoints),
+  [4, 4, 5, 5, 6, 6, 8, 8, 10, 10, 12, 12, 15, 15],
+);
+function ordersOf(ids) {
+  if (!ids.length) return [[]];
+  return ids.flatMap((id) =>
+    ordersOf(ids.filter((other) => other !== id)).map((rest) => [id, ...rest]),
+  );
+}
+for (let f = 0; f < factions.length; f++) {
+  for (const order of ordersOf([6, 7, 8, 9])) {
+    const p = player(f), shop = { ps: [p], units: [] };
+    let spent = 0;
+    for (const [i, t] of order.entries()) {
+      const cost = 5 * Math.round((creaturePrices[f][t - 6] * (10 - i)) / 50);
+      assert.equal(price(p, t), cost);
+      p.g = cost - 1;
+      assert(!buy(shop, 0, t));
+      p.g = cost;
+      assert(buy(shop, 0, t));
+      assert.equal(p.g, 0);
+      spent += cost;
+      assert.equal(p.matchStats.spentUnlocks, spent);
+      assert.equal(price(p, t), upgradeCost(p, t, 0));
+      p.levels[t] = 2;
+    }
+  }
+}
 function fixture(f, b = 1) {
   const g = match(f, b);
   for (let p of g.ps) {
@@ -1080,7 +1110,7 @@ for (let s = 0; s < 2; s++) {
   v.hp = 2000;
   for (let i = 0; i < 20; i++) tick(h, false);
   assert(!live(e) && live(v));
-  assert.equal(h.bar, 50 + 10 * dir(s));
+  assert.equal(h.bar, 50 + 15 * dir(s));
 }
 console.log(
   "OK: Shiva, all three paths, future units, four Indian creatures and mirrored breakthroughs",
