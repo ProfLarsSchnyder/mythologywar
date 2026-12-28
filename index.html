@@ -2882,6 +2882,18 @@ function formationValue(p, v, t) {
     ? 4
     : 0;
 }
+// Defaults selected by paired matches. A benchmark may override them before play.
+const tacticalWeights = [];
+const trainedFocus = [0, 14, 100, 0],
+  trainedBaseline = [0, 0, 0, 0];
+function priorities(p) {
+  return tacticalWeights.length
+    ? tacticalWeights
+    : p.f === 5
+      ? trainedBaseline
+      : trainedFocus;
+}
+const openingUnit = [7, 7, 7, 7, 8, 9, 7, 7];
 function smartOrder(G, s, lanes, eta, plan, dif) {
   const p = G.ps[s],
     elapsed = p.productionTicks / tickRate,
@@ -3103,6 +3115,16 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
         }
         if (supportRole(p.f, t) && v.army.some((u) => u.t === t)) value -= 10;
       }
+      if (
+        !urgent &&
+        !emergency &&
+        t === openingUnit[p.f] &&
+        !supportRole(p.f, t) &&
+        (!q || q.t !== 5 || screen)
+      )
+        value += priorities(p)[1];
+      if (!urgent && t === 0 && p.levels[t] >= 1 && !q)
+        value += priorities(p)[3];
       const cand = { t, lane: v.i, value, urgent };
       if (t === p.t && v.i === p.lane) current = cand;
       if (!best || value > best.value) best = cand;
@@ -3131,7 +3153,47 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
 function ai(G, s = 1, dif = G.level) {
   const p = G.ps[s];
 
-  if (G.time < (p.thinkAt ?? 0.5)) return;
+  if (G.time < (p.thinkAt ?? 0.5)) {
+    if (
+      dif > 0 &&
+      !p.policy &&
+      priorities(p)[0] &&
+      p.productionTicks + 1 >= productionDuration(p) &&
+      !supportRole(p.f, p.t) &&
+      p.t !== 3
+    ) {
+      let best = 0;
+      for (const v of G.units) {
+        if (
+          v.s === s ||
+          !live(v) ||
+          v.doom ||
+          v.kind === "shade" ||
+          isWall(v) ||
+          (v.t === 3 && v.l === 4 && !v.received)
+        )
+          continue;
+        const eta = (s ? 1000 - v.x : v.x) / v.v;
+        if (
+          eta > 4 ||
+          G.units.some(
+            (u) =>
+              u.s === s &&
+              u.lane === v.lane &&
+              isEscort(u) &&
+              (v.x - u.x) * dir(s) >= 0,
+          )
+        )
+          continue;
+        const danger = points(v, G.time) / (eta + 1);
+        if (danger > best) {
+          p.lane = v.lane;
+          best = danger;
+        }
+      }
+    }
+    return;
+  }
   const modern = dif > 0 && !p.policy;
   p.thinkAt = G.time + [3.6, 1.65, 1.45][dif];
   let en = G.units.filter((u) => u.s !== s),
@@ -3365,6 +3427,14 @@ function ai(G, s = 1, dif = G.level) {
     const choices = [];
     const add = (t, score) => {
       score += plannedResearch(t);
+      if (
+        modern &&
+        !(heavyCounter && p.f !== 2) &&
+        t === openingUnit[p.f] &&
+        p.levels[0] >= 1 &&
+        (p.levels[t] < 1 || p.matchStats.trained[t] >= 2)
+      )
+        score += priorities(p)[2] * (p.levels[t] < 0 ? 1 : 0.6);
       if (t >= 11 && t <= 13) {
         // Prefer a branch that complements the army once a core is established.
         const branch = t - 11;
