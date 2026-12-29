@@ -1701,7 +1701,7 @@ function kappaEvades(rank) {
   return Math.random() < (rank === 4 ? 0.45 : rank ? 0.35 : 0.25);
 }
 // Feedback is visual only. Combine simultaneous salvos on the same target.
-function combatCue(g, target, label, tone, loss=0) {
+function combatCue(g, target, label, tone, loss=0, lag=0) {
   for (let j=g.fx.length-1;j>=0;j--) {
     const e=g.fx[j];
     if (e.type==="cue" && e.unit===target.id && e.label===label && e.total-e.life<0.18) {
@@ -1709,7 +1709,7 @@ function combatCue(g, target, label, tone, loss=0) {
       return;
     }
   }
-  effect(g,target,"cue",0.92,{unit:target.id,label,tone,loss});
+  effect(g,target,"cue",0.5+lag,{unit:target.id,label,tone,loss,lag});
 }
 function weaponHit(G, u, q, d, ranged) {
   if (
@@ -1733,8 +1733,7 @@ function weaponHit(G, u, q, d, ranged) {
     ((l && q.received === 1) || (l === 4 && q.received % 4 === 0))
   ) {
     q.counter = l >= 3;
-    effect(G, q, "ward");
-    combatCue(G,q,"Block","guard");
+    combatCue(G,q,"Block","guard",0,ranged?0.2:0);
     return null;
   }
   if (
@@ -1923,7 +1922,7 @@ function strike(G, u, targets, hits) {
       if (!i && u.wind >= 0 && !isWall(b)) n += b.h * (u.wind >= 3 ? 0.10 : 0.05);
       let hit = weaponHit(G, u, b, n, ranged);
       if (hit !== null && !jump && b.shield < shieldBefore)
-        combatCue(G,b,"Schild","guard",shieldBefore-b.shield);
+        combatCue(G,b,"Schild","guard",shieldBefore-b.shield,ranged?0.2:0);
       if (hit > 0) {
         const label = counterStrike ? "Gegenschlag" : charge ? "Ansturm" :
           landing ? "Sturzflug" : jump ? "Sprung" :
@@ -1941,7 +1940,7 @@ function strike(G, u, targets, hits) {
           b.mark && b.marker.l>=2 ? "Todesmal" :
           b.omen ? "Todesomen" : b.stone && b.brittle ? "Brüchig" :
           n>u.d+0.001 ? "Bonus" : "";
-        if(label) combatCue(G,b,label,"power",hit);
+        if(label) combatCue(G,b,label,"power",hit,ranged?(id===39?0.05:0.24):0);
         if(ranged && !i) effect(G,b,"impact",0.24,{delay:id===39?0.05:0.25});
       }
       if (jump && !hit) {

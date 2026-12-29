@@ -487,12 +487,13 @@ function unit(u, fall = 0) {
     ctx.translate(-24*slip,-6*slip);
     ctx.rotate(-0.22*slip);
   }
-  const reach = ranged ? -3 : min(11, abs((u.aim ?? u.x) - u.x) * 0.25);
+  const style = ranged ? null : weaponStyle(u,k);
+  const reach = ranged ? -3 : min(style==="spear"||style==="ride"?15:10, abs((u.aim ?? u.x) - u.x) * 0.38);
   ctx.translate(impact * reach - recoil * 4, 0);
   ctx.rotate(
     pitch +
       stride * (k === 56 ? 0 : 0.025) +
-      impact * (ranged ? -0.038 : 0.068) -
+      impact * (ranged ? -0.038 : style==="heavy"?0.115:style==="spear"?0.012:0.06) -
       recoil * 0.045,
   );
 
@@ -572,18 +573,7 @@ function unit(u, fall = 0) {
       ring(0, dy, 23, 7, "#fcd578", 1.3);
     }
   if (!fall) unitMagic(u, w, h, k);
-  if (attack && !ranged && t !== 1 && k !== 9 && !fall) {
-    const end = -1.45 + beat * 3.1;
-    ctx.globalAlpha = impact * 0.88;
-    ctx.lineCap = "round";
-    for (let i = 0; i < 3; i++) {
-      ctx.beginPath();
-      ctx.arc(4, -h * 0.49, h * 0.52 - i * 2, end - 0.9 + i * 0.16, end);
-      ctx.strokeStyle = i === 0 ? "#fffde6" : red(u.s) ? "#ff983a" : "#7eddff";
-      ctx.lineWidth = 2.6 - i * 0.5;
-      ctx.stroke();
-    }
-  }
+  if (attack && !ranged && !fall) weaponTrail(style,w,h,beat,impact,u.s);
   if (attack && ranged && t >= 6) {
     ellipse(w * 0.35, -h * 0.52, 6 * impact, 6 * impact, "#fff5bc");
   }
@@ -1211,7 +1201,7 @@ function specialEffect(e, x, y, v, r) {
         );
       break;
     case "miss":
-      textAt("Verfehlt", x, y - 28 - r * 25, 16, "#ddffff");
+      ring(x,y,11+21*r,5+11*r,"#ccffff",2*v);
       break;
     case "thunderbreak": {
       for (let i = 0; i < 12; i++) {
@@ -1231,7 +1221,20 @@ function specialEffect(e, x, y, v, r) {
       ring(x, y, 98 * r, 70 * r, "#c6faff", 3 * v);
       break;
     }
-    case "ward":
+    case "ward": {
+      ctx.save();
+      ctx.translate(x,y+19-16*r);
+      ctx.globalAlpha = Math.sin(Math.PI*r)*0.85;
+      for(const d of [-1,1]){
+        ctx.beginPath();
+        ctx.moveTo(d*12,6);
+        ctx.quadraticCurveTo(d*38,3,d*28,-25-12*r);
+        ctx.strokeStyle="#b6f7ff";ctx.lineWidth=2.6*v+0.8;ctx.stroke();
+        star(d*28,-25-12*r,5*v+1,"#fff4be");
+      }
+      ctx.restore();
+      break;
+    }
     case "gate":
     case "sacrifice":
     case "morph":
@@ -1239,7 +1242,6 @@ function specialEffect(e, x, y, v, r) {
     case "grow":
     case "runes": {
       let c = {
-        ward: "#ffe692",
         gate: "#73ddff",
         sacrifice: "#ff3526",
         morph: "#cd7bff",
@@ -1383,7 +1385,7 @@ function specialEffect(e, x, y, v, r) {
 }
 
 function renderEffect(e) {
-  if (e.delay > 0 || e.type==="cue" || e.type==="thunder") return;
+  if (e.delay > 0 || e.type==="thunder") return;
   let x = X(e.x),
     y = cy(e.lane),
     v = clamp((e.life - acc) / e.total, 0.0001, 1),
@@ -1394,37 +1396,16 @@ function renderEffect(e) {
   if (e.type === "fall") {
     unit({ ...e, id: 0, age: 0, v: 1 }, v);
   }
-  if(e.type==="impact" || e.type==="hit") impactBurst(x,y,dir(e.s),r,v,e.type==="hit");
-  if (e.type === "hit" || e.type === "magic") {
-    ctx.globalAlpha = v;
-    if (e.type === "hit") {
-      ellipse(x, y, 11 * v, 11 * v, "#ffba44bb");
-      ellipse(x, y, 6 * v, 6 * v, "#fffdda");
-    }
-    for (let i = 0; i < (e.type === "hit" ? 6 : 11); i++) {
-      let a = i * 2.71,
-        d = r * (e.type === "hit" ? 32 : 65);
-      line(
-        x + Math.cos(a) * d,
-        y + Math.sin(a) * d,
-        x + Math.cos(a) * (d + 13),
-        y + Math.sin(a) * (d + 13),
-        e.type === "magic" ? "#9cfcff" : "#fff491",
-        3,
-      );
-    }
+  if (e.type==="cue") combatAccent(e,x,y);
+  if (e.type==="impact" || e.type==="hit") impactBurst(x,y,dir(e.s),r,v);
+  if (e.type==="magic") {
+    ctx.globalAlpha=v;
+    ctx.translate(x,y);
+    sparks(r,11,65,"#9cfcff");
   }
-  if (e.type === "leapHit" && !G.fx.some(c=>c.type==="cue" && c.unit===e.unit && c.tone!=="power")) {
-    ctx.globalAlpha = min(1, v * 3);
-    textAt(
-      e.text,
-      clamp(x - dir(e.s) * 42, 65, 1535),
-      y - 24 - 18 * r,
-      17,
-      "#fff5ca",
-    );
-  }
-  if (e.type === "score") textAt(e.text, clamp(x, 135, 1520), y - 42 * r, 26);
+  if (e.type==="leapHit" && !G.fx.some(c=>c.type==="cue" && c.unit===e.unit && c.tone!=="power"))
+    combatAccent({...e,tone:"guard"},x,y);
+  if (e.type==="score") breachFlash(e,y,r,v);
   if (e.type === "bolt") {
     skyBolt(x,y,v,r);
   }
@@ -1527,13 +1508,22 @@ function draw() {
         if (!u.walk && !b.walk && (gap > 0 || (gap === 0 && i > j)))
           stack += max(0, 23 - gap);
       }
-      const blend =
-        1 - Math.exp(-16 * max(0, G.time + acc - (u.lastDraw ?? G.time)));
+      // Give opposing silhouettes space to strike without changing simulation coordinates.
+      let clearance = 0;
+      if(!isWall(u) && !u.dive && !u.carrier && !u.lift && !u.jumpAnim){
+        for(const enemy of groups[2*u.lane+1-u.s]){
+          if(enemy.dive || enemy.carrier || enemy.flightUntil>G.time) continue;
+          const gap=(screenX(enemy)-x)*d;
+          if(gap>=0 && gap<82) clearance=max(clearance,min(15,(82-gap)*0.36));
+        }
+      }
+      const blend = u.lastDraw == null ? 1 :
+        1 - Math.exp(-16 * max(0, G.time + acc - u.lastDraw));
       u.lastDraw = G.time + acc;
       const depthLimit = u.lane === 6 ? 4 : 10;
       u.depth =
         (u.depth || 0) * (1 - blend) + clamp(depth, -10, depthLimit) * blend;
-      u.spread = (u.spread || 0) * (1 - blend) - d * min(stack, 34) * blend;
+      u.spread = (u.spread || 0) * (1 - blend) - d * (min(stack, 42)+clearance) * blend;
     }
   }
   for (const u of G.units
@@ -1564,7 +1554,6 @@ function draw() {
     placed.push(u);
     health(u);
   }
-  combatLabels();
 }
 function frame(now) {
   const dt = max(0, (now - previous) / 1000);

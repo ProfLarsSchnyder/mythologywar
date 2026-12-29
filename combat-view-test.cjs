@@ -1,13 +1,34 @@
 const fs = require("node:fs");
 const vm = require("node:vm");
 const assert = require("node:assert/strict");
-const code = ["engine.js", "multiplayer.js", "combat-view.js"]
+const code = ["engine.js", "multiplayer.js", "combat-view.js", "draw.js"]
   .map((f) => fs.readFileSync(__dirname + "/" + f, "utf8"))
   .join("\n");
 vm.runInNewContext(
   code +
     `
-const G=match(4,1);
+const G=match(4,1), choices=[4,1], acc=0;
+let strokes=0;
+const ctx=new Proxy({
+  fillText(){assert.fail("No floating combat text");},
+  strokeText(){assert.fail("No floating combat text");},
+  createLinearGradient(){return {addColorStop(){}};},
+  createRadialGradient(){return {addColorStop(){}};},
+  stroke(){strokes++}, fill(){strokes++}
+},{get:(obj,key)=>obj[key]||(()=>{})});
+for(const [type,tone] of [["cue","guard"],["cue","evade"],["cue","power"],["score"],["miss"],["leapHit"]]){
+  const before=strokes;
+  renderEffect({type,tone,x:500,lane:3,s:1,total:0.5,life:0.37,label:"Test",text:"Test"});
+  assert(strokes>before,type);
+}
+for(let f=0;f<8;f++)for(let t=0;t<10;t++){
+  const u=spawn(G,0,t,0,100);
+  if(u.r>=120)continue;
+  const style=weaponStyle(u,keyOf(u));
+  const before=strokes;
+  weaponTrail(style,85,70,0.26,1,0);
+  if(style!=="bite")assert(strokes>before);
+}
 const marked=spawn(G,1,0,1,400);
 const caster=spawn(G,0,7,1,300);
 strike(G,caster,[marked]);
@@ -62,5 +83,5 @@ assert.equal(shooters,18);
   { assert,field:{} },
 );
 console.log(
-  "OK: all ranged attacks, mirrored shots, shield, type bonus, dodge and block",
+  "OK: text-free combat, melee trails, all ranged attacks, mirrored shots, shield, type bonus, dodge and block",
 );

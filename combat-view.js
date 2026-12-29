@@ -1,12 +1,3 @@
-function plate(x, y, w, h, r, fill, stroke) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-  ctx.fillStyle = fill;
-  ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = stroke;
-  ctx.stroke();
-}
 function statusMark(u, x, y) {
   drawMarks(u, x, y);
   const bad =
@@ -26,8 +17,7 @@ function statusMark(u, x, y) {
       : "";
   if (!bad && !good) return;
   ctx.save();
-  ctx.textAlign = "center";
-  ctx.font = "bold 15px Arial";
+  ctx.lineCap = "round";
   let offset = 28;
   for (const [mark, color] of [
     [bad, bad === "☠" ? "#aeff67" : "#ff9a7a"],
@@ -37,94 +27,233 @@ function statusMark(u, x, y) {
     const xx = x + offset * dir(u.s);
     ellipse(xx, y + 3, 9, 9, "#081429f7");
     ring(xx, y + 3, 9, 9, color, 1);
-    ctx.fillStyle = color;
-    ctx.fillText(mark, xx, y + 8);
+    ctx.save();
+    ctx.translate(xx, y + 3);
+    if (mark === "✦") star(0, 0, 7, color);
+    else if (mark === "☠") {
+      ellipse(0, -1, 5, 4.5, color);
+      ctx.fillStyle = color;
+      ctx.fillRect(-3, 1, 6, 4);
+      for (const s of [-1, 1]) ellipse(s * 2, 0, 1.3, 1.5, "#0a1425");
+    } else if (mark === "−") {
+      ctx.beginPath();
+      ctx.moveTo(0, -6);
+      ctx.bezierCurveTo(1, -2, 9, 4, 0, 6);
+      ctx.bezierCurveTo(-9, 4, -1, -2, 0, -6);
+      ctx.fillStyle = color;
+      ctx.fill();
+    } else if (mark === "↶") {
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, -2.35, 1.9);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      line(-4, -5, -5, 0, color, 2);
+      line(-5, 0, -1, -1, color, 2);
+    } else {
+      ctx.scale(1, mark === "↑" ? 1 : -1);
+      line(0, -5, 0, 5, color, 2);
+      for (const d of [-1, 1]) line(0, -5, 4 * d, -1, color, 2);
+    }
+    ctx.restore();
     offset += 20;
   }
   ctx.restore();
 }
-function impactBurst(x, y, side, r, v, melee) {
+// Motion follows the weapon in the attack pose. All coordinates face right.
+function weaponStyle(u, k) {
+  if (u.t === 1) return "spear";
+  if (u.t === 4) return u.f === 4 ? "claw" : "ride";
+  if (u.t === 3 || k === 69 || (u.f === 4 && u.t === 5)) return "fist";
+  if ([16, 29, 36, 46, 48, 56, 67, 78].includes(k)) return "claw";
+  if (
+    [6, 17, 26, 28, 38, 59, 66, 76, 77, 79].includes(k) ||
+    (u.t === 5 && [2, 3, 6, 7].includes(u.f))
+  )
+    return "heavy";
+  if (k === 9) return "bite";
+  return "blade";
+}
+function weaponTrail(style, w, h, beat, impact, side) {
+  if (impact < 0.035 || style === "bite") return;
+  const tint = red(side) ? "#ff9654" : "#7ceaff";
   ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(side, 1);
-  ctx.globalAlpha = v;
-  if (melee) {
+  ctx.globalAlpha = impact * 0.86;
+  ctx.lineCap = "round";
+  const tip = min(w * 0.46, 56);
+  if (style === "spear" || style === "ride" || style === "fist") {
+    const low = style === "fist";
+    const y = -h * (low ? 0.57 : 0.65);
+    const length = low ? 16 : 35;
+    const g = ctx.createLinearGradient(tip - length, y, tip, y);
+    g.addColorStop(0, "#fff5b800");
+    g.addColorStop(1, "#fffac9");
+    for (const s of [-1, 1])
+      line(tip - length, y + 6 * s, tip, y + 2 * s, g, 1.6);
+    if (!low) star(tip, y, 4, "#fffce7");
+    if (style === "ride") {
+      for (let i = 0; i < 4; i++) {
+        const x = -w * 0.28 - i * 7 - beat * 24;
+        ellipse(x, -4 - i * 2, 8 + i, 3 + i, "#fce1af94");
+        line(x - 14, -18 - i * 7, x + 10, -17 - i * 7, "#fff1c49a", 1.4);
+      }
+    }
+  } else if (style === "claw") {
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(tip - 16 + i * 5, -h * 0.74 - i * 2);
+      ctx.quadraticCurveTo(
+        tip + 14 + i * 3,
+        -h * 0.53,
+        tip - 10 + i * 5,
+        -h * 0.3 - i * 3,
+      );
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = i === 1 ? "#fffbe5" : tint;
+      ctx.stroke();
+    }
+  } else {
+    const heavy = style === "heavy",
+      angle = -1.55 + beat * 3.5;
+    ctx.translate(3, -h * 0.5);
+    ctx.rotate(angle);
+    const radius = min(47, h * 0.56);
+    ctx.fillStyle = heavy ? "#ffb645ad" : tint + "b0";
     ctx.beginPath();
-    ctx.arc(-22, 4, 28, -1.28 + r, 0.1 + 1.12 * r);
-    ctx.strokeStyle = "#ffd357";
-    ctx.lineWidth = 7 * v;
-    ctx.stroke();
-    ctx.strokeStyle = "#fffcdd";
-    ctx.lineWidth = 3 * v;
-    ctx.stroke();
-  }
-  star(0, 0, 15 * v, "#fffaac");
-  for (let j = 0; j < 6; j++) {
-    const a = 1.87 + j * 0.49,
-      length = (22 + (j % 3) * 9) * Math.sqrt(r);
-    line(
-      Math.cos(a) * length * 0.5,
-      Math.sin(a) * length * 0.5,
-      Math.cos(a) * length,
-      Math.sin(a) * length,
-      "#fff8cf",
-      2 * v,
+    ctx.arc(0, 0, radius, -1.32, 0);
+    ctx.quadraticCurveTo(
+      radius - (heavy ? 18 : 10),
+      -radius * 0.66,
+      radius * Math.cos(-1.32),
+      radius * Math.sin(-1.32),
     );
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, -1.15, 0);
+    ctx.strokeStyle = "#fffada";
+    ctx.lineWidth = heavy ? 3 : 1.7;
+    ctx.stroke();
   }
   ctx.restore();
 }
-function combatLabels() {
-  const occupied = [];
-  ctx.save();
-  ctx.font = "bold 16px Arial";
-  ctx.textAlign = "center";
-  for (const e of G.fx) {
-    if (e.type !== "cue") continue;
-    const v = clamp((e.life - acc) / e.total, 0, 1);
-    if (!v) continue;
-    const color =
-      e.tone === "evade"
-        ? "#86fff2"
-        : e.tone === "guard"
-          ? "#9ddfff"
-          : "#ffdc73";
-    const text =
-      e.label +
-      (e.loss > 0 ? "  −" + (e.loss < 1 ? fmt(e.loss) : round(e.loss)) : "");
-    const width = ctx.measureText(text).width + 20;
-    const x = clamp(
-      X(e.x) - dir(e.s) * (width / 2 + 31),
-      width / 2 + 5,
-      1595 - width / 2,
+function sparks(r, count, reach, color) {
+  for (let i = 0; i < count; i++) {
+    const angle = i * 2.4,
+      length = reach * (0.56 + 0.44 * Math.sin(i * 7.4) ** 2);
+    const x = Math.cos(angle) * length,
+      y = Math.sin(angle) * length * 0.78;
+    const a = Math.sqrt(r),
+      b = a * (0.42 + 0.53 * r);
+    line(
+      x * b,
+      y * b + 10 * r * r,
+      x * a,
+      y * a + 10 * r * r,
+      i % 3 ? color : "#fffde6",
+      1.9 - r,
     );
-    let y = cy(e.lane) - 12 - 20 * (1 - v);
-    if (e.tone === "guard" && v > 0.53) {
-      ctx.save();
-      ctx.translate(X(e.x), cy(e.lane));
-      ctx.scale(dir(e.s), 1);
-      ctx.globalAlpha = (v - 0.53) * 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 29, -1.14, 1.14);
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = "#178bd8";
-      ctx.stroke();
-      ctx.lineWidth = 2.8;
-      ctx.strokeStyle = "#e7ffff";
-      ctx.stroke();
-      ctx.restore();
-    }
-    const overlaps = () =>
-      occupied.some(
-        (a) => abs(a.x - x) < (a.width + width) / 2 + 3 && abs(a.y - y) < 25,
-      );
-    if (overlaps()) y += 27;
-    if (overlaps()) continue;
-    occupied.push({ x, y, width });
-    ctx.globalAlpha = min(1, v * 4);
-    plate(x - width / 2, y - 12, width, 24, 6, "#071329ee", color);
-    ctx.fillStyle = color;
-    ctx.fillText(text, x, y + 5);
   }
+}
+function impactBurst(x, y, side, r, v) {
+  ctx.save();
+  ctx.translate(x + side * 12, y);
+  ctx.globalAlpha = v;
+  star(0, 0, 11 * v, "#fff6db");
+  sparks(r, 5, 21, "#ffcd78");
+  ctx.restore();
+}
+function shieldFlash(r) {
+  const v = 1 - r;
+  ctx.save();
+  ctx.translate(18 + 3 * Math.sin(r * Math.PI), -2);
+  ctx.scale(0.62 + 0.18 * Math.sin(r * Math.PI), 0.79 + 0.12 * r);
+  const sheen = ctx.createLinearGradient(-16, 0, 16, 0);
+  sheen.addColorStop(0, "#0761b55a");
+  sheen.addColorStop(0.5, "#3ecfffce");
+  sheen.addColorStop(1, "#0e4880cc");
+  ctx.beginPath();
+  ctx.moveTo(0, -28);
+  ctx.quadraticCurveTo(7, -23, 18, -21);
+  ctx.bezierCurveTo(18, 2, 15, 16, 0, 26);
+  ctx.bezierCurveTo(-15, 16, -18, 2, -18, -21);
+  ctx.quadraticCurveTo(-7, -23, 0, -28);
+  ctx.fillStyle = sheen;
+  ctx.fill();
+  ctx.strokeStyle = "#0b487f";
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.strokeStyle = "#cefcff";
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+  line(0, -24, 0, 20, "#cdffffac", 2);
+  star(0, -3, 8 + v * 6, "#ffffff");
+  ctx.translate(16, -5);
+  sparks(r, 7, 26, "#88eaff");
+  ctx.restore();
+}
+function combatAccent(e, x, y) {
+  const guard = e.tone === "guard",
+    evade = e.tone === "evade";
+  const duration = guard ? 0.46 : evade ? 0.38 : 0.32;
+  const age = e.total - e.life + acc - (e.lag || 0);
+  if (age < 0 || age >= duration || e.label === "Hingerichtet") return;
+  const r = age / duration;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(dir(e.s), 1);
+  ctx.globalAlpha = min(1, (1 - r) * 1.65);
+  if (guard) shieldFlash(r);
+  else if (evade) {
+    for (let j = 0; j < 3; j++) {
+      const yy = j * 11 - 12,
+        dx = 12 - 39 * Math.sin(r * Math.PI);
+      ctx.beginPath();
+      ctx.moveTo(dx, yy);
+      ctx.quadraticCurveTo(7, yy - 9, 27 - r * 7, yy - 3);
+      ctx.strokeStyle = j === 1 ? "#e5ffff" : "#55e9ef";
+      ctx.lineWidth = 2.7 * (1 - r);
+      ctx.stroke();
+    }
+  } else {
+    ctx.translate(14, -1);
+    const burst = ctx.createRadialGradient(0, 0, 0, 0, 0, 28);
+    burst.addColorStop(0, "#fffde6");
+    burst.addColorStop(0.27, "#ffb624c9");
+    burst.addColorStop(1, "#ff961000");
+    ellipse(0, 0, 28, 28, burst);
+    sparks(r, 10, 39, "#ffb22c");
+    ctx.rotate(0.48 + r * 0.65);
+    star(0, 0, 25 * (1 - r), "#fff7a0");
+    star(0, 0, 14 * (1 - r), "white");
+  }
+  ctx.restore();
+}
+function breachFlash(e, y, r, v) {
+  ctx.save();
+  ctx.translate(e.s ? 94 : 1546, y);
+  ctx.scale(dir(e.s), 1);
+  ctx.globalAlpha = min(1, v * 2.1);
+  const color = red(e.s) ? "#ff764f" : "#55daff";
+  for (let i = 0; i < 2; i++) {
+    const x = 22 * r - 21 * i - 9;
+    ctx.beginPath();
+    ctx.moveTo(x - 10, -14);
+    ctx.lineTo(x + 4, 0);
+    ctx.lineTo(x - 10, 14);
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = "#382618";
+    ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = i ? color : "#ffe088";
+    ctx.stroke();
+  }
+  for (let i = 0; i < 8; i++)
+    star(
+      -46 * r * (1 + Math.cos(i * 6.8)),
+      (i - 4) * 6 - 18 * r,
+      4 * v,
+      "#fff19e",
+    );
   ctx.restore();
 }
 
@@ -550,10 +679,17 @@ function drawMarks(u, x, y) {
         ctx.fillRect(-2, -2, 4, 4);
       }
     } else {
-      ctx.font = "bold 15px Arial";
-      ctx.fillStyle = c;
-      ctx.textAlign = "center";
-      ctx.fillText(u.stacks, 0, 5);
+      for (let j = 0; j < u.stacks; j++) {
+        const theta = (tau * j) / u.stacks - Math.PI / 2;
+        const radius = u.stacks === 1 ? 0 : 5;
+        ellipse(
+          Math.cos(theta) * radius,
+          Math.sin(theta) * radius,
+          2.2,
+          2.2,
+          c,
+        );
+      }
     }
     ctx.restore();
   }

@@ -20,7 +20,7 @@ Zur Wahl stehen Griechen, Ägypter, Nordmänner, Japaner, Azteken, Kelten, Māor
 
 ## Steuerung
 
-* Goldene Trefferanzeigen nennen einen Bonus und den gesamten LP-Verlust nach Schutz. Blaue Schildwerte zeigen abgefangenen Schaden. Zeitgleiche Treffer gleicher Art werden zusammengefasst.
+* Ein blauer Schild zeigt abgefangene Treffer, ein Nachbild zeigt Ausweichen und goldene Funken zeigen Bonustreffer. Der Ring um ein Mal zeigt seine Restzeit.
 * W, S, Pfeiltasten oder ein Klick wählen eine der sieben Linien.
 * 1 bis 9 und 0 wechseln die laufende Produktion. Bereits verstrichene Zeit bleibt erhalten.
 * U öffnet Upgrades, G die Gunstwege und B die Gegnerübersicht. Die Schlacht pausiert während der Menüauswahl.

@@ -480,7 +480,7 @@ const handbook = [
     ["Lebenspunkte und Schaden", "LP sind Lebenspunkte. Bei 0 LP fällt die Einheit. Der angezeigte Schaden gilt pro normalem Treffer vor Schutz und Boni. Ein Schild fängt Schaden ab, bevor Lebenspunkte verloren gehen."],
     ["Nahschutz und Fernschutz", "Nahschutz verringert Nahkampftreffer, Fernschutz verringert Fernkampftreffer. Bei 30 % Fernschutz verursacht ein Pfeil mit 100 Schaden noch 70 Schaden, sofern keine weiteren Effekte wirken."],
     ["Angriffstempo", "Die Karte zeigt Angriffe pro Sekunde. 0,5 bedeutet einen Angriff alle 2 Sekunden. 1,25 bedeutet einen Angriff alle 0,8 Sekunden."],
-    ["Treffer lesen", "Gold zeigt besondere Treffer und die verlorenen LP nach Schutz. Bei einem Schild zeigt die blaue Zahl, wie viel Schaden er abgefangen hat. Gleichzeitige Treffer gleicher Art werden addiert. Ein Ring neben dem Lebensbalken zeigt die Restzeit eines Mals."],
+    ["Kampfeffekte", "Ein blauer Schild zeigt einen abgewehrten Treffer. Beim Ausweichen bleibt ein türkisfarbenes Nachbild zurück. Goldene Funken zeigen Bonustreffer. Der Ring um ein Mal zeigt seine Restzeit."],
     ["Laufzeit und Reichweite", "Die Laufzeit gilt für das ganze Feld ohne Kampf oder Tempoeffekte. Eine Linie ist 1’000 Schritte lang. Reichweite und Radius verwenden dieselbe Skala. Benachbarte Linien liegen 100 Schritte auseinander."],
   ]],
   ["Konter", "Welche Einheit hilft gegen wen?", [
