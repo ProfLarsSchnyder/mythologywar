@@ -474,8 +474,20 @@ function unit(u, fall = 0) {
       );
   }
   ctx.save();
+  const slip = u.dodge && !fall ? Math.sin(Math.PI * clamp((u.dodge-dt)/0.42,0,1)) : 0;
+  if (!fall) { u.pickX=x; u.pickY=y-h/2; }
   ctx.translate(x, y - lift);
   ctx.scale(dir(u.s) * (u.fear || u.retreating ? -1 : 1), 1);
+  if (slip) {
+    ctx.save();
+    ctx.globalAlpha=0.34*slip;
+    ctx.drawImage(img,-w/2,-h,w,h);
+    for(let j=0;j<3;j++)
+      line(25-j*4,-h*0.4-j*8,25-j*4-40*slip,-h*0.4-j*8-4,"#9fffff",2);
+    ctx.restore();
+    ctx.translate(-24*slip,-6*slip);
+    ctx.rotate(-0.22*slip);
+  }
   const reach = ranged ? -3 : min(11, abs((u.aim ?? u.x) - u.x) * 0.25);
   ctx.translate(impact * reach - recoil * 4, 0);
   ctx.rotate(
@@ -634,14 +646,7 @@ function health(u) {
   }
   if (u.l > 0 && u.kind !== "bearSpirit")
     textAt(u.l === 4 ? "★" : roman[u.l], x - 27 * dir(u.s), yy + 6, 13);
-  if (u.stun || u.poison > 0 || u.slow)
-    textAt(
-      u.stun ? "✦" : u.poison > 0 ? "☠" : "↘",
-      x + 25 * dir(u.s),
-      yy + 5,
-      17,
-      u.poison ? "#aaff50" : "#eceefe",
-    );
+  statusMark(u,x,yy);
 }
 let figures, beastFrames, spellIcons;
 const tau = Math.PI * 2;
@@ -771,33 +776,6 @@ function unitMagic(u, w, h, k) {
   if (u.wrap) {
     ring(0, -h * 0.46, w * 0.53, h * 0.53, "#123e44", 3.5);
     ring(0, -h * 0.46, w * 0.53, h * 0.53, "#8ffce5", 1.5);
-  }
-  if (u.soulMarks?.length) {
-    const active = u.soulMarks.filter((m) => m.until > G.time);
-    active.forEach((mark, i) => {
-      const x = w * 0.36,
-        y = -h * 0.64 + i * 15;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(Math.PI / 4);
-      ctx.shadowColor = "#1af4dd";
-      ctx.shadowBlur = 6;
-      ctx.fillStyle = "#032e41";
-      ctx.fillRect(-5, -5, 10, 10);
-      ctx.strokeStyle = "#68fff0";
-      ctx.lineWidth = 1.7;
-      ctx.strokeRect(-5, -5, 10, 10);
-      ctx.fillStyle = "#bafff2";
-      ctx.fillRect(-2, -2, 4, 4);
-      ctx.restore();
-    });
-  }
-  if (u.omen || u.prophecy || u.mark || u.curse) {
-    let col = u.mark ? "#f67bff" : u.curse ? "#ffd674" : "#e4adff";
-    ellipse(0, -h * 0.76, 12, 12, "#21183dd9");
-    glyph(0, -h * 0.76, 11, col, t);
-    if (u.curse) textAt(u.stacks, 0, -h * 0.76 + 5, 13);
-    else star(0, -h * 0.76, 7, col);
   }
   if (
     (u.f === 2 && ratio(u) < 0.5) ||
@@ -962,6 +940,7 @@ function windLane(s, i, t, sky, shared) {
   ctx.scale(dir(s), 1);
   ctx.globalAlpha = shared ? 0.57 : 1;
   const alpha = ctx.globalAlpha;
+  stormCurrent(phase,s,sky);
   // Stagger the currents so neighbouring lanes never look like a tiled texture.
   for (let j = 0; j < 6; j++) {
     const u =
@@ -1336,21 +1315,6 @@ function specialEffect(e, x, y, v, r) {
           ctx.drawImage(sprites[0][57], x + d * R - 24, y - 40, 48, 70);
       break;
     }
-    case "flame": {
-      let to = X(e.end);
-      for (let i = 0; i < 24; i++) {
-        let f = i / 24;
-        ellipse(
-          x + (to - x) * f,
-          y + Math.sin(t * 31 + i) * 6,
-          13,
-          5 + 12 * f,
-          "#ff50028c",
-        );
-        ellipse(x + (to - x) * f, y, 9, 5, "#fff892");
-      }
-      break;
-    }
     case "song": {
       for (let j = 0; j < 2; j++) {
         const radius = 15 + 80 * r + 12 * j;
@@ -1388,10 +1352,6 @@ function specialEffect(e, x, y, v, r) {
           dir(e.s),
         );
       break;
-    case "thunder":
-      ctx.fillStyle = "#17203999";
-      ctx.fillRect(0, 0, 1600, 150);
-      break;
     case "solar":
     case "sunburst":
     case "dawn": {
@@ -1424,7 +1384,7 @@ function specialEffect(e, x, y, v, r) {
 }
 
 function renderEffect(e) {
-  if (e.delay > 0) return;
+  if (e.delay > 0 || e.type==="cue" || e.type==="thunder") return;
   let x = X(e.x),
     y = cy(e.lane),
     v = clamp((e.life - acc) / e.total, 0.0001, 1),
@@ -1435,6 +1395,7 @@ function renderEffect(e) {
   if (e.type === "fall") {
     unit({ ...e, id: 0, age: 0, v: 1 }, v);
   }
+  if(e.type==="impact" || e.type==="hit") impactBurst(x,y,dir(e.s),r,v,e.type==="hit");
   if (e.type === "hit" || e.type === "magic") {
     ctx.globalAlpha = v;
     if (e.type === "hit") {
@@ -1454,7 +1415,7 @@ function renderEffect(e) {
       );
     }
   }
-  if (e.type === "leapHit") {
+  if (e.type === "leapHit" && !G.fx.some(c=>c.type==="cue" && c.unit===e.unit && c.tone!=="power")) {
     ctx.globalAlpha = min(1, v * 3);
     textAt(
       e.text,
@@ -1466,21 +1427,7 @@ function renderEffect(e) {
   }
   if (e.type === "score") textAt(e.text, clamp(x, 135, 1520), y - 42 * r, 26);
   if (e.type === "bolt") {
-    let a = x + 90,
-      b = 0;
-    ctx.shadowBlur = 15;
-    ctx.shadowColor = "#43dfff";
-    ctx.globalAlpha = v;
-    for (let i = 1; i <= 14; i++) {
-      let p =
-        x +
-        (1 - i / 14) * 90 +
-        (i === 14 ? 0 : Math.sin(i * 14 + floor(v * 4)) * 21);
-      line(a, b, p, (i * y) / 14, "#40bdff", 10);
-      line(a, b, p, (i * y) / 14, "white", 4);
-      a = p;
-      b = (i * y) / 14;
-    }
+    skyBolt(x,y,v,r);
   }
   if (e.type === "wave") {
     const px = x + (X(e.end) - x) * r;
@@ -1495,31 +1442,13 @@ function renderEffect(e) {
       ctx.stroke();
     }
   }
-  if (e.type === "arrow" || e.type === "rock" || e.type === "ray") {
-    let a = X(e.end),
-      p = x + (a - x) * r,
-      b = y - 4 - 4 * r * v * (e.type === "rock" ? 79 : 24),
-      d = dir(e.s);
-    if (e.type === "rock") {
-      ellipse(p, b, 15, 14, "#43352e");
-      ellipse(p - 3, b - 3, 10, 9, "#948379");
-    } else if (e.type === "ray")
-      line(x, y, a, y + cy(e.endLane ?? e.lane) - cy(e.lane), "#d79aff", 4 * v);
-    else {
-      ctx.translate(p, b);
-      ctx.rotate(Math.atan2(96 * (2 * r - 1), a - x));
-      line(-39, 0, -12, 0, "#fff1b790", 3);
-      line(-30, 0, 0, 0, "#472611", 2);
-      for (const z of [-1, 1]) {
-        line(-6, 4 * z, 0, 0, "#111c2e", 2);
-        line(-29, z * 3, -23, 0, "#fff5cc", 2);
-      }
-    }
-  }
+  if (e.type === "arrow" || e.type === "rock" || e.type === "spellShot")
+    projectile(e,x,y,r,v);
   ctx.restore();
 }
 function draw() {
   ctx.drawImage(background, 0, 0);
+  stormSky();
   if (choices.includes(6)) weather();
   for (let i = 0; i < 7; i++) {
     let on = G.ps[0].lane === i,
@@ -1636,6 +1565,8 @@ function draw() {
     placed.push(u);
     health(u);
   }
+  combatLabels();
+  inspectUnit();
 }
 function frame(now) {
   const dt = max(0, (now - previous) / 1000);

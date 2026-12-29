@@ -523,7 +523,7 @@ function onlineAction(a, i) {
 }
 const mirrorPoint = (o) => ({ x: 1000 - o.x, lane: o.lane });
 const visibleFields =
-  "id f t l lane x hp h v r m p distance age walk swing flash shield shieldMax heads aim kind summoned bear wolf dive flightUntil jumpAnim retreating stone stun slow ice poison fire blind fear root fury rage sun shout offering blood doom spirit iron mark stacks curse omen prophecy haste melody eyeUntil judgmentUntil oldHeads grew echoUntil bleed venom wolfRush waiting burst birds bite execs toLane".split(
+  "id f t l lane x hp h v r m p d rate dodge counter hex torn silence phalanx distance age walk swing flash shield shieldMax heads aim kind summoned bear wolf dive flightUntil jumpAnim retreating stone stun slow ice poison fire blind fear root fury rage sun shout offering blood doom spirit iron mark stacks curse omen prophecy haste melody eyeUntil judgmentUntil oldHeads grew echoUntil bleed venom wolfRush waiting burst birds bite execs toLane".split(
     " ",
   );
 function guestUnit(u) {

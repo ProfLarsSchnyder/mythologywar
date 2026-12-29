@@ -1244,6 +1244,7 @@ function take(
   if (execute) {
     u.executed = true;
     effect(G, u, "execute", 0.72);
+    combatCue(G,u,"Hingerichtet","power");
   }
   if (u.hp <= 0) {
     if (k === 26 && u.l === 4 && !u.burstUsed && !execute && !ashes(G, u.s)) {
@@ -1630,7 +1631,8 @@ function death(G, u) {
         a.mark = 8;
         a.marker = src;
       }
-      take(G, a, src.l >= 3 ? 70 : src.l ? 60 : 40, src);
+      const loss = take(G, a, src.l >= 3 ? 70 : src.l ? 60 : 40, src);
+      if (loss) combatCue(G,a,"Todesmal","power",loss);
     }
   }
   if (u.prophecy) {
@@ -1698,6 +1700,17 @@ const diveSeconds = 2;
 function kappaEvades(rank) {
   return Math.random() < (rank === 4 ? 0.45 : rank ? 0.35 : 0.25);
 }
+// Feedback is visual only. Combine simultaneous salvos on the same target.
+function combatCue(g, target, label, tone, loss=0) {
+  for (let j=g.fx.length-1;j>=0;j--) {
+    const e=g.fx[j];
+    if (e.type==="cue" && e.unit===target.id && e.label===label && e.total-e.life<0.18) {
+      e.loss+=loss;
+      return;
+    }
+  }
+  effect(g,target,"cue",0.92,{unit:target.id,label,tone,loss});
+}
 function weaponHit(G, u, q, d, ranged) {
   if (
     !live(q) ||
@@ -1712,6 +1725,7 @@ function weaponHit(G, u, q, d, ranged) {
   q.received = (q.received || 0) + 1;
   if (q.kind === "bone" && q.received === 1 && G.ps[q.s].div[0] === 4) {
     effect(G, q, "morph", 0.5);
+    combatCue(G,q,"Abgewehrt","guard");
     return null;
   }
   if (
@@ -1720,13 +1734,15 @@ function weaponHit(G, u, q, d, ranged) {
   ) {
     q.counter = l >= 3;
     effect(G, q, "ward");
+    combatCue(G,q,"Block","guard");
     return null;
   }
   if (
     (id === 3 && l === 4 && q.received === 1) ||
     (id === 36 && kappaEvades(l))
   ) {
-    effect(G, q, "splash");
+    q.dodge=0.42;
+    combatCue(G,q,"Ausgewichen","evade");
     if (id === 36) {
       q.counter = l >= 2;
       if (l >= 3) q.haste = 3;
@@ -1750,7 +1766,8 @@ function soulHit(G, u, victim) {
   const index = marks.findIndex((m) => !manaia || (u.spirit && m.source === u));
   if (index >= 0) {
     const [m] = marks.splice(index, 1);
-    take(G, victim, m.damage, m.source);
+    const loss = take(G, victim, m.damage, m.source);
+    if (loss) combatCue(G,victim,"Seelenmal","power",loss);
     effect(G, victim, "spirit", 0.35);
   }
   if (manaia && live(victim)) {
@@ -1786,7 +1803,8 @@ function strike(G, u, targets, hits) {
     third = u.hits % 3 === 0;
   const fresh = !u.met.has(q.id);
   u.met.add(q.id);
-  if (u.counter || u.double) {
+  const counterStrike = u.counter || u.double;
+  if (counterStrike) {
     d *= id === 0 ? 1.5 : 2;
     u.counter = u.double = false;
   }
@@ -1811,9 +1829,10 @@ function strike(G, u, targets, hits) {
     effect(
       G,
       u,
-      id === 8 ? "rock" : id === 2 ? "arrow" : id === 39 ? "flame" : "ray",
+      u.t === 2 ? "arrow" : u.t === 8 && u.f === 0 ? "rock" : "spellShot",
       0.3,
       {
+        caster: u.f*10+u.t,
         endLane: q.lane,
         end:
           id === 39
@@ -1891,10 +1910,11 @@ function strike(G, u, targets, hits) {
       let n = d;
       if (id === 9) n *= 0.5;
       if (i && (charge || (id === 1 && !(third && l === 4)))) n *= 0.5;
-      if (id === 0 && b.t === 1) n *= 1.8;
-      if (id === 1 && b.t === 4) n *= 2.5;
-      if (id === 2 && b.t === 5) n *= 2;
-      if (id === 5 && b.t >= 6) n *= 1.3;
+      const typeFactor = id === 0 && b.t === 1 ? 1.8 :
+        id === 1 && b.t === 4 ? 2.5 :
+        id === 2 && b.t === 5 ? 2 :
+        id === 5 && b.t >= 6 ? 1.3 : 1;
+      n *= typeFactor;
       if (id === 8 && third && l === 4) n *= 2;
       if (id === 29 && ratio(b) < 0.5) n *= l >= 3 ? 2 : 1.5;
       if (id === 39 && b.fire && l >= 3) n *= 1.3;
@@ -1902,6 +1922,28 @@ function strike(G, u, targets, hits) {
       const shieldBefore = b.shield;
       if (!i && u.wind >= 0 && !isWall(b)) n += b.h * (u.wind >= 3 ? 0.10 : 0.05);
       let hit = weaponHit(G, u, b, n, ranged);
+      if (hit !== null && !jump && b.shield < shieldBefore)
+        combatCue(G,b,"Schild","guard",shieldBefore-b.shield);
+      if (hit > 0) {
+        const label = counterStrike ? "Gegenschlag" : charge ? "Ansturm" :
+          landing ? "Sturzflug" : jump ? "Sprung" :
+          id===2 && l>=3 && third ? "Dritter Pfeil" :
+          id===2 && l && first ? "Erster Pfeil" :
+          typeFactor>1 ? "Typ +"+round((typeFactor-1)*100)+" %" :
+          !i && u.wind>=0 && !isWall(b) ? "Windbonus" :
+          u.shout ? "Kriegsschrei" : u.blood ? "Blutrausch" :
+          u.souls ? "Seelen" :
+          u.f===6 && windPower(G,u) ? "Sturm" :
+          u.f===6 && dir(u.s)*(u.x-500)>0 ? "Vorstoss" :
+          id===29 && n>u.d ? "Blutgeruch" :
+          id===39 && n>u.d ? "Feueratem" :
+          id===8 && third && l===4 ? "Schwerer Wurf" :
+          b.mark && b.marker.l>=2 ? "Todesmal" :
+          b.omen ? "Todesomen" : b.stone && b.brittle ? "Brüchig" :
+          n>u.d+0.001 ? "Bonus" : "";
+        if(label) combatCue(G,b,label,"power",hit);
+        if(ranged && !i) effect(G,b,"impact",0.24,{delay:id===39?0.05:0.25});
+      }
       if (jump && !hit) {
         const dodged =
           hit === null &&
@@ -1912,7 +1954,7 @@ function strike(G, u, targets, hits) {
           : b.shield < shieldBefore
             ? "Schild"
             : "Block";
-        effect(G, b, "leapHit", 0.65, { text });
+        effect(G, b, "leapHit", 0.65, { text, unit:b.id });
       }
       if (hit === null) continue;
       if (id === 26 && l >= 2 && live(u)) {
@@ -1972,7 +2014,7 @@ function strike(G, u, targets, hits) {
           let big = third && l === 4;
           for (let a of near(G, b, big ? 150 : l ? 100 : 75, b.s, big))
             if (a !== b) weaponHit(G, u, a, n * (l >= 2 ? 0.75 : 0.5), true);
-          effect(G, b, "crater", 0.55, { radius: big ? 150 : 75 });
+          effect(G, b, "crater", 0.55, { radius: big ? 150 : l ? 100 : 75, delay:0.25 });
           break;
         }
         case 9:
@@ -2039,6 +2081,7 @@ function strike(G, u, targets, hits) {
             else {
               b.executed = true;
               effect(G, b, "execute", 0.72);
+              combatCue(G,b,"Hingerichtet","power");
             }
             u.execs = (u.execs || 0) + 1;
           }

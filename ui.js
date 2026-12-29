@@ -277,6 +277,7 @@ function card(p, t, l, current = false, preview = false, action = "unit") {
   );
 }
 function start() {
+  resetInspection();
   G = null;
   closePanel();
   if(mp)mp.playing=true;
@@ -350,7 +351,7 @@ function start() {
   }
   hud();
   draw();
-  if(!watch) toast("W / S oder Klick für die Linie  ·  1 bis 0 für die Einheit");
+  if(!watch) toast("W / S oder Klick für die Linie  ·  1 bis 0 für die Einheit  ·  Rechtsklick oder halten für Werte");
   beep(330, 0.5);
 }
 function setLabel(id, value) {
@@ -480,6 +481,8 @@ const handbook = [
     ["Lebenspunkte und Schaden", "LP sind Lebenspunkte. Bei 0 LP fällt die Einheit. Der angezeigte Schaden gilt pro normalem Treffer vor Schutz und Boni. Ein Schild fängt Schaden ab, bevor Lebenspunkte verloren gehen."],
     ["Nahschutz und Fernschutz", "Nahschutz verringert Nahkampftreffer, Fernschutz verringert Fernkampftreffer. Bei 30 % Fernschutz verursacht ein Pfeil mit 100 Schaden noch 70 Schaden, sofern keine weiteren Effekte wirken."],
     ["Angriffstempo", "Die Karte zeigt Angriffe pro Sekunde. 0,5 bedeutet einen Angriff alle 2 Sekunden. 1,25 bedeutet einen Angriff alle 0,8 Sekunden."],
+    ["Einheit prüfen", "Halte den Mauszeiger über eine Figur. Mit Rechtsklick oder langem Antippen fixierst du die Anzeige im Himmel. Erneut rechts klicken, kurz tippen oder Esc schliesst sie. Ein normaler Klick wählt weiterhin die Linie."],
+    ["Treffer lesen", "Gold zeigt besondere Treffer und die verlorenen LP nach Schutz. Bei einem Schild zeigt die blaue Zahl, wie viel Schaden er abgefangen hat. Gleichzeitige Treffer gleicher Art werden addiert. Ein Ring neben dem Lebensbalken zeigt die Restzeit eines Mals. Den Namen siehst du in den Einheitenwerten."],
     ["Laufzeit und Reichweite", "Die Laufzeit gilt für das ganze Feld ohne Kampf oder Tempoeffekte. Eine Linie ist 1’000 Schritte lang. Reichweite und Radius verwenden dieselbe Skala. Benachbarte Linien liegen 100 Schritte auseinander."],
   ]],
   ["Konter", "Welche Einheit hilft gegen wen?", [
@@ -1494,19 +1497,8 @@ $("hud").onpointerout = (e) => {
   if (!e.relatedTarget?.closest?.("[data-unit],[data-power]"))
     $("tooltip").hidden = true;
 };
-field.onpointerdown = (e) => { if(G?.watch)return;
-  if (!panel && G) {
-    selectLane(clamp(
-      floor(
-        ((e.clientY - field.getBoundingClientRect().top) / scale - 156) / 69.7,
-      ),
-      0,
-      6,
-    ));
-    beep(360);
-  }
-};
 onkeydown = (e) => {
+  if (e.key === "Escape" && !panel && inspection.pin) {resetInspection();return}
   if (e.key === "Tab" && panel) {
     let all = [...overlay.querySelectorAll("button:enabled")];
     if (all.length) {

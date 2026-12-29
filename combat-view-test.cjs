@@ -1,0 +1,66 @@
+const fs = require("node:fs");
+const vm = require("node:vm");
+const assert = require("node:assert/strict");
+const code = ["engine.js", "multiplayer.js", "combat-view.js"]
+  .map((f) => fs.readFileSync(__dirname + "/" + f, "utf8"))
+  .join("\n");
+vm.runInNewContext(
+  code +
+    `
+const G=match(4,1);
+const marked=spawn(G,1,0,1,400);
+const caster=spawn(G,0,7,1,300);
+strike(G,caster,[marked]);
+assert.equal(activeMarks(marked)[0][1],"Todesmal");
+marked.prophecy=5;
+marked.soulMarks=[{until:2},{until:3}];
+assert.equal(activeMarks(guestUnit(marked)).length,3);
+G.time=4;
+assert.equal(activeMarks(marked).length,2);
+clean(marked);
+assert.equal(activeMarks(marked).length,0);
+let shooters=0;
+for(let f=0; f<8; f++)for(let t=0;t<10;t++){
+  if(stats(f,t).r<120) continue;
+  shooters++;
+  const g=match(f,1),a=spawn(g,0,t,1,300),b=spawn(g,1,5,1,420);
+  strike(g,a,[b]);
+  const shot=g.fx.find(e=>e.caster===10*f+t);
+  assert(shot);
+  assert.equal(shot.type,t===2?"arrow":f===0&&t===8?"rock":"spellShot");
+  const guest=JSON.parse(JSON.stringify(guestView(g)));
+  const mirrored=guest.fx.find(e=>e.caster===shot.caster);
+  assert.equal(mirrored.end,1000-shot.end);
+  assert.equal(mirrored.x,700);
+  assert.equal(guest.units[0].d,a.d);
+}
+assert.equal(shooters,18);
+{
+  const g=match(0,0),a=spawn(g,0,2,0,400),b=spawn(g,1,5,0,550);
+  b.shield=3;
+  const hp=b.hp;
+  strike(g,a,[b]);strike(g,a,[b]);
+  const hits=g.fx.filter(e=>e.tone==="power");
+  assert.equal(hits.length,1);
+  assert.equal(hits[0].label,"Typ +100 %");
+  assert(Math.abs(hits[0].loss-(hp-b.hp))<1e-6);
+  assert.equal(g.fx.find(e=>e.label==="Schild").loss,3);
+}
+{
+  const g=match(0,3),a=spawn(g,0,0,1,400),b=spawn(g,1,6,1,425);
+  Math.random=()=>0;
+  weaponHit(g,a,b,50,false);
+  assert.equal(b.hp,b.h);
+  assert(g.fx.some(e=>e.label==="Ausgewichen"));
+  assert(guestView(g).units[1].dodge>0);
+  for(let i=0;i<10;i++) prepare(g,b);
+  assert.equal(b.dodge,0);
+  a.l=1;weaponHit(g,b,a,50,false);
+  assert(g.fx.some(e=>e.label==="Block"));
+}
+`,
+  { assert,field:{} },
+);
+console.log(
+  "OK: all ranged attacks, mirrored shots, shield, type bonus, dodge and block",
+);

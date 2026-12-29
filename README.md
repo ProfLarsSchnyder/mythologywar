@@ -20,6 +20,8 @@ Zur Wahl stehen Griechen, Ägypter, Nordmänner, Japaner, Azteken, Kelten, Māor
 
 ## Steuerung
 
+* Mit dem Mauszeiger über einer Figur erscheinen ihre Werte im Himmel. Rechtsklick oder langes Antippen fixiert sie. Esc oder ein erneuter Rechtsklick löst die Anzeige.
+* Goldene Trefferanzeigen nennen einen Bonus und den gesamten LP-Verlust nach Schutz. Blaue Schildwerte zeigen abgefangenen Schaden. Zeitgleiche Treffer gleicher Art werden zusammengefasst.
 * W, S, Pfeiltasten oder ein Klick wählen eine der sieben Linien.
 * 1 bis 9 und 0 wechseln die laufende Produktion. Bereits verstrichene Zeit bleibt erhalten.
 * U öffnet Upgrades, G die Gunstwege und B die Gegnerübersicht. Die Schlacht pausiert während der Menüauswahl.
@@ -32,12 +34,13 @@ Wer den Durchbruchsbalken auf 100 % bringt, gewinnt. Ab Minute 10 zählen regul�
 
 Die index.html kann direkt im Browser geöffnet werden. Für die wechselnden Titelbilder den Ordner titles daneben behalten. Alternativ im Projektordner `python -m http.server 8000` starten und http://localhost:8000 aufrufen.
 
-Die Quelldateien sind layout, engine.js, ui.js, draw.js, multiplayer.js und statistics.js. Nach Änderungen im Projektordner ausführen:
+Die Quelldateien sind layout, engine.js, ui.js, draw.js, multiplayer.js, statistics.js und combat-view.js. Nach Änderungen im Projektordner ausführen:
 
 ```sh
 node build.cjs
 node test.cjs
 node movement-test.cjs
+node combat-view-test.cjs
 node multiplayer-test.cjs
 node statistics-test.cjs
 ```
