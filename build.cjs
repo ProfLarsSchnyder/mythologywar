@@ -1,5 +1,5 @@
 const fs = require("node:fs");
-const code = ["layout", "engine.js", "ui.js", "draw.js"]
+const code = ["layout", "engine.js", "ui.js", "draw.js", "multiplayer.js"]
   .map((f) => fs.readFileSync(f, "utf8"))
   .join("\n");
 // Original art is distributed inside the playable HTML. A local WebP overrides it.

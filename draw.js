@@ -1641,9 +1641,10 @@ function frame(now) {
   const dt = max(0, (now - previous) / 1000);
   previous = max(previous, now);
   if (countdown) countFrame(now);
-  else if (G && !panel && !document.hidden) {
+  else if (G && (!panel || sessionLive()) && !document.hidden) {
     let old = G.id;
-    acc = advance(G, dt * (G.watch ? pace : 1));
+    if(mp)onlineTick(now,dt);
+    else acc = advance(G, dt * (G.watch ? pace : 1));
     if (old !== G.id) beep(215, 0.09, 0.022);
     for (let e of G.fx)
       if (!e.heard) {
@@ -1655,7 +1656,7 @@ function frame(now) {
       }
     hud();
     draw();
-    if (G.winner >= 0) end();
+    if (G.winner >= 0) mp?finishOnline(mp):end();
   }
   requestAnimationFrame(frame);
 }

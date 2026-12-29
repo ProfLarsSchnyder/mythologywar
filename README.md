@@ -2,7 +2,15 @@
 
 [Im Browser spielen](https://proflarsschnyder.github.io/mythologywar/)
 
-Im Hauptmenü startet **Einzelspieler** die Völkerwahl für eine Partie gegen die KI. Unter **KI gegen KI** lassen sich beide Schwierigkeitsgrade getrennt wählen und das Duell mit bis zu achtfacher Geschwindigkeit beobachten. Multiplayer und Kampagne sind in Planung.
+Im Hauptmenü startet **Einzelspieler** die Völkerwahl für eine Partie gegen die KI. Unter **KI gegen KI** lassen sich beide Schwierigkeitsgrade getrennt wählen und das Duell mit bis zu achtfacher Geschwindigkeit beobachten. Die Kampagne ist in Planung.
+
+## Multiplayer
+
+Öffne **Multiplayer** und erstelle einen Raum. Dein Gegenüber wählt in der Lobby bei derselben Arena **Beitreten**. Die Räume sind für alle in der Lobby sichtbar und haben keinen Einladungscode. Beide wählen ihr Volk oder Zufall und drücken **Bereit**. Für einen Test am selben Gerät verwende ein normales und ein privates Browserfenster.
+
+Beide spielen von links. Menüs unterbrechen das Duell nicht. Über Esc kann ein Spieler eine Pause anfragen, der andere bestätigt sie. Lass beide Spielfenster während der Partie geöffnet und im Vordergrund. Bei einem längeren Verbindungsabbruch endet die Partie.
+
+Der Gastgeber berechnet die Partie. Supabase vermittelt die anonyme Anmeldung, die Lobby und einen privaten Realtime-Kanal pro Duell. Beim nächsten Lobby- oder Raumzugriff werden Räume nach 90 Sekunden ohne Lebenszeichen eines Spielers oder nach 10 Minuten ohne Gegner entfernt. Für ein eigenes Projekt anonyme Anmeldung aktivieren, supabase/rooms.sql ausführen und in multiplayer.js Projekt-URL und öffentlichen Publishable Key setzen. Das mitgelieferte Supabase SDK wird nur im Multiplayer geladen.
 
 Zur Wahl stehen Griechen, Ägypter, Nordmänner, Japaner, Azteken, Kelten, Māori und Inder. Jedes Volk hat sechs Basiseinheiten, vier Kreaturen und einen Gott. Die Völkerwahl zeigt die jeweiligen Werte, Boni und Fähigkeiten.
 
@@ -20,11 +28,12 @@ Wer den Durchbruchsbalken auf 100 % bringt, gewinnt. Ab Minute 10 zählen regul�
 
 Die index.html kann direkt im Browser geöffnet werden. Für die wechselnden Titelbilder den Ordner titles daneben behalten. Alternativ im Projektordner `python -m http.server 8000` starten und http://localhost:8000 aufrufen.
 
-Die Quelldateien sind layout, engine.js, ui.js und draw.js. Nach Änderungen im Projektordner ausführen:
+Die Quelldateien sind layout, engine.js, ui.js, draw.js und multiplayer.js. Nach Änderungen im Projektordner ausführen:
 
 ```sh
 node build.cjs
 node test.cjs
+node multiplayer-test.cjs
 ```
 
 Die vorhandene index.html vor dem Build behalten, da sie einen Teil der Originalgrafiken enthält. Der Build kombiniert die Quellen mit diesen Grafiken. Die Tests prüfen die eingebettete Engine, unter anderem alle acht Völker, Einheitenstufen, Götterkräfte und gespiegelte Duelle.

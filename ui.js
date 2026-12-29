@@ -146,9 +146,11 @@ function beginCountdown() {
 function countFrame(now) {
   const c = countdown;
   if (!c || document.hidden) return;
+  if(mp?.stalled){c.last=now;return}
   c.left -= max(0, now - c.last);
   c.last = max(now, c.last);
   if (c.left <= 0) {
+    if(mp&&!mp.host){c.left=1;return}
     countdown = null;
     $("menu").classList.remove("counting");
     start();
@@ -196,7 +198,7 @@ function modeMenu() {
   return menuTools() + titleMark() +
     '<nav id="modes" aria-label="Spielmodus">' +
     btn("solo", "Einzelspieler", "gold") +
-    btn("online", "Multiplayer" + soon, "", true) +
+    btn("online", "Multiplayer") +
     btn("campaign", "Kampagne" + soon, "", true) +
     btn("spectator", "KI gegen KI") +
     '</nav>';
@@ -276,7 +278,8 @@ function card(p, t, l, current = false, preview = false, action = "unit") {
 function start() {
   G = null;
   closePanel();
-  choices = picks.map(f => f < 0 ? floor(Math.random() * factions.length) : f);
+  if(mp)mp.playing=true;
+  choices = mp ? mp.chosen : picks.map(f => f < 0 ? floor(Math.random() * factions.length) : f);
   G = match(...choices, difficulty);
   G.watch=watch; G.leftLevel=leftLevel; pace=1; viewSide=1;
   $("spectate")?.remove();
@@ -311,7 +314,7 @@ function start() {
       false,
       'title="Gegnerübersicht (B)" aria-label="Gegnerübersicht öffnen"',
     ) +
-    btn("pause", "II", "", false, 'aria-label="Pause"') +
+    btn("pause", mp?"Menü":"II", "", false, 'aria-label="Menü"') +
     "</div>";
   $("bank").innerHTML =
     '<div class="row center"><span class="sun">☀</span><div><b id="favor"></b><div class="label">Gunst</div></div></div><button id="income" data-act="faith" title="Gunst ausbauen (G)"></button><div class="row center" style="margin-top:9px">' +
@@ -440,6 +443,9 @@ function show(body, small = false) {
   document.activeElement.blur();
   $("tooltip").hidden = true;
   $("toast").hidden = true;
+  if(sessionLive())body=body.replaceAll("Partie pausiert",mp.paused?"Partie pausiert":"Online · Schlacht läuft")
+    .replace("Während du ein Menü liest, ruht die Schlacht.","Online läuft die Schlacht bei offenen Menüs weiter.")
+    .replace("Esc oder die Leertaste pausiert die Schlacht.","Mit Esc kannst du eine gemeinsame Pause anfragen.");
   overlay.innerHTML =
     '<section class="steel ' +
     (small ? "small" : "") +
@@ -517,10 +523,10 @@ function pause() {
   if (!G || G.winner >= 0) return;
   panel = "pause";
   show(
-    '<div class="label rule">Spiel pausiert</div><h2 style="margin:22px 0">' +
+    '<div class="label rule">' + (mp?(mp.paused?"Spiel pausiert":"Online · Schlacht läuft"):"Spiel pausiert") + '</div><h2 style="margin:22px 0">' +
       clock(G.time) +
       "</h2>" +
-      btn("close", "Weiterspielen", "gold") + btn("help", "Anleitung") +
+      btn("close", mp?"Zur Schlacht":"Weiterspielen", "gold") + (mp?btn("netPause",pauseLabel()):"") + btn("help", "Anleitung") +
       (G.watch?btn("view:0","KI links")+btn("view:1","KI rechts"):btn("upgrade", "Upgrades")) +
       "<p>" +
       btn("sound", sound ? "Ton an" : "Ton aus") +
@@ -569,7 +575,7 @@ function resultPage(tab = 0) {
     '<div><small class="' +
     (s ? "result-red" : "result-blue") +
     '">' +
-    (G.watch?(s?"KI rechts":"KI links"):s ? "KI" : "Du") +
+    (G.watch?(s?"KI rechts":"KI links"):s ? (mp?"Gegner":"KI") : "Du") +
     "</small><h3>" +
     factions[x.f] +
     "</h3></div></div>";
@@ -585,7 +591,7 @@ function resultPage(tab = 0) {
     (G.watch?(G.winner?"Rot gewinnt":"Blau gewinnt"):G.winner ? "Niederlage" : "Sieg") +
     "</h2><small>" +
     clock(G.time) +
-    (G.watch?" · "+strengths[G.leftLevel]+" / ":" · KI ")+strengths[G.level] +
+    (mp?" · Online":(G.watch?" · "+strengths[G.leftLevel]+" / ":" · KI ")+strengths[G.level]) +
     " · " +
     fmt(G.bar) +
     " % : " +
@@ -604,7 +610,7 @@ function resultPage(tab = 0) {
       compare("Verursachter Schaden", (_, m) => m.damage) +
       compare("Durchbrüche", (x) => x.passed) +
       compare("Gunst verdient", (_, m) => earned(m)) +
-      '</div><div class="result-box"><h3>Verlauf der Schlacht</h3><div class="result-legend"><span class="result-blue">● Dein Anteil</span><span class="result-red">● KI-Anteil</span></div><canvas id="resultTimeline" width="540" height="216" role="img" aria-label="Verlauf des Eroberungsbalkens"></canvas></div></div>' +
+      '</div><div class="result-box"><h3>Verlauf der Schlacht</h3><div class="result-legend"><span class="result-blue">● Dein Anteil</span><span class="result-red">● ' + (mp?"Gegner":"KI-Anteil") + '</span></div><canvas id="resultTimeline" width="540" height="216" role="img" aria-label="Verlauf des Eroberungsbalkens"></canvas></div></div>' +
       '<div class="result-box result-lanes"><h3>Durchbrüche je Linie</h3><div class="result-lane-grid">' +
       a.laneBreaches
         .map(
@@ -780,7 +786,7 @@ function resultPage(tab = 0) {
             '<div class="' +
             (s ? "result-red" : "result-blue") +
             '"><small>Gunstweg · ' +
-            (s ? "KI" : "Du") +
+            (s ? (mp?"Gegner":"KI") : "Du") +
             "</small><b>" +
             (x.f === 7
               ? x.paths.map((v,i) => paths[i] + " " + v).join(" · ")
@@ -809,8 +815,7 @@ function resultPage(tab = 0) {
   }
   body +=
     '<div class="result-footer"><small>Mythology War · Schlachtstatistik</small><div class="row">' +
-    btn("home", "Völkerwahl") +
-    btn("start", "Revanche", "gold") +
+    (mp?btn("rooms","Zur Lobby","gold"):btn("home", "Völkerwahl") + btn("start", "Revanche", "gold")) +
     "</div></div>";
   show(body);
   if (tab === 0) resultChart();
@@ -1240,6 +1245,8 @@ function choose(t) {
     book(t);
     return;
   }
+  if(sessionLive()&&(mp.paused||mp.stalled))return;
+  netCommand("unit",t);
   p.t = t;
   hud();
 }
@@ -1250,6 +1257,7 @@ function power(i) {
     book(10);
     return;
   }
+  if(netCommand("cast",i))return;
   if (!cast(G, 0, i))
     toast(
       p.cd[i]
@@ -1278,6 +1286,7 @@ function act(key) {
   i = +i;
   j = +j;
   if(G?.watch && ["unit","upgrade","buy","power","confirm","path","commitPath","god","faith"].includes(a))return;
+  if(onlineAction(a,i))return;
   switch (a) {
     case "main": mainMenu(); break;
     case "solo":
@@ -1372,7 +1381,7 @@ function act(key) {
         break;
       }
     case "commitPath":
-      if (buy(G, 0, 14 + i)) beep(820, 0.35);
+      if (!netCommand("buy",14+i)&&buy(G, 0, 14 + i)) beep(820, 0.35);
       faith();
       break;
     case "god":
@@ -1414,7 +1423,7 @@ function act(key) {
         break;
       }
     case "confirm":
-      if (buy(G, 0, i)) beep(900, 0.33);
+      if (!netCommand("buy",i)&&buy(G, 0, i)) beep(900, 0.33);
       book(index);
       break;
     case "power":
@@ -1482,13 +1491,13 @@ $("hud").onpointerout = (e) => {
 };
 field.onpointerdown = (e) => { if(G?.watch)return;
   if (!panel && G) {
-    G.ps[0].lane = clamp(
+    selectLane(clamp(
       floor(
         ((e.clientY - field.getBoundingClientRect().top) / scale - 156) / 69.7,
       ),
       0,
       6,
-    );
+    ));
     beep(360);
   }
 };
@@ -1504,13 +1513,14 @@ onkeydown = (e) => {
   }
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   let k = e.key.toLowerCase();
+  if(mp&&!G){if(k==="escape"){leaveOnline();mainMenu()}return}
   if (countdown) {
     if (k === "escape") home();
     return;
   }
   if (panel === "end" && k !== "escape") return;
   if (k === "escape") {
-    if (panel === "end") home();
+    if (panel === "end") act("home");
     else if (panel) closePanel();
     else if (G) pause();
     else if (screenMode === "setup") mainMenu();
@@ -1527,8 +1537,8 @@ onkeydown = (e) => {
   if (!G || panel) return;
   let p = G.ps[0];
   if(G.watch){if(k==="u"||k==="b")watchPanel(+(k==="b"));if(k===" "){e.preventDefault();pause()}return;}
-  if (k === "w" || k === "arrowup") p.lane = max(0, p.lane - 1);
-  if (k === "s" || k === "arrowdown") p.lane = min(6, p.lane + 1);
+  if (k === "w" || k === "arrowup") selectLane(max(0, p.lane - 1));
+  if (k === "s" || k === "arrowdown") selectLane(min(6, p.lane + 1));
   if (/^[0-9]$/.test(k)) choose((+k + 9) % 10);
   if (k === "u") book(p.t);
   if (k === "g") faith();
@@ -1541,5 +1551,5 @@ onkeydown = (e) => {
 };
 document.addEventListener("visibilitychange", () => {
   if (countdown) countdown.last = performance.now();
-  if (document.hidden && G && !panel) pause();
+  if (document.hidden && G && !panel && !mp) pause();
 });

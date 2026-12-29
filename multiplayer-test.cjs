@@ -1,0 +1,40 @@
+const { readFileSync } = require("node:fs");
+const vm = require("node:vm");
+const assert = require("node:assert/strict");
+const sources = ["engine.js", "multiplayer.js"].map((file) =>
+  readFileSync(file, "utf8"),
+);
+vm.runInNewContext(
+  sources.join("\n") +
+    `
+let panel = "", G;
+for(let f=0; f<8; f++){
+  G=match(f,7-f);
+  G.bar=37;
+  for(let t=0;t<10;t++) spawn(G,t%2,t,t%7,200);
+  const g=JSON.parse(JSON.stringify(guestView(G)));
+  assert.equal(g.ps[0].f,7-f);
+  assert.equal(g.ps[1].g,undefined);
+  assert.equal(g.ps[0].g,G.ps[1].g);
+  assert.equal(g.bar,63);
+  assert.equal(g.units.length,10);
+  g.units.forEach((u,i)=>{
+    assert.equal(u.s,1-G.units[i].s);
+    assert.equal(u.x,800);
+    assert.equal(u.lane,G.units[i].lane);
+  });
+  const m={ack:0};
+  applyInputs(m,[[1,"lane",5],[1,"lane",0],[2,"lane",7],[4,"lane",2]]);
+  assert.equal(G.ps[1].lane,5);
+  assert.equal(m.ack,2);
+  changePause(m,1);
+  applyInputs(m,[[3,"pause",0],[3,"pause",0]]);
+  assert.equal(m.paused,true);
+  G.winner=0;
+  assert.equal(guestView(G).winner,1);
+  assert.ok(guestView(G).ps[1].matchStats);
+}
+`,
+  { assert },
+);
+console.log("Multiplayer tests passed");

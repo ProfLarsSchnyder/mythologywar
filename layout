@@ -153,6 +153,20 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 #overlay .boons>div{font-size:16px;line-height:1.18}
 #overlay .powers .step{padding-block:4px}
 #overlay .boons{margin-bottom:10px;padding-block:9px}
+
+.onlineBox{position:absolute;left:350px;width:900px;top:50%;transform:translateY(-50%);padding:38px;text-align:center}
+.onlineBox h2{margin:18px 0 26px;font-size:44px}
+.onlineBox>p{margin:20px 0}
+#roomList{max-height:430px;overflow:auto}
+#roomList .row{border-top:1px solid #b58a50aa;padding:15px 6px}
+#roomList small{font-size:19px}
+.netDuel,.netChoices{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.netDuel article{display:grid;place-items:center;min-height:185px}
+.netCiv{display:flex;align-items:center;gap:20px;margin-top:12px}
+.netCiv .emblem{font-size:44px}
+.netChoices{grid-template-columns:repeat(3,1fr);gap:9px;margin:24px 0}
+.netChoices button{font-size:22px;padding:12px}
+#netStatus{position:absolute;top:92px;left:50%;transform:translateX(-50%);padding:9px 16px;border:1px solid #cda457;background:#08152bef;color:#ffda87;pointer-events:none;z-index:2}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>
