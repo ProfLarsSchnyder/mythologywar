@@ -4,7 +4,8 @@ const $ = (id) => document.getElementById(id),
   field = $("field"),
   ctx = field.getContext("2d");
 let G = null,
-  choices = [0, 1],
+  picks = [0, 1],
+  choices = picks.slice(),
   difficulty = 1,
   art = {},
   sprites = [],
@@ -218,23 +219,21 @@ function home() {
   $("menu").innerHTML =
     '<div id="returnMenu">' + btn("main", "‹ Hauptmenü") + '</div>' +
     menuTools() + titleMark() +
-    choices
+    picks
       .map(
         (f, i) =>
           '<section class="pick steel ' +
           (i ? "ai" : "mine") +
           '"><div class="row">' +
-          badge(f) +
+          (f < 0 ? '<span class="emblem">?</span>' : badge(f)) +
           '<div><div class="label">' +
           (watch ? (i?"KI · Rechts":"KI · Links") : i ? "Gegner · KI" : "Dein Volk") +
           "</div><h2>" +
-          factions[f] +
-          '</h2></div><img class="portrait" alt="" src="' +
-          portraits[f] +
-          '"></div><p class="desc"><b>' +
-          gods[f] +
-          "</b> · " +
-          civDescriptions[f] +
+          (f < 0
+            ? 'Zufall</h2></div></div><p class="desc">Bei jedem Spielstart wird eines der acht Völker ausgelost.'
+            : factions[f] + '</h2></div><img class="portrait" alt="" src="' +
+              portraits[f] + '"></div><p class="desc"><b>' +
+              gods[f] + "</b> · " + civDescriptions[f]) +
           '</p><div class="choice">' +
           factions
             .map((v, j) =>
@@ -242,7 +241,10 @@ function home() {
             )
             .join("") +
           "</div>" +
-          btn("inspect:" + i, "Einheiten, Gott und Boni   ›", "details") +
+          '<div class="pickActions">' +
+          btn("pick:" + i + ":-1", "⚄ Zufall", f < 0 ? "selected" : "", false, 'aria-pressed="' + (f < 0) + '"') +
+          btn("inspect:" + i, "Einheiten, Gott und Boni   ›", "details", f < 0) +
+          "</div>" +
           "</section>",
       )
       .join("") +
@@ -274,6 +276,7 @@ function card(p, t, l, current = false, preview = false, action = "unit") {
 function start() {
   G = null;
   closePanel();
+  choices = picks.map(f => f < 0 ? floor(Math.random() * factions.length) : f);
   G = match(...choices, difficulty);
   G.watch=watch; G.leftLevel=leftLevel; pace=1; viewSide=1;
   $("spectate")?.remove();
@@ -1043,7 +1046,7 @@ function book(t = index, enemy = false) {
   }
   index = t;
   panel = enemy ? "opponentUnit" : G ? "upgrade" : "inspect";
-  let p = G ? G.ps[enemy ? (G.watch?viewSide:1) : 0] : player(choices[who]),
+  let p = G ? G.ps[enemy ? (G.watch?viewSide:1) : 0] : player(picks[who]),
     f = p.f,
     l = p.levels[t],
     preview = !G || enemy;
@@ -1246,7 +1249,7 @@ function act(key) {
           .catch(() => toast("Vollbild ist hier nicht verfügbar."));
       break;
     case "pick":
-      choices[i] = j;
+      picks[i] = j;
       home();
       break;
     case "dif":

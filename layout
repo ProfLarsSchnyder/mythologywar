@@ -129,6 +129,10 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 #modes button:disabled{background:linear-gradient(#132035ee,#050c18ed);opacity:1;color:#a9b3c6;border-color:#75674e;font-size:27px}
 #modes small{display:block;color:#c2ae86;font:14px Arial;letter-spacing:2px;text-transform:uppercase;margin-top:4px}
 #returnMenu{position:absolute;left:30px;top:26px}
+.pickActions{display:grid;grid-template-columns:135px 1fr;gap:8px;margin-top:12px}
+.pickActions button{font-size:19px;padding:8px}
+.pickActions .details{margin:0;padding:12px 4px}
+.pick .emblem:not(:has(svg)){font-size:44px}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>
