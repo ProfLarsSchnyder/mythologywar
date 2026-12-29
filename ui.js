@@ -61,25 +61,36 @@ const btn = (action, html, cl = "", disabled = false, attr = "") =>
   html +
   "</button>";
 let portraits = [];
-const icons = ["Λ", "☥", "❄", "☀", "◆", "♣", "꩜", "♆"];
-const badge = (f) =>
-  f === 7
-    ? '<div class="emblem" style="background:radial-gradient(#763ba1,#150a30)"><svg viewBox="0 0 100 100"><path fill="#ffde89" d="M50 6L60 33L54 29V46Q78 45 73 26L66 30L76 11Q99 49 54 54V65L62 69L54 73V92H46V73L38 69L46 65V54Q1 49 24 11L34 30L27 26Q22 45 46 46V29L40 33Z"/></svg></div>'
-    : f === 6
-      ? '<div class="emblem" style="background:radial-gradient(#106c72,#051b2a)"><svg viewBox="0 0 100 100"><path d="M17 85Q45 77 45 60C16 58 14 17 48 13C95 6 102 74 56 86Q78 69 77 46C76 17 35 15 34 40C34 52 49 54 53 45C43 46 40 32 53 31C78 30 69 82 17 85Z" fill="#ffdb88"/></svg></div>'
-      : f >= 2
-        ? '<div class="emblem" style="color:#ffda80;font-size:39px;background:radial-gradient(' +
-          ["#48839c", "#b72e46", "#148079", "#448633"][f - 2] +
-          ',#081124)">' +
-          icons[f] +
-          "</div>"
-        : '<div class="emblem ' +
-          (f ? "egypt" : "") +
-          '"><svg viewBox="0 0 100 100"><g fill="#ffda80" stroke="#ffd678" stroke-linejoin="round">' +
-          (f
-            ? '<path fill="none" stroke-width="8" d="M49 44 Q19 9 50 9 Q81 9 51 44 M50 42 V87 M21 46 H79"/><path d="M42 90 L50 60 58 90Z M17 39 L30 46 17 53 M83 39 L70 46 83 53"/>'
-            : '<path d="M10 55 Q6 5 54 7 Q79 9 92 31 L79 38 Q61 10 32 32 Q20 42 20 60Z M24 63 V50 Q38 15 68 33 Q80 40 80 55 L61 49 69 71 60 68 52 52 40 51 60 64 52 92 31 76 31 54Z"/>') +
-          "</g></svg></div>";
+// Shared silhouettes keep small pennants and full crests independent of emoji fonts.
+const crestPaths = [
+  "M10 55 Q6 5 54 7 Q79 9 92 31 L79 38 Q61 10 32 32 Q20 42 20 60Z M24 63 V50 Q38 15 68 33 Q80 40 80 55 L61 49 69 71 60 68 52 52 40 51 60 64 52 92 31 76 31 54Z",
+  "M45 41C7 -6 93 -6 55 41L83 38V51L55 48L58 91H42L45 48L17 51V38ZM50 34C74 4 26 4 50 34Z",
+  // Six branches of ice
+  "M45 6H55V19L65 10L71 17L55 31V44H45V31L29 17L35 10L45 19Z",
+  // Rising sun
+  "M50 4L57 21L50 24L43 21Z",
+  // Stepped sun stone
+  "M42 6H58V17H70V29H81V41H94V59H81V71H70V83H58V94H42V83H30V71H19V59H6V41H19V29H30V17H42ZM50 23L23 50L50 77L77 50ZM50 36L64 50L50 64L36 50Z",
+  "M45 52C43 40 21 31 30 16Q38 4 50 15Q62 4 70 16C79 31 57 40 55 52C69 41 91 31 92 54Q92 64 81 67Q82 83 65 78Q55 74 54 61Q55 80 65 90H42Q49 77 46 61Q45 74 35 78Q18 83 19 67Q8 64 8 54C9 31 31 41 45 52Z",
+  "M17 85Q45 77 45 60C16 58 14 17 48 13C95 6 102 74 56 86Q78 69 77 46C76 17 35 15 34 40C34 52 49 54 53 45C43 46 40 32 53 31C78 30 69 82 17 85Z",
+  "M50 6L60 33L54 29V46Q78 45 73 26L66 30L76 11Q99 49 54 54V65L62 69L54 73V92H46V73L38 69L46 65V54Q1 49 24 11L34 30L27 26Q22 45 46 46V29L40 33Z",
+];
+const crestColors = ["#2862a7","#aa4824","#397497","#b72e46","#148079","#448633","#106c72","#763ba1"];
+function crestParts(f, drawPart) {
+  const count = f === 2 ? 6 : f === 3 ? 12 : 1;
+  for (let i = 0; i < count; i++) drawPart(crestPaths[f], i * 360 / count);
+  if (count > 1) {
+    const r = f === 2 ? 11 : 21;
+    drawPart(`M${50-r} 50a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`, 0);
+  }
+}
+function badge(f) {
+  let paths = "";
+  crestParts(f, (d, angle) => {
+    paths += `<path transform="rotate(${angle} 50 50)" d="${d}"/>`;
+  });
+  return `<div class="emblem" style="background:radial-gradient(${crestColors[f]},#081124 88%)"><svg aria-hidden="true" viewBox="0 0 100 100" fill="#ffe091" fill-rule="evenodd">${paths}</svg></div>`;
+}
 function toast(msg) {
   clearTimeout(toastTimer);
   $("toast").textContent = msg;
@@ -389,6 +400,8 @@ function hud() {
       (G.time >= overtime ? "   ×" + breakthroughMultiplier(G.time) : ""),
   );
   $("blue").style.width = G.bar + "%";
+  $("mine").classList.toggle("edge", G.bar < 10);
+  $("foe").classList.toggle("edge", G.bar > 90);
   setLabel("mine", fmt(G.bar) + " %");
   setLabel("foe", fmt(100 - G.bar) + " %");
   if(G.watch) return watchHud();

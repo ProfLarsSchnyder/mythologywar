@@ -190,21 +190,11 @@ function landscape() {
       c.fill();
       c.strokeStyle = "#ffda7b";
       c.stroke();
-      c.fillStyle = "#fff6ca";
-      c.font = "bold 19px Georgia";
-      c.textAlign = "center";
-      if (s) c.scale(-1, 1);
-      if (choices[s] === 6) {
-        c.beginPath();
-        for (let z = 0; z < 11; z += 0.2)
-          c.lineTo(
-            (s ? -13 : 13) + Math.cos(z) * z * 0.82,
-            -10 + Math.sin(z) * z * 0.82,
-          );
-        c.strokeStyle = "#ffeda7";
-        c.lineWidth = 2;
-        c.stroke();
-      } else c.fillText(icons[choices[s]], s ? -13 : 13, -6);
+      c.translate(13, -10);
+      c.scale(s ? -0.22 : 0.22, 0.22);
+      c.translate(-50, -50);
+      c.fillStyle = "#fff0b6";
+      c.fill(pennant(choices[s]), "evenodd");
       c.restore();
     }
 }
@@ -251,6 +241,18 @@ function lotus(x, y, r, a) {
   }
   ctx.restore();
 }
+const pennants = [];
+function pennant(f) {
+  if (!pennants[f]) {
+    const shape = new Path2D();
+    crestParts(f, (path, angle) => {
+      shape.addPath(new Path2D(path), new DOMMatrix().translate(50,50).rotate(angle).translate(-50,-50));
+    });
+    pennants[f] = shape;
+  }
+  return pennants[f];
+}
+
 function drawTrishula(u, x, y) {
   ctx.save();
   ctx.translate(x, y);
@@ -1580,6 +1582,12 @@ function frame(now) {
 }
 async function boot() {
   try {
+    const phase = async (label, step) => {
+      $("loadPhase").textContent = label;
+      $("loadBar").style.width = step + "%";
+      // Let the browser paint before processing another sprite atlas.
+      await new Promise(resolve => setTimeout(resolve, 24));
+    };
     await Promise.all(
       Object.keys(files).map(async (k) => {
         let img = new Image();
@@ -1588,9 +1596,12 @@ async function boot() {
         art[k] = img;
       }),
     );
-    sprites = ["army", "attack", "walk"].map((key) =>
-      ["", "2", "3"].flatMap((n) => atlas(art[key + n])),
-    );
+    sprites = [];
+    for (const [key, label] of [["army","Einheiten"], ["attack","Angriffe"], ["walk","Bewegungen"]]) {
+      await phase(label + " werden vorbereitet", 20 + sprites.length * 16);
+      sprites.push(["", "2", "3"].flatMap(n => atlas(art[key + n])));
+    }
+    await phase("Mythen werden zum Leben erweckt", 68);
     const army = atlas(art.maoriArmy, 5, 3),
       myths = atlas(art.maoriMyths, 5, 3);
     if (army.length !== 15 || myths.length !== 15) throw Error("Māori sprites");
@@ -1722,6 +1733,7 @@ async function boot() {
         );
       return c.toDataURL("image/webp", 0.9);
     });
+    await phase("Einheitenkarten werden erstellt", 90);
     thumbs = await Promise.all(
       sprites[0].map(
         (e) =>

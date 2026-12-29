@@ -13,7 +13,7 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 #field{position:absolute;top:72px;left:0;width:1600px;height:644px;cursor:crosshair;touch-action:none}
 #top,#hud{position:absolute;left:0;right:0;background:linear-gradient(100deg,#0c2443,#061328 48%,#16223a);border-block:3px solid #e0ad55;box-shadow:0 3px 14px #0a0d1e77}
 #top{height:73px;top:0;padding:0 22px}#top .emblem{width:63px;height:63px}#top .row{font-size:30px;gap:13px}
-#meter{position:absolute;left:374px;top:31px;width:852px;height:30px;border:2px solid #f9da89;border-radius:5px;background:linear-gradient(#ff6346,#9d171b);box-shadow:0 0 0 2px #925832;display:flex;align-items:center;justify-content:space-between;padding:0 13px}#meter strong{position:relative;text-shadow:1px 2px 3px black;color:white;font-size:21px}#blue{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#4babff,#0947af);width:50%}#blue:after{content:'';position:absolute;right:-8px;top:-2px;background:linear-gradient(120deg,#fff7b7,#e29b3c);width:13px;height:26px;transform:rotate(45deg) skew(15deg,15deg);border:2px solid #5d3d0a}#time{font-family:Arial,sans-serif;font-weight:bold;position:absolute;left:600px;width:400px;text-align:center;top:1px;font-size:24px;font-variant-numeric:tabular-nums}
+#meter{position:absolute;left:374px;top:31px;width:852px;height:30px;border:2px solid #f9da89;border-radius:5px;background:linear-gradient(#ff6346,#9d171b);box-shadow:0 0 0 2px #925832;display:flex;align-items:center;justify-content:space-between;padding:0 13px}#meter strong{position:relative;text-shadow:1px 2px 3px black;color:white;font-size:21px}#blue{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#4babff,#0947af);width:50%}#time{font-family:Arial,sans-serif;font-weight:bold;position:absolute;left:600px;width:400px;text-align:center;top:1px;font-size:22px;line-height:28px;color:#ffedba;font-variant-numeric:tabular-nums}
 #hud{top:716px;height:184px;display:flex;align-items:center;justify-content:space-evenly}#hud:before,#hud:after{content:'';position:absolute;top:2px;left:0;right:0;height:5px;background:repeating-linear-gradient(90deg,#c99343 0 6px,#14203a 6px 10px,#c99343 10px 13px,#14203a 13px 22px)}#hud:after{bottom:2px;top:auto}
 #bank{width:214px;text-align:center}#bank b{font-size:36px}#bank .sun{font-size:56px;line-height:1;color:gold;text-shadow:0 0 19px #fda200}#bank button{font-size:17px;padding:8px 14px}#bank .row{gap:9px}
 #middle{width:1050px}.cards{display:flex;justify-content:center;gap:8px}.card{position:relative;overflow:hidden;padding:0;width:96px;height:100px;border:2px solid #d6a554;background:radial-gradient(#495f76,#0a1a31);flex-shrink:0}
@@ -120,8 +120,7 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .pick .choice{grid-template-columns:repeat(12,1fr)}.pick .choice button{grid-column:span 3}.pick .choice button:nth-child(n+4){grid-column:span 3}.pick .desc{font-size:17px}.pick .choice button{font-size:17px}
 #hud.watching>div:not(#spectate){display:none}#spectate{display:flex;align-items:center;gap:35px}#spectate .team{width:545px;padding:12px 20px;display:grid;gap:8px;font:18px Arial;color:#dceafe;background:linear-gradient(#163760,#081932)}#spectate .team:last-child{background:linear-gradient(#532732,#1e1323)}#spectate strong{font:bold 25px Georgia;color:#ffe3a3}#spectate .track{height:34px;width:100%;flex:auto}#spectate .track i{transform:none}#spectate .team:last-child i{background:linear-gradient(#ff926d,#bf3428)}.watchControls{display:grid;gap:10px;text-align:center}.watchControls button{padding:7px 15px}
 #menu.landing:before{background:radial-gradient(ellipse 34% 76% at 50% 56%,#020a1dc9 10%,#040c2070 63%,transparent 100%),linear-gradient(transparent 65%,#0207157d)}
-.landing #logo{top:122px}
-#modes{position:absolute;top:409px;left:570px;width:460px;display:grid;gap:16px}
+#modes{position:absolute;top:389px;left:570px;width:460px;display:grid;gap:16px}
 #modes button{position:relative;font-size:31px;letter-spacing:1px;height:78px;border-radius:4px;transition:transform .16s,filter .16s}
 #modes button:not(:disabled):hover,#modes button:focus-visible{transform:scale(1.04)}
 #modes button:before,#modes button:after{content:"";position:absolute;top:calc(50% - 5px);width:8px;height:8px;transform:rotate(45deg);border:1px solid currentColor;background:currentColor;background-clip:content-box;padding:2px;box-sizing:content-box}
@@ -186,6 +185,30 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .chronicle small{display:block;color:#b7c9e2;font:16px Arial}
 .chronicle .center{margin-top:12px;font:16px Arial}
 .chronicle .center button{padding:6px 14px}
+/* Gold trim and contrast for small controls */
+.emblem svg{filter:drop-shadow(0 2px 1px #020816b0)}
+button:focus-visible,input:focus-visible{outline:3px solid #ffe8a1;outline-offset:3px}
+.card:focus-visible{outline-offset:1px}
+.card.current .hot{color:#051829;background:#a6f5ff}
+.card.current .rank{background:linear-gradient(#063454,#021629);color:#cafaff}
+.card.lock .rank{color:#ffe3a1}
+#meter:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;box-shadow:inset 0 2px 3px #ffefba80,inset 0 -3px 4px #100b266b}
+#meter strong{font:700 20px Arial,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px black,0 0 5px #010716}
+#blue:after{content:"";position:absolute;top:-3px;right:-9px;width:18px;height:32px;transform:none;border:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:conic-gradient(from 45deg,#d38c33,#fff1a4,#be7529,#fff9d1,#d38c33)}
+#blue:before{content:"";position:absolute;right:-12px;top:-6px;width:24px;height:38px;background:#4c2b10;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+/* Keep the score clear of the diamond in the last few percent. */
+#meter .edge{padding:1px 7px;border-radius:4px;background:#071427dc;box-shadow:0 0 0 1px #ffd48d99}
+#mine.edge{left:88px}
+#foe.edge{right:88px}
+.landing #logo{top:102px}
+#modes button:not(:disabled):hover:before,#modes button:not(:disabled):hover:after{box-shadow:0 0 10px #ffe2a0}
+#loader{background:radial-gradient(ellipse at center,#020819ed 10%,#020918b8 41%,#03091766 80%),url("titles/griechen.webp") center/cover,#06152b}
+#loader section{text-align:center;width:630px}
+#loader .rule{margin:28px auto 56px;letter-spacing:6px}
+#loadPhase{font:22px Arial,sans-serif;color:#fff0c5;text-shadow:0 2px 4px black;letter-spacing:1px}
+.loadRail{margin:24px auto;width:460px;padding:3px;border:1px solid #d5a256;background:#030d20;border-radius:8px;box-shadow:0 0 20px #090e1c}
+#loadBar{display:block;height:7px;border-radius:5px;width:6%;background:linear-gradient(90deg,#b47734,#ffc664,#fff6c7);box-shadow:0 0 12px #ffbc52;transition:width .2s ease}
+@media(prefers-reduced-motion:reduce){#modes button,#loadBar{transition:none}#modes button:not(:disabled):hover,#modes button:focus-visible{transform:none}}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>
@@ -195,7 +218,11 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 <div id="hud"><div id="bank"></div><div id="middle"><div id="roster" class="cards"></div><div class="row" style="margin-top:10px"><div class="track"><i id="progress"></i><span id="production"></span></div><button id="upgrade" data-act="upgrade" class="gold">Upgrades · U</button></div></div><div id="spells" class="row"></div></div>
 <div id="tooltip" hidden class="steel"></div></div>
 <div id="toast" hidden></div><div id="overlay" hidden></div>
-<div id="loader">Mythology War wird geladen …</div>
+<div id="loader"><section>
+<h1>Mythology<br><span>War</span></h1><div class="label rule">Duell der Götter</div>
+<div id="loadPhase" role="status">Grafiken werden geladen</div>
+<div class="loadRail" aria-hidden="true"><i id="loadBar"></i></div>
+</section></div>
 </div><div id="turn">Für die volle Ansicht Gerät quer halten.</div>
 <script>
 
@@ -4804,25 +4831,36 @@ const btn = (action, html, cl = "", disabled = false, attr = "") =>
   html +
   "</button>";
 let portraits = [];
-const icons = ["Λ", "☥", "❄", "☀", "◆", "♣", "꩜", "♆"];
-const badge = (f) =>
-  f === 7
-    ? '<div class="emblem" style="background:radial-gradient(#763ba1,#150a30)"><svg viewBox="0 0 100 100"><path fill="#ffde89" d="M50 6L60 33L54 29V46Q78 45 73 26L66 30L76 11Q99 49 54 54V65L62 69L54 73V92H46V73L38 69L46 65V54Q1 49 24 11L34 30L27 26Q22 45 46 46V29L40 33Z"/></svg></div>'
-    : f === 6
-      ? '<div class="emblem" style="background:radial-gradient(#106c72,#051b2a)"><svg viewBox="0 0 100 100"><path d="M17 85Q45 77 45 60C16 58 14 17 48 13C95 6 102 74 56 86Q78 69 77 46C76 17 35 15 34 40C34 52 49 54 53 45C43 46 40 32 53 31C78 30 69 82 17 85Z" fill="#ffdb88"/></svg></div>'
-      : f >= 2
-        ? '<div class="emblem" style="color:#ffda80;font-size:39px;background:radial-gradient(' +
-          ["#48839c", "#b72e46", "#148079", "#448633"][f - 2] +
-          ',#081124)">' +
-          icons[f] +
-          "</div>"
-        : '<div class="emblem ' +
-          (f ? "egypt" : "") +
-          '"><svg viewBox="0 0 100 100"><g fill="#ffda80" stroke="#ffd678" stroke-linejoin="round">' +
-          (f
-            ? '<path fill="none" stroke-width="8" d="M49 44 Q19 9 50 9 Q81 9 51 44 M50 42 V87 M21 46 H79"/><path d="M42 90 L50 60 58 90Z M17 39 L30 46 17 53 M83 39 L70 46 83 53"/>'
-            : '<path d="M10 55 Q6 5 54 7 Q79 9 92 31 L79 38 Q61 10 32 32 Q20 42 20 60Z M24 63 V50 Q38 15 68 33 Q80 40 80 55 L61 49 69 71 60 68 52 52 40 51 60 64 52 92 31 76 31 54Z"/>') +
-          "</g></svg></div>";
+// Shared silhouettes keep small pennants and full crests independent of emoji fonts.
+const crestPaths = [
+  "M10 55 Q6 5 54 7 Q79 9 92 31 L79 38 Q61 10 32 32 Q20 42 20 60Z M24 63 V50 Q38 15 68 33 Q80 40 80 55 L61 49 69 71 60 68 52 52 40 51 60 64 52 92 31 76 31 54Z",
+  "M45 41C7 -6 93 -6 55 41L83 38V51L55 48L58 91H42L45 48L17 51V38ZM50 34C74 4 26 4 50 34Z",
+  // Six branches of ice
+  "M45 6H55V19L65 10L71 17L55 31V44H45V31L29 17L35 10L45 19Z",
+  // Rising sun
+  "M50 4L57 21L50 24L43 21Z",
+  // Stepped sun stone
+  "M42 6H58V17H70V29H81V41H94V59H81V71H70V83H58V94H42V83H30V71H19V59H6V41H19V29H30V17H42ZM50 23L23 50L50 77L77 50ZM50 36L64 50L50 64L36 50Z",
+  "M45 52C43 40 21 31 30 16Q38 4 50 15Q62 4 70 16C79 31 57 40 55 52C69 41 91 31 92 54Q92 64 81 67Q82 83 65 78Q55 74 54 61Q55 80 65 90H42Q49 77 46 61Q45 74 35 78Q18 83 19 67Q8 64 8 54C9 31 31 41 45 52Z",
+  "M17 85Q45 77 45 60C16 58 14 17 48 13C95 6 102 74 56 86Q78 69 77 46C76 17 35 15 34 40C34 52 49 54 53 45C43 46 40 32 53 31C78 30 69 82 17 85Z",
+  "M50 6L60 33L54 29V46Q78 45 73 26L66 30L76 11Q99 49 54 54V65L62 69L54 73V92H46V73L38 69L46 65V54Q1 49 24 11L34 30L27 26Q22 45 46 46V29L40 33Z",
+];
+const crestColors = ["#2862a7","#aa4824","#397497","#b72e46","#148079","#448633","#106c72","#763ba1"];
+function crestParts(f, drawPart) {
+  const count = f === 2 ? 6 : f === 3 ? 12 : 1;
+  for (let i = 0; i < count; i++) drawPart(crestPaths[f], i * 360 / count);
+  if (count > 1) {
+    const r = f === 2 ? 11 : 21;
+    drawPart(`M${50-r} 50a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`, 0);
+  }
+}
+function badge(f) {
+  let paths = "";
+  crestParts(f, (d, angle) => {
+    paths += `<path transform="rotate(${angle} 50 50)" d="${d}"/>`;
+  });
+  return `<div class="emblem" style="background:radial-gradient(${crestColors[f]},#081124 88%)"><svg aria-hidden="true" viewBox="0 0 100 100" fill="#ffe091" fill-rule="evenodd">${paths}</svg></div>`;
+}
 function toast(msg) {
   clearTimeout(toastTimer);
   $("toast").textContent = msg;
@@ -5132,6 +5170,8 @@ function hud() {
       (G.time >= overtime ? "   ×" + breakthroughMultiplier(G.time) : ""),
   );
   $("blue").style.width = G.bar + "%";
+  $("mine").classList.toggle("edge", G.bar < 10);
+  $("foe").classList.toggle("edge", G.bar > 90);
   setLabel("mine", fmt(G.bar) + " %");
   setLabel("foe", fmt(100 - G.bar) + " %");
   if(G.watch) return watchHud();
@@ -6495,21 +6535,11 @@ function landscape() {
       c.fill();
       c.strokeStyle = "#ffda7b";
       c.stroke();
-      c.fillStyle = "#fff6ca";
-      c.font = "bold 19px Georgia";
-      c.textAlign = "center";
-      if (s) c.scale(-1, 1);
-      if (choices[s] === 6) {
-        c.beginPath();
-        for (let z = 0; z < 11; z += 0.2)
-          c.lineTo(
-            (s ? -13 : 13) + Math.cos(z) * z * 0.82,
-            -10 + Math.sin(z) * z * 0.82,
-          );
-        c.strokeStyle = "#ffeda7";
-        c.lineWidth = 2;
-        c.stroke();
-      } else c.fillText(icons[choices[s]], s ? -13 : 13, -6);
+      c.translate(13, -10);
+      c.scale(s ? -0.22 : 0.22, 0.22);
+      c.translate(-50, -50);
+      c.fillStyle = "#fff0b6";
+      c.fill(pennant(choices[s]), "evenodd");
       c.restore();
     }
 }
@@ -6556,6 +6586,18 @@ function lotus(x, y, r, a) {
   }
   ctx.restore();
 }
+const pennants = [];
+function pennant(f) {
+  if (!pennants[f]) {
+    const shape = new Path2D();
+    crestParts(f, (path, angle) => {
+      shape.addPath(new Path2D(path), new DOMMatrix().translate(50,50).rotate(angle).translate(-50,-50));
+    });
+    pennants[f] = shape;
+  }
+  return pennants[f];
+}
+
 function drawTrishula(u, x, y) {
   ctx.save();
   ctx.translate(x, y);
@@ -7885,6 +7927,12 @@ function frame(now) {
 }
 async function boot() {
   try {
+    const phase = async (label, step) => {
+      $("loadPhase").textContent = label;
+      $("loadBar").style.width = step + "%";
+      // Let the browser paint before processing another sprite atlas.
+      await new Promise(resolve => setTimeout(resolve, 24));
+    };
     await Promise.all(
       Object.keys(files).map(async (k) => {
         let img = new Image();
@@ -7893,9 +7941,12 @@ async function boot() {
         art[k] = img;
       }),
     );
-    sprites = ["army", "attack", "walk"].map((key) =>
-      ["", "2", "3"].flatMap((n) => atlas(art[key + n])),
-    );
+    sprites = [];
+    for (const [key, label] of [["army","Einheiten"], ["attack","Angriffe"], ["walk","Bewegungen"]]) {
+      await phase(label + " werden vorbereitet", 20 + sprites.length * 16);
+      sprites.push(["", "2", "3"].flatMap(n => atlas(art[key + n])));
+    }
+    await phase("Mythen werden zum Leben erweckt", 68);
     const army = atlas(art.maoriArmy, 5, 3),
       myths = atlas(art.maoriMyths, 5, 3);
     if (army.length !== 15 || myths.length !== 15) throw Error("Māori sprites");
@@ -8027,6 +8078,7 @@ async function boot() {
         );
       return c.toDataURL("image/webp", 0.9);
     });
+    await phase("Einheitenkarten werden erstellt", 90);
     thumbs = await Promise.all(
       sprites[0].map(
         (e) =>
