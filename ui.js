@@ -185,7 +185,7 @@ function mainMenu() {
 }
 function menuTools() {
   return '<div id="utility" class="row">' +
-    btn("help", "Spielregeln") + btn("sound", sound ? "Ton an" : "Ton aus") +
+    btn("help", "Anleitung") + btn("sound", sound ? "Ton an" : "Ton aus") +
     btn("full", "⛶", "", false, 'aria-label="Vollbild"') + '</div>';
 }
 function titleMark() {
@@ -315,7 +315,7 @@ function start() {
     "</div>";
   $("bank").innerHTML =
     '<div class="row center"><span class="sun">☀</span><div><b id="favor"></b><div class="label">Gunst</div></div></div><button id="income" data-act="faith" title="Gunst ausbauen (G)"></button><div class="row center" style="margin-top:9px">' +
-    btn("help", "?") +
+    btn("help", "?", "", false, 'aria-label="Anleitung" title="Anleitung"') +
     btn("pause", "Menü") +
     "</div>";
   $("spells").innerHTML = [0, 1]
@@ -362,7 +362,7 @@ function hud() {
   setLabel(
     "income",
     (p.f === 7
-      ? p.paths.join(" / ")
+      ? "Gunstwege"
       : p.path < 0
         ? "Ausbau"
         : paths[p.path] + " " + p.faith) +
@@ -374,7 +374,7 @@ function hud() {
   setLabel(
     "enemyFaith",
     (enemy.f === 7
-      ? enemy.paths.join(" / ")
+      ? "Gunstwege"
       : enemy.path < 0
         ? "Kein Gunstweg"
         : paths[enemy.path] + " " + enemy.faith) + " · Infos ▸",
@@ -456,13 +456,62 @@ function closePanel() {
   overlay.innerHTML = "";
   if (G) hud();
 }
-function help() {
+const handbook = [
+  ["Spielstart", "So gewinnst du die Schlacht", [
+    ["Wähle dein Volk", "Öffne Einzelspieler und wähle für beide Seiten ein Volk oder Zufall. Unter «Einheiten, Gott und Boni» kannst du die Fähigkeiten vor dem Start vergleichen."],
+    ["Besetze eine Linie", "Du startest links. Wähle mit W oder S eine der sieben Linien und mit den Zahlen 1 bis 0 eine Einheit. Deine Truppen marschieren und kämpfen selbständig."],
+    ["Verschiebe die Front", "Jede Seite beginnt bei 50 %. Erreicht eine Einheit den gegnerischen Rand, verschiebt sie den Balken zu deinen Gunsten. Bei 100 % gewinnst du."],
+    ["Nutze die Spielzeit", "Ab Minute 10 zählen reguläre Durchbrüche doppelt, ab Minute 20 dreifach. Danach steigt der Faktor alle fünf Minuten um eins. Der Multiplikator erhöht die Gunst pro Durchbruch nicht."],
+  ]],
+  ["Produktion", "Wann und wo erscheint die nächste Einheit?", [
+    ["Eine gemeinsame Produktion", "Du bildest immer einen Einheitentyp aus. Sobald der Balken voll ist, erscheint die Einheit auf der gerade gewählten Linie. Die nächste Ausbildung startet automatisch."],
+    ["Wechsle im richtigen Moment", "Die verstrichene Zeit bleibt beim Wechsel erhalten. Hast du schon 5 Sekunden gesammelt und wählst eine Einheit mit 4 Sekunden Produktionszeit, erscheint sofort eine Einheit. Die Produktion beginnt wieder bei null."],
+    ["Verteidige offene Linien", "Ein Gegner läuft an deiner Front vorbei? Wechsle auf seine Linie und wähle eine Einheit, die rechtzeitig fertig wird. Bereits entsandte Truppen bleiben auf ihrer Linie."],
+    ["Schütze deine Fernkämpfer", "Schicke zuerst einen Nahkämpfer los. Fernkämpfer halten hinter ihm Abstand. Unterstützer warten ohne Begleitung, ausser auf den letzten 10 % des Weges."],
+  ]],
+  ["Kampfwerte", "So liest du eine Einheitenkarte", [
+    ["Lebenspunkte und Schaden", "LP sind Lebenspunkte. Bei 0 LP fällt die Einheit. Der angezeigte Schaden gilt pro normalem Treffer vor Schutz und Boni. Ein Schild fängt Schaden ab, bevor Lebenspunkte verloren gehen."],
+    ["Nahschutz und Fernschutz", "Nahschutz verringert Nahkampftreffer, Fernschutz verringert Fernkampftreffer. Bei 30 % Fernschutz verursacht ein Pfeil mit 100 Schaden noch 70 Schaden, sofern keine weiteren Effekte wirken."],
+    ["Angriffstempo", "Die Karte zeigt Angriffe pro Sekunde. 0,5 bedeutet einen Angriff alle 2 Sekunden. 1,25 bedeutet einen Angriff alle 0,8 Sekunden."],
+    ["Laufzeit und Reichweite", "Die Laufzeit gilt für das ganze Feld ohne Kampf oder Tempoeffekte. Eine Linie ist 1’000 Schritte lang. Reichweite und Radius verwenden dieselbe Skala. Benachbarte Linien liegen 100 Schritte auseinander."],
+  ]],
+  ["Konter", "Welche Einheit hilft gegen wen?", [
+    ["Schwert gegen Speer", "Schwertkämpfer verursachen gegen Speerkämpfer 80 % mehr Schaden. Ihr Fernschutz halbiert zudem den Grundschaden gewöhnlicher Pfeile."],
+    ["Speer gegen Kavallerie", "Speerkämpfer stoppen den Ansturmbonus und verursachen gegen Reiter 150 % mehr Schaden. Stelle sie auf die Linie der angreifenden Reiter."],
+    ["Bogen gegen schwere Infanterie", "Bogenschützen verursachen gegen schwere Infanterie doppelten Schaden. Eine eigene Front verschafft ihnen Zeit für weitere Schüsse."],
+    ["Schwere Infanterie gegen Kreaturen", "Schwere Infanterie verursacht gegen Kreaturen 30 % mehr Schaden. Auf freien Linien kann ein schneller Plünderer stattdessen früh durchbrechen und Gunst verdienen."],
+  ]],
+  ["Gunst", "Wie finanzierst du deine Armee?", [
+    ["Deine Einnahmen", "Du startest mit 30 Gunst und erhältst jede Sekunde 1 Gunst. Ein Abschuss bringt normalerweise 3 Gunst für eine Basiseinheit oder 7 für eine Kreatur. Ein regulärer Durchbruch bringt mindestens 5 Gunst."],
+    ["Wähle mit G einen Weg", "Der erste Kauf legt deinen Gunstweg für die Partie fest. Jeder Weg hat zehn Stufen. Nur die Inder können alle drei Wege gleichzeitig ausbauen."],
+    ["Tempel oder Tribut", "Der Tempel liefert je Stufe 0,25 Gunst pro Sekunde. Tribut bringt je Stufe 8 zusätzliche Gunst pro regulärem Durchbruch, bei Plünderern 4."],
+    ["Opfergabe", "Jede Stufe bringt 2 zusätzliche Gunst pro besiegter regulärer Einheit. Beschworene Einheiten lösen diesen Bonus nicht aus."],
+  ]],
+  ["Upgrades", "Einheiten und Götterkräfte ausbauen", [
+    ["Freischalten", "Öffne mit U die Einheitenkarten. Ein Schloss zeigt den Preis für die Freischaltung. Jede freigeschaltete Kreatur verbilligt die nächste um 10 Prozentpunkte, bis zu 30 %."],
+    ["Verbessern", "Jede Stufe erweitert eine Fähigkeit und erhöht Leben und Schaden um je 5 % des Grundwerts. Auf Stufe IV beträgt der Gesamtbonus 20 %. Bereits ausgebildete reguläre Einheiten profitieren ebenfalls."],
+    ["Legendäre Stufe IV", "Du kannst pro Partie eine Basiseinheit, eine Kreatur und eine Götterkraft auf Stufe IV bringen. Die Wahl gilt bis zum Ende der Partie."],
+    ["Gott und Boni", "Die passive Kraft wirkt automatisch. Q aktiviert die kostenlose Kraft. Die ultimative Kraft kostet einmalig 100 Gunst zum Freischalten und bei jedem Einsatz weitere Gunst. Wähle für gezielte Kräfte zuerst die Linie."],
+  ]],
+  ["Steuerung", "Tasten und Bedienung", [
+    ["W / S oder ↑ / ↓", "Wähle die Linie für die nächste Einheit und für gezielte Götterkräfte. Du kannst die Linie auch direkt anklicken oder antippen."],
+    ["1 bis 9 und 0", "Wähle eine der zehn Einheitenkarten. Die Taste 0 gehört zur letzten Karte. Bei gesperrten Einheiten öffnet sich die Freischaltung."],
+    ["U · G · B", "U öffnet die Upgrades, G die Gunstwege und B die Gegnerübersicht. Während du ein Menü liest, ruht die Schlacht. Esc schliesst es."],
+    ["Q · E · Pause", "Q aktiviert die kostenlose Kraft, E die ultimative Kraft. Esc oder die Leertaste pausiert die Schlacht. Bei KI gegen KI kannst du das Tempo ändern und über die Volksnamen beide Armeen ansehen."],
+  ]],
+];
+function help(page = 0) {
   panel = "help";
-  show(
-    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Ab Minute 10 zählen Durchbrüche doppelt, ab Minute 20 dreifach. Danach steigt der Faktor alle 5 Minuten um eins. Kreaturen bringen je nach Grundproduktionszeit 4 bis 15 %.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Beim Wechsel zählen die bereits verstrichenen Sekunden. Reichen sie schon aus, erscheint sofort eine Einheit. Danach beginnt die Produktion bei null.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Die zweite, dritte und vierte Kreatur schaltest du mit 10, 20 und 30 % Rabatt frei. Gunst gibt es pro Sekunde, für Abschüsse (3 oder 7) und Durchbrüche (5, bei Plünderern mehr). Mit <b>G</b> öffnest und schliesst du die Gunstwege. Die Inder können alle drei Wege ausbauen. Skelette und Einherjer bringen 1 Gunst beim Abschuss.</p><p><b>Q</b> wirkt kostenlos je nach Volk lokal oder global, sobald die Abklingzeit abgelaufen ist. <b>E</b> aktiviert die kostenpflichtige ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten. Mit <b>B</b> oder Klick auf das gegnerische Volk öffnest du seine Übersicht. Erneut B bringt dich direkt ins Spiel zurück.</p>' +
-      btn("close", "Verstanden", "gold"),
-    true,
-  );
+  const [, title, entries] = handbook[page];
+  show(`<div class="row between"><div><div class="label">Spielanleitung</div><h2>${title}</h2></div>
+    ${btn("close", G ? "Weiterspielen ×" : "Schliessen ×")}</div>
+    <div class="manual"><nav aria-label="Kapitel">${handbook.map(([name], i) =>
+      btn("chapter:" + i, name, i === page ? "selected" : "", false, i === page ? 'aria-current="page"' : "")).join("")}</nav>
+    <div>${entries.map(([heading, copy]) => `<article><h3>${heading}</h3><p>${copy}</p></article>`).join("")}</div></div>
+    <div class="foot row between">${btn("chapter:" + (page - 1), "‹ Zurück", "", !page)}
+    <small>Kapitel ${page + 1} von ${handbook.length}</small>
+    ${page + 1 < handbook.length ? btn("chapter:" + (page + 1), handbook[page + 1][0] + " ›", "gold") : btn("close", "Fertig", "gold")}</div>`);
+  overlay.querySelector("section").scrollTop = 0;
 }
 function pause() {
   if (!G || G.winner >= 0) return;
@@ -471,7 +520,7 @@ function pause() {
     '<div class="label rule">Spiel pausiert</div><h2 style="margin:22px 0">' +
       clock(G.time) +
       "</h2>" +
-      btn("close", "Weiterspielen", "gold") +
+      btn("close", "Weiterspielen", "gold") + btn("help", "Anleitung") +
       (G.watch?btn("view:0","KI links")+btn("view:1","KI rechts"):btn("upgrade", "Upgrades")) +
       "<p>" +
       btn("sound", sound ? "Ton an" : "Ton aus") +
@@ -584,7 +633,7 @@ function resultPage(tab = 0) {
         (s ? "result-red" : "result-blue") +
         '">' +
         factions[x.f] +
-        '</h3><table class="result-unit"><thead><tr><th scope="col">Einheit / Stufe</th><th scope="col" title="Ausgebildete Einheiten">Gebaut</th><th scope="col" title="Besiegte reguläre Gegner">Kills</th><th scope="col">Verluste</th><th scope="col" title="Durchbrüche">Durch</th><th scope="col" title="Verursachter effektiver Lebensschaden inkl. zugehöriger Beschwörungen">Schaden</th><th scope="col" title="Schaden pro ausgebildeter Einheit">Ø Schaden</th></tr></thead><tbody>' +
+        '</h3><table class="result-unit"><thead><tr><th scope="col">Einheit / Stufe</th><th scope="col" title="Ausgebildete Einheiten">Ausgebildet</th><th scope="col" title="Besiegte reguläre Gegner">Kills</th><th scope="col">Verluste</th><th scope="col" title="Durchbrüche">Durch</th><th scope="col" title="Verursachter effektiver Lebensschaden inkl. zugehöriger Beschwörungen">Schaden</th><th scope="col" title="Schaden pro ausgebildeter Einheit">Ø Schaden</th></tr></thead><tbody>' +
         names[x.f]
           .map(
             (name, t) =>
@@ -671,12 +720,12 @@ function resultPage(tab = 0) {
         (_, m) => resultSum(m.losses) + m.sacrifices,
       ) +
       compare(
-        "Schaden pro gebauter Einheit",
+        "Schaden pro ausgebildeter Einheit",
         (_, m) => resultSum(m.damageBy) / max(1, resultSum(m.trained)),
       ) +
       '</div><div class="result-box combat-highlights"><h3>Einheiten der Schlacht</h3>' +
       [
-        ["Meister im Schaden", "damage"],
+        ["Höchster Gesamtschaden", "damage"],
         ["Meiste Abschüsse", "kills"],
         ["Meiste Durchbrüche", "breaches"],
       ]
@@ -715,7 +764,7 @@ function resultPage(tab = 0) {
             " % Siegpunkte</small></div>",
         )
         .join("") +
-      "</div></div><small>Schaden ohne überschüssigen Trefferwert; Heilung inklusive Regeneration, ohne Leben durch Upgrades. Siegpunkte sind die Bruttobeiträge der Durchbrüche.</small>";
+      "</div></div><small>Schaden zählt nur bis zum Verlust des letzten Lebenspunkts. Heilung umfasst Regeneration, aber keine Upgrades. Siegpunkte zählen alle eigenen Durchbrüche, ohne die Punkte des Gegners abzuziehen.</small>";
   } else {
     body +=
       '<div class="result-grid"><div class="result-box"><h3>Gunst eingenommen</h3>' +
@@ -734,7 +783,7 @@ function resultPage(tab = 0) {
             (s ? "KI" : "Du") +
             "</small><b>" +
             (x.f === 7
-              ? x.paths.join(" / ")
+              ? x.paths.map((v,i) => paths[i] + " " + v).join(" · ")
               : x.path < 0
                 ? "Keiner"
                 : paths[x.path] + " " + x.faith) +
@@ -755,7 +804,7 @@ function resultPage(tab = 0) {
       "</div></div>" +
       '<div class="result-box result-spells"><h3>Götterkräfte</h3>' +
       compare("Aktive Fähigkeit eingesetzt", (_, m) => m.spells[0]) +
-      compare("Ultimate eingesetzt", (_, m) => m.spells[1]) +
+      compare("Ultimative Kraft eingesetzt", (_, m) => m.spells[1]) +
       "<small>Beide Seiten starteten mit 30 Gunst. Alle Werte sind gerundet.</small></div>";
   }
   body +=
@@ -820,8 +869,8 @@ function faith() {
     chosen = p.path;
   const explain = [
     "Beständiges Einkommen, auch ohne Kämpfe.",
-    "Gunst pro regulärem Durchbruch. Plünderer erhalten den halben Tributbonus.",
-    "Gunst für besiegte reguläre Gegner und Kreaturen.",
+    "Zusätzliche Gunst pro Durchbruch. Plünderer erhalten die Hälfte des Bonus.",
+    "Zusätzliche Gunst pro Abschuss. Beschworene Gegner zählen nicht.",
   ];
   const suffix = [" / Sekunde", " / Durchbruch", " / Abschuss"];
   const symbol = ["🏛︎", "➤", "⚔︎"];
@@ -851,7 +900,7 @@ function faith() {
     </div>`;
     })
     .join("")}</div>
-  <div class="foot row between"><p>Aktuell <b>+${fmt(income(p))}/s</b> · Standarddurchbruch <b>+${breakthrough(p, 0, 0)}</b> · Abschuss <b>+${fmt(killReward(p, 0))}</b> / Kreatur <b>+${fmt(killReward(p, 6))}</b></p>${btn("upgrade", "Einheiten und Gott")}</div>`);
+  <div class="foot row between"><p>Gunst pro Sekunde <b>+${fmt(income(p))}</b> · Durchbruch <b>+${breakthrough(p, 0, 0)}</b> · Abschuss: Basiseinheit <b>+${killReward(p, 0)}</b>, Kreatur <b>+${killReward(p, 6)}</b></p>${btn("upgrade", "Einheiten und Gott")}</div>`);
 }
 function opponentCards(p, t = 10) {
   return (
@@ -885,7 +934,7 @@ function divinePanel(p, preview) {
             legacy(p).life +
             " % LP · " +
             (p.lost % 20) +
-            "/20 Verluste bis +5 %.",
+            " von 20 Verlusten für weitere +5 % Leben.",
           "Samsara · −" +
             samsara(p) +
             " % Produktionszeit für Kreaturen. " +
@@ -913,10 +962,10 @@ function divinePanel(p, preview) {
             ? "Passiv · immer aktiv"
             : (j === 1
                 ? "Q · Aktiv · gratis"
-                : "E · Ultimate · " + spellCost(f, 1) + " ☀") +
+                : "E · " + spellCost(f, 1) + " ☀") +
               " · " +
               spellCooldown(f, j - 1) +
-              " s";
+              " s Abklingzeit";
         const state = locked
           ? "Gesperrt"
           : level
@@ -1019,7 +1068,7 @@ function opponentPage() {
           suffix[p.path] +
           (p.path === 1 ? " · Plünderer +" + tributeBonus(3, p.faith) : "") +
           ".";
-  const states = ["Passiv", "Aktive Fähigkeit · Q", "Ultimate · E"];
+  const states = ["Passiv", "Aktive Fähigkeit · Q", "Ultimative Kraft · E"];
   show(`<div class="row between"><div class="row">${badge(f)}<div><div class="label">${G.watch?(viewSide?"KI rechts":"KI links"):"Gegnerübersicht"}</div><h2>${factions[f]} · ${gods[f]}</h2></div></div>${btn("close", "Weiterspielen ×")}</div>
     ${opponentCards(p)}<div class="content enemy-overview"><div><div class="profile"><div class="label">Volksboni</div>${gifts[f].map((x) => "<p>◆ " + x + "</p>").join("")}</div>
       <div class="profile enemy-path"><div class="label">Gunstweg</div><h3>${pathText}</h3><p>${bonusText}</p>${p.f === 7 || p.path < 0 ? "" : '<div class="enemy-levels">' + Array.from({ length: maxFaithLevel }, (_, i) => '<i class="' + (i < p.faith ? "filled" : "") + '"></i>').join("") + "</div>"}</div></div>
@@ -1105,26 +1154,29 @@ function book(t = index, enemy = false) {
           ? "Stufe " + roman[l]
           : "Grundstufe") +
       '</small></div></div><div class="stats">' +
-      [
+      (f === 5 && t === 6 ? [
+        ["Produktion", fmt(a.time) + " s"], ["Leben", fmt(a.h) + " LP"],
+        ["Grundschaden", fmt(a.d)], ["Reichweite", fmt(a.r) + " Schritte"]
+      ] : [
         ["Produktion", fmt(a.time) + " s"],
         ["Laufzeit", fmt(round(10000 / a.v) / 10) + " s"],
-        ["Leben", round(a.h)],
-        ["Schaden", fmt(a.d * weapon(p, t))],
-        ["Angriffe/Sek.", fmt(1 / a.rate)],
-        ["Reichweite", fmt(a.r)],
+        ["Leben", fmt(a.h) + " LP"],
+        ["Grundschaden", fmt(a.d * weapon(p, t))],
+        ["Angriffe pro Sek.", fmt(1 / a.rate)],
+        ["Reichweite", fmt(a.r) + " Schritte"],
         ["Nahschutz", fmt(a.m) + " %"],
         ["Fernschutz", fmt(a.p) + " %"],
-      ]
+      ])
         .map(([v, d]) => "<div>" + v + "<b>" + d + "</b></div>")
         .join("") +
-      "</div><p><b>Durchbruch +" +
-      fmt(points(a, G?.time)) +
-      " %</b><br>" +
-      txt[0] +
-      escortHint(f, t) +
-      (t === 3
-        ? " Aktuell +" + breakthrough(p, t, max(0, l)) + " Gunst."
+      "</div>" +
+      (f === 5 && t === 6
+        ? '<table class="forms"><thead><tr><th>Form</th><th>Bär</th><th>Wolf</th></tr></thead><tbody>' +
+          [["Laufzeit", "40 s", "15 s"], ["Angriffe pro Sekunde", "0,5", "1,25"], ["Nahschutz", "40 %", "10 %"], ["Fernschutz", "30 %", "5 %"]]
+            .map(([k, bear, wolf]) => `<tr><th>${k}</th><td>${bear}</td><td>${wolf}</td></tr>`).join("") + "</tbody></table>"
         : "") +
+      "<p><b>Durchbruch · +" + fmt(points(a, G?.time)) + " % am Balken · +" +
+      breakthrough(p, t, max(0, l)) + " Gunst</b><br>" + txt[0] + escortHint(f, t) +
       '</p></div><div><div class="label">Verbesserungen</div>' +
       txt
         .slice(1)
@@ -1284,6 +1336,7 @@ function act(key) {
         true,
       );
       break;
+    case "chapter": help(i); break;
     case "help":
       help();
       break;
@@ -1393,16 +1446,12 @@ $("hud").onpointerover = (e) => {
       names[p.f][i] +
       "</b><p>" +
       roleName(p.f, i) +
-      " · " +
-      fmt(a.time) +
-      " s · +" +
-      fmt(points(a, G?.time)) +
-      " %<br>" +
-      fmt(1 / a.rate) +
-      " Angriffe pro Sekunde</p><p>" +
+      " · Produktion " + fmt(a.time) + " s<br>" +
+      fmt(a.h) + " LP · " + fmt(a.d) + " Schaden pro Treffer</p><p>" +
       info(p.f, i)[0] +
+      (p.f === 5 && i === 6 ? "<br>Bär: 40 % Nahschutz, 30 % Fernschutz.<br>Wolf: 10 % Nahschutz, 5 % Fernschutz." : "<br>" + fmt(1 / a.rate) + (a.rate === 1 ? " Angriff" : " Angriffe") + " pro Sekunde") +
       escortHint(p.f, i) +
-      "<br>Durchbruch: +" +
+      "</p><p><b>Durchbruch</b><br>+" + fmt(points(a, G?.time)) + " % am Balken · +" +
       breakthrough(p, i, p.levels[i]) +
       " Gunst" +
       "</p>";
@@ -1414,6 +1463,8 @@ $("hud").onpointerover = (e) => {
       (k ? "E" : "Q") +
       "</b><p>" +
       powerText(p)[k + 1] +
+      "</p><p>Abklingzeit: " + spellCooldown(p.f, k) + " s<br>" +
+      (k ? "Kosten pro Einsatz: " + spellCost(p.f, k) + " Gunst" + (p.ult ? "" : "<br>Freischaltung: " + ultimateUnlockCost + " Gunst") : "Einsatz kostenlos") +
       "</p>";
   tt.style.left =
     clamp(
@@ -1421,7 +1472,7 @@ $("hud").onpointerover = (e) => {
         scale -
         112,
       12,
-      1228,
+      1200,
     ) + "px";
   tt.hidden = false;
 };

@@ -189,18 +189,18 @@ const prices = [0, 0, 0, 35, 60, 70, 85, 105, 130, 155],
 const gifts = [
   [
     "Gunstweg-Ausbau 15 % günstiger.",
-    "Phalanx: Bei 2 / 3 / 4+ eigenen Einheiten im Umkreis 200 (inkl. dieser Einheit) sinkt erlittener Schaden um 10 / 15 / 20 %.",
+    "Phalanx: Verbündete im Umkreis von 200 Schritten senken den erlittenen Schaden. Einer gibt 10 %, zwei geben 15 %, ab drei sind es 20 %.",
     "Götterkräfte haben 20 % kürzere Abklingzeiten.",
   ],
   [
-    "Eigene Verluste bringen 2 Gunst, Kreaturen 4.",
-    "Nach einem Verlust erhält die Linie 8 s lang +35 % Angriffstempo.",
+    "Du erhältst 2 Gunst je gefallener Basiseinheit und 4 je gefallener Kreatur.",
+    "Fällt eine eigene Einheit endgültig, greifen Verbündete auf ihrer Linie 8 s lang 35 % schneller an.",
     "Jede Kreatur und jede 4. Basiseinheit hinterlassen beim endgültigen Tod ein Gerippe. Beschwörungen zählen nicht.",
   ],
   [
-    "Abschüsse unter 50 % eigenem Leben bringen +2 Gunst.",
-    "Unter 50 % Leben steigt das Angriffstempo mit der Verwundung auf bis zu +40 %.",
-    "Verwundete Kreaturen unter 50 % laufen 40 % schneller und ignorieren Verlangsamung.",
+    "Hat der Angreifer weniger als 50 % Leben, bringt sein Abschuss 2 zusätzliche Gunst.",
+    "Unter 50 % Leben greifen Verwundete bis zu 40 % schneller an.",
+    "Verwundete Kreaturen unter 50 % Leben laufen 40 % schneller und ignorieren Verlangsamung.",
   ],
   [
     "Durchbrüche bringen +5 Gunst. Basiseinheiten rund 20 % günstiger freischalten.",
@@ -209,23 +209,23 @@ const gifts = [
   ],
   [
     "Abschüsse bringen +5 Gunst.",
-    "Nach Abschuss 10 s lang +35 % Schaden und Lauftempo.",
+    "Nach einem Abschuss erhält der Angreifer 10 s lang +35 % Schaden und Lauftempo.",
     "Sonnenkraft: Kreaturen heilen nach jedem Abschuss 25 % ihres Lebens.",
   ],
   [
     "Einheitenstufen III und IV kosten 20 % weniger.",
-    "Auf der eigenen Hälfte 20 % weniger Schaden.",
+    "Auf deiner Feldhälfte erleiden deine Einheiten 20 % weniger Schaden.",
     "Kreaturen verursachen gegen Ziele unter 50 % Leben +30 % Schaden.",
   ],
   [
     "Abschüsse in der Sturmfront bringen +3 Gunst.",
     "Auf der gegnerischen Hälfte +15 % Schaden.",
-    "Zwei Linien erhalten +20 % Schaden und Lauftempo. Der Sturm zieht alle 15 s eine Linie weiter.",
+    "Auf zwei Sturmlinien steigen Schaden und Lauftempo um 20 %. Alle 15 s zieht der Sturm weiter.",
   ],
 ];
 gifts.push([
   "Alle drei Gunstwege lassen sich unabhängig bis Stufe 10 ausbauen.",
-  "Je 20 eigene Verluste +5 % Leben für neue Truppen.",
+  "Nach jeweils 20 eigenen Verlusten starten neue Truppen mit 5 % mehr Leben.",
   "Samsara verkürzt die Produktion von Kreaturen um 1 % je zwei gefallene eigene Kreaturen, maximal 50 %.",
 ]);
 const powers = [
@@ -330,7 +330,7 @@ legends.push([
     "Göttliches Urteil",
     "Stirbt der Bezwinger binnen 5 s, verliert der nächste Gegner einmalig 25 % seiner maximalen LP.",
   ],
-  ["Göttlicher Einschlag", "Auch auf beiden Nachbarlinien."],
+  ["Göttlicher Einschlag", "Dreizacke blockieren auch beide Nachbarlinien."],
   [
     "Ende der Zeit",
     "Stoppt die Produktion. Gefallene zerfallen ohne Todeseffekte und Wiederkehr zu Asche.",
@@ -378,7 +378,7 @@ const numberDE = (n) => String(n).replace(".", ",");
 function rankEffect(f, j, n) {
   if (f === 7)
     return [
-      n === 4 ? "Einmalige Übertragung" : vengeancePct[n] + " % Lebensverlust",
+      vengeancePct[n] + " % Lebensverlust beim Bezwinger",
       wallHP[n] +
         " LP" +
         (" · " + (min(n,3)+1)*10 + " % Reflexion"),
@@ -388,7 +388,7 @@ function rankEffect(f, j, n) {
     return [
       winds.echo[n] + " s Nachhall",
       winds.shove[n] +
-        " Rückstoss · −" +
+        " Schritte · Lauftempo −" +
         winds.slow[n] +
         " % für " +
         winds.duration[n] +
@@ -398,9 +398,9 @@ function rankEffect(f, j, n) {
   const v = divine;
   return [
     [
-      v.aegis[n] + " LP Schild",
+      v.aegis[n] + " Schildpunkte",
       v.bolt[n] + " Schaden · " + numberDE(v.stun[n]) + " s Betäubung",
-      v.storm[n] + " + 2 × " + v.storm[n] / 2 + " Schaden",
+      v.storm[n] + " Schaden, " + v.storm[n] / 2 + " je Nebenziel",
     ],
     [
       "+" + v.march[n] + " % Lauftempo",
@@ -439,17 +439,17 @@ function powerText(p, withLegend = true) {
     v = divine;
   return [
     [
-      "Ab drei eigenen Einheiten im Umkreis 200 einmalig " +
+      "Mit zwei Verbündeten im Umkreis von 200 Schritten erhält die Einheit einmalig " +
         v.aegis[a] +
-        " Schildpunkte pro Einheit.",
-      "Stärkster Feind der Linie erhält " +
+        " Schildpunkte.",
+      "Das Ziel mit den meisten LP auf der Linie erleidet " +
         v.bolt[b] +
         " Schaden und ist " +
         numberDE(v.stun[b]) +
         " s betäubt.",
       "Je Linie " +
         v.storm[c] +
-        " Schaden aufs stärkste Ziel und je " +
+        " Schaden am Ziel mit den meisten LP und je " +
         v.storm[c] / 2 +
         " auf zwei weitere.",
     ],
@@ -459,7 +459,7 @@ function powerText(p, withLegend = true) {
         v.boneHP[b] +
         " LP und " +
         v.boneD[b] +
-        " Schaden. Schwert II/III/IV gibt +5/10/15 % Schaden. Durchbruch 1 % und 3 Gunst.",
+        " Schaden. Ab Schwertkämpferstufe II je Stufe +5 % Schaden. Durchbruch: 1 % und 3 Gunst.",
       "Richtet Feinde bis " +
         v.judge[c] +
         " % Leben hin. " +
@@ -472,7 +472,7 @@ function powerText(p, withLegend = true) {
         " s das am schwersten verwundete Ziel unter 50 % Leben für je " +
         v.raven[a] +
         ".",
-      "Reinigt die Linie und gewährt 6 s lang +" + v.cry[b] + " % Schaden.",
+      "Entfernt negative Effekte auf der Linie und gewährt 6 s lang +" + v.cry[b] + " % Schaden.",
       "Je Linie ein Einherjer mit " +
         v.ghostHP[c] +
         " LP und " +
@@ -482,7 +482,7 @@ function powerText(p, withLegend = true) {
     [
       "Im ersten Kampf 5 s lang +" + v.rage[a] + " % Angriffstempo.",
       "Feinde der Linie können " + numberDE(v.blind[b]) + " s nicht angreifen.",
-      "Reinigt die Armee. 10 s lang +" +
+      "Entfernt negative Effekte deiner Armee. 10 s lang +" +
         v.dawn[c] +
         " % Lauf- und Angriffstempo.",
     ],
@@ -491,9 +491,9 @@ function powerText(p, withLegend = true) {
         v.ray[a] +
         " Sonnenschaden.",
       (b === 4
-        ? "Ganze Linie"
-        : "Opfert die prozentual schwächste Basiseinheit der Linie. Rest") +
-        ": " +
+        ? "Alle Verbündeten der Linie erhalten"
+        : "Opfert die Basiseinheit mit dem geringsten Lebensanteil auf der Linie. Alle übrigen Verbündeten dort erhalten") +
+        " " +
         v.offering[b] +
         " % Heilung und 8 s +25 % Angriffstempo.",
       "Neue Einheiten der Linie starten " +
@@ -507,7 +507,7 @@ function powerText(p, withLegend = true) {
       "Feinde der Linie fliehen " +
         numberDE(v.fear[b]) +
         " s und können nicht angreifen.",
-      "Heimatbonus und beide Púca-Formen überall für " +
+      "Auf dem ganzen Feld gelten der Schutz deiner Hälfte und beide Púca-Formen für " +
         v.mist[c] +
         " s. Markiert neue Ziele mit Todesomen.",
     ],
@@ -517,7 +517,7 @@ function powerText(p, withLegend = true) {
         " s erhalten. Keine Zusatzgunst im Nachhall.",
       "Stösst Feinde der Linie um " +
         winds.shove[b] +
-        " zurück und bremst sie " +
+        " Schritte zurück und bremst sie " +
         winds.duration[b] +
         " s um " +
         winds.slow[b] +
@@ -533,7 +533,7 @@ function powerText(p, withLegend = true) {
       "Dreizack blockiert Gegner 15 s. " + rankEffect(7, 1, b) + ".",
       "Hält alle gegnerischen Einheiten " +
         freezeTime[c] +
-        " s an. Eigene kämpfen weiter.",
+        " s an. Deine Truppen kämpfen weiter.",
     ],
   ][p.f].map(
     (t, j) =>
@@ -638,44 +638,44 @@ function stats(f, t, l = 0) {
   };
 }
 const skills = `
-Schildkampf|+80 % gegen Speere. 50 % Fernschutz.|Blockt den ersten Waffentreffer.|Jeder dritte Treffer betäubt 0,5 s.|Nach Block nächster Hieb +50 %.|Blockt zusätzlich jeden vierten Treffer.
-Speerwall|+150 % gegen Reiter, stoppt Ansturm.|Erster Treffer bremst 3 s um 50 %.|Zweites Ziel dahinter erleidet 50 %.|Erster Treffer hält 2 s fest.|Jeder dritte Stich trifft drei Ziele voll und stösst zurück.
-Bogenschütze|Doppelter Schaden gegen schwere Infanterie.|Erster Pfeil +50 %.|Ignoriert 25 % Fernschutz.|Jeder dritte Pfeil trifft doppelt.|Jede Salve trifft bis zu drei Ziele.
-Plünderer|+10 Gunst pro Durchbruch.|Im letzten Drittel +30 % Lauftempo.|Weitere +10 Gunst.|Tod in Gegnerhälfte bringt 5 Gunst.|Umgeht ersten Feind, weicht erstem Angriff aus.
-Kavallerie|Ansturm: 200 % ausser gegen Speere.|Stösst zurück.|Zweites Ziel nimmt 50 %.|250 % und 1 s Betäubung.|Abschuss erneuert Ansturm, jeweils +50 Prozentpunkte bis ein Speer stoppt.
-Schwere Infanterie|+30 % gegen Kreaturen.|Immun gegen Rückstösse.|Jeder dritte Schlag trifft alle in Reichweite.|Halbiert Betäubung, Verlangsamung und Fesseln.|Unter 30 % einmalig 4 s unverwundbar. Hinrichtungen wirken.
-Formationsbrecher|Jeder zweite Hieb stösst um 50 zurück.|Rückstoss 100.|Kollision trifft beide für 50 % Waffenschaden.|100 % Kollisionsschaden.|Stampede: Rückstoss setzt sich durch die Reihe fort. Pro Ziel nur einmal Kollisionsschaden.
-Versteinerung|Vier Treffer auf dasselbe Ziel versteinern für 2 s.|Bremst 3 s um 30 %.|Drei Treffer genügen.|Versteinert +30 % erlittener Schaden.|Erster Treffer je Ziel versteinert sofort.
-Belagerung|Fels trifft weitere Feinde im Radius 75 für 50 %.|Radius 100.|Flächenschaden 75 %.|Direkttreffer senkt Fernschutz 5 s um 20 Punkte bis 0.|Jeder dritte Fels doppelt, Radius 150 über Linien.
-Vielköpfigkeit|Zwei Köpfe mit je 50 % Schaden. Unter 75, 50 und 25 % Leben wächst je einer nach. Höchstens drei Köpfe pro Ziel.|Gift: 5/s für 3 s.|Weitere Köpfe erreichen Gegner bis 150.|Bis drei Giftstapel je Gegner.|Zwei neue Köpfe pro Schwelle, bis acht. Weitere Köpfe erreichen Nachbarlinien.
-Wiederauferstehung|Kehrt einmal nach 3 s mit 40 % Leben zurück.|60 % Leben.|Bezwinger 5 s −25 % Schaden.|Todeskult: Auch vorläufige Tode gewähren der Linie 8 s +35 % Angriffstempo, nicht stapelbar.|Zweite Rückkehr. Hinrichtungen verhindern sie.
-Giftstachel|Gift für 5 s. Ignoriert Rüstung und kostet pro Sekunde 2 % der maximalen LP.|Vergiftete greifen 20 % langsamer an.|3 % der maximalen LP pro Sekunde.|Bis zwei Giftstapel pro Ziel.|Unter 50 % Leben doppelter Giftschaden.
-Lebensraub|Heilt 25 % des Waffenschadens.|Abschuss heilt 15 %.|35 % Lebensraub.|Je Abschuss +15 % Schaden.|Nach Abschuss nächster Treffer doppelt.
-Fluch|Je Treffer −10 % Schaden für 8 s, bis drei Stapel.|Je Stapel −5 % Angriffstempo.|Je Stapel 5 % Waffenschaden zurück.|Fünf Stapel.|Fluch im Radius 150 über Linien.
-Trollblut|Regeneriert 2 % Leben/s.|Unter 50 % Leben 3 %/s.|Pro erfolgreichem Angriff +2 % Leben.|Je Treffer auf dasselbe Ziel +5 % Angriffstempo bis +25 %. Zielwechsel setzt zurück.|Überlebt einmal mit 1 LP und heilt 5 s lang zusätzlich 10 %/s. Keine Rettung vor Hinrichtungen.
-Schutz Walhallas|Alle 6 s Schild 50 für verwundeten Verbündeten im Radius 150, hält 8 s.|Schild 100.|Radius 250 über Linien.|Alle 4 s.|Bis drei Ziele.
-Frostaura|Gegner im Radius 100 verlieren 20 % Angriffs- und Lauftempo.|Wer den Riesen im Nahkampf trifft, erleidet 10 Frostschaden.|Radius 150 über Linien.|10 Frostschaden/s.|Nach 5 s in Aura 2 s eingefroren.
-Blutgeruch|+50 % Schaden gegen Ziele unter halbem Leben.|Blutung 10/s für 3 s.|+40 % Lauftempo bei verwundetem Feind auf Linie.|+100 % statt +50 %.|Bei Tod 4 s Raserei ohne Durchbruch. Hinrichtungen wirken.
-Flinkheit|Weicht Waffentreffern mit 25 % Chance aus.|35 % Ausweichchance.|Nach Ausweichen nächster Schlag doppelt.|Danach 3 s +50 % Angriffstempo.|45 % Ausweichchance. Bei jedem Ausweichen schlägt ein Wasserabbild einmal zu.
-Täuschung|Bei Kampfbeginn ein Abbild mit 30 % Leben.|Abbild verursacht 20 % Schaden.|Zwei Abbilder.|Zerstörung blendet Angreifer 1 s.|Im Kampf alle 8 s zwei Abbilder, maximal vier.
-Rüstungsraub|Je Treffer −5 Punkte Nah- und Fernschutz.|−10 Punkte.|Übernimmt die Hälfte bis 50 % je Schutz.|Übernimmt alles bis 50 %.|Senkt und stiehlt bis −25 %.
-Feueratem|Trifft alle Ziele vor sich in Reichweite.|Verbrennt 3 s für 10 Schaden pro Sekunde.|Reicht 100 hinter erstes Ziel.|+30 % gegen brennende Ziele.|Jeder dritte Atem entzündet Boden 5 s für 20/s.
-Hinterhalt|Abgetaucht nicht direkt durch Fernangriffe anvisierbar. Taucht nach Abschuss ab.|Auftauchen 150 % Schaden.|Unter Wasser +30 % Lauftempo.|Auftauchen verhindert 2 s lang Angriffe.|Schrecken der Tiefe: Unterquert abgetaucht den ersten Nahkämpfer, wenn dahinter ein Fernkämpfer steht.
-Todesmal|Markiert 8 s. Bei Tod Explosion im Radius 100 für 40.|60 Schaden.|Markierte nehmen +15 % Schaden.|70 Schaden im Radius 150 über Linien.|Explosion überträgt Todesmal.
-Raubtiersprung|Sprung aus 150 mit 150 % Schaden. Nach jedem eigenen Abschuss in 0,65 s erneut bereit, auch bei Mumien.|Reichweite 250.|200 % Schaden.|Je Folgesprung +25 Prozentpunkte bis 300 % Schaden. Verfällt nach 8 s ohne Sprung.|Springt auch auf Nachbarlinien.
-Sonnenfeder|Verbündete im Radius 200 verursachen pro direktem Treffer zusätzlich 5 % der maximalen Ziel-LP als Schaden. Nicht stapelbar.|+20 % Angriffstempo für Verbündete.|Radius 250 über Linien.|Bonusschaden steigt auf 10 % der maximalen Ziel-LP.|Göttlicher Siegeszug: Abschüsse in der Aura geben Verbündeten darin 5 s +35 % Schaden und Lauftempo.
-Gestaltwandler|Bär daheim. Auswärts Wolf mit 15 s Laufzeit, 1,25 Angriffen/s und 10/5 % Schutz.|Bär regeneriert 2 %/s.|Beim Wechsel zum Wolf 5 s +50 % Angriffstempo.|Erster Wechsel heilt 30 %.|Geist des Bären: Beim Wechsel bewacht einmalig ein Bär mit 50 % Leben die Mitte. Kein Durchbruch.
-Todesprophezeiung|Markiert für 8 s. Ziel verursacht 20 % weniger Waffenschaden. Bei Tod fliehen Gegner im Radius 100 für 1,5 s.|30 % weniger Waffenschaden.|Panik dauert 2,5 s.|Radius 175 über Linien. Markiert auch auf Nachbarlinien.|Panik überträgt die Prophezeiung.
-Hinrichtung|Richtet beim selben Treffer ab 15 % Restleben hin, umgeht Rettung.|Schwelle 20 %.|+25 % gegen Ziele unter halbem Leben.|Je Hinrichtung +5 Punkte bis 35 %.|Obergrenze 50 %.
-Wurzelgriff|Alle 6 s nächstes Ziel im Radius 200 für 3 s festhalten.|15 Schaden/s, mit Todesprophezeiung 25/s.|Während des Griffs −25 % erlittener Schaden.|Bis drei Ziele über Linien.|Gehaltene können nicht angreifen.
-Flutwelle|Jeder dritte Angriff trifft Feinde bis 150 hinter dem Ziel für 50 % und schiebt sie um 50 zurück.|Reichweite 200.|100 % Schaden.|Im Sturm jeder zweite Angriff.|Auch Nachbarlinien. Rückstoss 100.
-Jagd aus der Luft|Nach drei Angriffen 2 s unverwundbar in der Luft. Hält die Front. Sturzflug mit 150 % Schaden.|200 % Schaden.|Landung betäubt 1 s.|Im Sturm nach zwei Angriffen.|300 % Schaden. Weitere Gegner im Radius 100 erleiden die Hälfte.
-Melodie des Lebens|Heilt sofort, dann alle 5 s den relativ schwächsten Verbündeten im Radius 200 um 40 LP. Keine Selbstheilung.|60 LP je Heilung.|Heilt bis zu zwei Verbündete.|Geheilte erhalten 5 s +20 % Angriffstempo, nicht stapelbar.|Heilt im Sturm alle Verbündeten um 80 LP, unabhängig von der Distanz. Ausserhalb bleiben zwei lokale Ziele.
+Schildkampf|Verursacht 80 % mehr Schaden gegen Speerkämpfer. Fernschutz halbiert den Schaden von Fernangriffen.|Blockt den ersten Waffentreffer.|Jeder dritte Treffer betäubt 0,5 s.|Nach einem Block verursacht der nächste Hieb 50 % mehr Schaden.|Blockt zusätzlich jeden vierten Treffer.
+Speerwall|Stoppt den Ansturm der Kavallerie und verursacht gegen sie 150 % mehr Schaden.|Erster Treffer bremst 3 s um 50 %.|Ein zweites Ziel hinter dem ersten erleidet den halben Schaden.|Erster Treffer hält 2 s fest.|Jeder dritte Stich trifft drei Ziele voll und stösst zurück.
+Bogenschütze|Doppelter Schaden gegen schwere Infanterie.|Der erste Pfeil verursacht 50 % mehr Schaden.|Ignoriert ein Viertel des gegnerischen Fernschutzes.|Jeder dritte Pfeil verursacht doppelten Schaden.|Jede Salve trifft bis zu drei Ziele.
+Plünderer|Ein Durchbruch bringt vor Boni 15 statt 5 Gunst.|Im letzten Drittel +30 % Lauftempo.|Jeder Durchbruch bringt nochmals 10 Gunst mehr.|Tod in Gegnerhälfte bringt 5 Gunst.|Umgeht den ersten Gegner und weicht dem ersten Waffentreffer aus.
+Kavallerie|Der erste Angriff verursacht doppelten Schaden, ausser gegen Speerkämpfer.|Der Ansturm stösst das Ziel zurück.|Der Ansturm trifft ein zweites Ziel mit halbem Schaden.|Der Ansturm verursacht 250 % Schaden und betäubt das Ziel 1 s lang.|Abschuss erneuert Ansturm, jeweils +50 Prozentpunkte bis ein Speer stoppt.
+Schwere Infanterie|Verursacht 30 % mehr Schaden gegen Kreaturen.|Immun gegen Rückstösse.|Jeder dritte Schlag trifft alle in Reichweite.|Betäubung, Verlangsamung und Fesseln dauern halb so lange.|Unter 30 % Leben wird die Einheit einmalig 4 s unverwundbar. Hinrichtungen bleiben tödlich.
+Formationsbrecher|Jeder zweite Hieb stösst das Ziel 50 Schritte zurück.|Der Rückstoss beträgt 100 Schritte.|Stösst das Ziel gegen einen Gegner, erleiden beide 50 % des Waffenschadens.|Beide Gegner erleiden bei einer Kollision den vollen Waffenschaden.|Stampede: Rückstoss setzt sich durch die Reihe fort. Pro Ziel nur einmal Kollisionsschaden.
+Versteinerung|Vier Treffer auf dasselbe Ziel versteinern für 2 s.|Bremst 3 s um 30 %.|Drei Treffer genügen.|Versteinerte Ziele erleiden 30 % mehr Schaden.|Erster Treffer je Ziel versteinert sofort.
+Belagerung|Weitere Gegner im Radius von 75 Schritten um den Einschlag erleiden halben Schaden.|Der Wirkungsradius steigt auf 100 Schritte.|Weitere Gegner erleiden 75 % des direkten Treffers.|Das Hauptziel verliert 5 s lang 20 Prozentpunkte Fernschutz, höchstens bis auf 0 %.|Jeder dritte Fels verursacht doppelten Schaden im Radius von 150 Schritten und trifft auch Nachbarlinien.
+Vielköpfigkeit|Zwei Köpfe mit je 50 % Schaden. Unter 75 %, 50 % und 25 % Leben wächst je einer nach. Höchstens drei Köpfe pro Ziel.|Gift verursacht 3 s lang 5 Schaden pro Sekunde.|Weitere Köpfe erreichen Gegner in bis zu 150 Schritten Entfernung.|Bis drei Giftstapel je Gegner.|Zwei neue Köpfe pro Schwelle, bis acht. Weitere Köpfe erreichen Nachbarlinien.
+Wiederauferstehung|Kehrt einmal nach 3 s mit 40 % Leben zurück.|Bei der Rückkehr besitzt die Mumie 60 % ihrer Lebenspunkte.|Der Bezwinger der Mumie verursacht 5 s lang 25 % weniger Waffenschaden.|Todeskult: Auch vorläufige Tode gewähren der Linie 8 s +35 % Angriffstempo, nicht stapelbar.|Die Mumie kann zweimal zurückkehren. Eine Hinrichtung verhindert die Rückkehr.
+Giftstachel|Gift für 5 s. Ignoriert Rüstung und kostet pro Sekunde 2 % der maximalen LP.|Vergiftete greifen 20 % langsamer an.|3 % der maximalen LP pro Sekunde.|Bis zwei Giftstapel pro Ziel.|Hat das vergiftete Ziel weniger als 50 % Leben, nimmt es doppelten Giftschaden.
+Lebensraub|Heilt sich um 25 % des verursachten Waffenschadens.|Jeder Abschuss heilt 15 % der eigenen maximalen LP.|35 % Lebensraub.|Je Abschuss +15 % Schaden.|Der nächste Treffer nach einem Abschuss verursacht doppelten Schaden.
+Fluch|Jeder Treffer senkt den Waffenschaden des Gegners 8 s lang um 10 %. Der Fluch ist dreimal stapelbar.|Jeder Stapel senkt zusätzlich das Angriffstempo des Ziels um 5 %.|Pro Stapel erleidet der verfluchte Angreifer 5 % seines Waffenschadens selbst.|Der Fluch lässt sich bis zu fünfmal stapeln.|Der Fluch trifft auch Gegner im Radius von 150 Schritten auf anderen Linien.
+Trollblut|Regeneriert pro Sekunde 2 % der maximalen LP.|Unter 50 % Leben steigt die Regeneration auf 3 % pro Sekunde.|Jeder erfolgreiche Angriff heilt 2 % der maximalen LP.|Je Treffer auf dasselbe Ziel +5 % Angriffstempo bis +25 %. Zielwechsel setzt zurück.|Überlebt einmal mit 1 LP und heilt 5 s lang zusätzlich 10 % seiner maximalen LP pro Sekunde. Keine Rettung vor Hinrichtungen.
+Schutz Walhallas|Alle 6 s erhält ein verwundeter Verbündeter im Radius von 150 Schritten für 8 s einen Schild mit 50 Schildpunkten.|Der Schild absorbiert 100 Schaden.|Der Radius steigt auf 250 Schritte und umfasst auch andere Linien.|Die Walküre vergibt alle 4 s einen Schild.|Bis zu drei Verbündete erhalten gleichzeitig einen Schild.
+Frostaura|Gegner im Radius von 100 Schritten verlieren 20 % Angriffs- und Lauftempo.|Wer den Riesen im Nahkampf trifft, erleidet 10 Frostschaden.|Der Radius steigt auf 150 Schritte und reicht auf Nachbarlinien.|Gegner in der Aura erleiden 10 Frostschaden pro Sekunde.|Nach 5 s in Aura 2 s eingefroren.
+Blutgeruch|+50 % Schaden gegen Ziele unter halbem Leben.|Das Ziel blutet 3 s lang und verliert dabei 10 LP pro Sekunde.|+40 % Lauftempo bei verwundetem Feind auf Linie.|Gegen Ziele unter 50 % Leben verursacht Fenrir doppelten Schaden.|Fenrir kämpft nach dem Tod 4 s weiter, kann aber keinen Durchbruch erzielen. Hinrichtungen verhindern die Raserei.
+Flinkheit|Weicht Waffentreffern mit 25 % Chance aus.|35 % Ausweichchance.|Nach dem Ausweichen verursacht der nächste Schlag doppelten Schaden.|Nach dem Ausweichen greift Kappa 3 s lang 50 % schneller an.|45 % Ausweichchance. Bei jedem Ausweichen schlägt ein Wasserabbild einmal zu.
+Täuschung|Bei Kampfbeginn entsteht ein Abbild mit 30 % der maximalen LP des Originals.|Das Abbild verursacht 20 % Schaden im Vergleich zum Original.|Bei Kampfbeginn entstehen zwei Abbilder.|Wer ein Abbild zerstört, kann 1 s lang nicht angreifen.|Im Kampf alle 8 s zwei Abbilder, maximal vier.
+Rüstungsraub|Jeder Treffer senkt Nahschutz und Fernschutz des Ziels um je 5 Prozentpunkte.|Jeder Treffer senkt beide Schutzwerte um je 10 Prozentpunkte.|Übernimmt die Hälfte des entzogenen Schutzes, bis zu 50 % je Schutzwert.|Übernimmt den gesamten entzogenen Schutz, bis zu 50 % je Schutzwert.|Beide Schutzwerte des Gegners können auf −25 % sinken. Negative Werte erhöhen den erlittenen Schaden.
+Feueratem|Trifft alle Ziele vor sich in Reichweite.|Verbrennt 3 s für 10 Schaden pro Sekunde.|Der Feueratem reicht 100 Schritte hinter das erste Ziel.|+30 % gegen brennende Ziele.|Jeder dritte Feueratem entzündet den Boden für 5 s. Gegner darin erleiden 20 Schaden pro Sekunde.
+Hinterhalt|Abgetaucht nicht direkt durch Fernangriffe anvisierbar. Taucht nach Abschuss ab.|Beim Auftauchen verursacht der erste Angriff 150 % Schaden.|Unter Wasser +30 % Lauftempo.|Auftauchen verhindert 2 s lang Angriffe.|Schrecken der Tiefe: Unterquert abgetaucht den ersten Nahkämpfer, wenn dahinter ein Fernkämpfer steht.
+Todesmal|Markiert das Ziel für 8 s. Stirbt es in dieser Zeit, erleiden Gegner im Radius von 100 Schritten 40 Schaden.|Die Explosion verursacht 60 Schaden.|Markierte nehmen +15 % Schaden.|Die Explosion verursacht 70 Schaden im Radius von 150 Schritten, auch auf Nachbarlinien.|Explosion überträgt Todesmal.
+Raubtiersprung|Springt aus bis zu 150 Schritten Entfernung mit 150 % Schaden an. Nach jedem eigenen Abschuss in 0,65 s erneut bereit, auch bei Mumien.|Die Sprungweite steigt auf 250 Schritte.|Der Sprung verursacht doppelten Schaden.|Je Folgesprung +25 Prozentpunkte bis 300 % Schaden. Verfällt nach 8 s ohne Sprung.|Springt auch auf Nachbarlinien.
+Sonnenfeder|Verbündete im Radius von 200 Schritten verursachen pro direktem Treffer zusätzlich 5 % der maximalen Ziel-LP als Schaden. Nicht stapelbar.|+20 % Angriffstempo für Verbündete.|Der Radius steigt auf 250 Schritte und umfasst auch andere Linien.|Bonusschaden steigt auf 10 % der maximalen Ziel-LP.|Göttlicher Siegeszug: Abschüsse in der Aura geben Verbündeten darin 5 s +35 % Schaden und Lauftempo.
+Gestaltwandler|Der Púca kämpft auf deiner Hälfte als Bär und auf der gegnerischen als Wolf.|Als Bär regeneriert der Púca pro Sekunde 2 % seiner maximalen LP.|Nach dem Wechsel zum Wolf greift der Púca 5 s lang 50 % schneller an.|Der erste Wechsel zum Wolf heilt 30 % der maximalen LP.|Geist des Bären: Beim Wechsel bewacht einmalig ein Bär mit 50 % Leben die Mitte. Kein Durchbruch.
+Todesprophezeiung|Markiert für 8 s. Ziel verursacht 20 % weniger Waffenschaden. Bei Tod fliehen Gegner im Radius von 100 Schritten für 1,5 s.|30 % weniger Waffenschaden.|Panik dauert 2,5 s.|Der Radius steigt auf 175 Schritte. Die Markierung erfasst auch Nachbarlinien.|Panik überträgt die Prophezeiung.
+Hinrichtung|Bleiben nach dem Treffer höchstens 15 % Leben, stirbt das Ziel sofort. Rettungseffekte greifen nicht.|Die Hinrichtung greift bei höchstens 20 % Restleben.|+25 % gegen Ziele unter halbem Leben.|Jede Hinrichtung erhöht die Schwelle um 5 Prozentpunkte, bis auf 35 %.|Die Hinrichtungsschwelle kann auf bis zu 50 % steigen.
+Wurzelgriff|Alle 6 s hält der Baumgeist den nächsten Gegner im Radius von 200 Schritten für 3 s fest.|Gehaltene Ziele erleiden pro Sekunde 15 Schaden, mit Todesprophezeiung 25.|Während des Griffs erleidet der Baumgeist 25 % weniger Schaden.|Der Griff hält bis zu drei Gegner fest, auch auf Nachbarlinien.|Gehaltene können nicht angreifen.
+Flutwelle|Jeder dritte Angriff trifft Gegner bis 150 Schritte hinter dem Ziel mit halbem Schaden und stösst sie 50 Schritte zurück.|Die Welle reicht 200 Schritte hinter das Ziel.|Die Welle verursacht vollen Schaden.|Im Sturm jeder zweite Angriff.|Auch Nachbarlinien. Der Rückstoss beträgt 100 Schritte.
+Jagd aus der Luft|Nach drei Angriffen 2 s unverwundbar in der Luft. Hält die Front. Sturzflug mit 150 % Schaden.|Der Sturzflug verursacht doppelten Schaden.|Landung betäubt 1 s.|Im Sturm nach zwei Angriffen.|300 % Schaden. Weitere Gegner im Radius von 100 Schritten erleiden die Hälfte.
+Melodie des Lebens|Heilt sofort, dann alle 5 s den relativ schwächsten Verbündeten im Radius von 200 Schritten um 40 LP. Keine Selbstheilung.|60 LP je Heilung.|Heilt bis zu zwei Verbündete.|Geheilte erhalten 5 s +20 % Angriffstempo, nicht stapelbar.|Heilt im Sturm alle Verbündeten um 80 LP, unabhängig von der Distanz. Ausserhalb bleiben zwei lokale Ziele.
 Seelenmal|Jeder Treffer setzt für 5 s ein Seelenmal. Der nächste Waffentreffer eines anderen Einheitentyps verbraucht es für 25 Geistschaden ohne Rüstung.|40 Geistschaden.|Bis zu zwei Male je Ziel.|Im Sturm zwei Male pro Treffer.|Jenseits: Kämpft nach dem Tod 8 s unverwundbar weiter und löst eigene Male aus. Kein Durchbruch.
-Umschlingen|Jeder dritte Angriff umschlingt für 2 s. Vasuki ist dabei unverwundbar und nicht anvisierbar. Beide pausieren, Ziel erleidet 20 Schaden/s.|30 Würgeschaden/s.|Verbündete verursachen am Ziel +30 % Schaden.|Jeder zweite Angriff.|Bis drei Ziele für 3 s.
-Felswurf|Alle 10 s ein Fels bis 250 weit für 40 Schaden. Kämpft mit der Keule weiter.|50 Schaden.|Betäubt 1 s.|Jeder eigene Abschuss erneuert den Wurf.|Berggipfel trifft die Ziellinie und beide Nachbarlinien bis 100 Entfernung für 100 Schaden.
-Raubflug|Wirft jeden Gegner einmal bis 150 zurück. 50 Schaden, 2 s Erholung. Kein Griff gegen Rückstossimmunität.|Wurfweite 200.|100 Aufprallschaden.|Im Flug unangreifbar.|Hinter die Formation bis 500 weit. +25 Schaden je 50 Wurfweite.
-Unaufhaltsam|Schiebt Gegner mit 25 % Lauftempo vor sich her und greift dabei an.|Immun gegen Rückstoss und Verlangsamung.|40 % Lauftempo im Kampf.|Trifft bis vier Gegner mit vollem Schaden.|Volles Lauftempo im Kampf und immun gegen Kontrolle.`
+Umschlingen|Jeder dritte Angriff umschlingt für 2 s. Vasuki ist dabei unverwundbar und nicht anvisierbar. Beide setzen aus. Das Ziel erleidet 20 Schaden pro Sekunde.|Das Ziel erleidet 30 Würgeschaden pro Sekunde.|Verbündete verursachen am Ziel +30 % Schaden.|Jeder zweite Angriff umschlingt das Ziel.|Bis drei Ziele für 3 s.
+Felswurf|Wirft alle 10 s einen Fels bis zu 250 Schritte weit und verursacht 40 Schaden. Greift weiter mit der Keule an.|Der Fels verursacht 50 Schaden.|Betäubt 1 s.|Jeder eigene Abschuss erneuert den Wurf.|Berggipfel trifft die Ziellinie und beide Nachbarlinien bis 100 Entfernung für 100 Schaden.
+Raubflug|Wirft jeden Gegner einmal bis zu 150 Schritte zurück und verursacht 50 Schaden. Nach 2 s erneut bereit. Rückstossimmune Gegner bleiben stehen.|Die Wurfweite steigt auf 200 Schritte.|Der Aufprall verursacht 100 Schaden.|Im Flug unangreifbar.|Wirft Gegner bis zu 500 Schritte hinter die Formation. Je 50 Schritte Flugweite steigt der Schaden um 25.
+Unaufhaltsam|Schiebt Gegner beim Angriff mit einem Viertel seines normalen Lauftempos zurück.|Immun gegen Rückstoss und Verlangsamung.|Im Kampf steigt das Lauftempo auf 40 % des normalen Werts.|Trifft bis vier Gegner mit vollem Schaden.|Volles Lauftempo im Kampf und immun gegen Kontrolle.`
   .trim()
   .split("\n")
   .map((row) => row.split("|"));

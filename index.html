@@ -133,6 +133,26 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .pickActions button{font-size:19px;padding:8px}
 .pickActions .details{margin:0;padding:12px 4px}
 .pick .emblem:not(:has(svg)){font-size:44px}
+#overlay section:has(.manual){width:1310px}
+.manual{display:grid;grid-template-columns:249px 1fr;gap:38px;margin-top:26px}
+.manual nav{display:flex;flex-direction:column;gap:11px;border-right:1px solid #d2a95655;padding-right:24px}
+.manual button{text-align:left;font-size:22px;padding:14px 16px}
+.manual button.selected{color:#ffe5ab;border-left:4px solid #ffcd68}
+.manual article{padding:13px 0;border-bottom:1px solid #89a9cd36}
+.manual article:first-child{padding-top:0}.manual article:last-child{border:0}
+.manual h3{color:#ffda87;margin-bottom:6px}.manual p{font-size:20px;line-height:1.38;color:#e3eaf3}
+.forms{margin-top:9px;width:100%;font:16px Arial;border-collapse:collapse}
+.forms th,.forms td{text-align:right;padding:4px 8px;border-bottom:1px solid #ffffff20}
+.forms th:first-child{text-align:left}.forms thead{color:#ffda87}
+.stats div{font-size:16px}.stats b{white-space:nowrap}
+#tooltip{width:390px;max-height:520px}
+#overlay section:has(.forms){padding-block:18px}
+#overlay section:has(.powers){padding-block:12px}
+#overlay .powerText{padding-block:7px}
+#overlay section:has(.powers) .cards{margin-block:9px}
+#overlay .boons>div{font-size:16px;line-height:1.18}
+#overlay .powers .step{padding-block:4px}
+#overlay .boons{margin-bottom:10px;padding-block:9px}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>
@@ -337,18 +357,18 @@ const prices = [0, 0, 0, 35, 60, 70, 85, 105, 130, 155],
 const gifts = [
   [
     "Gunstweg-Ausbau 15 % günstiger.",
-    "Phalanx: Bei 2 / 3 / 4+ eigenen Einheiten im Umkreis 200 (inkl. dieser Einheit) sinkt erlittener Schaden um 10 / 15 / 20 %.",
+    "Phalanx: Verbündete im Umkreis von 200 Schritten senken den erlittenen Schaden. Einer gibt 10 %, zwei geben 15 %, ab drei sind es 20 %.",
     "Götterkräfte haben 20 % kürzere Abklingzeiten.",
   ],
   [
-    "Eigene Verluste bringen 2 Gunst, Kreaturen 4.",
-    "Nach einem Verlust erhält die Linie 8 s lang +35 % Angriffstempo.",
+    "Du erhältst 2 Gunst je gefallener Basiseinheit und 4 je gefallener Kreatur.",
+    "Fällt eine eigene Einheit endgültig, greifen Verbündete auf ihrer Linie 8 s lang 35 % schneller an.",
     "Jede Kreatur und jede 4. Basiseinheit hinterlassen beim endgültigen Tod ein Gerippe. Beschwörungen zählen nicht.",
   ],
   [
-    "Abschüsse unter 50 % eigenem Leben bringen +2 Gunst.",
-    "Unter 50 % Leben steigt das Angriffstempo mit der Verwundung auf bis zu +40 %.",
-    "Verwundete Kreaturen unter 50 % laufen 40 % schneller und ignorieren Verlangsamung.",
+    "Hat der Angreifer weniger als 50 % Leben, bringt sein Abschuss 2 zusätzliche Gunst.",
+    "Unter 50 % Leben greifen Verwundete bis zu 40 % schneller an.",
+    "Verwundete Kreaturen unter 50 % Leben laufen 40 % schneller und ignorieren Verlangsamung.",
   ],
   [
     "Durchbrüche bringen +5 Gunst. Basiseinheiten rund 20 % günstiger freischalten.",
@@ -357,23 +377,23 @@ const gifts = [
   ],
   [
     "Abschüsse bringen +5 Gunst.",
-    "Nach Abschuss 10 s lang +35 % Schaden und Lauftempo.",
+    "Nach einem Abschuss erhält der Angreifer 10 s lang +35 % Schaden und Lauftempo.",
     "Sonnenkraft: Kreaturen heilen nach jedem Abschuss 25 % ihres Lebens.",
   ],
   [
     "Einheitenstufen III und IV kosten 20 % weniger.",
-    "Auf der eigenen Hälfte 20 % weniger Schaden.",
+    "Auf deiner Feldhälfte erleiden deine Einheiten 20 % weniger Schaden.",
     "Kreaturen verursachen gegen Ziele unter 50 % Leben +30 % Schaden.",
   ],
   [
     "Abschüsse in der Sturmfront bringen +3 Gunst.",
     "Auf der gegnerischen Hälfte +15 % Schaden.",
-    "Zwei Linien erhalten +20 % Schaden und Lauftempo. Der Sturm zieht alle 15 s eine Linie weiter.",
+    "Auf zwei Sturmlinien steigen Schaden und Lauftempo um 20 %. Alle 15 s zieht der Sturm weiter.",
   ],
 ];
 gifts.push([
   "Alle drei Gunstwege lassen sich unabhängig bis Stufe 10 ausbauen.",
-  "Je 20 eigene Verluste +5 % Leben für neue Truppen.",
+  "Nach jeweils 20 eigenen Verlusten starten neue Truppen mit 5 % mehr Leben.",
   "Samsara verkürzt die Produktion von Kreaturen um 1 % je zwei gefallene eigene Kreaturen, maximal 50 %.",
 ]);
 const powers = [
@@ -478,7 +498,7 @@ legends.push([
     "Göttliches Urteil",
     "Stirbt der Bezwinger binnen 5 s, verliert der nächste Gegner einmalig 25 % seiner maximalen LP.",
   ],
-  ["Göttlicher Einschlag", "Auch auf beiden Nachbarlinien."],
+  ["Göttlicher Einschlag", "Dreizacke blockieren auch beide Nachbarlinien."],
   [
     "Ende der Zeit",
     "Stoppt die Produktion. Gefallene zerfallen ohne Todeseffekte und Wiederkehr zu Asche.",
@@ -526,7 +546,7 @@ const numberDE = (n) => String(n).replace(".", ",");
 function rankEffect(f, j, n) {
   if (f === 7)
     return [
-      n === 4 ? "Einmalige Übertragung" : vengeancePct[n] + " % Lebensverlust",
+      vengeancePct[n] + " % Lebensverlust beim Bezwinger",
       wallHP[n] +
         " LP" +
         (" · " + (min(n,3)+1)*10 + " % Reflexion"),
@@ -536,7 +556,7 @@ function rankEffect(f, j, n) {
     return [
       winds.echo[n] + " s Nachhall",
       winds.shove[n] +
-        " Rückstoss · −" +
+        " Schritte · Lauftempo −" +
         winds.slow[n] +
         " % für " +
         winds.duration[n] +
@@ -546,9 +566,9 @@ function rankEffect(f, j, n) {
   const v = divine;
   return [
     [
-      v.aegis[n] + " LP Schild",
+      v.aegis[n] + " Schildpunkte",
       v.bolt[n] + " Schaden · " + numberDE(v.stun[n]) + " s Betäubung",
-      v.storm[n] + " + 2 × " + v.storm[n] / 2 + " Schaden",
+      v.storm[n] + " Schaden, " + v.storm[n] / 2 + " je Nebenziel",
     ],
     [
       "+" + v.march[n] + " % Lauftempo",
@@ -587,17 +607,17 @@ function powerText(p, withLegend = true) {
     v = divine;
   return [
     [
-      "Ab drei eigenen Einheiten im Umkreis 200 einmalig " +
+      "Mit zwei Verbündeten im Umkreis von 200 Schritten erhält die Einheit einmalig " +
         v.aegis[a] +
-        " Schildpunkte pro Einheit.",
-      "Stärkster Feind der Linie erhält " +
+        " Schildpunkte.",
+      "Das Ziel mit den meisten LP auf der Linie erleidet " +
         v.bolt[b] +
         " Schaden und ist " +
         numberDE(v.stun[b]) +
         " s betäubt.",
       "Je Linie " +
         v.storm[c] +
-        " Schaden aufs stärkste Ziel und je " +
+        " Schaden am Ziel mit den meisten LP und je " +
         v.storm[c] / 2 +
         " auf zwei weitere.",
     ],
@@ -607,7 +627,7 @@ function powerText(p, withLegend = true) {
         v.boneHP[b] +
         " LP und " +
         v.boneD[b] +
-        " Schaden. Schwert II/III/IV gibt +5/10/15 % Schaden. Durchbruch 1 % und 3 Gunst.",
+        " Schaden. Ab Schwertkämpferstufe II je Stufe +5 % Schaden. Durchbruch: 1 % und 3 Gunst.",
       "Richtet Feinde bis " +
         v.judge[c] +
         " % Leben hin. " +
@@ -620,7 +640,7 @@ function powerText(p, withLegend = true) {
         " s das am schwersten verwundete Ziel unter 50 % Leben für je " +
         v.raven[a] +
         ".",
-      "Reinigt die Linie und gewährt 6 s lang +" + v.cry[b] + " % Schaden.",
+      "Entfernt negative Effekte auf der Linie und gewährt 6 s lang +" + v.cry[b] + " % Schaden.",
       "Je Linie ein Einherjer mit " +
         v.ghostHP[c] +
         " LP und " +
@@ -630,7 +650,7 @@ function powerText(p, withLegend = true) {
     [
       "Im ersten Kampf 5 s lang +" + v.rage[a] + " % Angriffstempo.",
       "Feinde der Linie können " + numberDE(v.blind[b]) + " s nicht angreifen.",
-      "Reinigt die Armee. 10 s lang +" +
+      "Entfernt negative Effekte deiner Armee. 10 s lang +" +
         v.dawn[c] +
         " % Lauf- und Angriffstempo.",
     ],
@@ -639,9 +659,9 @@ function powerText(p, withLegend = true) {
         v.ray[a] +
         " Sonnenschaden.",
       (b === 4
-        ? "Ganze Linie"
-        : "Opfert die prozentual schwächste Basiseinheit der Linie. Rest") +
-        ": " +
+        ? "Alle Verbündeten der Linie erhalten"
+        : "Opfert die Basiseinheit mit dem geringsten Lebensanteil auf der Linie. Alle übrigen Verbündeten dort erhalten") +
+        " " +
         v.offering[b] +
         " % Heilung und 8 s +25 % Angriffstempo.",
       "Neue Einheiten der Linie starten " +
@@ -655,7 +675,7 @@ function powerText(p, withLegend = true) {
       "Feinde der Linie fliehen " +
         numberDE(v.fear[b]) +
         " s und können nicht angreifen.",
-      "Heimatbonus und beide Púca-Formen überall für " +
+      "Auf dem ganzen Feld gelten der Schutz deiner Hälfte und beide Púca-Formen für " +
         v.mist[c] +
         " s. Markiert neue Ziele mit Todesomen.",
     ],
@@ -665,7 +685,7 @@ function powerText(p, withLegend = true) {
         " s erhalten. Keine Zusatzgunst im Nachhall.",
       "Stösst Feinde der Linie um " +
         winds.shove[b] +
-        " zurück und bremst sie " +
+        " Schritte zurück und bremst sie " +
         winds.duration[b] +
         " s um " +
         winds.slow[b] +
@@ -681,7 +701,7 @@ function powerText(p, withLegend = true) {
       "Dreizack blockiert Gegner 15 s. " + rankEffect(7, 1, b) + ".",
       "Hält alle gegnerischen Einheiten " +
         freezeTime[c] +
-        " s an. Eigene kämpfen weiter.",
+        " s an. Deine Truppen kämpfen weiter.",
     ],
   ][p.f].map(
     (t, j) =>
@@ -786,44 +806,44 @@ function stats(f, t, l = 0) {
   };
 }
 const skills = `
-Schildkampf|+80 % gegen Speere. 50 % Fernschutz.|Blockt den ersten Waffentreffer.|Jeder dritte Treffer betäubt 0,5 s.|Nach Block nächster Hieb +50 %.|Blockt zusätzlich jeden vierten Treffer.
-Speerwall|+150 % gegen Reiter, stoppt Ansturm.|Erster Treffer bremst 3 s um 50 %.|Zweites Ziel dahinter erleidet 50 %.|Erster Treffer hält 2 s fest.|Jeder dritte Stich trifft drei Ziele voll und stösst zurück.
-Bogenschütze|Doppelter Schaden gegen schwere Infanterie.|Erster Pfeil +50 %.|Ignoriert 25 % Fernschutz.|Jeder dritte Pfeil trifft doppelt.|Jede Salve trifft bis zu drei Ziele.
-Plünderer|+10 Gunst pro Durchbruch.|Im letzten Drittel +30 % Lauftempo.|Weitere +10 Gunst.|Tod in Gegnerhälfte bringt 5 Gunst.|Umgeht ersten Feind, weicht erstem Angriff aus.
-Kavallerie|Ansturm: 200 % ausser gegen Speere.|Stösst zurück.|Zweites Ziel nimmt 50 %.|250 % und 1 s Betäubung.|Abschuss erneuert Ansturm, jeweils +50 Prozentpunkte bis ein Speer stoppt.
-Schwere Infanterie|+30 % gegen Kreaturen.|Immun gegen Rückstösse.|Jeder dritte Schlag trifft alle in Reichweite.|Halbiert Betäubung, Verlangsamung und Fesseln.|Unter 30 % einmalig 4 s unverwundbar. Hinrichtungen wirken.
-Formationsbrecher|Jeder zweite Hieb stösst um 50 zurück.|Rückstoss 100.|Kollision trifft beide für 50 % Waffenschaden.|100 % Kollisionsschaden.|Stampede: Rückstoss setzt sich durch die Reihe fort. Pro Ziel nur einmal Kollisionsschaden.
-Versteinerung|Vier Treffer auf dasselbe Ziel versteinern für 2 s.|Bremst 3 s um 30 %.|Drei Treffer genügen.|Versteinert +30 % erlittener Schaden.|Erster Treffer je Ziel versteinert sofort.
-Belagerung|Fels trifft weitere Feinde im Radius 75 für 50 %.|Radius 100.|Flächenschaden 75 %.|Direkttreffer senkt Fernschutz 5 s um 20 Punkte bis 0.|Jeder dritte Fels doppelt, Radius 150 über Linien.
-Vielköpfigkeit|Zwei Köpfe mit je 50 % Schaden. Unter 75, 50 und 25 % Leben wächst je einer nach. Höchstens drei Köpfe pro Ziel.|Gift: 5/s für 3 s.|Weitere Köpfe erreichen Gegner bis 150.|Bis drei Giftstapel je Gegner.|Zwei neue Köpfe pro Schwelle, bis acht. Weitere Köpfe erreichen Nachbarlinien.
-Wiederauferstehung|Kehrt einmal nach 3 s mit 40 % Leben zurück.|60 % Leben.|Bezwinger 5 s −25 % Schaden.|Todeskult: Auch vorläufige Tode gewähren der Linie 8 s +35 % Angriffstempo, nicht stapelbar.|Zweite Rückkehr. Hinrichtungen verhindern sie.
-Giftstachel|Gift für 5 s. Ignoriert Rüstung und kostet pro Sekunde 2 % der maximalen LP.|Vergiftete greifen 20 % langsamer an.|3 % der maximalen LP pro Sekunde.|Bis zwei Giftstapel pro Ziel.|Unter 50 % Leben doppelter Giftschaden.
-Lebensraub|Heilt 25 % des Waffenschadens.|Abschuss heilt 15 %.|35 % Lebensraub.|Je Abschuss +15 % Schaden.|Nach Abschuss nächster Treffer doppelt.
-Fluch|Je Treffer −10 % Schaden für 8 s, bis drei Stapel.|Je Stapel −5 % Angriffstempo.|Je Stapel 5 % Waffenschaden zurück.|Fünf Stapel.|Fluch im Radius 150 über Linien.
-Trollblut|Regeneriert 2 % Leben/s.|Unter 50 % Leben 3 %/s.|Pro erfolgreichem Angriff +2 % Leben.|Je Treffer auf dasselbe Ziel +5 % Angriffstempo bis +25 %. Zielwechsel setzt zurück.|Überlebt einmal mit 1 LP und heilt 5 s lang zusätzlich 10 %/s. Keine Rettung vor Hinrichtungen.
-Schutz Walhallas|Alle 6 s Schild 50 für verwundeten Verbündeten im Radius 150, hält 8 s.|Schild 100.|Radius 250 über Linien.|Alle 4 s.|Bis drei Ziele.
-Frostaura|Gegner im Radius 100 verlieren 20 % Angriffs- und Lauftempo.|Wer den Riesen im Nahkampf trifft, erleidet 10 Frostschaden.|Radius 150 über Linien.|10 Frostschaden/s.|Nach 5 s in Aura 2 s eingefroren.
-Blutgeruch|+50 % Schaden gegen Ziele unter halbem Leben.|Blutung 10/s für 3 s.|+40 % Lauftempo bei verwundetem Feind auf Linie.|+100 % statt +50 %.|Bei Tod 4 s Raserei ohne Durchbruch. Hinrichtungen wirken.
-Flinkheit|Weicht Waffentreffern mit 25 % Chance aus.|35 % Ausweichchance.|Nach Ausweichen nächster Schlag doppelt.|Danach 3 s +50 % Angriffstempo.|45 % Ausweichchance. Bei jedem Ausweichen schlägt ein Wasserabbild einmal zu.
-Täuschung|Bei Kampfbeginn ein Abbild mit 30 % Leben.|Abbild verursacht 20 % Schaden.|Zwei Abbilder.|Zerstörung blendet Angreifer 1 s.|Im Kampf alle 8 s zwei Abbilder, maximal vier.
-Rüstungsraub|Je Treffer −5 Punkte Nah- und Fernschutz.|−10 Punkte.|Übernimmt die Hälfte bis 50 % je Schutz.|Übernimmt alles bis 50 %.|Senkt und stiehlt bis −25 %.
-Feueratem|Trifft alle Ziele vor sich in Reichweite.|Verbrennt 3 s für 10 Schaden pro Sekunde.|Reicht 100 hinter erstes Ziel.|+30 % gegen brennende Ziele.|Jeder dritte Atem entzündet Boden 5 s für 20/s.
-Hinterhalt|Abgetaucht nicht direkt durch Fernangriffe anvisierbar. Taucht nach Abschuss ab.|Auftauchen 150 % Schaden.|Unter Wasser +30 % Lauftempo.|Auftauchen verhindert 2 s lang Angriffe.|Schrecken der Tiefe: Unterquert abgetaucht den ersten Nahkämpfer, wenn dahinter ein Fernkämpfer steht.
-Todesmal|Markiert 8 s. Bei Tod Explosion im Radius 100 für 40.|60 Schaden.|Markierte nehmen +15 % Schaden.|70 Schaden im Radius 150 über Linien.|Explosion überträgt Todesmal.
-Raubtiersprung|Sprung aus 150 mit 150 % Schaden. Nach jedem eigenen Abschuss in 0,65 s erneut bereit, auch bei Mumien.|Reichweite 250.|200 % Schaden.|Je Folgesprung +25 Prozentpunkte bis 300 % Schaden. Verfällt nach 8 s ohne Sprung.|Springt auch auf Nachbarlinien.
-Sonnenfeder|Verbündete im Radius 200 verursachen pro direktem Treffer zusätzlich 5 % der maximalen Ziel-LP als Schaden. Nicht stapelbar.|+20 % Angriffstempo für Verbündete.|Radius 250 über Linien.|Bonusschaden steigt auf 10 % der maximalen Ziel-LP.|Göttlicher Siegeszug: Abschüsse in der Aura geben Verbündeten darin 5 s +35 % Schaden und Lauftempo.
-Gestaltwandler|Bär daheim. Auswärts Wolf mit 15 s Laufzeit, 1,25 Angriffen/s und 10/5 % Schutz.|Bär regeneriert 2 %/s.|Beim Wechsel zum Wolf 5 s +50 % Angriffstempo.|Erster Wechsel heilt 30 %.|Geist des Bären: Beim Wechsel bewacht einmalig ein Bär mit 50 % Leben die Mitte. Kein Durchbruch.
-Todesprophezeiung|Markiert für 8 s. Ziel verursacht 20 % weniger Waffenschaden. Bei Tod fliehen Gegner im Radius 100 für 1,5 s.|30 % weniger Waffenschaden.|Panik dauert 2,5 s.|Radius 175 über Linien. Markiert auch auf Nachbarlinien.|Panik überträgt die Prophezeiung.
-Hinrichtung|Richtet beim selben Treffer ab 15 % Restleben hin, umgeht Rettung.|Schwelle 20 %.|+25 % gegen Ziele unter halbem Leben.|Je Hinrichtung +5 Punkte bis 35 %.|Obergrenze 50 %.
-Wurzelgriff|Alle 6 s nächstes Ziel im Radius 200 für 3 s festhalten.|15 Schaden/s, mit Todesprophezeiung 25/s.|Während des Griffs −25 % erlittener Schaden.|Bis drei Ziele über Linien.|Gehaltene können nicht angreifen.
-Flutwelle|Jeder dritte Angriff trifft Feinde bis 150 hinter dem Ziel für 50 % und schiebt sie um 50 zurück.|Reichweite 200.|100 % Schaden.|Im Sturm jeder zweite Angriff.|Auch Nachbarlinien. Rückstoss 100.
-Jagd aus der Luft|Nach drei Angriffen 2 s unverwundbar in der Luft. Hält die Front. Sturzflug mit 150 % Schaden.|200 % Schaden.|Landung betäubt 1 s.|Im Sturm nach zwei Angriffen.|300 % Schaden. Weitere Gegner im Radius 100 erleiden die Hälfte.
-Melodie des Lebens|Heilt sofort, dann alle 5 s den relativ schwächsten Verbündeten im Radius 200 um 40 LP. Keine Selbstheilung.|60 LP je Heilung.|Heilt bis zu zwei Verbündete.|Geheilte erhalten 5 s +20 % Angriffstempo, nicht stapelbar.|Heilt im Sturm alle Verbündeten um 80 LP, unabhängig von der Distanz. Ausserhalb bleiben zwei lokale Ziele.
+Schildkampf|Verursacht 80 % mehr Schaden gegen Speerkämpfer. Fernschutz halbiert den Schaden von Fernangriffen.|Blockt den ersten Waffentreffer.|Jeder dritte Treffer betäubt 0,5 s.|Nach einem Block verursacht der nächste Hieb 50 % mehr Schaden.|Blockt zusätzlich jeden vierten Treffer.
+Speerwall|Stoppt den Ansturm der Kavallerie und verursacht gegen sie 150 % mehr Schaden.|Erster Treffer bremst 3 s um 50 %.|Ein zweites Ziel hinter dem ersten erleidet den halben Schaden.|Erster Treffer hält 2 s fest.|Jeder dritte Stich trifft drei Ziele voll und stösst zurück.
+Bogenschütze|Doppelter Schaden gegen schwere Infanterie.|Der erste Pfeil verursacht 50 % mehr Schaden.|Ignoriert ein Viertel des gegnerischen Fernschutzes.|Jeder dritte Pfeil verursacht doppelten Schaden.|Jede Salve trifft bis zu drei Ziele.
+Plünderer|Ein Durchbruch bringt vor Boni 15 statt 5 Gunst.|Im letzten Drittel +30 % Lauftempo.|Jeder Durchbruch bringt nochmals 10 Gunst mehr.|Tod in Gegnerhälfte bringt 5 Gunst.|Umgeht den ersten Gegner und weicht dem ersten Waffentreffer aus.
+Kavallerie|Der erste Angriff verursacht doppelten Schaden, ausser gegen Speerkämpfer.|Der Ansturm stösst das Ziel zurück.|Der Ansturm trifft ein zweites Ziel mit halbem Schaden.|Der Ansturm verursacht 250 % Schaden und betäubt das Ziel 1 s lang.|Abschuss erneuert Ansturm, jeweils +50 Prozentpunkte bis ein Speer stoppt.
+Schwere Infanterie|Verursacht 30 % mehr Schaden gegen Kreaturen.|Immun gegen Rückstösse.|Jeder dritte Schlag trifft alle in Reichweite.|Betäubung, Verlangsamung und Fesseln dauern halb so lange.|Unter 30 % Leben wird die Einheit einmalig 4 s unverwundbar. Hinrichtungen bleiben tödlich.
+Formationsbrecher|Jeder zweite Hieb stösst das Ziel 50 Schritte zurück.|Der Rückstoss beträgt 100 Schritte.|Stösst das Ziel gegen einen Gegner, erleiden beide 50 % des Waffenschadens.|Beide Gegner erleiden bei einer Kollision den vollen Waffenschaden.|Stampede: Rückstoss setzt sich durch die Reihe fort. Pro Ziel nur einmal Kollisionsschaden.
+Versteinerung|Vier Treffer auf dasselbe Ziel versteinern für 2 s.|Bremst 3 s um 30 %.|Drei Treffer genügen.|Versteinerte Ziele erleiden 30 % mehr Schaden.|Erster Treffer je Ziel versteinert sofort.
+Belagerung|Weitere Gegner im Radius von 75 Schritten um den Einschlag erleiden halben Schaden.|Der Wirkungsradius steigt auf 100 Schritte.|Weitere Gegner erleiden 75 % des direkten Treffers.|Das Hauptziel verliert 5 s lang 20 Prozentpunkte Fernschutz, höchstens bis auf 0 %.|Jeder dritte Fels verursacht doppelten Schaden im Radius von 150 Schritten und trifft auch Nachbarlinien.
+Vielköpfigkeit|Zwei Köpfe mit je 50 % Schaden. Unter 75 %, 50 % und 25 % Leben wächst je einer nach. Höchstens drei Köpfe pro Ziel.|Gift verursacht 3 s lang 5 Schaden pro Sekunde.|Weitere Köpfe erreichen Gegner in bis zu 150 Schritten Entfernung.|Bis drei Giftstapel je Gegner.|Zwei neue Köpfe pro Schwelle, bis acht. Weitere Köpfe erreichen Nachbarlinien.
+Wiederauferstehung|Kehrt einmal nach 3 s mit 40 % Leben zurück.|Bei der Rückkehr besitzt die Mumie 60 % ihrer Lebenspunkte.|Der Bezwinger der Mumie verursacht 5 s lang 25 % weniger Waffenschaden.|Todeskult: Auch vorläufige Tode gewähren der Linie 8 s +35 % Angriffstempo, nicht stapelbar.|Die Mumie kann zweimal zurückkehren. Eine Hinrichtung verhindert die Rückkehr.
+Giftstachel|Gift für 5 s. Ignoriert Rüstung und kostet pro Sekunde 2 % der maximalen LP.|Vergiftete greifen 20 % langsamer an.|3 % der maximalen LP pro Sekunde.|Bis zwei Giftstapel pro Ziel.|Hat das vergiftete Ziel weniger als 50 % Leben, nimmt es doppelten Giftschaden.
+Lebensraub|Heilt sich um 25 % des verursachten Waffenschadens.|Jeder Abschuss heilt 15 % der eigenen maximalen LP.|35 % Lebensraub.|Je Abschuss +15 % Schaden.|Der nächste Treffer nach einem Abschuss verursacht doppelten Schaden.
+Fluch|Jeder Treffer senkt den Waffenschaden des Gegners 8 s lang um 10 %. Der Fluch ist dreimal stapelbar.|Jeder Stapel senkt zusätzlich das Angriffstempo des Ziels um 5 %.|Pro Stapel erleidet der verfluchte Angreifer 5 % seines Waffenschadens selbst.|Der Fluch lässt sich bis zu fünfmal stapeln.|Der Fluch trifft auch Gegner im Radius von 150 Schritten auf anderen Linien.
+Trollblut|Regeneriert pro Sekunde 2 % der maximalen LP.|Unter 50 % Leben steigt die Regeneration auf 3 % pro Sekunde.|Jeder erfolgreiche Angriff heilt 2 % der maximalen LP.|Je Treffer auf dasselbe Ziel +5 % Angriffstempo bis +25 %. Zielwechsel setzt zurück.|Überlebt einmal mit 1 LP und heilt 5 s lang zusätzlich 10 % seiner maximalen LP pro Sekunde. Keine Rettung vor Hinrichtungen.
+Schutz Walhallas|Alle 6 s erhält ein verwundeter Verbündeter im Radius von 150 Schritten für 8 s einen Schild mit 50 Schildpunkten.|Der Schild absorbiert 100 Schaden.|Der Radius steigt auf 250 Schritte und umfasst auch andere Linien.|Die Walküre vergibt alle 4 s einen Schild.|Bis zu drei Verbündete erhalten gleichzeitig einen Schild.
+Frostaura|Gegner im Radius von 100 Schritten verlieren 20 % Angriffs- und Lauftempo.|Wer den Riesen im Nahkampf trifft, erleidet 10 Frostschaden.|Der Radius steigt auf 150 Schritte und reicht auf Nachbarlinien.|Gegner in der Aura erleiden 10 Frostschaden pro Sekunde.|Nach 5 s in Aura 2 s eingefroren.
+Blutgeruch|+50 % Schaden gegen Ziele unter halbem Leben.|Das Ziel blutet 3 s lang und verliert dabei 10 LP pro Sekunde.|+40 % Lauftempo bei verwundetem Feind auf Linie.|Gegen Ziele unter 50 % Leben verursacht Fenrir doppelten Schaden.|Fenrir kämpft nach dem Tod 4 s weiter, kann aber keinen Durchbruch erzielen. Hinrichtungen verhindern die Raserei.
+Flinkheit|Weicht Waffentreffern mit 25 % Chance aus.|35 % Ausweichchance.|Nach dem Ausweichen verursacht der nächste Schlag doppelten Schaden.|Nach dem Ausweichen greift Kappa 3 s lang 50 % schneller an.|45 % Ausweichchance. Bei jedem Ausweichen schlägt ein Wasserabbild einmal zu.
+Täuschung|Bei Kampfbeginn entsteht ein Abbild mit 30 % der maximalen LP des Originals.|Das Abbild verursacht 20 % Schaden im Vergleich zum Original.|Bei Kampfbeginn entstehen zwei Abbilder.|Wer ein Abbild zerstört, kann 1 s lang nicht angreifen.|Im Kampf alle 8 s zwei Abbilder, maximal vier.
+Rüstungsraub|Jeder Treffer senkt Nahschutz und Fernschutz des Ziels um je 5 Prozentpunkte.|Jeder Treffer senkt beide Schutzwerte um je 10 Prozentpunkte.|Übernimmt die Hälfte des entzogenen Schutzes, bis zu 50 % je Schutzwert.|Übernimmt den gesamten entzogenen Schutz, bis zu 50 % je Schutzwert.|Beide Schutzwerte des Gegners können auf −25 % sinken. Negative Werte erhöhen den erlittenen Schaden.
+Feueratem|Trifft alle Ziele vor sich in Reichweite.|Verbrennt 3 s für 10 Schaden pro Sekunde.|Der Feueratem reicht 100 Schritte hinter das erste Ziel.|+30 % gegen brennende Ziele.|Jeder dritte Feueratem entzündet den Boden für 5 s. Gegner darin erleiden 20 Schaden pro Sekunde.
+Hinterhalt|Abgetaucht nicht direkt durch Fernangriffe anvisierbar. Taucht nach Abschuss ab.|Beim Auftauchen verursacht der erste Angriff 150 % Schaden.|Unter Wasser +30 % Lauftempo.|Auftauchen verhindert 2 s lang Angriffe.|Schrecken der Tiefe: Unterquert abgetaucht den ersten Nahkämpfer, wenn dahinter ein Fernkämpfer steht.
+Todesmal|Markiert das Ziel für 8 s. Stirbt es in dieser Zeit, erleiden Gegner im Radius von 100 Schritten 40 Schaden.|Die Explosion verursacht 60 Schaden.|Markierte nehmen +15 % Schaden.|Die Explosion verursacht 70 Schaden im Radius von 150 Schritten, auch auf Nachbarlinien.|Explosion überträgt Todesmal.
+Raubtiersprung|Springt aus bis zu 150 Schritten Entfernung mit 150 % Schaden an. Nach jedem eigenen Abschuss in 0,65 s erneut bereit, auch bei Mumien.|Die Sprungweite steigt auf 250 Schritte.|Der Sprung verursacht doppelten Schaden.|Je Folgesprung +25 Prozentpunkte bis 300 % Schaden. Verfällt nach 8 s ohne Sprung.|Springt auch auf Nachbarlinien.
+Sonnenfeder|Verbündete im Radius von 200 Schritten verursachen pro direktem Treffer zusätzlich 5 % der maximalen Ziel-LP als Schaden. Nicht stapelbar.|+20 % Angriffstempo für Verbündete.|Der Radius steigt auf 250 Schritte und umfasst auch andere Linien.|Bonusschaden steigt auf 10 % der maximalen Ziel-LP.|Göttlicher Siegeszug: Abschüsse in der Aura geben Verbündeten darin 5 s +35 % Schaden und Lauftempo.
+Gestaltwandler|Der Púca kämpft auf deiner Hälfte als Bär und auf der gegnerischen als Wolf.|Als Bär regeneriert der Púca pro Sekunde 2 % seiner maximalen LP.|Nach dem Wechsel zum Wolf greift der Púca 5 s lang 50 % schneller an.|Der erste Wechsel zum Wolf heilt 30 % der maximalen LP.|Geist des Bären: Beim Wechsel bewacht einmalig ein Bär mit 50 % Leben die Mitte. Kein Durchbruch.
+Todesprophezeiung|Markiert für 8 s. Ziel verursacht 20 % weniger Waffenschaden. Bei Tod fliehen Gegner im Radius von 100 Schritten für 1,5 s.|30 % weniger Waffenschaden.|Panik dauert 2,5 s.|Der Radius steigt auf 175 Schritte. Die Markierung erfasst auch Nachbarlinien.|Panik überträgt die Prophezeiung.
+Hinrichtung|Bleiben nach dem Treffer höchstens 15 % Leben, stirbt das Ziel sofort. Rettungseffekte greifen nicht.|Die Hinrichtung greift bei höchstens 20 % Restleben.|+25 % gegen Ziele unter halbem Leben.|Jede Hinrichtung erhöht die Schwelle um 5 Prozentpunkte, bis auf 35 %.|Die Hinrichtungsschwelle kann auf bis zu 50 % steigen.
+Wurzelgriff|Alle 6 s hält der Baumgeist den nächsten Gegner im Radius von 200 Schritten für 3 s fest.|Gehaltene Ziele erleiden pro Sekunde 15 Schaden, mit Todesprophezeiung 25.|Während des Griffs erleidet der Baumgeist 25 % weniger Schaden.|Der Griff hält bis zu drei Gegner fest, auch auf Nachbarlinien.|Gehaltene können nicht angreifen.
+Flutwelle|Jeder dritte Angriff trifft Gegner bis 150 Schritte hinter dem Ziel mit halbem Schaden und stösst sie 50 Schritte zurück.|Die Welle reicht 200 Schritte hinter das Ziel.|Die Welle verursacht vollen Schaden.|Im Sturm jeder zweite Angriff.|Auch Nachbarlinien. Der Rückstoss beträgt 100 Schritte.
+Jagd aus der Luft|Nach drei Angriffen 2 s unverwundbar in der Luft. Hält die Front. Sturzflug mit 150 % Schaden.|Der Sturzflug verursacht doppelten Schaden.|Landung betäubt 1 s.|Im Sturm nach zwei Angriffen.|300 % Schaden. Weitere Gegner im Radius von 100 Schritten erleiden die Hälfte.
+Melodie des Lebens|Heilt sofort, dann alle 5 s den relativ schwächsten Verbündeten im Radius von 200 Schritten um 40 LP. Keine Selbstheilung.|60 LP je Heilung.|Heilt bis zu zwei Verbündete.|Geheilte erhalten 5 s +20 % Angriffstempo, nicht stapelbar.|Heilt im Sturm alle Verbündeten um 80 LP, unabhängig von der Distanz. Ausserhalb bleiben zwei lokale Ziele.
 Seelenmal|Jeder Treffer setzt für 5 s ein Seelenmal. Der nächste Waffentreffer eines anderen Einheitentyps verbraucht es für 25 Geistschaden ohne Rüstung.|40 Geistschaden.|Bis zu zwei Male je Ziel.|Im Sturm zwei Male pro Treffer.|Jenseits: Kämpft nach dem Tod 8 s unverwundbar weiter und löst eigene Male aus. Kein Durchbruch.
-Umschlingen|Jeder dritte Angriff umschlingt für 2 s. Vasuki ist dabei unverwundbar und nicht anvisierbar. Beide pausieren, Ziel erleidet 20 Schaden/s.|30 Würgeschaden/s.|Verbündete verursachen am Ziel +30 % Schaden.|Jeder zweite Angriff.|Bis drei Ziele für 3 s.
-Felswurf|Alle 10 s ein Fels bis 250 weit für 40 Schaden. Kämpft mit der Keule weiter.|50 Schaden.|Betäubt 1 s.|Jeder eigene Abschuss erneuert den Wurf.|Berggipfel trifft die Ziellinie und beide Nachbarlinien bis 100 Entfernung für 100 Schaden.
-Raubflug|Wirft jeden Gegner einmal bis 150 zurück. 50 Schaden, 2 s Erholung. Kein Griff gegen Rückstossimmunität.|Wurfweite 200.|100 Aufprallschaden.|Im Flug unangreifbar.|Hinter die Formation bis 500 weit. +25 Schaden je 50 Wurfweite.
-Unaufhaltsam|Schiebt Gegner mit 25 % Lauftempo vor sich her und greift dabei an.|Immun gegen Rückstoss und Verlangsamung.|40 % Lauftempo im Kampf.|Trifft bis vier Gegner mit vollem Schaden.|Volles Lauftempo im Kampf und immun gegen Kontrolle.`
+Umschlingen|Jeder dritte Angriff umschlingt für 2 s. Vasuki ist dabei unverwundbar und nicht anvisierbar. Beide setzen aus. Das Ziel erleidet 20 Schaden pro Sekunde.|Das Ziel erleidet 30 Würgeschaden pro Sekunde.|Verbündete verursachen am Ziel +30 % Schaden.|Jeder zweite Angriff umschlingt das Ziel.|Bis drei Ziele für 3 s.
+Felswurf|Wirft alle 10 s einen Fels bis zu 250 Schritte weit und verursacht 40 Schaden. Greift weiter mit der Keule an.|Der Fels verursacht 50 Schaden.|Betäubt 1 s.|Jeder eigene Abschuss erneuert den Wurf.|Berggipfel trifft die Ziellinie und beide Nachbarlinien bis 100 Entfernung für 100 Schaden.
+Raubflug|Wirft jeden Gegner einmal bis zu 150 Schritte zurück und verursacht 50 Schaden. Nach 2 s erneut bereit. Rückstossimmune Gegner bleiben stehen.|Die Wurfweite steigt auf 200 Schritte.|Der Aufprall verursacht 100 Schaden.|Im Flug unangreifbar.|Wirft Gegner bis zu 500 Schritte hinter die Formation. Je 50 Schritte Flugweite steigt der Schaden um 25.
+Unaufhaltsam|Schiebt Gegner beim Angriff mit einem Viertel seines normalen Lauftempos zurück.|Immun gegen Rückstoss und Verlangsamung.|Im Kampf steigt das Lauftempo auf 40 % des normalen Werts.|Trifft bis vier Gegner mit vollem Schaden.|Volles Lauftempo im Kampf und immun gegen Kontrolle.`
   .trim()
   .split("\n")
   .map((row) => row.split("|"));
@@ -4832,7 +4852,7 @@ function mainMenu() {
 }
 function menuTools() {
   return '<div id="utility" class="row">' +
-    btn("help", "Spielregeln") + btn("sound", sound ? "Ton an" : "Ton aus") +
+    btn("help", "Anleitung") + btn("sound", sound ? "Ton an" : "Ton aus") +
     btn("full", "⛶", "", false, 'aria-label="Vollbild"') + '</div>';
 }
 function titleMark() {
@@ -4962,7 +4982,7 @@ function start() {
     "</div>";
   $("bank").innerHTML =
     '<div class="row center"><span class="sun">☀</span><div><b id="favor"></b><div class="label">Gunst</div></div></div><button id="income" data-act="faith" title="Gunst ausbauen (G)"></button><div class="row center" style="margin-top:9px">' +
-    btn("help", "?") +
+    btn("help", "?", "", false, 'aria-label="Anleitung" title="Anleitung"') +
     btn("pause", "Menü") +
     "</div>";
   $("spells").innerHTML = [0, 1]
@@ -5009,7 +5029,7 @@ function hud() {
   setLabel(
     "income",
     (p.f === 7
-      ? p.paths.join(" / ")
+      ? "Gunstwege"
       : p.path < 0
         ? "Ausbau"
         : paths[p.path] + " " + p.faith) +
@@ -5021,7 +5041,7 @@ function hud() {
   setLabel(
     "enemyFaith",
     (enemy.f === 7
-      ? enemy.paths.join(" / ")
+      ? "Gunstwege"
       : enemy.path < 0
         ? "Kein Gunstweg"
         : paths[enemy.path] + " " + enemy.faith) + " · Infos ▸",
@@ -5103,13 +5123,62 @@ function closePanel() {
   overlay.innerHTML = "";
   if (G) hud();
 }
-function help() {
+const handbook = [
+  ["Spielstart", "So gewinnst du die Schlacht", [
+    ["Wähle dein Volk", "Öffne Einzelspieler und wähle für beide Seiten ein Volk oder Zufall. Unter «Einheiten, Gott und Boni» kannst du die Fähigkeiten vor dem Start vergleichen."],
+    ["Besetze eine Linie", "Du startest links. Wähle mit W oder S eine der sieben Linien und mit den Zahlen 1 bis 0 eine Einheit. Deine Truppen marschieren und kämpfen selbständig."],
+    ["Verschiebe die Front", "Jede Seite beginnt bei 50 %. Erreicht eine Einheit den gegnerischen Rand, verschiebt sie den Balken zu deinen Gunsten. Bei 100 % gewinnst du."],
+    ["Nutze die Spielzeit", "Ab Minute 10 zählen reguläre Durchbrüche doppelt, ab Minute 20 dreifach. Danach steigt der Faktor alle fünf Minuten um eins. Der Multiplikator erhöht die Gunst pro Durchbruch nicht."],
+  ]],
+  ["Produktion", "Wann und wo erscheint die nächste Einheit?", [
+    ["Eine gemeinsame Produktion", "Du bildest immer einen Einheitentyp aus. Sobald der Balken voll ist, erscheint die Einheit auf der gerade gewählten Linie. Die nächste Ausbildung startet automatisch."],
+    ["Wechsle im richtigen Moment", "Die verstrichene Zeit bleibt beim Wechsel erhalten. Hast du schon 5 Sekunden gesammelt und wählst eine Einheit mit 4 Sekunden Produktionszeit, erscheint sofort eine Einheit. Die Produktion beginnt wieder bei null."],
+    ["Verteidige offene Linien", "Ein Gegner läuft an deiner Front vorbei? Wechsle auf seine Linie und wähle eine Einheit, die rechtzeitig fertig wird. Bereits entsandte Truppen bleiben auf ihrer Linie."],
+    ["Schütze deine Fernkämpfer", "Schicke zuerst einen Nahkämpfer los. Fernkämpfer halten hinter ihm Abstand. Unterstützer warten ohne Begleitung, ausser auf den letzten 10 % des Weges."],
+  ]],
+  ["Kampfwerte", "So liest du eine Einheitenkarte", [
+    ["Lebenspunkte und Schaden", "LP sind Lebenspunkte. Bei 0 LP fällt die Einheit. Der angezeigte Schaden gilt pro normalem Treffer vor Schutz und Boni. Ein Schild fängt Schaden ab, bevor Lebenspunkte verloren gehen."],
+    ["Nahschutz und Fernschutz", "Nahschutz verringert Nahkampftreffer, Fernschutz verringert Fernkampftreffer. Bei 30 % Fernschutz verursacht ein Pfeil mit 100 Schaden noch 70 Schaden, sofern keine weiteren Effekte wirken."],
+    ["Angriffstempo", "Die Karte zeigt Angriffe pro Sekunde. 0,5 bedeutet einen Angriff alle 2 Sekunden. 1,25 bedeutet einen Angriff alle 0,8 Sekunden."],
+    ["Laufzeit und Reichweite", "Die Laufzeit gilt für das ganze Feld ohne Kampf oder Tempoeffekte. Eine Linie ist 1’000 Schritte lang. Reichweite und Radius verwenden dieselbe Skala. Benachbarte Linien liegen 100 Schritte auseinander."],
+  ]],
+  ["Konter", "Welche Einheit hilft gegen wen?", [
+    ["Schwert gegen Speer", "Schwertkämpfer verursachen gegen Speerkämpfer 80 % mehr Schaden. Ihr Fernschutz halbiert zudem den Grundschaden gewöhnlicher Pfeile."],
+    ["Speer gegen Kavallerie", "Speerkämpfer stoppen den Ansturmbonus und verursachen gegen Reiter 150 % mehr Schaden. Stelle sie auf die Linie der angreifenden Reiter."],
+    ["Bogen gegen schwere Infanterie", "Bogenschützen verursachen gegen schwere Infanterie doppelten Schaden. Eine eigene Front verschafft ihnen Zeit für weitere Schüsse."],
+    ["Schwere Infanterie gegen Kreaturen", "Schwere Infanterie verursacht gegen Kreaturen 30 % mehr Schaden. Auf freien Linien kann ein schneller Plünderer stattdessen früh durchbrechen und Gunst verdienen."],
+  ]],
+  ["Gunst", "Wie finanzierst du deine Armee?", [
+    ["Deine Einnahmen", "Du startest mit 30 Gunst und erhältst jede Sekunde 1 Gunst. Ein Abschuss bringt normalerweise 3 Gunst für eine Basiseinheit oder 7 für eine Kreatur. Ein regulärer Durchbruch bringt mindestens 5 Gunst."],
+    ["Wähle mit G einen Weg", "Der erste Kauf legt deinen Gunstweg für die Partie fest. Jeder Weg hat zehn Stufen. Nur die Inder können alle drei Wege gleichzeitig ausbauen."],
+    ["Tempel oder Tribut", "Der Tempel liefert je Stufe 0,25 Gunst pro Sekunde. Tribut bringt je Stufe 8 zusätzliche Gunst pro regulärem Durchbruch, bei Plünderern 4."],
+    ["Opfergabe", "Jede Stufe bringt 2 zusätzliche Gunst pro besiegter regulärer Einheit. Beschworene Einheiten lösen diesen Bonus nicht aus."],
+  ]],
+  ["Upgrades", "Einheiten und Götterkräfte ausbauen", [
+    ["Freischalten", "Öffne mit U die Einheitenkarten. Ein Schloss zeigt den Preis für die Freischaltung. Jede freigeschaltete Kreatur verbilligt die nächste um 10 Prozentpunkte, bis zu 30 %."],
+    ["Verbessern", "Jede Stufe erweitert eine Fähigkeit und erhöht Leben und Schaden um je 5 % des Grundwerts. Auf Stufe IV beträgt der Gesamtbonus 20 %. Bereits ausgebildete reguläre Einheiten profitieren ebenfalls."],
+    ["Legendäre Stufe IV", "Du kannst pro Partie eine Basiseinheit, eine Kreatur und eine Götterkraft auf Stufe IV bringen. Die Wahl gilt bis zum Ende der Partie."],
+    ["Gott und Boni", "Die passive Kraft wirkt automatisch. Q aktiviert die kostenlose Kraft. Die ultimative Kraft kostet einmalig 100 Gunst zum Freischalten und bei jedem Einsatz weitere Gunst. Wähle für gezielte Kräfte zuerst die Linie."],
+  ]],
+  ["Steuerung", "Tasten und Bedienung", [
+    ["W / S oder ↑ / ↓", "Wähle die Linie für die nächste Einheit und für gezielte Götterkräfte. Du kannst die Linie auch direkt anklicken oder antippen."],
+    ["1 bis 9 und 0", "Wähle eine der zehn Einheitenkarten. Die Taste 0 gehört zur letzten Karte. Bei gesperrten Einheiten öffnet sich die Freischaltung."],
+    ["U · G · B", "U öffnet die Upgrades, G die Gunstwege und B die Gegnerübersicht. Während du ein Menü liest, ruht die Schlacht. Esc schliesst es."],
+    ["Q · E · Pause", "Q aktiviert die kostenlose Kraft, E die ultimative Kraft. Esc oder die Leertaste pausiert die Schlacht. Bei KI gegen KI kannst du das Tempo ändern und über die Volksnamen beide Armeen ansehen."],
+  ]],
+];
+function help(page = 0) {
   panel = "help";
-  show(
-    '<div class="label rule">Mythology War</div><h2>So gewinnst du</h2><p>Jede Einheit, die das andere Ende erreicht, verschiebt den Balken. Erreiche 100 %. Ab Minute 10 zählen Durchbrüche doppelt, ab Minute 20 dreifach. Danach steigt der Faktor alle 5 Minuten um eins. Kreaturen bringen je nach Grundproduktionszeit 4 bis 15 %.</p><p><b>W / S oder Klick</b> wählt die aktive Linie. Mit <b>1 bis 0</b> oder den Karten wählst du eine Einheit. Sie wird laufend produziert. Beim Wechsel zählen die bereits verstrichenen Sekunden. Reichen sie schon aus, erscheint sofort eine Einheit. Danach beginnt die Produktion bei null.</p><p><b>U</b> öffnet die Upgrades und pausiert beide Seiten. Die zweite, dritte und vierte Kreatur schaltest du mit 10, 20 und 30 % Rabatt frei. Gunst gibt es pro Sekunde, für Abschüsse (3 oder 7) und Durchbrüche (5, bei Plünderern mehr). Mit <b>G</b> öffnest und schliesst du die Gunstwege. Die Inder können alle drei Wege ausbauen. Skelette und Einherjer bringen 1 Gunst beim Abschuss.</p><p><b>Q</b> wirkt kostenlos je nach Volk lokal oder global, sobald die Abklingzeit abgelaufen ist. <b>E</b> aktiviert die kostenpflichtige ultimative Kraft. <b>Esc</b> pausiert. Der Gegner nutzt dieselben Ressourcen und Abklingzeiten. Mit <b>B</b> oder Klick auf das gegnerische Volk öffnest du seine Übersicht. Erneut B bringt dich direkt ins Spiel zurück.</p>' +
-      btn("close", "Verstanden", "gold"),
-    true,
-  );
+  const [, title, entries] = handbook[page];
+  show(`<div class="row between"><div><div class="label">Spielanleitung</div><h2>${title}</h2></div>
+    ${btn("close", G ? "Weiterspielen ×" : "Schliessen ×")}</div>
+    <div class="manual"><nav aria-label="Kapitel">${handbook.map(([name], i) =>
+      btn("chapter:" + i, name, i === page ? "selected" : "", false, i === page ? 'aria-current="page"' : "")).join("")}</nav>
+    <div>${entries.map(([heading, copy]) => `<article><h3>${heading}</h3><p>${copy}</p></article>`).join("")}</div></div>
+    <div class="foot row between">${btn("chapter:" + (page - 1), "‹ Zurück", "", !page)}
+    <small>Kapitel ${page + 1} von ${handbook.length}</small>
+    ${page + 1 < handbook.length ? btn("chapter:" + (page + 1), handbook[page + 1][0] + " ›", "gold") : btn("close", "Fertig", "gold")}</div>`);
+  overlay.querySelector("section").scrollTop = 0;
 }
 function pause() {
   if (!G || G.winner >= 0) return;
@@ -5118,7 +5187,7 @@ function pause() {
     '<div class="label rule">Spiel pausiert</div><h2 style="margin:22px 0">' +
       clock(G.time) +
       "</h2>" +
-      btn("close", "Weiterspielen", "gold") +
+      btn("close", "Weiterspielen", "gold") + btn("help", "Anleitung") +
       (G.watch?btn("view:0","KI links")+btn("view:1","KI rechts"):btn("upgrade", "Upgrades")) +
       "<p>" +
       btn("sound", sound ? "Ton an" : "Ton aus") +
@@ -5231,7 +5300,7 @@ function resultPage(tab = 0) {
         (s ? "result-red" : "result-blue") +
         '">' +
         factions[x.f] +
-        '</h3><table class="result-unit"><thead><tr><th scope="col">Einheit / Stufe</th><th scope="col" title="Ausgebildete Einheiten">Gebaut</th><th scope="col" title="Besiegte reguläre Gegner">Kills</th><th scope="col">Verluste</th><th scope="col" title="Durchbrüche">Durch</th><th scope="col" title="Verursachter effektiver Lebensschaden inkl. zugehöriger Beschwörungen">Schaden</th><th scope="col" title="Schaden pro ausgebildeter Einheit">Ø Schaden</th></tr></thead><tbody>' +
+        '</h3><table class="result-unit"><thead><tr><th scope="col">Einheit / Stufe</th><th scope="col" title="Ausgebildete Einheiten">Ausgebildet</th><th scope="col" title="Besiegte reguläre Gegner">Kills</th><th scope="col">Verluste</th><th scope="col" title="Durchbrüche">Durch</th><th scope="col" title="Verursachter effektiver Lebensschaden inkl. zugehöriger Beschwörungen">Schaden</th><th scope="col" title="Schaden pro ausgebildeter Einheit">Ø Schaden</th></tr></thead><tbody>' +
         names[x.f]
           .map(
             (name, t) =>
@@ -5318,12 +5387,12 @@ function resultPage(tab = 0) {
         (_, m) => resultSum(m.losses) + m.sacrifices,
       ) +
       compare(
-        "Schaden pro gebauter Einheit",
+        "Schaden pro ausgebildeter Einheit",
         (_, m) => resultSum(m.damageBy) / max(1, resultSum(m.trained)),
       ) +
       '</div><div class="result-box combat-highlights"><h3>Einheiten der Schlacht</h3>' +
       [
-        ["Meister im Schaden", "damage"],
+        ["Höchster Gesamtschaden", "damage"],
         ["Meiste Abschüsse", "kills"],
         ["Meiste Durchbrüche", "breaches"],
       ]
@@ -5362,7 +5431,7 @@ function resultPage(tab = 0) {
             " % Siegpunkte</small></div>",
         )
         .join("") +
-      "</div></div><small>Schaden ohne überschüssigen Trefferwert; Heilung inklusive Regeneration, ohne Leben durch Upgrades. Siegpunkte sind die Bruttobeiträge der Durchbrüche.</small>";
+      "</div></div><small>Schaden zählt nur bis zum Verlust des letzten Lebenspunkts. Heilung umfasst Regeneration, aber keine Upgrades. Siegpunkte zählen alle eigenen Durchbrüche, ohne die Punkte des Gegners abzuziehen.</small>";
   } else {
     body +=
       '<div class="result-grid"><div class="result-box"><h3>Gunst eingenommen</h3>' +
@@ -5381,7 +5450,7 @@ function resultPage(tab = 0) {
             (s ? "KI" : "Du") +
             "</small><b>" +
             (x.f === 7
-              ? x.paths.join(" / ")
+              ? x.paths.map((v,i) => paths[i] + " " + v).join(" · ")
               : x.path < 0
                 ? "Keiner"
                 : paths[x.path] + " " + x.faith) +
@@ -5402,7 +5471,7 @@ function resultPage(tab = 0) {
       "</div></div>" +
       '<div class="result-box result-spells"><h3>Götterkräfte</h3>' +
       compare("Aktive Fähigkeit eingesetzt", (_, m) => m.spells[0]) +
-      compare("Ultimate eingesetzt", (_, m) => m.spells[1]) +
+      compare("Ultimative Kraft eingesetzt", (_, m) => m.spells[1]) +
       "<small>Beide Seiten starteten mit 30 Gunst. Alle Werte sind gerundet.</small></div>";
   }
   body +=
@@ -5467,8 +5536,8 @@ function faith() {
     chosen = p.path;
   const explain = [
     "Beständiges Einkommen, auch ohne Kämpfe.",
-    "Gunst pro regulärem Durchbruch. Plünderer erhalten den halben Tributbonus.",
-    "Gunst für besiegte reguläre Gegner und Kreaturen.",
+    "Zusätzliche Gunst pro Durchbruch. Plünderer erhalten die Hälfte des Bonus.",
+    "Zusätzliche Gunst pro Abschuss. Beschworene Gegner zählen nicht.",
   ];
   const suffix = [" / Sekunde", " / Durchbruch", " / Abschuss"];
   const symbol = ["🏛︎", "➤", "⚔︎"];
@@ -5498,7 +5567,7 @@ function faith() {
     </div>`;
     })
     .join("")}</div>
-  <div class="foot row between"><p>Aktuell <b>+${fmt(income(p))}/s</b> · Standarddurchbruch <b>+${breakthrough(p, 0, 0)}</b> · Abschuss <b>+${fmt(killReward(p, 0))}</b> / Kreatur <b>+${fmt(killReward(p, 6))}</b></p>${btn("upgrade", "Einheiten und Gott")}</div>`);
+  <div class="foot row between"><p>Gunst pro Sekunde <b>+${fmt(income(p))}</b> · Durchbruch <b>+${breakthrough(p, 0, 0)}</b> · Abschuss: Basiseinheit <b>+${killReward(p, 0)}</b>, Kreatur <b>+${killReward(p, 6)}</b></p>${btn("upgrade", "Einheiten und Gott")}</div>`);
 }
 function opponentCards(p, t = 10) {
   return (
@@ -5532,7 +5601,7 @@ function divinePanel(p, preview) {
             legacy(p).life +
             " % LP · " +
             (p.lost % 20) +
-            "/20 Verluste bis +5 %.",
+            " von 20 Verlusten für weitere +5 % Leben.",
           "Samsara · −" +
             samsara(p) +
             " % Produktionszeit für Kreaturen. " +
@@ -5560,10 +5629,10 @@ function divinePanel(p, preview) {
             ? "Passiv · immer aktiv"
             : (j === 1
                 ? "Q · Aktiv · gratis"
-                : "E · Ultimate · " + spellCost(f, 1) + " ☀") +
+                : "E · " + spellCost(f, 1) + " ☀") +
               " · " +
               spellCooldown(f, j - 1) +
-              " s";
+              " s Abklingzeit";
         const state = locked
           ? "Gesperrt"
           : level
@@ -5666,7 +5735,7 @@ function opponentPage() {
           suffix[p.path] +
           (p.path === 1 ? " · Plünderer +" + tributeBonus(3, p.faith) : "") +
           ".";
-  const states = ["Passiv", "Aktive Fähigkeit · Q", "Ultimate · E"];
+  const states = ["Passiv", "Aktive Fähigkeit · Q", "Ultimative Kraft · E"];
   show(`<div class="row between"><div class="row">${badge(f)}<div><div class="label">${G.watch?(viewSide?"KI rechts":"KI links"):"Gegnerübersicht"}</div><h2>${factions[f]} · ${gods[f]}</h2></div></div>${btn("close", "Weiterspielen ×")}</div>
     ${opponentCards(p)}<div class="content enemy-overview"><div><div class="profile"><div class="label">Volksboni</div>${gifts[f].map((x) => "<p>◆ " + x + "</p>").join("")}</div>
       <div class="profile enemy-path"><div class="label">Gunstweg</div><h3>${pathText}</h3><p>${bonusText}</p>${p.f === 7 || p.path < 0 ? "" : '<div class="enemy-levels">' + Array.from({ length: maxFaithLevel }, (_, i) => '<i class="' + (i < p.faith ? "filled" : "") + '"></i>').join("") + "</div>"}</div></div>
@@ -5752,26 +5821,29 @@ function book(t = index, enemy = false) {
           ? "Stufe " + roman[l]
           : "Grundstufe") +
       '</small></div></div><div class="stats">' +
-      [
+      (f === 5 && t === 6 ? [
+        ["Produktion", fmt(a.time) + " s"], ["Leben", fmt(a.h) + " LP"],
+        ["Grundschaden", fmt(a.d)], ["Reichweite", fmt(a.r) + " Schritte"]
+      ] : [
         ["Produktion", fmt(a.time) + " s"],
         ["Laufzeit", fmt(round(10000 / a.v) / 10) + " s"],
-        ["Leben", round(a.h)],
-        ["Schaden", fmt(a.d * weapon(p, t))],
-        ["Angriffe/Sek.", fmt(1 / a.rate)],
-        ["Reichweite", fmt(a.r)],
+        ["Leben", fmt(a.h) + " LP"],
+        ["Grundschaden", fmt(a.d * weapon(p, t))],
+        ["Angriffe pro Sek.", fmt(1 / a.rate)],
+        ["Reichweite", fmt(a.r) + " Schritte"],
         ["Nahschutz", fmt(a.m) + " %"],
         ["Fernschutz", fmt(a.p) + " %"],
-      ]
+      ])
         .map(([v, d]) => "<div>" + v + "<b>" + d + "</b></div>")
         .join("") +
-      "</div><p><b>Durchbruch +" +
-      fmt(points(a, G?.time)) +
-      " %</b><br>" +
-      txt[0] +
-      escortHint(f, t) +
-      (t === 3
-        ? " Aktuell +" + breakthrough(p, t, max(0, l)) + " Gunst."
+      "</div>" +
+      (f === 5 && t === 6
+        ? '<table class="forms"><thead><tr><th>Form</th><th>Bär</th><th>Wolf</th></tr></thead><tbody>' +
+          [["Laufzeit", "40 s", "15 s"], ["Angriffe pro Sekunde", "0,5", "1,25"], ["Nahschutz", "40 %", "10 %"], ["Fernschutz", "30 %", "5 %"]]
+            .map(([k, bear, wolf]) => `<tr><th>${k}</th><td>${bear}</td><td>${wolf}</td></tr>`).join("") + "</tbody></table>"
         : "") +
+      "<p><b>Durchbruch · +" + fmt(points(a, G?.time)) + " % am Balken · +" +
+      breakthrough(p, t, max(0, l)) + " Gunst</b><br>" + txt[0] + escortHint(f, t) +
       '</p></div><div><div class="label">Verbesserungen</div>' +
       txt
         .slice(1)
@@ -5931,6 +6003,7 @@ function act(key) {
         true,
       );
       break;
+    case "chapter": help(i); break;
     case "help":
       help();
       break;
@@ -6040,16 +6113,12 @@ $("hud").onpointerover = (e) => {
       names[p.f][i] +
       "</b><p>" +
       roleName(p.f, i) +
-      " · " +
-      fmt(a.time) +
-      " s · +" +
-      fmt(points(a, G?.time)) +
-      " %<br>" +
-      fmt(1 / a.rate) +
-      " Angriffe pro Sekunde</p><p>" +
+      " · Produktion " + fmt(a.time) + " s<br>" +
+      fmt(a.h) + " LP · " + fmt(a.d) + " Schaden pro Treffer</p><p>" +
       info(p.f, i)[0] +
+      (p.f === 5 && i === 6 ? "<br>Bär: 40 % Nahschutz, 30 % Fernschutz.<br>Wolf: 10 % Nahschutz, 5 % Fernschutz." : "<br>" + fmt(1 / a.rate) + (a.rate === 1 ? " Angriff" : " Angriffe") + " pro Sekunde") +
       escortHint(p.f, i) +
-      "<br>Durchbruch: +" +
+      "</p><p><b>Durchbruch</b><br>+" + fmt(points(a, G?.time)) + " % am Balken · +" +
       breakthrough(p, i, p.levels[i]) +
       " Gunst" +
       "</p>";
@@ -6061,6 +6130,8 @@ $("hud").onpointerover = (e) => {
       (k ? "E" : "Q") +
       "</b><p>" +
       powerText(p)[k + 1] +
+      "</p><p>Abklingzeit: " + spellCooldown(p.f, k) + " s<br>" +
+      (k ? "Kosten pro Einsatz: " + spellCost(p.f, k) + " Gunst" + (p.ult ? "" : "<br>Freischaltung: " + ultimateUnlockCost + " Gunst") : "Einsatz kostenlos") +
       "</p>";
   tt.style.left =
     clamp(
@@ -6068,7 +6139,7 @@ $("hud").onpointerover = (e) => {
         scale -
         112,
       12,
-      1228,
+      1200,
     ) + "px";
   tt.hidden = false;
 };

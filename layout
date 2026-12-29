@@ -133,6 +133,26 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .pickActions button{font-size:19px;padding:8px}
 .pickActions .details{margin:0;padding:12px 4px}
 .pick .emblem:not(:has(svg)){font-size:44px}
+#overlay section:has(.manual){width:1310px}
+.manual{display:grid;grid-template-columns:249px 1fr;gap:38px;margin-top:26px}
+.manual nav{display:flex;flex-direction:column;gap:11px;border-right:1px solid #d2a95655;padding-right:24px}
+.manual button{text-align:left;font-size:22px;padding:14px 16px}
+.manual button.selected{color:#ffe5ab;border-left:4px solid #ffcd68}
+.manual article{padding:13px 0;border-bottom:1px solid #89a9cd36}
+.manual article:first-child{padding-top:0}.manual article:last-child{border:0}
+.manual h3{color:#ffda87;margin-bottom:6px}.manual p{font-size:20px;line-height:1.38;color:#e3eaf3}
+.forms{margin-top:9px;width:100%;font:16px Arial;border-collapse:collapse}
+.forms th,.forms td{text-align:right;padding:4px 8px;border-bottom:1px solid #ffffff20}
+.forms th:first-child{text-align:left}.forms thead{color:#ffda87}
+.stats div{font-size:16px}.stats b{white-space:nowrap}
+#tooltip{width:390px;max-height:520px}
+#overlay section:has(.forms){padding-block:18px}
+#overlay section:has(.powers){padding-block:12px}
+#overlay .powerText{padding-block:7px}
+#overlay section:has(.powers) .cards{margin-block:9px}
+#overlay .boons>div{font-size:16px;line-height:1.18}
+#overlay .powers .step{padding-block:4px}
+#overlay .boons{margin-bottom:10px;padding-block:9px}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>
