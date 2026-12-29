@@ -1010,7 +1010,7 @@ for (let l = 0; l <= 4; l++) {
   assert.equal(walls.length, 3);
   let hp = a.hp;
   take(g, walls[1], 100, a);
-  assert.equal(a.hp, hp - 30);
+  assert.equal(a.hp, hp - 40);
   for (let i = 0; i < 15 * tickRate; i++) tick(g, false);
   assert(!g.units.some(isWall));
 }
@@ -1404,7 +1404,7 @@ for (const side of [0, 1]) {
     aura(g, wind);
     take(g, spawn(g, 1 - side, 0, 3, x(420)), 999, a);
     resolve(g);
-    assert.equal(a.blood, 15);
+    assert.equal(a.blood, 10);
     assert.equal(b.blood, 5);
     assert(!wind.blood);
   }
@@ -1664,3 +1664,16 @@ for (const side of [0, 1]) {
 console.log(
   "OK: mirrored Egyptian losses, skeleton ranks, ashes, recursion and payouts",
 );
+for(let l=0;l<=4;l++){
+ const g=fixture(7);
+ const a=spawn(g,1,0,3,600);
+ trishula(g,0,3,l);
+ const wall=g.units.find(x=>isWall(x)&&x.lane===3);
+ assert.equal(wall.hp,[200,300,400,500,500][l]);
+ const old=a.hp;take(g,wall,100,a);
+ assert.equal(old-a.hp,[10,20,30,40,40][l]);
+}
+assert.equal(stats(7,9).time,18);
+assert.equal(stats(0,9).time,14);
+assert.equal(stats(2,8).h,400);
+console.log('OK: Trishula, Airavata, Hydra, Frostriese');

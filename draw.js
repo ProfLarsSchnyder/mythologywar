@@ -1643,7 +1643,7 @@ function frame(now) {
   if (countdown) countFrame(now);
   else if (G && !panel && !document.hidden) {
     let old = G.id;
-    acc = advance(G, dt);
+    acc = advance(G, dt * (G.watch ? pace : 1));
     if (old !== G.id) beep(215, 0.09, 0.022);
     for (let e of G.fx)
       if (!e.heard) {

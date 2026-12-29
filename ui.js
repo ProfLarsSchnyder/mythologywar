@@ -162,6 +162,20 @@ function countFrame(now) {
   $("countdown").querySelector("circle:last-child").style.strokeDashoffset =
     100 - c.left / 50;
 }
+let watch=false, leftLevel=1, viewSide=1, pace=1;
+const strengths=["Leicht","Normal","Schwer"];
+function watchPanel(side){
+  viewSide=side;
+  opponentPage();
+}
+function watchHud(){
+  for(const [s,p] of G.ps.entries()){
+    const duration=productionTime(p,p.t);
+    setLabel("train"+s,names[p.f][p.t]+" · "+fmt(duration)+" s");
+    setLabel("info"+s, floor(p.g)+" ☀   ·   "+p.kills+" Abschüsse   ·   "+G.units.filter(u=>u.s===s&&live(u)&&!isWall(u)).length+" im Feld");
+    $("fill"+s).style.width=min(100,100*(p.productionTicks/tickRate+acc)/duration)+"%";
+  }
+}
 function home() {
   countdown = null;
   $("menu").classList.remove("counting");
@@ -174,7 +188,7 @@ function home() {
   refreshTitleScene();
   $("menu").innerHTML =
     '<div id="utility" class="row">' +
-    btn("help", "Spielregeln") +
+    btn("mode",watch?"Selbst spielen":"KI gegen KI")+btn("help", "Spielregeln") +
     btn("sound", sound ? "Ton an" : "Ton aus") +
     btn("full", "⛶", "", false, 'title="Vollbild"') +
     '</div><div id="logo"><h1>Mythology<br><span>War</span></h1><div class="label rule">Duell der Götter</div></div>' +
@@ -186,7 +200,7 @@ function home() {
           '"><div class="row">' +
           badge(f) +
           '<div><div class="label">' +
-          (i ? "Gegner · KI" : "Dein Volk") +
+          (watch ? (i?"KI · Rechts":"KI · Links") : i ? "Gegner · KI" : "Dein Volk") +
           "</div><h2>" +
           factions[f] +
           '</h2></div><img class="portrait" alt="" src="' +
@@ -206,13 +220,11 @@ function home() {
           "</section>",
       )
       .join("") +
-    '<div id="play"><div class="rule vs">VS</div><div class="label" style="margin-top:22px">KI-Stärke</div><div class="choice">' +
-    ["Leicht", "Normal", "Schwer"]
-      .map((v, j) => btn("dif:" + j, v, j === difficulty ? "selected" : ""))
-      .join("") +
-    "</div>" +
-    btn("start", "Schlacht starten", "gold") +
-    '</div><div id="hint">Sieben Linien &nbsp; ◆ &nbsp; Bringe deine Truppen auf die andere Seite und erobere 100 % des Balkens.</div>';
+    '<div id="play"'+(watch?' style="top:462px"':'')+'>'+ (watch?'<div class="label">KI links</div><div class="choice">'+strengths.map((v,j)=>btn("left:"+j,v,j===leftLevel?"selected":"")).join("")+"</div>":'<div class="rule vs">VS</div>')+
+    '<div class="label" style="margin-top:18px">'+(watch?"KI rechts":"KI-Stärke")+'</div><div class="choice">'+
+    strengths.map((v,j)=>btn("dif:"+j,v,j===difficulty?"selected":"")).join("")+"</div>"+
+    btn("start",watch?"Duell ansehen":"Schlacht starten","gold")+
+    '</div><div id="hint">'+(watch?"Beide KIs spielen selbständig. Wähle im Duell ein Volk für seine Upgrades.":"Sieben Linien · Bringe deine Truppen auf die andere Seite und erobere 100 % des Balkens.")+"</div>";
 }
 function card(p, t, l, current = false, preview = false, action = "unit") {
   const f = p.f,
@@ -237,6 +249,15 @@ function start() {
   G = null;
   closePanel();
   G = match(...choices, difficulty);
+  G.watch=watch; G.leftLevel=leftLevel; pace=1; viewSide=1;
+  $("spectate")?.remove();
+  $("hud").classList.toggle("watching",watch);
+  if(watch){
+    const box=document.createElement("div"); box.id="spectate";
+    const team=s=>'<button class="team" data-act="view:'+s+'"><strong>'+factions[G.ps[s].f]+' · '+strengths[s?difficulty:leftLevel]+'  ›</strong><span id="info'+s+'"></span><div class="track"><i id="fill'+s+'"></i><span id="train'+s+'"></span></div></button>';
+    box.innerHTML=team(0)+'<div class="watchControls"><div class="label">KI gegen KI</div><div class="row">'+[1,2,4,8].map(n=>btn("pace:"+n,n+"×",n===1?"selected":"")).join("")+'</div>'+btn("pause","Pause · Menü")+'</div>'+team(1);
+    $("hud").append(box);
+  }
   landscape();
   lastHud = "";
   acc = 0;
@@ -296,7 +317,7 @@ function start() {
   }
   hud();
   draw();
-  toast("W / S oder Klick für die Linie  ·  1 bis 0 für die Einheit");
+  if(!watch) toast("W / S oder Klick für die Linie  ·  1 bis 0 für die Einheit");
   beep(330, 0.5);
 }
 function setLabel(id, value) {
@@ -337,6 +358,7 @@ function hud() {
   $("blue").style.width = G.bar + "%";
   setLabel("mine", fmt(G.bar) + " %");
   setLabel("foe", fmt(100 - G.bar) + " %");
+  if(G.watch) return watchHud();
   let produced = min(ft, p.productionTicks / tickRate + acc);
   $("progress").style.transform = "scaleX(" + produced / ft + ")";
   setLabel(
@@ -421,7 +443,7 @@ function pause() {
       clock(G.time) +
       "</h2>" +
       btn("close", "Weiterspielen", "gold") +
-      btn("upgrade", "Upgrades") +
+      (G.watch?btn("view:0","KI links")+btn("view:1","KI rechts"):btn("upgrade", "Upgrades")) +
       "<p>" +
       btn("sound", sound ? "Ton an" : "Ton aus") +
       btn("full", "Vollbild") +
@@ -469,7 +491,7 @@ function resultPage(tab = 0) {
     '<div><small class="' +
     (s ? "result-red" : "result-blue") +
     '">' +
-    (s ? "KI" : "Du") +
+    (G.watch?(s?"KI rechts":"KI links"):s ? "KI" : "Du") +
     "</small><h3>" +
     factions[x.f] +
     "</h3></div></div>";
@@ -482,11 +504,10 @@ function resultPage(tab = 0) {
     '<div class="result-title"><div class="label">Schlacht beendet</div><h2 class="' +
     (G.winner ? "result-red" : "result-gold") +
     '">' +
-    (G.winner ? "Niederlage" : "Sieg") +
+    (G.watch?(G.winner?"Rot gewinnt":"Blau gewinnt"):G.winner ? "Niederlage" : "Sieg") +
     "</h2><small>" +
     clock(G.time) +
-    " · KI " +
-    ["Leicht", "Normal", "Schwer"][G.level] +
+    (G.watch?" · "+strengths[G.leftLevel]+" / ":" · KI ")+strengths[G.level] +
     " · " +
     fmt(G.bar) +
     " % : " +
@@ -945,7 +966,7 @@ function divinePanel(p, preview) {
 function opponentPage() {
   if (!G || G.winner >= 0) return;
   panel = "opponent";
-  const p = G.ps[1],
+  const p = G.ps[G.watch?viewSide:1],
     f = p.f,
     texts = powerText(p);
   const suffix = [" / Sekunde", " / Durchbruch", " / Abschuss"];
@@ -970,7 +991,7 @@ function opponentPage() {
           (p.path === 1 ? " · Plünderer +" + tributeBonus(3, p.faith) : "") +
           ".";
   const states = ["Passiv", "Aktive Fähigkeit · Q", "Ultimate · E"];
-  show(`<div class="row between"><div class="row">${badge(f)}<div><div class="label">Gegnerübersicht</div><h2>${factions[f]} · ${gods[f]}</h2></div></div>${btn("close", "Weiterspielen ×")}</div>
+  show(`<div class="row between"><div class="row">${badge(f)}<div><div class="label">${G.watch?(viewSide?"KI rechts":"KI links"):"Gegnerübersicht"}</div><h2>${factions[f]} · ${gods[f]}</h2></div></div>${btn("close", "Weiterspielen ×")}</div>
     ${opponentCards(p)}<div class="content enemy-overview"><div><div class="profile"><div class="label">Volksboni</div>${gifts[f].map((x) => "<p>◆ " + x + "</p>").join("")}</div>
       <div class="profile enemy-path"><div class="label">Gunstweg</div><h3>${pathText}</h3><p>${bonusText}</p>${p.f === 7 || p.path < 0 ? "" : '<div class="enemy-levels">' + Array.from({ length: maxFaithLevel }, (_, i) => '<i class="' + (i < p.faith ? "filled" : "") + '"></i>').join("") + "</div>"}</div></div>
     <div><div class="label">Götterkräfte von ${gods[f]}</div>${powers[f]
@@ -980,7 +1001,7 @@ function opponentPage() {
         return `<div class="tier enemy-power ${upgraded ? "done" : ""} ${locked ? "enemy-locked" : ""}"><img class="powerMini" alt="" src="${j ? spellIcons[f * 2 + j - 1] : portraits[f]}"><p><b>${v}</b><small>${states[j]}${j > 0 ? " · " + (j === 1 ? "Kostenlos" : spellCost(f, 1) + " Gunst") + " · " + spellCooldown(f, j - 1) + " s Abklingzeit" : ""}</small><span>${texts[j]}</span></p><div class="enemy-state ${upgraded ? "upgraded" : locked ? "locked" : ""}">${upgraded ? "Stufe " + roman[upgraded] : locked ? "Gesperrt" : j === 2 ? "Freigeschaltet" : "Grundstufe"}</div></div>`;
       })
       .join("")}</div></div>
-    <div class="foot row between"><small>Gunstvorrat, geplante Käufe und verbleibende Abklingzeiten sind nicht sichtbar.</small>${btn("close", "Zurück zur Schlacht", "gold")}</div>`);
+    <div class="foot row between"><small>${G.watch?floor(p.g)+" Gunst · "+p.kills+" Abschüsse":"Gunstvorrat, geplante Käufe und verbleibende Abklingzeiten sind nicht sichtbar."}</small>${btn("close", "Zurück zur Schlacht", "gold")}</div>`);
 }
 function escortHint(f, t) {
   return supportRole(f, t)
@@ -996,7 +1017,7 @@ function book(t = index, enemy = false) {
   }
   index = t;
   panel = enemy ? "opponentUnit" : G ? "upgrade" : "inspect";
-  let p = G ? G.ps[enemy ? 1 : 0] : player(choices[who]),
+  let p = G ? G.ps[enemy ? (G.watch?viewSide:1) : 0] : player(choices[who]),
     f = p.f,
     l = p.levels[t],
     preview = !G || enemy;
@@ -1175,7 +1196,12 @@ function act(key) {
   let [a, i, j] = key.split(":");
   i = +i;
   j = +j;
+  if(G?.watch && ["unit","upgrade","buy","power","confirm","path","commitPath","god","faith"].includes(a))return;
   switch (a) {
+    case "mode": watch=!watch;home();break;
+    case "left": leftLevel=i;home();break;
+    case "view": watchPanel(i);break;
+    case "pace": pace=i; for(const el of $("spectate").querySelectorAll("[data-act^=pace]"))el.classList.toggle("selected",el.dataset.act==="pace:"+i);break;
     case "sound":
       sound = !sound;
       G ? pause() : home();
@@ -1227,7 +1253,7 @@ function act(key) {
       help();
       break;
     case "opponent":
-      opponentPage();
+      if(!panel)viewSide=1; opponentPage();
       break;
     case "enemyUnit":
       if (G && G.winner < 0 && i >= 0 && i < 10) book(i, true);
@@ -1368,7 +1394,7 @@ $("hud").onpointerout = (e) => {
   if (!e.relatedTarget?.closest?.("[data-unit],[data-power]"))
     $("tooltip").hidden = true;
 };
-field.onpointerdown = (e) => {
+field.onpointerdown = (e) => { if(G?.watch)return;
   if (!panel && G) {
     G.ps[0].lane = clamp(
       floor(
@@ -1404,7 +1430,7 @@ onkeydown = (e) => {
     return;
   }
   if (
-    (k === "g" && (panel === "faith" || panel === "confirmPath")) ||
+    (G?.watch && k==="u" && panel.startsWith("opponent")) || (k === "g" && (panel === "faith" || panel === "confirmPath")) ||
     (k === "u" && panel === "upgrade") ||
     (k === "b" && (panel === "opponent" || panel === "opponentUnit"))
   ) {
@@ -1413,6 +1439,7 @@ onkeydown = (e) => {
   }
   if (!G || panel) return;
   let p = G.ps[0];
+  if(G.watch){if(k==="u"||k==="b")watchPanel(+(k==="b"));if(k===" "){e.preventDefault();pause()}return;}
   if (k === "w" || k === "arrowup") p.lane = max(0, p.lane - 1);
   if (k === "s" || k === "arrowdown") p.lane = min(6, p.lane + 1);
   if (/^[0-9]$/.test(k)) choose((+k + 9) % 10);

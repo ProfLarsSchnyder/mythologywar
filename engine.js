@@ -336,7 +336,7 @@ legends.push([
     "Stoppt die Produktion. Gefallene zerfallen ohne Todeseffekte und Wiederkehr zu Asche.",
   ],
 ]);
-const wallHP = [150, 200, 200, 300, 300],
+const wallHP = [200, 300, 400, 500, 500],
   freezeTime = [2, 3, 4, 5, 5];
 function pathRank(p, i) {
   return p.f === 7 ? p.paths[i] : p.path === i ? p.faith : 0;
@@ -381,7 +381,7 @@ function rankEffect(f, j, n) {
       n === 4 ? "Einmalige Übertragung" : vengeancePct[n] + " % Lebensverlust",
       wallHP[n] +
         " LP" +
-        (n >= 2 ? " · " + (n >= 3 ? 30 : 20) + " % Reflexion" : ""),
+        (" · " + (min(n,3)+1)*10 + " % Reflexion"),
       freezeTime[n] + " s Zeitstillstand",
     ][j];
   if (f === 6)
@@ -555,9 +555,9 @@ const roster = [
   ],
   [
     [9, 25, 270, 50, 0.65, 45, 15, 15],
-    [8, 30, 150, 30, 0.75, 225, 5, 5],
+    [8, 30, 150, 25, 0.75, 225, 5, 5],
     [12, 35, 275, 65, 0.4, 275, 10, 15],
-    [15, 30, 425, 30, 0.65, 75, 15, 10],
+    [14, 30, 450, 30, 0.65, 75, 15, 10],
   ],
   [
     [5, 30, 125, 25, 0.75, 40, 15, 20],
@@ -566,9 +566,9 @@ const roster = [
     [13, 30, 350, 50, 0.6, 150, 20, 20],
   ],
   [
-    [9, 27.5, 250, 35, 0.75, 40, 15, 10],
+    [9, 27.5, 250, 30, 0.75, 40, 15, 10],
     [8, 15, 150, 10, 0.8, 175, 10, 20],
-    [12, 40, 350, 55, 0.5, 60, 25, 15],
+    [12, 40, 400, 50, 0.5, 60, 25, 15],
     [11, 17.5, 250, 40, 1, 40, 15, 15],
   ],
   [
@@ -600,7 +600,7 @@ roster.push([
   [7, 25, 200, 25, 1, 40, 15, 5],
   [10, 25, 225, 35, 1, 45, 15, 10],
   [11, 20, 225, 30, 1, 45, 15, 10],
-  [20, 40, 650, 80, 0.5, 50, 25, 20],
+  [18, 40, 650, 80, 0.5, 50, 25, 20],
 ]);
 // Use the original duration before faction bonuses or Samsara.
 function creaturePoints(seconds) {
@@ -613,7 +613,7 @@ function creaturePoints(seconds) {
   return 15;
 }
 // Preserve breakthrough rewards when a production buff crosses a time tier.
-const creatureScores = { 49: 10, 57: 5, 58: 8 };
+const creatureScores = { 79: 15, 49: 10, 57: 5, 58: 8 };
 function stats(f, t, l = 0) {
   let [time, run, h, d, aps, r, m, p, score] =
       t < 6 ? roster[0][t] : roster[f + 1][t - 6],
@@ -654,7 +654,7 @@ Lebensraub|Heilt 25 % des Waffenschadens.|Abschuss heilt 15 %.|35 % Lebensraub.|
 Fluch|Je Treffer −10 % Schaden für 8 s, bis drei Stapel.|Je Stapel −5 % Angriffstempo.|Je Stapel 5 % Waffenschaden zurück.|Fünf Stapel.|Fluch im Radius 150 über Linien.
 Trollblut|Regeneriert 2 % Leben/s.|Unter 50 % Leben 3 %/s.|Pro erfolgreichem Angriff +2 % Leben.|Je Treffer auf dasselbe Ziel +5 % Angriffstempo bis +25 %. Zielwechsel setzt zurück.|Überlebt einmal mit 1 LP und heilt 5 s lang zusätzlich 10 %/s. Keine Rettung vor Hinrichtungen.
 Schutz Walhallas|Alle 6 s Schild 50 für verwundeten Verbündeten im Radius 150, hält 8 s.|Schild 100.|Radius 250 über Linien.|Alle 4 s.|Bis drei Ziele.
-Frostaura|Im Radius 100 −20 % Angriffstempo.|Nahkämpfer erleiden 10 Frostschaden je Treffer.|Radius 150 über Linien.|10 Frostschaden/s.|Nach 5 s in Aura 2 s eingefroren.
+Frostaura|Gegner im Radius 100 verlieren 20 % Angriffs- und Lauftempo.|Wer den Riesen im Nahkampf trifft, erleidet 10 Frostschaden.|Radius 150 über Linien.|10 Frostschaden/s.|Nach 5 s in Aura 2 s eingefroren.
 Blutgeruch|+50 % Schaden gegen Ziele unter halbem Leben.|Blutung 10/s für 3 s.|+40 % Lauftempo bei verwundetem Feind auf Linie.|+100 % statt +50 %.|Bei Tod 4 s Raserei ohne Durchbruch. Hinrichtungen wirken.
 Flinkheit|Weicht Waffentreffern mit 25 % Chance aus.|35 % Ausweichchance.|Nach Ausweichen nächster Schlag doppelt.|Danach 3 s +50 % Angriffstempo.|45 % Ausweichchance. Bei jedem Ausweichen schlägt ein Wasserabbild einmal zu.
 Täuschung|Bei Kampfbeginn ein Abbild mit 30 % Leben.|Abbild verursacht 20 % Schaden.|Zwei Abbilder.|Zerstörung blendet Angreifer 1 s.|Im Kampf alle 8 s zwei Abbilder, maximal vier.
@@ -663,7 +663,7 @@ Feueratem|Trifft alle Ziele vor sich in Reichweite.|Verbrennt 3 s für 10 Schade
 Hinterhalt|Abgetaucht nicht direkt durch Fernangriffe anvisierbar. Taucht nach Abschuss ab.|Auftauchen 150 % Schaden.|Unter Wasser +30 % Lauftempo.|Auftauchen verhindert 2 s lang Angriffe.|Schrecken der Tiefe: Unterquert abgetaucht den ersten Nahkämpfer, wenn dahinter ein Fernkämpfer steht.
 Todesmal|Markiert 8 s. Bei Tod Explosion im Radius 100 für 40.|60 Schaden.|Markierte nehmen +15 % Schaden.|70 Schaden im Radius 150 über Linien.|Explosion überträgt Todesmal.
 Raubtiersprung|Sprung aus 150 mit 150 % Schaden. Nach jedem eigenen Abschuss in 0,65 s erneut bereit, auch bei Mumien.|Reichweite 250.|200 % Schaden.|Je Folgesprung +25 Prozentpunkte bis 300 % Schaden. Verfällt nach 8 s ohne Sprung.|Springt auch auf Nachbarlinien.
-Rückenwind|Verbündete im Radius 200 laufen 20 % schneller.|+20 % Angriffstempo.|Radius 250 über Linien.|Siegeswind: Kriegsbonus bei Abschuss in der Aura für 15 s.|Göttlicher Sturm: Abschüsse in der Aura geben allen Verbündeten darin 5 s Kriegsbonus. Nicht stapelbar.
+Sonnenfeder|Verbündete im Radius 200 verursachen pro direktem Treffer zusätzlich 5 % der maximalen Ziel-LP als Schaden. Nicht stapelbar.|+20 % Angriffstempo für Verbündete.|Radius 250 über Linien.|Bonusschaden steigt auf 10 % der maximalen Ziel-LP.|Göttlicher Siegeszug: Abschüsse in der Aura geben Verbündeten darin 5 s +35 % Schaden und Lauftempo.
 Gestaltwandler|Bär daheim. Auswärts Wolf mit 15 s Laufzeit, 1,25 Angriffen/s und 10/5 % Schutz.|Bär regeneriert 2 %/s.|Beim Wechsel zum Wolf 5 s +50 % Angriffstempo.|Erster Wechsel heilt 30 %.|Geist des Bären: Beim Wechsel bewacht einmalig ein Bär mit 50 % Leben die Mitte. Kein Durchbruch.
 Todesprophezeiung|Markiert für 8 s. Ziel verursacht 20 % weniger Waffenschaden. Bei Tod fliehen Gegner im Radius 100 für 1,5 s.|30 % weniger Waffenschaden.|Panik dauert 2,5 s.|Radius 175 über Linien. Markiert auch auf Nachbarlinien.|Panik überträgt die Prophezeiung.
 Hinrichtung|Richtet beim selben Treffer ab 15 % Restleben hin, umgeht Rettung.|Schwelle 20 %.|+25 % gegen Ziele unter halbem Leben.|Je Hinrichtung +5 Punkte bis 35 %.|Obergrenze 50 %.
@@ -1230,10 +1230,9 @@ function take(
     src &&
     live(src) &&
     src.s !== u.s &&
-    !isWall(src) &&
-    u.l >= 2
+    !isWall(src)
   )
-    take(G, src, effective * (u.l >= 3 ? 0.3 : 0.2), u);
+    take(G, src, effective * ((min(u.l,3)+1)/10), u);
   if (n > 2) u.flash = 0.1;
 
   if (k === 5 && u.l === 4 && !u.saved && ratio(u) < 0.3 && u.hp > 0) {
@@ -1580,7 +1579,7 @@ function death(G, u) {
       effect(G, v, "solar", 0.5);
     }
     if (v.f === 4) {
-      v.blood = max(v.blood || 0, v.wind >= 3 ? 15 : 10);
+      v.blood = max(v.blood || 0, 10);
       if (v.wind === 4)
         for (const wind of G.units) {
           if (
@@ -1901,6 +1900,7 @@ function strike(G, u, targets, hits) {
       if (id === 39 && b.fire && l >= 3) n *= 1.3;
       if (id === 58 && l >= 2 && ratio(b) < 0.5) n *= 1.25;
       const shieldBefore = b.shield;
+      if (!i && u.wind >= 0 && !isWall(b)) n += b.h * (u.wind >= 3 ? 0.10 : 0.05);
       let hit = weaponHit(G, u, b, n, ranged);
       if (jump && !hit) {
         const dodged =
@@ -2264,7 +2264,7 @@ function aura(G, u) {
       if (!a.frost || a.frost.l < l) a.frost = u;
   if (k === 49)
     for (let a of near(G, u, l >= 2 ? 250 : 200, u.s, l >= 2))
-      if (a !== u) a.wind = max(a.wind, l);
+      if (keyOf(a) !== 49) a.wind = max(a.wind, l);
   if (k === 68 && !u.skill && !u.silence) melody(G, u);
   if (k === 27 && !u.skill) {
     let allies = near(G, u, l >= 2 ? 250 : 150, u.s, l >= 2)
@@ -2566,7 +2566,7 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
   }
   let speed =
     (u.blood ? 1.35 : 1) *
-    (u.wind >= 0 ? 1.2 : 1) *
+    (u.frost ? 0.8 : 1) *
     (u.sun ? 1 + divine.dawn[p.div[2]] / 100 : 1);
   if (u.f === 2 && u.t >= 6 && frac < 0.5) speed *= 1.4;
   if (u.f === 6) speed *= 1 + windPower(G, u);
@@ -2795,6 +2795,12 @@ function aiFactionSynergy(p, t, v) {
     front = own.filter((u) => u.r < 120 && u.t !== 3 && !u.summoned).length,
     back = own.filter((u) => u.r >= 120 && !u.summoned).length;
   let bonus = synergyWeight(p.f, t, v);
+  if (p.f === 4 && t === 9 && front && !own.some(a=>a.t===9)) bonus += enemy.some(a=>a.h>=300) ? 4 : 1.5;
+  if (p.f === 4 && (t===0 || t===2) && own.some(a=>a.t===9)) bonus += 2;
+  if (p.f === 2 && t===8 && enemy.filter(a=>a.r<120).length>=2) bonus+=3;
+  if (p.f === 7 && t===9 && back && !front && enemy.length) bonus+=3;
+  if (supportRole(p.f,t) && own.some(a=>a.t===t)) bonus-=5;
+  if (t===2 && front && enemy.some(a=>a.t===5)) bonus+=1.5;
   if (p.f === 0) {
     if (t === 1 && front > 0 && enemy.some((u) => u.t === 4)) bonus += 1.5;
     if (t === 2 && front > back) bonus += 1.15;
@@ -4453,6 +4459,7 @@ function tick(G, bot = true) {
     u.prevDistance = u.distance;
   }
   if (bot) {
+    if (G.watch) ai(G,0,G.leftLevel);
     ai(G);
   }
   G.fx = G.fx.filter((e) =>
