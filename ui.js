@@ -176,6 +176,30 @@ function watchHud(){
     $("fill"+s).style.width=min(100,100*(p.productionTicks/tickRate+acc)/duration)+"%";
   }
 }
+let screenMode = "main";
+function mainMenu() {
+  screenMode = "main";
+  watch = false;
+  home();
+}
+function menuTools() {
+  return '<div id="utility" class="row">' +
+    btn("help", "Spielregeln") + btn("sound", sound ? "Ton an" : "Ton aus") +
+    btn("full", "⛶", "", false, 'aria-label="Vollbild"') + '</div>';
+}
+function titleMark() {
+  return '<div id="logo"><h1>Mythology<br><span>War</span></h1><div class="label rule">Duell der Götter</div></div>';
+}
+function modeMenu() {
+  const soon = '<small>In Planung</small>';
+  return menuTools() + titleMark() +
+    '<nav id="modes" aria-label="Spielmodus">' +
+    btn("solo", "Einzelspieler", "gold") +
+    btn("online", "Multiplayer" + soon, "", true) +
+    btn("campaign", "Kampagne" + soon, "", true) +
+    btn("spectator", "KI gegen KI") +
+    '</nav>';
+}
 function home() {
   countdown = null;
   $("menu").classList.remove("counting");
@@ -186,12 +210,14 @@ function home() {
   $("menu").hidden = false;
   $("toast").hidden = true;
   refreshTitleScene();
+  $("menu").classList.toggle("landing", screenMode === "main");
+  if (screenMode === "main") {
+    $("menu").innerHTML = modeMenu();
+    return;
+  }
   $("menu").innerHTML =
-    '<div id="utility" class="row">' +
-    btn("mode",watch?"Selbst spielen":"KI gegen KI")+btn("help", "Spielregeln") +
-    btn("sound", sound ? "Ton an" : "Ton aus") +
-    btn("full", "⛶", "", false, 'title="Vollbild"') +
-    '</div><div id="logo"><h1>Mythology<br><span>War</span></h1><div class="label rule">Duell der Götter</div></div>' +
+    '<div id="returnMenu">' + btn("main", "‹ Hauptmenü") + '</div>' +
+    menuTools() + titleMark() +
     choices
       .map(
         (f, i) =>
@@ -1198,7 +1224,13 @@ function act(key) {
   j = +j;
   if(G?.watch && ["unit","upgrade","buy","power","confirm","path","commitPath","god","faith"].includes(a))return;
   switch (a) {
-    case "mode": watch=!watch;home();break;
+    case "main": mainMenu(); break;
+    case "solo":
+    case "spectator":
+      screenMode = "setup";
+      watch = a === "spectator";
+      home();
+      break;
     case "left": leftLevel=i;home();break;
     case "view": watchPanel(i);break;
     case "pace": pace=i; for(const el of $("spectate").querySelectorAll("[data-act^=pace]"))el.classList.toggle("selected",el.dataset.act==="pace:"+i);break;
@@ -1427,6 +1459,7 @@ onkeydown = (e) => {
     if (panel === "end") home();
     else if (panel) closePanel();
     else if (G) pause();
+    else if (screenMode === "setup") mainMenu();
     return;
   }
   if (

@@ -119,6 +119,16 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .result-tables .result-unit th,.result-tables .result-unit td{padding-block:2px}
 .pick .choice{grid-template-columns:repeat(12,1fr)}.pick .choice button{grid-column:span 3}.pick .choice button:nth-child(n+4){grid-column:span 3}.pick .desc{font-size:17px}.pick .choice button{font-size:17px}
 #hud.watching>div:not(#spectate){display:none}#spectate{display:flex;align-items:center;gap:35px}#spectate .team{width:545px;padding:12px 20px;display:grid;gap:8px;font:18px Arial;color:#dceafe;background:linear-gradient(#163760,#081932)}#spectate .team:last-child{background:linear-gradient(#532732,#1e1323)}#spectate strong{font:bold 25px Georgia;color:#ffe3a3}#spectate .track{height:34px;width:100%;flex:auto}#spectate .track i{transform:none}#spectate .team:last-child i{background:linear-gradient(#ff926d,#bf3428)}.watchControls{display:grid;gap:10px;text-align:center}.watchControls button{padding:7px 15px}
+#menu.landing:before{background:radial-gradient(ellipse 34% 76% at 50% 56%,#020a1dc9 10%,#040c2070 63%,transparent 100%),linear-gradient(transparent 65%,#0207157d)}
+.landing #logo{top:122px}
+#modes{position:absolute;top:409px;left:570px;width:460px;display:grid;gap:16px}
+#modes button{position:relative;font-size:31px;letter-spacing:1px;height:78px;border-radius:4px;transition:transform .16s,filter .16s}
+#modes button:not(:disabled):hover,#modes button:focus-visible{transform:scale(1.04)}
+#modes button:before,#modes button:after{content:"";position:absolute;top:calc(50% - 5px);width:8px;height:8px;transform:rotate(45deg);border:1px solid currentColor;background:currentColor;background-clip:content-box;padding:2px;box-sizing:content-box}
+#modes button:before{left:24px}#modes button:after{right:24px}
+#modes button:disabled{background:linear-gradient(#132035ee,#050c18ed);opacity:1;color:#a9b3c6;border-color:#75674e;font-size:27px}
+#modes small{display:block;color:#c2ae86;font:14px Arial;letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+#returnMenu{position:absolute;left:30px;top:26px}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>

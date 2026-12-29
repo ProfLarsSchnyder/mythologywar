@@ -119,6 +119,16 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .result-tables .result-unit th,.result-tables .result-unit td{padding-block:2px}
 .pick .choice{grid-template-columns:repeat(12,1fr)}.pick .choice button{grid-column:span 3}.pick .choice button:nth-child(n+4){grid-column:span 3}.pick .desc{font-size:17px}.pick .choice button{font-size:17px}
 #hud.watching>div:not(#spectate){display:none}#spectate{display:flex;align-items:center;gap:35px}#spectate .team{width:545px;padding:12px 20px;display:grid;gap:8px;font:18px Arial;color:#dceafe;background:linear-gradient(#163760,#081932)}#spectate .team:last-child{background:linear-gradient(#532732,#1e1323)}#spectate strong{font:bold 25px Georgia;color:#ffe3a3}#spectate .track{height:34px;width:100%;flex:auto}#spectate .track i{transform:none}#spectate .team:last-child i{background:linear-gradient(#ff926d,#bf3428)}.watchControls{display:grid;gap:10px;text-align:center}.watchControls button{padding:7px 15px}
+#menu.landing:before{background:radial-gradient(ellipse 34% 76% at 50% 56%,#020a1dc9 10%,#040c2070 63%,transparent 100%),linear-gradient(transparent 65%,#0207157d)}
+.landing #logo{top:122px}
+#modes{position:absolute;top:409px;left:570px;width:460px;display:grid;gap:16px}
+#modes button{position:relative;font-size:31px;letter-spacing:1px;height:78px;border-radius:4px;transition:transform .16s,filter .16s}
+#modes button:not(:disabled):hover,#modes button:focus-visible{transform:scale(1.04)}
+#modes button:before,#modes button:after{content:"";position:absolute;top:calc(50% - 5px);width:8px;height:8px;transform:rotate(45deg);border:1px solid currentColor;background:currentColor;background-clip:content-box;padding:2px;box-sizing:content-box}
+#modes button:before{left:24px}#modes button:after{right:24px}
+#modes button:disabled{background:linear-gradient(#132035ee,#050c18ed);opacity:1;color:#a9b3c6;border-color:#75674e;font-size:27px}
+#modes small{display:block;color:#c2ae86;font:14px Arial;letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+#returnMenu{position:absolute;left:30px;top:26px}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>
@@ -4809,6 +4819,30 @@ function watchHud(){
     $("fill"+s).style.width=min(100,100*(p.productionTicks/tickRate+acc)/duration)+"%";
   }
 }
+let screenMode = "main";
+function mainMenu() {
+  screenMode = "main";
+  watch = false;
+  home();
+}
+function menuTools() {
+  return '<div id="utility" class="row">' +
+    btn("help", "Spielregeln") + btn("sound", sound ? "Ton an" : "Ton aus") +
+    btn("full", "⛶", "", false, 'aria-label="Vollbild"') + '</div>';
+}
+function titleMark() {
+  return '<div id="logo"><h1>Mythology<br><span>War</span></h1><div class="label rule">Duell der Götter</div></div>';
+}
+function modeMenu() {
+  const soon = '<small>In Planung</small>';
+  return menuTools() + titleMark() +
+    '<nav id="modes" aria-label="Spielmodus">' +
+    btn("solo", "Einzelspieler", "gold") +
+    btn("online", "Multiplayer" + soon, "", true) +
+    btn("campaign", "Kampagne" + soon, "", true) +
+    btn("spectator", "KI gegen KI") +
+    '</nav>';
+}
 function home() {
   countdown = null;
   $("menu").classList.remove("counting");
@@ -4819,12 +4853,14 @@ function home() {
   $("menu").hidden = false;
   $("toast").hidden = true;
   refreshTitleScene();
+  $("menu").classList.toggle("landing", screenMode === "main");
+  if (screenMode === "main") {
+    $("menu").innerHTML = modeMenu();
+    return;
+  }
   $("menu").innerHTML =
-    '<div id="utility" class="row">' +
-    btn("mode",watch?"Selbst spielen":"KI gegen KI")+btn("help", "Spielregeln") +
-    btn("sound", sound ? "Ton an" : "Ton aus") +
-    btn("full", "⛶", "", false, 'title="Vollbild"') +
-    '</div><div id="logo"><h1>Mythology<br><span>War</span></h1><div class="label rule">Duell der Götter</div></div>' +
+    '<div id="returnMenu">' + btn("main", "‹ Hauptmenü") + '</div>' +
+    menuTools() + titleMark() +
     choices
       .map(
         (f, i) =>
@@ -5831,7 +5867,13 @@ function act(key) {
   j = +j;
   if(G?.watch && ["unit","upgrade","buy","power","confirm","path","commitPath","god","faith"].includes(a))return;
   switch (a) {
-    case "mode": watch=!watch;home();break;
+    case "main": mainMenu(); break;
+    case "solo":
+    case "spectator":
+      screenMode = "setup";
+      watch = a === "spectator";
+      home();
+      break;
     case "left": leftLevel=i;home();break;
     case "view": watchPanel(i);break;
     case "pace": pace=i; for(const el of $("spectate").querySelectorAll("[data-act^=pace]"))el.classList.toggle("selected",el.dataset.act==="pace:"+i);break;
@@ -6060,6 +6102,7 @@ onkeydown = (e) => {
     if (panel === "end") home();
     else if (panel) closePanel();
     else if (G) pause();
+    else if (screenMode === "setup") mainMenu();
     return;
   }
   if (
