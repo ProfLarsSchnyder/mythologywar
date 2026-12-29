@@ -155,6 +155,10 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 #overlay .boons{margin-bottom:10px;padding-block:9px}
 
 .onlineBox{position:absolute;left:350px;width:900px;top:50%;transform:translateY(-50%);padding:38px;text-align:center}
+#nick{font:30px Georgia,serif;text-align:center;color:#ffdf99;background:#07152b;border:1px solid #ceab69;border-radius:6px;padding:14px;width:440px;user-select:text}
+#nick:focus{outline:2px solid #ffda87;outline-offset:3px}
+.onlineBox .row.center button{font-size:20px;padding:12px 16px}
+.netDuel .label{letter-spacing:1px;text-transform:none;font-size:18px;overflow-wrap:anywhere}
 .onlineBox h2{margin:18px 0 26px;font-size:44px}
 .onlineBox>p{margin:20px 0}
 #roomList{max-height:430px;overflow:auto}

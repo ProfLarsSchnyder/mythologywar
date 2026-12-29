@@ -575,7 +575,7 @@ function resultPage(tab = 0) {
     '<div><small class="' +
     (s ? "result-red" : "result-blue") +
     '">' +
-    (G.watch?(s?"KI rechts":"KI links"):s ? (mp?"Gegner":"KI") : "Du") +
+    (G.watch?(s?"KI rechts":"KI links"):mp ? playerName(s) : s ? "KI" : "Du") +
     "</small><h3>" +
     factions[x.f] +
     "</h3></div></div>";
@@ -786,7 +786,7 @@ function resultPage(tab = 0) {
             '<div class="' +
             (s ? "result-red" : "result-blue") +
             '"><small>Gunstweg · ' +
-            (s ? (mp?"Gegner":"KI") : "Du") +
+            (mp ? playerName(s) : s ? "KI" : "Du") +
             "</small><b>" +
             (x.f === 7
               ? x.paths.map((v,i) => paths[i] + " " + v).join(" · ")
@@ -1100,7 +1100,7 @@ function book(t = index, enemy = false) {
   }
   index = t;
   panel = enemy ? "opponentUnit" : G ? "upgrade" : "inspect";
-  let p = G ? G.ps[enemy ? (G.watch?viewSide:1) : 0] : player(picks[who]),
+  let p = G ? G.ps[enemy ? (G.watch?viewSide:1) : 0] : player(mp ? mp.inspect : picks[who]),
     f = p.f,
     l = p.levels[t],
     preview = !G || enemy;
@@ -1114,6 +1114,7 @@ function book(t = index, enemy = false) {
     " · " +
     gods[f] +
     '</h2></div></div><div class="row">' +
+    (!G && mp ? btn("netBrowse:-1","‹ Zurückblättern")+btn("netBrowse:1","Weiter ›") : "") +
     (G && !enemy ? btn("faith", "Gunst ausbauen · ☀ " + floor(p.g)) : "") +
     btn("close", G ? "Weiterspielen  ×" : "Zurück  ×") +
     '</div></div><div class="cards">' +
@@ -1513,7 +1514,7 @@ onkeydown = (e) => {
   }
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   let k = e.key.toLowerCase();
-  if(mp&&!G){if(k==="escape"){leaveOnline();mainMenu()}return}
+  if(mp&&!G){if(k==="escape"){if(panel)closePanel();else{leaveOnline();mainMenu()}}return}
   if (countdown) {
     if (k === "escape") home();
     return;

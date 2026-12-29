@@ -6,7 +6,7 @@ Im Hauptmenü startet **Einzelspieler** die Völkerwahl für eine Partie gegen d
 
 ## Multiplayer
 
-Öffne **Multiplayer** und erstelle einen Raum. Dein Gegenüber wählt in der Lobby bei derselben Arena **Beitreten**. Die Räume sind für alle in der Lobby sichtbar und haben keinen Einladungscode. Beide wählen ihr Volk oder Zufall und drücken **Bereit**. Für einen Test am selben Gerät verwende ein normales und ein privates Browserfenster.
+Öffne **Multiplayer**, gib deinen Spielernamen ein und erstelle einen Raum. Dein Name wird lokal im Browser gespeichert. Dein Gegenüber wählt in der Lobby **Beitreten**. Die Räume sind für alle in der Lobby sichtbar und haben keinen Einladungscode. Über **Völker ansehen** kannst du Einheiten, Gott und Boni aller acht Völker prüfen. Beide wählen ihr Volk oder Zufall und drücken **Bereit**. Erst wenn der Gastgeber **Starten** wählt, beginnt der Countdown. Die Auslosung erfolgt für jede Seite unabhängig, auch zweimal dasselbe Volk ist möglich. Für einen Test am selben Gerät verwende ein normales und ein privates Browserfenster.
 
 Beide spielen von links. Menüs unterbrechen das Duell nicht. Über Esc kann ein Spieler eine Pause anfragen, der andere bestätigt sie. Lass beide Spielfenster während der Partie geöffnet und im Vordergrund. Bei einem längeren Verbindungsabbruch endet die Partie.
 

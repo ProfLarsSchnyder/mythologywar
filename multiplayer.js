@@ -7,7 +7,47 @@ let mp = null,
   onlineClient,
   sdkReady;
 const sessionLive = () => !!mp?.playing && G && G.winner < 0;
-const roomName = (id) => "Arena " + id.slice(0, 6).toUpperCase();
+
+let nickname = "";
+function cleanName(value) {
+  return typeof value === "string"
+    ? value
+        .normalize("NFC")
+        .replace(/[^\p{L}\p{N} ._'-]/gu, "")
+        .replace(/ +/g, " ")
+        .slice(0, 16)
+        .trim()
+    : "";
+}
+function nameMenu() {
+  leaveOnline();
+  mainMenu();
+  mp = {};
+  try {
+    nickname ||= cleanName(localStorage.getItem("mwNickname"));
+  } catch {}
+  netMenu(
+    '<h2><label for="nick">Dein Spielername</label></h2><input id="nick" maxlength="16" placeholder="Spielername" autocomplete="nickname" aria-describedby="nickHint"><p id="nickHint">Bis zu 16 Zeichen · Dein Gegner sieht diesen Namen im Raum.</p>' +
+      btn("enterLobby", "Zur Lobby", "gold"),
+  );
+  const input = $("nick");
+  input.value = nickname;
+  input.onkeydown = (e) => {
+    if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      onlineAction("enterLobby");
+    }
+  };
+  input.focus();
+  input.select();
+}
+function drawFactions(choices, random = Math.random) {
+  return choices.map((f) => (f < 0 ? floor(random() * factions.length) : f));
+}
+function playerName(side) {
+  return side ? mp.peer?.name || "Gegner" : mp.name;
+}
+
 async function multiplayerClient() {
   if (onlineClient) return onlineClient;
   if (!onlineConfig.url || !onlineConfig.key) throw Error("setup");
@@ -72,13 +112,15 @@ function leaveOnline(notify = true) {
 async function lobby(message = "") {
   leaveOnline();
   mainMenu();
-  const m = (mp = { rooms: [], busy: false });
+  const m = (mp = { rooms: [], busy: false, name: nickname });
   netMenu("<h2>Multiplayer</h2><p>Verbinde mit der Lobby …</p>");
   try {
     await multiplayerClient();
     if (mp !== m) return;
     netMenu(
-      '<h2>Offene Räume</h2><div class="row between"><p>Duell für zwei Spieler</p>' +
+      '<h2>Offene Räume</h2><div class="row between">' +
+        btn("online", m.name + " · Ändern") +
+        btn("netInfo", "Völker ansehen") +
         btn("createRoom", "Raum erstellen", "gold") +
         '</div><p id="netNote"></p><div id="roomList"></div>',
     );
@@ -87,7 +129,7 @@ async function lobby(message = "") {
       if (m.busy || mp !== m || m.loading) return;
       m.loading = true;
       try {
-        const list = await roomRPC("list");
+        const list = (await roomRPC("list")).reverse();
         if (mp !== m || m.busy || !$("roomList")) return;
         if (
           JSON.stringify(m.rooms) !== JSON.stringify(list) ||
@@ -99,7 +141,8 @@ async function lobby(message = "") {
                 .map(
                   ({ id }, i) =>
                     '<div class="row between"><h3>' +
-                    roomName(id) +
+                    "Raum " +
+                    (i + 1) +
                     "</h3><small>1 von 2</small>" +
                     btn("joinRoom:" + i, "Beitreten") +
                     "</div>",
@@ -186,7 +229,9 @@ function renderRoom() {
   const options = [...factions, "Zufall"];
   const playerBox = (mine, p) =>
     '<article class="profile"><div class="label">' +
-    (mine ? "Dein Volk" : "Gegner") +
+    (p
+      ? p.name + (mine ? " · Du" : "") + (mine === m.host ? " · Gastgeber" : "")
+      : "Gegner") +
     "</div>" +
     (p
       ? '<div class="netCiv">' +
@@ -200,7 +245,7 @@ function renderRoom() {
     "</article>";
   netMenu(
     "<h2>" +
-      roomName(m.room.id) +
+      "Spielraum" +
       '</h2><div class="netDuel">' +
       playerBox(true, m) +
       playerBox(false, m.peer) +
@@ -208,7 +253,7 @@ function renderRoom() {
       '<div class="netChoices">' +
       options
         .map((name, i) => {
-          const f = i === 8 ? -1 : i;
+          const f = i === factions.length ? -1 : i;
           return btn(
             "netPick:" + f,
             name,
@@ -220,18 +265,31 @@ function renderRoom() {
       "</div><p>" +
       (m.connected
         ? m.peer
-          ? "Die Schlacht beginnt, sobald beide bereit sind."
+          ? m.ready && m.peer.ready
+            ? m.host
+              ? "Beide sind bereit. Du kannst die Schlacht starten."
+              : "Beide sind bereit. Warte auf den Start durch den Gastgeber."
+            : "Wählt eure Völker und bestätigt mit Bereit."
           : "Dein Gegner findet diesen Raum in der Lobby."
         : "Verbindung wird hergestellt …") +
       "</p>" +
       '<div class="row center">' +
-      btn("rooms", "Raum verlassen") +
+      btn("rooms", "Verlassen") +
+      btn("netInfo", "Völker ansehen") +
       btn(
         "ready",
         m.ready ? "Bereit zurücknehmen" : "Bereit",
-        "gold",
+        m.ready ? "" : "gold",
         !m.connected || !m.peer,
       ) +
+      (m.host
+        ? btn(
+            "netStart",
+            "Starten",
+            "gold",
+            !m.connected || !m.ready || !m.peer?.ready,
+          )
+        : "") +
       "</div>",
   );
 }
@@ -307,7 +365,12 @@ function networkStep(m) {
     }
   } else if (now - m.seen > 450) {
     m.seen = now;
-    netSend(m, { type: "ready", choice: m.choice, ready: m.ready });
+    netSend(m, {
+      type: "ready",
+      name: m.name,
+      choice: m.choice,
+      ready: m.ready,
+    });
   }
 }
 
@@ -368,6 +431,22 @@ function pauseLabel() {
 }
 function onlineAction(a, i) {
   if (a === "online") {
+    nameMenu();
+    return true;
+  }
+  if (a === "enterLobby") {
+    const input = $("nick");
+    if (!input) return true;
+    nickname = cleanName(input.value);
+    if (!/[\p{L}\p{N}]/u.test(nickname)) {
+      $("nickHint").textContent =
+        "Gib einen Spielernamen mit Buchstaben oder Zahlen ein.";
+      input.focus();
+      return true;
+    }
+    try {
+      localStorage.setItem("mwNickname", nickname);
+    } catch {}
     lobby();
     return true;
   }
@@ -377,6 +456,34 @@ function onlineAction(a, i) {
     leaveOnline();
     mainMenu();
     return true;
+  }
+  if (!G && !countdown) {
+    if (a === "netInfo" || a === "netBrowse") {
+      m.inspect =
+        a === "netBrowse"
+          ? (m.inspect + i + factions.length) % factions.length
+          : m.choice >= 0
+            ? m.choice
+            : 0;
+      book(a === "netBrowse" ? index : 10);
+      return true;
+    }
+    if (panel === "inspect" && ["close", "unit", "god"].includes(a))
+      return false;
+    if (a === "netStart") {
+      if (
+        m.host &&
+        m.connected &&
+        m.ready &&
+        m.peer?.ready &&
+        Date.now() - m.last < 2300
+      ) {
+        m.chosen = drawFactions([m.choice, m.peer.choice]);
+        beginCountdown();
+        networkStep(m);
+      }
+      return true;
+    }
   }
   if (a === "rooms") {
     lobby();
@@ -592,6 +699,11 @@ function receiveNet(m, d) {
     if (!m.host && d.type === "state") netSend(m, { type: "done" });
     return;
   }
+  if (m.host && countdown && d.type === "ready" && d.ready === false) {
+    countdown = null;
+    $("menu").classList.remove("counting");
+    netStatus("");
+  }
   if (d.type === "leave") return lobby("Dein Gegner hat den Raum verlassen.");
   if (
     d.type === "ready" &&
@@ -599,19 +711,16 @@ function receiveNet(m, d) {
     !countdown &&
     Number.isInteger(d.choice) &&
     d.choice >= -1 &&
-    d.choice < 8
+    d.choice < factions.length
   ) {
+    const name = cleanName(d.name) || "Gegner";
     const changed =
-      !m.peer || m.peer.choice !== d.choice || m.peer.ready !== d.ready;
-    m.peer = { choice: d.choice, ready: d.ready === true };
+      !m.peer ||
+      m.peer.name !== name ||
+      m.peer.choice !== d.choice ||
+      m.peer.ready !== d.ready;
+    m.peer = { name, choice: d.choice, ready: d.ready === true };
     if (changed) renderRoom();
-    if (m.host && m.ready && m.peer.ready) {
-      m.chosen = [m.choice, m.peer.choice].map((f) =>
-        f < 0 ? floor(Math.random() * 8) : f,
-      );
-      beginCountdown();
-      networkStep(m);
-    }
   }
   if (
     !m.host &&

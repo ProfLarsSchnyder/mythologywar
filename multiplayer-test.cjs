@@ -8,6 +8,16 @@ vm.runInNewContext(
   sources.join("\n") +
     `
 let panel = "", G;
+assert.equal(cleanName("<b>Lärs</b>"),"bLärsb");
+assert.equal(cleanName("  Zoë   7 "),"Zoë 7");
+assert.equal(cleanName({}),"");
+for(let a=0;a<8;a++)for(let b=0;b<8;b++){
+  const rolls=[a/8,b/8];
+  assert.deepEqual(drawFactions([-1,-1],()=>rolls.shift()),[a,b]);
+  assert.deepEqual(drawFactions([a,-1],()=>b/8),[a,b]);
+  assert.deepEqual(drawFactions([-1,b],()=>a/8),[a,b]);
+  assert.deepEqual(drawFactions([a,b],()=>assert.fail()),[a,b]);
+}
 for(let f=0; f<8; f++){
   G=match(f,7-f);
   G.bar=37;
