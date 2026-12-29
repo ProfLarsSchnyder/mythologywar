@@ -20,7 +20,6 @@ Zur Wahl stehen Griechen, Ägypter, Nordmänner, Japaner, Azteken, Kelten, Māor
 
 ## Steuerung
 
-* Mit dem Mauszeiger über einer Figur erscheinen ihre Werte im Himmel. Rechtsklick oder langes Antippen fixiert sie. Esc oder ein erneuter Rechtsklick löst die Anzeige.
 * Goldene Trefferanzeigen nennen einen Bonus und den gesamten LP-Verlust nach Schutz. Blaue Schildwerte zeigen abgefangenen Schaden. Zeitgleiche Treffer gleicher Art werden zusammengefasst.
 * W, S, Pfeiltasten oder ein Klick wählen eine der sieben Linien.
 * 1 bis 9 und 0 wechseln die laufende Produktion. Bereits verstrichene Zeit bleibt erhalten.

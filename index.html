@@ -5021,7 +5021,6 @@ function card(p, t, l, current = false, preview = false, action = "unit") {
   );
 }
 function start() {
-  resetInspection();
   G = null;
   closePanel();
   if(mp)mp.playing=true;
@@ -5095,7 +5094,7 @@ function start() {
   }
   hud();
   draw();
-  if(!watch) toast("W / S oder Klick für die Linie  ·  1 bis 0 für die Einheit  ·  Rechtsklick oder halten für Werte");
+  if(!watch) toast("W / S oder Klick für die Linie  ·  1 bis 0 für die Einheit");
   beep(330, 0.5);
 }
 function setLabel(id, value) {
@@ -5225,8 +5224,7 @@ const handbook = [
     ["Lebenspunkte und Schaden", "LP sind Lebenspunkte. Bei 0 LP fällt die Einheit. Der angezeigte Schaden gilt pro normalem Treffer vor Schutz und Boni. Ein Schild fängt Schaden ab, bevor Lebenspunkte verloren gehen."],
     ["Nahschutz und Fernschutz", "Nahschutz verringert Nahkampftreffer, Fernschutz verringert Fernkampftreffer. Bei 30 % Fernschutz verursacht ein Pfeil mit 100 Schaden noch 70 Schaden, sofern keine weiteren Effekte wirken."],
     ["Angriffstempo", "Die Karte zeigt Angriffe pro Sekunde. 0,5 bedeutet einen Angriff alle 2 Sekunden. 1,25 bedeutet einen Angriff alle 0,8 Sekunden."],
-    ["Einheit prüfen", "Halte den Mauszeiger über eine Figur. Mit Rechtsklick oder langem Antippen fixierst du die Anzeige im Himmel. Erneut rechts klicken, kurz tippen oder Esc schliesst sie. Ein normaler Klick wählt weiterhin die Linie."],
-    ["Treffer lesen", "Gold zeigt besondere Treffer und die verlorenen LP nach Schutz. Bei einem Schild zeigt die blaue Zahl, wie viel Schaden er abgefangen hat. Gleichzeitige Treffer gleicher Art werden addiert. Ein Ring neben dem Lebensbalken zeigt die Restzeit eines Mals. Den Namen siehst du in den Einheitenwerten."],
+    ["Treffer lesen", "Gold zeigt besondere Treffer und die verlorenen LP nach Schutz. Bei einem Schild zeigt die blaue Zahl, wie viel Schaden er abgefangen hat. Gleichzeitige Treffer gleicher Art werden addiert. Ein Ring neben dem Lebensbalken zeigt die Restzeit eines Mals."],
     ["Laufzeit und Reichweite", "Die Laufzeit gilt für das ganze Feld ohne Kampf oder Tempoeffekte. Eine Linie ist 1’000 Schritte lang. Reichweite und Radius verwenden dieselbe Skala. Benachbarte Linien liegen 100 Schritte auseinander."],
   ]],
   ["Konter", "Welche Einheit hilft gegen wen?", [
@@ -6241,8 +6239,19 @@ $("hud").onpointerout = (e) => {
   if (!e.relatedTarget?.closest?.("[data-unit],[data-power]"))
     $("tooltip").hidden = true;
 };
+field.onpointerdown = (e) => { if(G?.watch)return;
+  if (!panel && G) {
+    selectLane(clamp(
+      floor(
+        ((e.clientY - field.getBoundingClientRect().top) / scale - 156) / 69.7,
+      ),
+      0,
+      6,
+    ));
+    beep(360);
+  }
+};
 onkeydown = (e) => {
-  if (e.key === "Escape" && !panel && inspection.pin) {resetInspection();return}
   if (e.key === "Tab" && panel) {
     let all = [...overlay.querySelectorAll("button:enabled")];
     if (all.length) {
@@ -6772,7 +6781,6 @@ function unit(u, fall = 0) {
   }
   ctx.save();
   const slip = u.dodge && !fall ? Math.sin(Math.PI * clamp((u.dodge-dt)/0.42,0,1)) : 0;
-  if (!fall) { u.pickX=x; u.pickY=y-h/2; }
   ctx.translate(x, y - lift);
   ctx.scale(dir(u.s) * (u.fear || u.retreating ? -1 : 1), 1);
   if (slip) {
@@ -7863,7 +7871,6 @@ function draw() {
     health(u);
   }
   combatLabels();
-  inspectUnit();
 }
 function frame(now) {
   const dt = max(0, (now - previous) / 1000);
@@ -8574,7 +8581,7 @@ function onlineAction(a, i) {
 }
 const mirrorPoint = (o) => ({ x: 1000 - o.x, lane: o.lane });
 const visibleFields =
-  "id f t l lane x hp h v r m p d rate dodge counter hex torn silence phalanx distance age walk swing flash shield shieldMax heads aim kind summoned bear wolf dive flightUntil jumpAnim retreating stone stun slow ice poison fire blind fear root fury rage sun shout offering blood doom spirit iron mark stacks curse omen prophecy haste melody eyeUntil judgmentUntil oldHeads grew echoUntil bleed venom wolfRush waiting burst birds bite execs toLane".split(
+  "id f t l lane x hp h v r m p dodge counter hex torn distance age walk swing flash shield shieldMax heads aim kind summoned bear wolf dive flightUntil jumpAnim retreating stone stun slow ice poison fire blind fear root fury rage sun shout offering blood doom spirit iron mark stacks curse omen prophecy haste melody eyeUntil judgmentUntil oldHeads grew echoUntil bleed venom wolfRush waiting burst birds bite execs toLane".split(
     " ",
   );
 function guestUnit(u) {
@@ -8908,89 +8915,6 @@ function exportRecords(mode) {
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 
-// Keep inspection client-side. A guest receives fresh unit objects every snapshot.
-const inspection = {};
-function resetInspection() {
-  clearTimeout(inspection.timer);
-  inspection.pin = inspection.hover = inspection.touch = null;
-}
-function fieldPoint(e) {
-  const rect = field.getBoundingClientRect();
-  return {
-    x: ((e.clientX - rect.left) * 1600) / rect.width,
-    y: ((e.clientY - rect.top) * 644) / rect.height,
-  };
-}
-function unitAt(p) {
-  let best,
-    distance = 35 * 35;
-  for (const u of G.units) {
-    if (u.dive || isWall(u)) continue;
-    const d = (p.x - u.pickX) ** 2 + (p.y - u.pickY) ** 2;
-    if (d < distance) {
-      distance = d;
-      best = u;
-    }
-  }
-  return best?.id;
-}
-function pickLane(p) {
-  if (!G || G.watch || panel) return;
-  selectLane(clamp(floor((p.y - 156) / 69.7), 0, 6));
-  beep(360);
-}
-field.oncontextmenu = (e) => e.preventDefault();
-field.onpointermove = (e) => {
-  if (!G || panel) return;
-  const p = fieldPoint(e);
-  if (e.pointerType === "touch") {
-    const start = inspection.touch;
-    if (start && Math.hypot(p.x - start.x, p.y - start.y) > 23)
-      resetInspection();
-  } else if (
-    !inspection.hover ||
-    Math.hypot(p.x - inspection.hover.x, p.y - inspection.hover.y) > 4
-  ) {
-    inspection.hover = { ...p, at: performance.now() };
-  }
-};
-field.onpointerleave = () => {
-  inspection.hover = null;
-};
-field.onpointercancel = resetInspection;
-field.onpointerdown = (e) => {
-  if (!G || panel || !e.isPrimary) return;
-  const p = fieldPoint(e),
-    id = unitAt(p);
-  if (e.button === 2) {
-    e.preventDefault();
-    inspection.pin = inspection.pin === id ? null : id;
-    inspection.hover = null;
-    return;
-  }
-  if (e.button !== 0) return;
-  if (e.pointerType === "touch" && id) {
-    field.setPointerCapture(e.pointerId);
-    inspection.touch = p;
-    inspection.timer = setTimeout(() => {
-      inspection.pin = inspection.pin === id ? null : id;
-      inspection.touch = null;
-    }, 380);
-    return;
-  }
-  if (inspection.pin && e.pointerType === "touch") {
-    resetInspection();
-    return;
-  }
-  pickLane(p);
-};
-field.onpointerup = (e) => {
-  if (e.pointerType !== "touch" || !inspection.touch) return;
-  const p = inspection.touch,
-    pinned = inspection.pin;
-  resetInspection();
-  if (!pinned) pickLane(p);
-};
 function plate(x, y, w, h, r, fill, stroke) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
@@ -9000,107 +8924,6 @@ function plate(x, y, w, h, r, fill, stroke) {
   ctx.strokeStyle = stroke;
   ctx.stroke();
 }
-function inspectUnit() {
-  const p = inspection.hover;
-  const id =
-    inspection.pin || (p && performance.now() - p.at > 150 && unitAt(p));
-  if (!id) return;
-  const u = G.units.find((v) => v.id === id);
-  if (!u || u.dive) {
-    inspection.pin = null;
-    return;
-  }
-  const tint = red(u.s) ? "#ff9276" : "#75deff";
-  const title =
-    { bone: "Gerippe", shade: "Illusion", bearSpirit: "Bärengeist" }[u.kind] ||
-    names[u.f][u.t];
-  const status = activeMarks(u).map(
-    ([, name, left]) => name + " " + ceil(left) + " s",
-  );
-  if (u.judgmentUntil > G.time)
-    status.unshift(
-      "Göttliches Urteil " + ceil(u.judgmentUntil - G.time) + " s",
-    );
-  if (frozen(G, u.s)) status.push("Zeitstopp");
-  if (windPower(G, u))
-    status.push("Sturm +" + round(100 * windPower(G, u)) + " %");
-  if (u.shield) status.push("Schild " + ceil(u.shield));
-  for (const [key, label] of Object.entries({
-    stun: "Betäubt",
-    stone: "Versteinert",
-    ice: "Eingefroren",
-    root: "Festgehalten",
-    fear: "Furcht",
-    blind: "Blind",
-    silence: "Verstummt",
-    poison: "Vergiftet",
-    venom: "Giftstachel",
-    hex: "Geschwächt",
-    sun: "Sonnenkraft",
-    bleed: "Blutung",
-    fire: "Brennt",
-    slow: "Verlangsamt",
-    torn: "Rüstung geschwächt",
-    counter: "Konter bereit",
-    fury: "Todeskult",
-    shout: "Kriegsschrei",
-    haste: "Beschleunigt",
-    rage: "Wut",
-    iron: "Unverwundbar",
-    blood: "Blutrausch",
-    melody: "Gesang",
-  }))
-    if (u[key]) status.push(label);
-  ctx.save();
-  ring(u.pickX, cy(u.lane) + 26, 31, 7, "#07152c", 5);
-  ring(u.pickX, cy(u.lane) + 26, 31, 7, tint, 2.5);
-  plate(503, 9, 594, 127, 10, "#07162bf5", "#dbb776");
-  ctx.font = "bold 23px Georgia";
-  ctx.textAlign = "left";
-  ctx.fillStyle = tint;
-  ctx.fillText(title + (u.l ? "  " + roman[u.l] : ""), 522, 38, 332);
-  ctx.textAlign = "right";
-  ctx.font = "bold 18px Arial";
-  ctx.fillStyle = "#fff2c9";
-  ctx.fillText(ceil(u.hp) + " / " + ceil(u.h) + " LP", 1077, 37);
-  ctx.fillStyle = "#354963";
-  ctx.fillRect(522, 48, 555, 5);
-  ctx.fillStyle = tint;
-  ctx.fillRect(522, 48, 555 * clamp(u.hp / u.h, 0, 1), 5);
-  ctx.textAlign = "center";
-  ctx.font = "18px Arial";
-  ctx.fillStyle = "#fff2d9";
-  ctx.fillText(
-    "Basis · Schaden " +
-      fmt(u.d || 0) +
-      "   ·   " +
-      fmt(u.rate ? 1 / u.rate : 0) +
-      (u.rate === 1 ? " Angriff/s" : " Angriffe/s") +
-      "   ·   Reichweite " +
-      round(u.r),
-    800,
-    76,
-    552,
-  );
-  ctx.fillText(
-    "Nahschutz " + fmt(u.m) + " %   ·   Fernschutz " + fmt(u.p) + " %",
-    800,
-    99,
-  );
-  ctx.font = "bold 16px Arial";
-  ctx.fillStyle = "#ffcf75";
-  ctx.fillText(
-    status.slice(0, 4).join("   ·   ") ||
-      (inspection.pin
-        ? "Fixiert · Esc oder erneut auswählen zum Lösen"
-        : "Rechtsklick zum Fixieren"),
-    800,
-    123,
-    550,
-  );
-  ctx.restore();
-}
-
 function statusMark(u, x, y) {
   drawMarks(u, x, y);
   const bad =

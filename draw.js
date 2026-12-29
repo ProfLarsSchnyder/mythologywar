@@ -475,7 +475,6 @@ function unit(u, fall = 0) {
   }
   ctx.save();
   const slip = u.dodge && !fall ? Math.sin(Math.PI * clamp((u.dodge-dt)/0.42,0,1)) : 0;
-  if (!fall) { u.pickX=x; u.pickY=y-h/2; }
   ctx.translate(x, y - lift);
   ctx.scale(dir(u.s) * (u.fear || u.retreating ? -1 : 1), 1);
   if (slip) {
@@ -1566,7 +1565,6 @@ function draw() {
     health(u);
   }
   combatLabels();
-  inspectUnit();
 }
 function frame(now) {
   const dt = max(0, (now - previous) / 1000);

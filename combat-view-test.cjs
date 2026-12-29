@@ -32,7 +32,7 @@ for(let f=0; f<8; f++)for(let t=0;t<10;t++){
   const mirrored=guest.fx.find(e=>e.caster===shot.caster);
   assert.equal(mirrored.end,1000-shot.end);
   assert.equal(mirrored.x,700);
-  assert.equal(guest.units[0].d,a.d);
+  assert.equal(guest.units[0].t,a.t);
 }
 assert.equal(shooters,18);
 {
