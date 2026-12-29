@@ -637,7 +637,7 @@ function health(u) {
   }
   if (u.l > 0 && u.kind !== "bearSpirit")
     textAt(u.l === 4 ? "★" : roman[u.l], x - 27 * dir(u.s), yy + 6, 13);
-  statusMark(u,x,yy);
+  drawMarks(u, x, yy);
 }
 let figures, beastFrames, spellIcons;
 const tau = Math.PI * 2;
@@ -1399,7 +1399,7 @@ function renderEffect(e) {
     unit({ ...e, id: 0, age: 0, v: 1 }, v);
   }
   if (e.type==="cue") combatAccent(e,x,y);
-  if (e.type==="impact" || e.type==="hit") impactBurst(x,y,dir(e.s),r,v);
+  if (e.type==="impact" || (e.type==="hit" && !e.absorbed)) impactBurst(x,y,dir(e.s),r,v);
   if (e.type==="magic") {
     ctx.globalAlpha=v;
     ctx.translate(x,y);

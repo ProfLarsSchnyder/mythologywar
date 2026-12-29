@@ -1967,7 +1967,7 @@ function strike(G, u, targets, hits) {
       soulHit(G, u, b);
       if (landing && l >= 2) control(b, "stun", 1);
 
-      if (!ranged) effect(G, b, "hit", 0.18);
+      if (!ranged) effect(G, b, "hit", 0.18, { absorbed: !hit });
       switch (id) {
         case 0:
           if (l >= 2 && third) control(b, "stun", 0.5);

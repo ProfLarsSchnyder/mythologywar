@@ -16,6 +16,21 @@ const ctx=new Proxy({
   createRadialGradient(){return {addColorStop(){}};},
   stroke(){strokes++}, fill(){strokes++}
 },{get:(obj,key)=>obj[key]||(()=>{})});
+{
+  const g=match(0,1),a=spawn(g,0,0,1,400),b=spawn(g,1,0,1,425);
+  b.shield=1000;
+  strike(g,a,[b]);
+  const hit=g.fx.find(e=>e.type==="hit");
+  assert(hit && hit.absorbed);
+  const before=strokes;
+  renderEffect(hit);
+  assert.equal(strokes,before);
+  renderEffect({...hit,absorbed:false,life:0.12});
+  assert(strokes>before);
+  const after=strokes;
+  health({...b,barX:100,barY:100,haste:1,slow:1,counter:1});
+  assert.equal(strokes,after,"No generic status badges");
+}
 for(const [type,tone] of [["cue","guard"],["cue","evade"],["cue","power"],["score"],["miss"],["leapHit"]]){
   const before=strokes;
   renderEffect({type,tone,x:500,lane:3,s:1,total:0.5,life:0.37,label:"Test",text:"Test"});

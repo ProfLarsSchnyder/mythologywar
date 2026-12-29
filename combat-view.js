@@ -1,65 +1,3 @@
-function statusMark(u, x, y) {
-  drawMarks(u, x, y);
-  const bad =
-    u.stun || u.ice || u.stone
-      ? "✦"
-      : u.poison || u.venom
-        ? "☠"
-        : u.fire || u.bleed
-          ? "−"
-          : u.slow || u.torn || u.hex
-            ? "↓"
-            : "";
-  const good = u.counter
-    ? "↶"
-    : u.fury || u.shout || u.blood || u.haste || u.rage || u.sun || u.melody
-      ? "↑"
-      : "";
-  if (!bad && !good) return;
-  ctx.save();
-  ctx.lineCap = "round";
-  let offset = 28;
-  for (const [mark, color] of [
-    [bad, bad === "☠" ? "#aeff67" : "#ff9a7a"],
-    [good, "#ffdd75"],
-  ]) {
-    if (!mark) continue;
-    const xx = x + offset * dir(u.s);
-    ellipse(xx, y + 3, 9, 9, "#081429f7");
-    ring(xx, y + 3, 9, 9, color, 1);
-    ctx.save();
-    ctx.translate(xx, y + 3);
-    if (mark === "✦") star(0, 0, 7, color);
-    else if (mark === "☠") {
-      ellipse(0, -1, 5, 4.5, color);
-      ctx.fillStyle = color;
-      ctx.fillRect(-3, 1, 6, 4);
-      for (const s of [-1, 1]) ellipse(s * 2, 0, 1.3, 1.5, "#0a1425");
-    } else if (mark === "−") {
-      ctx.beginPath();
-      ctx.moveTo(0, -6);
-      ctx.bezierCurveTo(1, -2, 9, 4, 0, 6);
-      ctx.bezierCurveTo(-9, 4, -1, -2, 0, -6);
-      ctx.fillStyle = color;
-      ctx.fill();
-    } else if (mark === "↶") {
-      ctx.beginPath();
-      ctx.arc(0, 0, 5, -2.35, 1.9);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      line(-4, -5, -5, 0, color, 2);
-      line(-5, 0, -1, -1, color, 2);
-    } else {
-      ctx.scale(1, mark === "↑" ? 1 : -1);
-      line(0, -5, 0, 5, color, 2);
-      for (const d of [-1, 1]) line(0, -5, 4 * d, -1, color, 2);
-    }
-    ctx.restore();
-    offset += 20;
-  }
-  ctx.restore();
-}
 // Motion follows the weapon in the attack pose. All coordinates face right.
 function weaponStyle(u, k) {
   if (u.t === 1) return "spear";
@@ -154,12 +92,36 @@ function sparks(r, count, reach, color) {
     );
   }
 }
+// A tapered cut follows the blow. Only shields produce a bright metallic flash.
+function hitCut(r, bonus = false) {
+  const sweep = Math.min(1, r * 3);
+  const start = -14 + 21 * r * r;
+  const end = -4 + 20 * sweep;
+  ctx.save();
+  ctx.translate(3 - sweep * 5, -3 + sweep * 4);
+  ctx.rotate(0.77);
+  if (bonus) {
+    ctx.translate(8, 0);
+    ctx.scale(0.8, 0.78);
+  }
+  ctx.globalAlpha *= 1 - r * r;
+  ctx.beginPath();
+  ctx.moveTo(0, start);
+  ctx.quadraticCurveTo(8, 0, 0, end);
+  ctx.quadraticCurveTo(-2, 0, 0, start);
+  ctx.fillStyle = "#fc4937";
+  ctx.strokeStyle = "#721427";
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  ctx.fill();
+  ctx.restore();
+}
 function impactBurst(x, y, side, r, v) {
   ctx.save();
-  ctx.translate(x + side * 12, y);
+  ctx.translate(x, y);
+  ctx.scale(side, 1);
   ctx.globalAlpha = v;
-  star(0, 0, 11 * v, "#fff6db");
-  sparks(r, 5, 21, "#ffcd78");
+  hitCut(r);
   ctx.restore();
 }
 function shieldFlash(r) {
@@ -215,16 +177,7 @@ function combatAccent(e, x, y) {
       ctx.stroke();
     }
   } else {
-    ctx.translate(14, -1);
-    const burst = ctx.createRadialGradient(0, 0, 0, 0, 0, 28);
-    burst.addColorStop(0, "#fffde6");
-    burst.addColorStop(0.27, "#ffb624c9");
-    burst.addColorStop(1, "#ff961000");
-    ellipse(0, 0, 28, 28, burst);
-    sparks(r, 10, 39, "#ffb22c");
-    ctx.rotate(0.48 + r * 0.65);
-    star(0, 0, 25 * (1 - r), "#fff7a0");
-    star(0, 0, 14 * (1 - r), "white");
+    hitCut(r, true);
   }
   ctx.restore();
 }
