@@ -60,6 +60,4 @@ create policy mw_read on realtime.messages for select to authenticated
 create policy mw_send on realtime.messages for insert to authenticated
  with check (extension='broadcast' and public.mw_member(realtime.topic()));
 commit;
--- The RPC also cleans stale rooms when Cron is unavailable.
-create extension if not exists pg_cron;
-select cron.schedule('mythology-war-cleanup','* * * * *','select mw_private.prune()');
+-- Expired rooms are removed on every room operation, including lobby refresh.
