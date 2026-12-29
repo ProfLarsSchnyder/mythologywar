@@ -289,7 +289,7 @@ assert.equal(ultimateUnlockCost, 100);
     u = spawn(g, 0, 0, 3, 300);
   g.ps[0].div[0] = 4;
   spawn(g, 1, 0, 3, 310);
-  for (const [i, resist] of [0, 15, 20, 25, 25].entries()) {
+  for (const [i, resist] of [0, 10, 15, 20, 20].entries()) {
     if (i) spawn(g, 0, 1, i === 1 ? 2 : 3, 300 + 20 * i);
     aura(g, u);
     assert.equal(u.phalanx, resist);
@@ -1522,7 +1522,7 @@ for (const [f, t, time, h, d, score] of [
   [5, 8, 10, 250, 45, 8],
   [4, 8, 10, 250, 30, 6],
   [4, 9, 11, 250, 25, 10],
-  [1, 6, 5, 125, 20, 4],
+  [1, 6, 5, 125, 25, 4],
   [1, 8, 9, 275, 45, 6],
   [1, 9, 13, 350, 50, 10],
 ]) {
@@ -1595,3 +1595,72 @@ for (const s of [0, 1]) {
   }
 }
 console.log("OK: five armies, mirrored ability checks and Aztec opening");
+
+// Regular losses are counted once per army, never per lane or per summon.
+assert.equal(stats(6, 8).d, 10);
+assert.equal(stats(1, 6).d, 25);
+assert.equal(stats(1, 7).h, 250);
+assert.equal(stats(1, 9).rate, 1 / 0.6);
+
+for (const side of [0, 1]) {
+  const g = fixture(1, 1),
+    p = g.ps[side];
+  const loss = (t, lane, kind) => {
+    const u = spawn(g, side, t, lane, 500, kind);
+    take(g, u, 10000);
+    resolve(g);
+  };
+  loss(0, 2);
+  loss(2, 5);
+  loss(0, 2, "bone");
+  assert.equal(p.basicLosses, 2);
+  assert.equal(p.fallen.length, 0);
+  loss(7, 1);
+  assert.equal(p.basicLosses, 2);
+  loss(2, 0);
+  loss(1, 4);
+  assert.deepEqual(
+    p.fallen.map((x) => x.lane),
+    [1, 4],
+  );
+  assert.equal(g.ps[1 - side].fallen.length, 0);
+  g.time = 200;
+  assert(cast(g, side, 0));
+  const skeletons = g.units.filter((x) => x.kind === "bone");
+  assert.equal(skeletons.length, 2);
+  for (const u of skeletons) take(g, u, 10000);
+  resolve(g);
+  assert.equal(p.fallen.length, 0);
+  assert.equal(p.basicLosses, 4);
+  p.ash = true;
+  p.freezeUntil = 210;
+  loss(0, 0);
+  loss(8, 1);
+  assert.equal(p.fallen.length, 0);
+  assert.equal(p.basicLosses, 4);
+  p.ash = false;
+  loss(4, 1);
+  loss(3, 6);
+  loss(1, 5);
+  loss(5, 2);
+  assert.equal(p.fallen.length, 1);
+  for (let l = 0; l <= 4; l++) {
+    const h = fixture(1, 1),
+      army = h.ps[side];
+    army.div[1] = l;
+    army.fallen.push({ lane: 5, x: 420 });
+    assert(cast(h, side, 0));
+    const bone = h.units[0];
+    assert.equal(bone.h, [90, 100, 115, 135, 160][l]);
+    assert.equal(bone.d, [15, 20, 25, 35, 45][l]);
+    assert.equal(bone.shield || 0, l === 4 ? 50 : 0);
+    const gold = army.g;
+    bone.x = side ? 0 : 1000;
+    updateBattle(h);
+    assert.equal(army.g - gold, 3);
+    assert.equal(Math.abs(h.bar - 50), 1);
+  }
+}
+console.log(
+  "OK: mirrored Egyptian losses, skeleton ranks, ashes, recursion and payouts",
+);

@@ -189,13 +189,13 @@ const prices = [0, 0, 0, 35, 60, 70, 85, 105, 130, 155],
 const gifts = [
   [
     "Gunstweg-Ausbau 15 % günstiger.",
-    "Phalanx: Bei 2 / 3 / 4+ eigenen Einheiten im Umkreis 200 (inkl. dieser Einheit) sinkt erlittener Schaden um 15 / 20 / 25 %.",
+    "Phalanx: Bei 2 / 3 / 4+ eigenen Einheiten im Umkreis 200 (inkl. dieser Einheit) sinkt erlittener Schaden um 10 / 15 / 20 %.",
     "Götterkräfte haben 20 % kürzere Abklingzeiten.",
   ],
   [
     "Eigene Verluste bringen 2 Gunst, Kreaturen 4.",
     "Nach einem Verlust erhält die Linie 8 s lang +35 % Angriffstempo.",
-    "Gefallene Kreaturen hinterlassen Gerippe für Anubis.",
+    "Jede Kreatur und jede 4. Basiseinheit hinterlassen beim endgültigen Tod ein Gerippe. Beschwörungen zählen nicht.",
   ],
   [
     "Abschüsse unter 50 % eigenem Leben bringen +2 Gunst.",
@@ -258,7 +258,7 @@ const divine = {
   stun: [1, 1, 1.5, 2, 2.5],
   storm: [60, 70, 90, 120, 160],
   march: [10, 15, 25, 40, 60],
-  boneHP: [80, 90, 105, 125, 150],
+  boneHP: [90, 100, 115, 135, 160],
   boneD: [15, 20, 25, 35, 45],
   judge: [15, 20, 25, 35, 45],
   raven: [10, 15, 20, 25, 35],
@@ -560,10 +560,10 @@ const roster = [
     [15, 30, 425, 30, 0.65, 75, 15, 10],
   ],
   [
-    [5, 30, 125, 20, 0.75, 40, 15, 20],
-    [9, 25, 235, 30, 0.75, 50, 15, 20],
+    [5, 30, 125, 25, 0.75, 40, 15, 20],
+    [9, 25, 250, 30, 0.75, 50, 15, 20],
     [9, 25, 275, 45, 0.6, 50, 20, 15],
-    [13, 30, 350, 50, 0.5, 150, 20, 20],
+    [13, 30, 350, 50, 0.6, 150, 20, 20],
   ],
   [
     [9, 27.5, 250, 35, 0.75, 40, 15, 10],
@@ -592,7 +592,7 @@ const roster = [
   [
     [10, 25, 350, 30, 0.75, 45, 20, 15],
     [6, 15, 150, 30, 1.2, 40, 5, 10],
-    [7, 15, 125, 15, 0.75, 200, 5, 5],
+    [7, 15, 125, 10, 0.75, 200, 5, 5],
     [10, 20, 250, 35, 1, 50, 15, 10],
   ],
 ];
@@ -754,6 +754,7 @@ function player(f) {
     t: 0,
     productionTicks: 0,
     fallen: [],
+    basicLosses: 0,
     kills: 0,
     passed: 0,
     tributePotential: 0,
@@ -1555,7 +1556,9 @@ function death(G, u) {
   else m.unattendedKills++;
   b.kills++;
   if (!ash && p.f === 1) {
-    if (u.t >= 6) p.fallen.push({ lane: u.lane, x: u.x });
+    // Summons and temporary mummy deaths have already returned above.
+    if (u.t >= 6 || ++p.basicLosses % 4 === 0)
+      p.fallen.push({ lane: u.lane, x: u.x });
     for (let a of G.units)
       if (a.s === u.s && a.lane === u.lane && live(a)) a.fury = 8;
   }
@@ -2241,11 +2244,11 @@ function aura(G, u) {
     let group = near(G, u, 200);
     u.phalanx =
       group.length >= 4
-        ? 25
+        ? 20
         : group.length === 3
-          ? 20
+          ? 15
           : group.length === 2
-            ? 15
+            ? 10
             : 0;
     if (group.length >= 3)
       for (let a of group)
@@ -2948,7 +2951,7 @@ function formationValue(p, v, t) {
 const openingUnit = [7, 7, 7, 7, 7, 6, 7, 7];
 const companions = [
   [6, 8, 7, 2],
-  [2, 4, 7, 2],
+  [9, 6, 7, 6],
   [7, 6, 7, 7],
   [7, 8, 7, 7],
   [8, 8, 7, 8],
@@ -3026,6 +3029,13 @@ function pairScore(p, v, t, b, threat) {
     if (t === 9 && has(7) && !has(9) && threat > 14) return 21;
     if (t === 8 && (has(7) || has(9) || (v.q && ratio(v.q) < 0.5))) return 17;
     if (t === 6 && v.q && threat < 14 && !front.length) return 6;
+  }
+  if (p.f === 1 && v.q) {
+    const bones = v.army.some((u) => u.kind === "bone" && live(u));
+    if (t === 6 && !has(6) && !bones && (has(9) || has(7))) return 16;
+    if (t === 9 && !has(9) && (bones || front.length)) return 14;
+    if (t === 8 && !has(8) && (bones || has(7))) return 13;
+    if (t === 7 && !has(7) && (bones || has(8) || has(6))) return 12;
   }
   if (p.f === 4 && v.q) {
     // Put the mark behind a screen. Cover an exposed caster or finish its mark.
@@ -3423,7 +3433,7 @@ function ai(G, s = 1, dif = G.level) {
   // Opening priorities. Pair support units with a front instead of massing them alone.
   const plans = [
     [5, 5, 6, 6, 7, 7, 7, 8],
-    [5, 6, 6, 6, 7, 6],
+    modern ? [5, 5, 6, 7, 7, 7, 8] : [5, 6, 6, 6, 7, 6],
     [5, 5, 6, 7, 8],
     modern ? [5, 5, 5, 7, 7, 7, 8] : [6, 6, 6, 7, 7, 7, 7],
     [5, 5, 6, 7, 7, 7],
@@ -3433,7 +3443,12 @@ function ai(G, s = 1, dif = G.level) {
   ][p.f];
   if (p.aiPlan == null) p.aiPlan = plans[floor(Math.random() * plans.length)];
   // Keep a deliberate test opening intact. Otherwise build a frontline before Kitsune.
-  if (modern && p.f === 3 && p.aiOpening == null && p.aiPlan >= 5)
+  if (
+    modern &&
+    (p.f === 3 || p.f === 1) &&
+    p.aiOpening == null &&
+    p.aiPlan >= 5
+  )
     p.aiOpening = p.aiPlan + 1;
   const battle = (p.battleRead = readBattle(p, en, p.aiPlan));
   const plan = p.aiPlan,
@@ -3997,7 +4012,20 @@ function ai(G, s = 1, dif = G.level) {
   if (
     p.cd[0] <= 0 &&
     (p.f === 1
-      ? p.fallen.length >= 2
+      ? p.fallen.length >= 4 ||
+        (p.fallen.length >= 2 &&
+          (!modern ||
+            p.fallen.some(
+              (b) =>
+                lanes[b.lane].army.length ||
+                lanes[b.lane].foes.some((v) => abs(v.x - b.x) < 175),
+            ))) ||
+        (modern &&
+          p.fallen.some((b) =>
+            lanes[b.lane].foes.some(
+              (v) => eta(v) < 5 && (v.x - b.x) * dir(s) >= 0,
+            ),
+          ))
       : target.value >= (urgent ? worthwhile * 0.65 : worthwhile))
   ) {
     const prev = p.lane;

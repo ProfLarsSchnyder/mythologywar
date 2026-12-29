@@ -843,7 +843,9 @@ function divinePanel(p, preview) {
               ? "Maximum erreicht."
               : "Je zwei gefallene Kreaturen −1 %, bis −50 %."),
         ]
-      : gifts[f]
+      : f === 1 && !preview
+        ? [gifts[f][0], gifts[f][1], gifts[f][2] + " (" + (p.basicLosses % 4) + "/4)"]
+        : gifts[f]
     )
       .map(
         (b, i) =>

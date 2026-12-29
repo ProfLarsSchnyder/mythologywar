@@ -1,23 +1,25 @@
-# Mythology War · Vergleich der acht Völker
+# Mythology War · Anubis, Phalanx und Patupaiarehe
 
-Die 4’032 Partien verteilen sich gleichmässig auf 28 Paarungen. Pro Paarung spielen die Bots 64 Partien auf Schwer und 16 auf Normal mit freier Wahl sowie 64 mit vorgegebener Priorität. Die Seiten wechseln nach jeder Partie. Beide Seiten eines solchen Paars starten mit derselben Zufallszahl. Die Ergebnisse sind deshalb keine unabhängigen Stichproben.
+Die Auswertung vergleicht den bisherigen Stand mit dem neuen Spiel. Gezählt werden 4’032 Partien über 28 Begegnungen. Jede Paarung umfasst 64 Spiele auf Schwer und 16 auf Normal mit freier KI-Wahl sowie 64 Spiele mit vorgegebenen Prioritäten. Für das Rückspiel werden die Seiten mit demselben Startwert getauscht. Diese beiden Beobachtungen sind deshalb statistisch abhängig.
+
+Gegenüber dem [vorigen Turnier](https://github.com/ProfLarsSchnyder/mythologywar/blob/035ebde90fb002278701223ff80172196ec5541f/MATCHUPS.md) wurden alle 2’592 Spiele mit mindestens einem der drei betroffenen Völker neu berechnet. 1’440 unveränderte Partien zwischen den anderen fünf Völkern wurden mit denselben Startwerten übernommen. Die Versuche zur Variantenwahl zählen nicht zusätzlich zur Rangliste.
 
 ## Ergebnisse
 
-Pro Volk gibt es 1’008 Spiele. Die Gesamtquote gewichtet die 560 freien und 448 vorgeplanten Partien nach ihrer Anzahl. In der Spalte «Vorher» steht die bisherige Serie mit 504 Partien pro Volk, die Spalte «Gleiche Starts» verwendet dieselben Startwerte nach dem Update. Die zweite Serie prüft mit neuen Zufallszahlen, wie stabil die Ergebnisse sind.
+Der Zielbereich von 40 bis 60 % bezieht sich auf die Gesamtquote. Jedes Volk spielt 1’008 Mal, davon 560 Mal mit freier Wahl und 448 Mal mit fester Priorität. Die beiden Serien verwenden unterschiedliche Startwerte. Die bisherigen und die neuen Werte beruhen auf denselben Paarungen und Startwerten.
 
-| Volk | Vorher | Gleiche Starts | Neue Starts | Schwer | Normal | Frei | Priorität | Gesamt | Siege |
+| Volk | Vorher | Serie 1 | Serie 2 | Schwer | Normal | Frei | Priorität | Gesamt | Siege |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Griechen | 59,5 % | 63,1 % | 61,5 % | 64,1 % | 70,5 % | 65,4 % | 58,5 % | 62,3 % | 628 |
-| Māori | 57,3 % | 59,3 % | 58,5 % | 72,1 % | 70,5 % | 71,8 % | 42,9 % | 58,9 % | 594 |
-| Japaner | 51,8 % | 56,9 % | 56,7 % | 64,1 % | 68,8 % | 65,0 % | 46,7 % | 56,8 % | 573 |
-| Nordmänner | 70,2 % | 53,0 % | 51,0 % | 38,4 % | 39,3 % | 38,6 % | 68,8 % | 52,0 % | 524 |
-| Azteken | 30,8 % | 52,2 % | 51,8 % | 52,9 % | 63,4 % | 55,0 % | 48,2 % | 52,0 % | 524 |
-| Kelten | 35,5 % | 48,2 % | 47,2 % | 44,9 % | 40,2 % | 43,9 % | 52,5 % | 47,7 % | 481 |
-| Inder | 70,0 % | 40,1 % | 42,9 % | 44,6 % | 30,4 % | 41,8 % | 41,1 % | 41,5 % | 418 |
-| Ägypter | 24,8 % | 27,0 % | 30,2 % | 18,8 % | 17,0 % | 18,4 % | 41,3 % | 28,6 % | 288 |
+| Japaner | 56,8 % | 56,7 % | 57,1 % | 63,6 % | 69,6 % | 64,8 % | 47,1 % | 56,9 % | 574 |
+| Ägypter | 28,6 % | 55,6 % | 57,9 % | 51,3 % | 51,8 % | 51,4 % | 63,4 % | 56,7 % | 572 |
+| Griechen | 62,3 % | 56,3 % | 56,2 % | 60,7 % | 67,0 % | 62,0 % | 49,1 % | 56,2 % | 567 |
+| Māori | 58,9 % | 49,0 % | 48,8 % | 61,8 % | 56,2 % | 60,7 % | 34,2 % | 48,9 % | 493 |
+| Nordmänner | 52,0 % | 49,4 % | 46,6 % | 33,0 % | 34,8 % | 33,4 % | 66,3 % | 48,0 % | 484 |
+| Azteken | 52,0 % | 46,8 % | 46,6 % | 46,0 % | 55,4 % | 47,9 % | 45,3 % | 46,7 % | 471 |
+| Kelten | 47,7 % | 47,4 % | 45,4 % | 43,1 % | 35,7 % | 41,6 % | 52,5 % | 46,4 % | 468 |
+| Inder | 41,5 % | 38,7 % | 41,1 % | 40,2 % | 29,5 % | 38,0 % | 42,2 % | 39,9 % | 402 |
 
-Median 4:51 Minuten. 331 Partien erreichen Minute 10. Nach 25 Minuten sind 2 Partien unentschieden. Links gewinnt 2039 Mal, rechts 1991 Mal.
+Median 5:03 Minuten. 385 Partien erreichen Minute 10. Eine Partie war nach 25 Minuten noch unentschieden. Links gewinnt 2035 Mal, rechts 1996 Mal.
 
 ## Direkte Duelle
 
@@ -27,51 +29,97 @@ Jede Zelle gibt den Anteil gewonnener Spiele des Volkes in der Zeile gegen den G
 
 | Volk | Griechen | Ägypter | Nordmänner | Japaner | Azteken | Kelten | Māori | Inder |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Griechen | · | 80,6 | 69,4 | 44,4 | 20,8 | 88,2 | 73,6 | 59,0 |
-| Ägypter | 19,4 | · | 26,4 | 26,4 | 45,1 | 27,1 | 21,5 | 34,0 |
-| Nordmänner | 30,6 | 73,6 | · | 57,6 | 68,1 | 44,4 | 35,4 | 54,2 |
-| Japaner | 55,6 | 73,6 | 42,4 | · | 67,4 | 47,2 | 50,7 | 61,1 |
-| Azteken | 79,2 | 54,9 | 31,9 | 32,6 | · | 52,8 | 47,9 | 64,6 |
-| Kelten | 11,1 | 72,9 | 55,6 | 52,1 | 47,2 | · | 37,5 | 57,6 |
-| Māori | 26,4 | 78,5 | 64,6 | 49,3 | 52,1 | 62,5 | · | 79,2 |
-| Inder | 41,0 | 66,0 | 45,8 | 38,9 | 35,4 | 42,4 | 20,8 | · |
+| Griechen | · | 56,9 | 66,0 | 38,2 | 19,4 | 80,6 | 72,2 | 60,4 |
+| Ägypter | 43,1 | · | 64,6 | 41,0 | 86,1 | 50,0 | 59,0 | 53,5 |
+| Nordmänner | 34,0 | 35,4 | · | 57,6 | 68,1 | 44,4 | 42,4 | 54,2 |
+| Japaner | 61,8 | 59,0 | 42,4 | · | 67,4 | 47,2 | 59,7 | 61,1 |
+| Azteken | 80,6 | 13,9 | 31,9 | 32,6 | · | 52,8 | 50,7 | 64,6 |
+| Kelten | 19,4 | 50,0 | 55,6 | 52,1 | 47,2 | · | 43,1 | 57,6 |
+| Māori | 27,8 | 41,0 | 57,6 | 40,3 | 49,3 | 56,9 | · | 69,4 |
+| Inder | 39,6 | 46,5 | 45,8 | 38,9 | 35,4 | 42,4 | 30,6 | · |
 
 ### Freie Wahl, je 80 Spiele
 
 | Volk | Griechen | Ägypter | Nordmänner | Japaner | Azteken | Kelten | Māori | Inder |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Griechen | · | 98,8 | 92,5 | 40,0 | 1,2 | 98,8 | 71,2 | 55,0 |
-| Ägypter | 1,2 | · | 28,8 | 17,5 | 41,2 | 21,2 | 0,0 | 18,8 |
-| Nordmänner | 7,5 | 71,2 | · | 40,0 | 63,8 | 35,0 | 11,2 | 41,2 |
-| Japaner | 60,0 | 82,5 | 60,0 | · | 80,0 | 51,2 | 50,0 | 71,2 |
-| Azteken | 98,8 | 58,8 | 36,2 | 20,0 | · | 57,5 | 36,2 | 77,5 |
-| Kelten | 1,2 | 78,8 | 65,0 | 47,5 | 42,5 | · | 17,5 | 55,0 |
-| Māori | 28,8 | 100,0 | 88,8 | 50,0 | 63,8 | 82,5 | · | 88,8 |
-| Inder | 45,0 | 81,2 | 58,8 | 28,8 | 22,5 | 45,0 | 11,2 | · |
+| Griechen | · | 80,0 | 85,0 | 37,5 | 1,2 | 97,5 | 71,2 | 61,2 |
+| Ägypter | 20,0 | · | 78,8 | 28,8 | 96,2 | 43,8 | 42,5 | 50,0 |
+| Nordmänner | 15,0 | 21,2 | · | 40,0 | 63,8 | 35,0 | 17,5 | 41,2 |
+| Japaner | 62,5 | 71,2 | 60,0 | · | 80,0 | 51,2 | 57,5 | 71,2 |
+| Azteken | 98,8 | 3,8 | 36,2 | 20,0 | · | 57,5 | 41,2 | 77,5 |
+| Kelten | 2,5 | 56,2 | 65,0 | 47,5 | 42,5 | · | 22,5 | 55,0 |
+| Māori | 28,8 | 57,5 | 82,5 | 42,5 | 58,8 | 77,5 | · | 77,5 |
+| Inder | 38,8 | 50,0 | 58,8 | 28,8 | 22,5 | 45,0 | 22,5 | · |
 
 ### Vorgegebene Prioritäten, je 64 Spiele
 
 | Volk | Griechen | Ägypter | Nordmänner | Japaner | Azteken | Kelten | Māori | Inder |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Griechen | · | 57,8 | 40,6 | 50,0 | 45,3 | 75,0 | 76,6 | 64,1 |
-| Ägypter | 42,2 | · | 23,4 | 37,5 | 50,0 | 34,4 | 48,4 | 53,1 |
-| Nordmänner | 59,4 | 76,6 | · | 79,7 | 73,4 | 56,2 | 65,6 | 70,3 |
-| Japaner | 50,0 | 62,5 | 20,3 | · | 51,6 | 42,2 | 51,6 | 48,4 |
-| Azteken | 54,7 | 50,0 | 26,6 | 48,4 | · | 46,9 | 62,5 | 48,4 |
-| Kelten | 23,4 | 65,6 | 43,8 | 57,8 | 53,1 | · | 62,5 | 60,9 |
-| Māori | 23,4 | 51,6 | 34,4 | 48,4 | 37,5 | 37,5 | · | 67,2 |
-| Inder | 35,9 | 46,9 | 29,7 | 51,6 | 51,6 | 39,1 | 32,8 | · |
+| Griechen | · | 28,1 | 42,2 | 39,1 | 42,2 | 59,4 | 73,4 | 59,4 |
+| Ägypter | 71,9 | · | 46,9 | 56,2 | 73,4 | 57,8 | 79,7 | 57,8 |
+| Nordmänner | 57,8 | 53,1 | · | 79,7 | 73,4 | 56,2 | 73,4 | 70,3 |
+| Japaner | 60,9 | 43,8 | 20,3 | · | 51,6 | 42,2 | 62,5 | 48,4 |
+| Azteken | 57,8 | 26,6 | 26,6 | 48,4 | · | 46,9 | 62,5 | 48,4 |
+| Kelten | 40,6 | 42,2 | 43,8 | 57,8 | 53,1 | · | 68,8 | 60,9 |
+| Māori | 26,6 | 20,3 | 26,6 | 37,5 | 37,5 | 31,2 | · | 59,4 |
+| Inder | 40,6 | 42,2 | 29,7 | 51,6 | 51,6 | 39,1 | 40,6 | · |
 
-## Nordmänner
+## Ägypten im Vorversuch
 
-Die Walküre hat in diesen Serien 10 Grundschaden und 50 Schild auf der Grundstufe. Die Spalten vergleichen das maximale Angriffstempo bei Verwundung und den Schild ab Stufe I. Alle Varianten verwenden identische Startwerte. Jede Alternative ersetzt nur Partien mit den Nordmännern. Sie zählt nicht zusätzlich für die Gesamtrangliste.
+Jede Variante spielt dieselben 126 Begegnungen, 70 mit freier Wahl und 56 mit vorgegebener Priorität. In der Spalte «Skelette» steht die mittlere Anzahl pro Partie. Die KI variiert die Eröffnung mit Mumien, Selkets Wächtern, Anubiskriegern und der Sphinx. Beim Erwecken berücksichtigt sie den Ort der Gerippe, eigene Truppen und Gegner vor einem Durchbruch.
 
-| Variante | Frei | Priorität | Gesamt | Partien |
+| Variante | Frei | Priorität | Gesamt | Skelette |
 | --- | ---: | ---: | ---: | ---: |
-| 35 %, 75 Schild | 17,0 % | 62,3 % | 37,1 % | 1008 |
-| 40 %, 75 Schild | 17,1 % | 64,3 % | 38,1 % | 1008 |
-| 40 %, 90 Schild | 29,1 % | 67,4 % | 46,1 % | 1008 |
-| 40 %, 100 Schild | 38,6 % | 68,8 % | 52,0 % | 1008 |
+| Bisher | 10,0 % | 44,6 % | 25,4 % | 14,5 |
+| KI | 21,4 % | 51,8 % | 34,9 % | 21,1 |
+| KI, jede dritte Basis | 28,6 % | 51,8 % | 38,9 % | 27,0 |
+| KI, Kreaturen | 35,7 % | 60,7 % | 46,8 % | 23,0 |
+| KI, jede dritte Basis, starke Skelette | 40,0 % | 53,6 % | 46,0 % | 27,6 |
+| KI, jede vierte Basis, +10 LP, Kreaturen | 35,7 % | 57,1 % | 45,2 % | 28,3 |
+| KI, jede dritte Basis, starke Skelette, Kreaturen | 52,9 % | 71,4 % | 61,1 % | 29,4 |
+
+«Kreaturen» umfasst 25 Grundschaden der Mumie, 250 LP für Selkets Wächter und 0,6 Angriffe pro Sekunde für die Sphinx. «Starke Skelette» bedeutet 100/115/130/150/175 LP und 20/25/30/40/50 Grundschaden je Stufe.
+
+## Vergleich der drei Finalisten
+
+Alle drei enthalten die Kreaturenverbesserungen und die neue KI. Angegeben ist, nach wie vielen endgültigen Verlusten von Basiseinheiten jeweils ein zusätzliches Gerippe entsteht. Gegen die Griechen und Māori gelten in beiden Fällen bereits die vorgeschlagenen Abschwächungen. Jede Variante wurde über 1’008 Partien mit Ägypten geprüft.
+
+| Skelette | Frei | Priorität | Gesamt | Skelette pro Partie |
+| --- | ---: | ---: | ---: | ---: |
+| Bisherige Version | 18,4 % | 41,3 % | 28,6 % | 15,5 |
+| Jede dritte, volle Verstärkung | 60,5 % | 73,7 % | 66,4 % | 26,5 |
+| Jede dritte, +10 LP | 53,9 % | 66,3 % | 59,4 % | 27,1 |
+| Jede vierte, +10 LP | 51,4 % | 63,4 % | 56,7 % | 26,0 |
+
+Gewählt wurde ein Gerippe für jede vierte Basiseinheit. Die gewählte Variante gibt Skeletten 90/100/115/135/160 LP und belässt den Grundschaden bei 15/20/25/35/45. Eigene Kreaturen geben nach dem endgültigen Tod weiterhin je ein Gerippe. Die Verluste zählen über alle Linien hinweg. Beschwörungen, Asche und vorläufige Tode zählen nicht. Der Schild auf Stufe IV und die Belohnungen beim Durchbruch bleiben erhalten.
+
+| Eröffnung | Bisher | Volles Paket | Gewählt |
+| --- | ---: | ---: | ---: |
+| Mumie | 33,9 % | 75,0 % | 65,2 % |
+| Selkets Wächter | 40,2 % | 74,1 % | 63,4 % |
+| Anubiskrieger | 54,5 % | 71,4 % | 62,5 % |
+| Sphinx | 36,6 % | 74,1 % | 62,5 % |
+
+## Einzelwirkung der beiden Abschwächungen
+
+Die Einzeltests verändern nur das genannte Volk. Die letzte Spalte enthält auch die Änderungen der beiden anderen Völker. Bei den Griechen gilt die Schadensreduktion 10/15/20 % für 2/3/4 oder mehr eigene Einheiten im Umkreis 200. Die Patupaiarehe verursacht 10 statt 15 Grundschaden. Heilung und Reichweite bleiben unverändert.
+
+| Volk | Vorher | Allein | Gemeinsam |
+| --- | ---: | ---: | ---: |
+| Griechen | 62,3 % | 58,7 % | 56,2 % |
+| Māori | 58,9 % | 52,7 % | 48,9 % |
+
+## Ägypten gegen jedes Volk
+
+| Gegner | Bisher | Volle Verstärkung | Jede dritte, +10 LP | Jede vierte, +10 LP |
+| --- | ---: | ---: | ---: | ---: |
+| Griechen | 19,4 % | 52,8 % | 40,3 % | 43,1 % |
+| Nordmänner | 26,4 % | 72,2 % | 68,8 % | 64,6 % |
+| Japaner | 26,4 % | 52,1 % | 45,8 % | 41,0 % |
+| Azteken | 45,1 % | 88,2 % | 84,0 % | 86,1 % |
+| Kelten | 27,1 % | 69,4 % | 54,9 % | 50,0 % |
+| Māori | 21,5 % | 68,8 % | 62,5 % | 59,0 % |
+| Inder | 34,0 % | 61,1 % | 59,7 % | 53,5 % |
 
 ## Einheitenauswahl
 
@@ -79,38 +127,38 @@ In den Partien mit vorgegebener Priorität werden alle 16 Paarungen der vier Spe
 
 | Volk | Einheit | Sieg mit Priorität | Eingesetzt / 112 | Eingesetzt frei / 560 | Stück frei | Stufe IV frei |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Griechen | Minotaurus | 72,3 % | 112 | 29 | 122 | 0 |
-| Griechen | Medusa | 70,5 % | 112 | 560 | 14581 | 146 |
-| Griechen | Zyklop | 51,8 % | 112 | 238 | 742 | 0 |
-| Griechen | Hydra | 39,3 % | 109 | 0 | 0 | 0 |
-| Ägypter | Mumie | 33,9 % | 112 | 78 | 705 | 0 |
-| Ägypter | Selkets Wächter | 40,2 % | 112 | 556 | 10462 | 145 |
-| Ägypter | Anubiskrieger | 54,5 % | 112 | 37 | 137 | 0 |
-| Ägypter | Sphinx | 36,6 % | 102 | 0 | 0 | 0 |
-| Nordmänner | Troll | 90,2 % | 112 | 406 | 3371 | 0 |
-| Nordmänner | Walküre | 41,1 % | 111 | 505 | 3511 | 60 |
-| Nordmänner | Frostriese | 76,8 % | 112 | 11 | 23 | 0 |
-| Nordmänner | Fenrir | 67,0 % | 109 | 12 | 36 | 0 |
-| Japaner | Kappa | 65,2 % | 112 | 247 | 13015 | 95 |
-| Japaner | Kitsune | 2,7 % | 112 | 225 | 683 | 0 |
-| Japaner | Oni | 74,1 % | 112 | 248 | 4812 | 36 |
-| Japaner | Ryū | 44,6 % | 103 | 58 | 830 | 15 |
-| Azteken | Ahuizotl | 63,4 % | 112 | 129 | 1074 | 0 |
-| Azteken | Tzitzimitl | 75,0 % | 112 | 555 | 6439 | 179 |
-| Azteken | Tepeyollotl | 48,2 % | 112 | 459 | 3229 | 0 |
-| Azteken | Quetzalcoatl | 6,2 % | 92 | 0 | 0 | 0 |
-| Kelten | Púca | 58,0 % | 112 | 560 | 14969 | 104 |
-| Kelten | Banshee | 39,3 % | 112 | 86 | 383 | 0 |
-| Kelten | Dullahan | 48,2 % | 112 | 78 | 242 | 0 |
-| Kelten | Baumgeist | 64,3 % | 94 | 5 | 7 | 0 |
-| Māori | Taniwha | 25,0 % | 112 | 12 | 16 | 0 |
-| Māori | Pouākai | 72,3 % | 112 | 560 | 17344 | 95 |
-| Māori | Patupaiarehe | 49,1 % | 112 | 537 | 2655 | 0 |
-| Māori | Manaia | 25,0 % | 112 | 12 | 14 | 0 |
-| Inder | Vasuki | 83,9 % | 112 | 467 | 2944 | 0 |
-| Inder | Hanuman | 58,9 % | 112 | 559 | 13632 | 163 |
-| Inder | Garuda | 18,8 % | 112 | 71 | 235 | 0 |
-| Inder | Airavata | 2,7 % | 22 | 30 | 79 | 0 |
+| Griechen | Minotaurus | 62,5 % | 112 | 30 | 119 | 0 |
+| Griechen | Medusa | 64,3 % | 112 | 560 | 14706 | 164 |
+| Griechen | Zyklop | 38,4 % | 111 | 232 | 776 | 0 |
+| Griechen | Hydra | 31,2 % | 102 | 1 | 1 | 0 |
+| Ägypter | Mumie | 65,2 % | 112 | 288 | 11885 | 113 |
+| Ägypter | Selkets Wächter | 63,4 % | 112 | 102 | 1814 | 28 |
+| Ägypter | Anubiskrieger | 62,5 % | 112 | 245 | 7336 | 109 |
+| Ägypter | Sphinx | 62,5 % | 108 | 188 | 993 | 12 |
+| Nordmänner | Troll | 89,3 % | 112 | 386 | 3100 | 0 |
+| Nordmänner | Walküre | 43,8 % | 112 | 504 | 3257 | 60 |
+| Nordmänner | Frostriese | 71,4 % | 112 | 11 | 24 | 0 |
+| Nordmänner | Fenrir | 60,7 % | 110 | 15 | 37 | 0 |
+| Japaner | Kappa | 67,9 % | 112 | 248 | 13927 | 111 |
+| Japaner | Kitsune | 2,7 % | 112 | 249 | 767 | 0 |
+| Japaner | Oni | 71,4 % | 112 | 248 | 5047 | 50 |
+| Japaner | Ryū | 46,4 % | 103 | 59 | 839 | 17 |
+| Azteken | Ahuizotl | 59,8 % | 112 | 134 | 955 | 0 |
+| Azteken | Tzitzimitl | 71,4 % | 112 | 554 | 6120 | 170 |
+| Azteken | Tepeyollotl | 43,8 % | 112 | 440 | 2963 | 0 |
+| Azteken | Quetzalcoatl | 6,2 % | 94 | 0 | 0 | 0 |
+| Kelten | Púca | 59,8 % | 112 | 560 | 15836 | 134 |
+| Kelten | Banshee | 39,3 % | 112 | 99 | 434 | 0 |
+| Kelten | Dullahan | 48,2 % | 112 | 105 | 403 | 0 |
+| Kelten | Baumgeist | 62,5 % | 95 | 9 | 12 | 0 |
+| Māori | Taniwha | 19,6 % | 112 | 12 | 15 | 0 |
+| Māori | Pouākai | 62,5 % | 112 | 560 | 19599 | 137 |
+| Māori | Patupaiarehe | 29,5 % | 112 | 541 | 3224 | 0 |
+| Māori | Manaia | 25,0 % | 112 | 11 | 18 | 0 |
+| Inder | Vasuki | 86,6 % | 112 | 476 | 3121 | 0 |
+| Inder | Hanuman | 59,8 % | 112 | 559 | 13141 | 160 |
+| Inder | Garuda | 19,6 % | 112 | 61 | 158 | 0 |
+| Inder | Airavata | 2,7 % | 18 | 36 | 94 | 0 |
 
 ## Truppenmischung bei freier Wahl
 
@@ -118,24 +166,14 @@ Gezählt werden regulär produzierte Einheitentypen. Die letzte Spalte verlangt 
 
 | Volk | Typen pro Spiel | Mindestens zwei Spezialtypen | Zwei Spezialtypen beieinander |
 | --- | ---: | ---: | ---: |
-| Griechen | 4,2 | 47,0 % | 30,0 % |
-| Ägypter | 4,1 | 20,4 % | 4,3 % |
-| Nordmänner | 4,7 | 71,6 % | 54,6 % |
-| Japaner | 3,8 | 40,4 % | 31,2 % |
-| Azteken | 4,7 | 93,8 % | 55,9 % |
-| Kelten | 3,7 | 24,8 % | 22,0 % |
-| Māori | 4,3 | 95,9 % | 82,5 % |
-| Inder | 4,4 | 84,8 % | 65,0 % |
-
-## Änderungen im Spiel
-
-Die Nordmänner behalten bis zu 40 % zusätzliches Angriffstempo bei Verwundung. Die Walküre verursacht 10 statt 20 Grundschaden. Ihr Schild schützt weiter für 50, ab Stufe I für 100. Bei Hanuman steigt die Produktionszeit von 9 auf 10 Sekunden. Sein Felswurf verursacht ab Stufe I 50 statt 60 Schaden. Der Reset und die 100 Schaden der legendären Stufe bleiben erhalten.
-
-Der Púca erhält als Wolf 10 % Nahschutz. Die Banshee senkt den Waffenschaden um 20 %, ab Stufe I um 30 %. Der Dullahan braucht 10 Sekunden. Keltische Kreaturen erhalten ihren Schadensbonus bereits gegen Ziele unter 50 % Leben.
-
-Tepeyollotl erhält 250 LP, Quetzalcoatl braucht 11 Sekunden. Sonnenkraft heilt 25 % nach einem Abschuss. Die KI priorisiert Tzitzimitl bei freier Wahl und bewertet die Kombination mit einer Front und Sprüngen gegen markierte Ziele höher.
-
-Die Mumie erhält 125 LP, der Anubiskrieger braucht 9 Sekunden und die Sphinx verursacht 50 Grundschaden. Nach einem Verlust erhalten anwesende Truppen auf der Linie für 8 Sekunden 35 % zusätzliches Angriffstempo. Das gilt ab Stufe III der Mumie auch vor ihrer Rückkehr. Durchbruchspunkte bleiben für alle geänderten Einheiten unverändert.
+| Griechen | 4,2 | 45,5 % | 30,0 % |
+| Ägypter | 4,1 | 47,5 % | 37,1 % |
+| Nordmänner | 4,7 | 68,2 % | 49,1 % |
+| Japaner | 3,9 | 44,6 % | 35,2 % |
+| Azteken | 4,7 | 92,3 % | 51,1 % |
+| Kelten | 3,9 | 30,5 % | 27,3 % |
+| Māori | 4,4 | 96,6 % | 85,2 % |
+| Inder | 4,4 | 85,2 % | 63,4 % |
 
 ## Zeitlicher Verlauf
 
@@ -143,15 +181,15 @@ Durchschnittlicher Balkenanteil in Prozent bei freier Wahl. Schon entschiedene S
 
 | Volk | 2 min | 4 min | 6 min | 9 min | Offen / 560 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Griechen | 52,6 | 63,4 | 67,6 | 67,5 | 90 |
-| Ägypter | 42,3 | 22,2 | 18,7 | 19,6 | 65 |
-| Nordmänner | 45,2 | 33,6 | 36,9 | 38,8 | 30 |
-| Japaner | 54,0 | 57,8 | 59,4 | 64,2 | 77 |
-| Azteken | 46,1 | 50,6 | 55,8 | 57,3 | 49 |
-| Kelten | 51,2 | 60,5 | 55,1 | 47,4 | 70 |
-| Māori | 65,1 | 78,6 | 78,2 | 74,1 | 59 |
-| Inder | 43,4 | 33,4 | 28,1 | 31,2 | 132 |
+| Griechen | 50,5 | 55,0 | 59,5 | 62,9 | 95 |
+| Ägypter | 49,6 | 56,6 | 52,9 | 51,7 | 146 |
+| Nordmänner | 44,0 | 26,9 | 30,3 | 33,4 | 28 |
+| Japaner | 53,1 | 55,0 | 59,2 | 64,5 | 85 |
+| Azteken | 45,1 | 46,4 | 50,8 | 50,6 | 46 |
+| Kelten | 50,4 | 56,7 | 52,4 | 44,7 | 92 |
+| Māori | 64,6 | 73,8 | 70,9 | 63,9 | 75 |
+| Inder | 42,6 | 29,7 | 23,9 | 28,2 | 127 |
 
 ## Reproduktion
 
-Die beiden vollständigen Turniere laufen mit `node tournament.cjs 0 1 0 0` und `node tournament.cjs 0 1 0 1`. Jedes Spiel verwendet die Kampflogik aus engine.js mit 20 Schritten pro Sekunde. Die Ergebnisse gelten für KI gegen KI. Die Auswahl der finalen Variante erfolgte anhand dieser Daten.
+Die beiden vollständigen Turniere laufen mit `node tournament.cjs 0 1 0 0` und `node tournament.cjs 0 1 0 1`. Jedes Spiel verwendet die Kampflogik aus engine.js mit 20 Schritten pro Sekunde. Die Ergebnisse gelten für KI gegen KI. Die Auswahl der finalen Variante erfolgte anhand dieser Daten. Insgesamt liefen 6’228 neue Partien, einschliesslich der separaten Vorversuche und Variantenvergleiche.
