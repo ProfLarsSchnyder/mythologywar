@@ -233,7 +233,7 @@ for (const frac of [0.5, 0.25, 0.05]) {
   u.x = 501;
   prepare(g, u);
   assert(u.wolf && !u.bear);
-  assert.equal(u.m, 5);
+  assert.equal(u.m, 10);
   assert.equal(u.v, 1000 / 15);
   u.cd = 0.4;
   assert(buy(g, 0, 6));
@@ -248,7 +248,7 @@ for (const frac of [0.5, 0.25, 0.05]) {
   assert.equal(u.m, 40);
   g.time = 5;
   prepare(g, u);
-  assert.equal(u.m, 5);
+  assert.equal(u.m, 10);
 }
 assert.equal(pathLevelCost(1, 1), 45);
 assert.equal(pathLevelCost(1, 10), 225);
@@ -360,7 +360,7 @@ for (let rank = 0; rank <= 4; rank++) {
   const foe = spawn(g, 1, 0, 3, 525);
   take(g, mummy, 9999);
   resolve(g);
-  assert.equal(ally.fury || 0, rank >= 3 ? 5 : 0);
+  assert.equal(ally.fury || 0, rank >= 3 ? 8 : 0);
   const ticks = 60;
   for (let i = 1; i < ticks; i++) tick(g, false);
   assert.equal(g.ps[0].matchStats.revivals, 0);
@@ -954,7 +954,7 @@ console.log(
   assert.equal(next.h, old.h * 1.05);
   assert.equal(next.d, old.d);
   assert.equal(next.rate, old.rate);
-  assert.equal(productionTime(p, 7), 8.55);
+  assert.equal(productionTime(p, 7), 9.5);
   for (let n = 0; n <= 110; n++) {
     p.mythLost = n;
     for (let t = 0; t < 10; t++) {
@@ -1514,3 +1514,84 @@ for (const s of [0, 1]) {
 console.log(
   "OK: Kappa dodge thresholds and counters, full three-second Ryū burn",
 );
+
+// Five-army balance changes, including each direction of travel.
+for (const [f, t, time, h, d, score] of [
+  [2, 7, 8, 150, 10, 5],
+  [7, 7, 10, 225, 35, 6],
+  [5, 8, 10, 250, 45, 8],
+  [4, 8, 10, 250, 30, 6],
+  [4, 9, 11, 250, 25, 10],
+  [1, 6, 5, 125, 20, 4],
+  [1, 8, 9, 275, 45, 6],
+  [1, 9, 13, 350, 50, 10],
+]) {
+  const a = stats(f, t);
+  assert.deepEqual([a.time, a.h, a.d, a.score], [time, h, d, score]);
+}
+for (const s of [0, 1]) {
+  for (const l of [0, 1, 2, 3, 4]) {
+    const g = fixture(2, 2);
+    g.ps[s].levels[7] = l;
+    const valk = spawn(g, s, 7, 2, 500),
+      ally = spawn(g, s, 6, 2, 490);
+    ally.hp = 90;
+    aura(g, valk);
+    assert.equal(ally.shield, l ? 100 : 50);
+    const h = fixture(7, 7);
+    h.ps[s].levels[7] = l;
+    const monkey = spawn(h, s, 7, 2, 500),
+      target = spawn(h, 1 - s, 5, 2, 490);
+    boulder(h, monkey, target);
+    impact(h, monkey);
+    assert.equal(target.h - target.hp, l === 4 ? 100 : l ? 50 : 40);
+  }
+  {
+    const g = fixture(1, 1);
+    const ally = spawn(g, s, 0, 3, 500);
+    const other = spawn(g, s, 0, 2, 500);
+    take(g, spawn(g, s, 1, 3, 501), 1000);
+    resolve(g);
+    assert.equal(ally.fury, 8);
+    assert(!other.fury);
+    ally.cd = 1;
+    tick(g, false);
+    assert(Math.abs(ally.cd - (1 - step * 1.35)) < 1e-7);
+  }
+  {
+    const g = fixture(4, 4);
+    const killer = spawn(g, s, 8, 3, 500),
+      p = g.ps[s];
+    killer.hp = 100;
+    take(g, spawn(g, 1 - s, 0, 3, 505), 1000, killer);
+    resolve(g);
+    assert.equal(killer.hp, 162.5);
+    const foe = spawn(g, 1 - s, 0, 3, 510);
+    const view = { army: [killer], foes: [foe], q: foe };
+    const plan = readBattle(p, [foe], 6);
+    assert.equal(plan.primary, 7);
+    assert.equal(plan.partner, 8);
+    assert(pairScore(p, view, 7, plan, 15) > 0);
+    p.aiOpening = 8;
+    assert.equal(readBattle(p, [foe], 7).primary, 8);
+  }
+  for (const l of [0, 1]) {
+    const g = fixture(5, 5);
+    g.ps[s].levels[7] = l;
+    const banshee = spawn(g, s, 7, 3, 500),
+      foe = spawn(g, 1 - s, 0, 3, 500);
+    const victim = spawn(g, s, 1, 3, s ? 450 : 550);
+    victim.m = 0;
+    strike(g, banshee, [foe]);
+    assert(foe.prophecy);
+    strike(g, foe, [victim]);
+    assert(
+      Math.abs(victim.h - victim.hp - foe.d * (l ? 0.7 : 0.8) * 1.8) < 1e-6,
+    );
+    foe.x = s ? 600 : 400;
+    foe.hp = foe.h / 2;
+    assert.equal(take(g, foe, 10, banshee), 10);
+    assert.equal(take(g, foe, 10, banshee), 13);
+  }
+}
+console.log("OK: five armies, mirrored ability checks and Aztec opening");

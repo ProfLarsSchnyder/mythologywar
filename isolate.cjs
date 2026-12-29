@@ -31,21 +31,35 @@ const options = [
   ],
   [
     4,
-    "Tzitzimitl priorisieren",
+    "Tepeyollotl priorisieren",
     "p.aiOpening ?? openingUnit[p.f]",
-    "p.f===4 ? 7 : openingUnit[p.f]",
+    "p.f===4 ? 8 : openingUnit[p.f]",
   ],
   [
     7,
-    "Felswurf mit 40 / 60 / 150 Schaden",
-    "take(G, v, u.l === 4 ? 100 : u.l ? 60 : 40, u);",
-    "take(G,v,u.l===4?150:u.l?60:40,u);",
+    "Felswurf mit 40 / 50 / 150 Schaden",
+    "take(G, v, u.l === 4 ? 100 : u.l ? 50 : 40, u);",
+    "take(G,v,u.l===4?150:u.l?50:40,u);",
   ],
   [
     7,
     "Hanuman III und IV reduzieren die Abklingzeit um 5 s",
     "if (v && keyOf(v) === 77 && v.l >= 3) v.skill = 0;",
     "if(v && keyOf(v)===77 && v.l>=3)v.skill=max(0,v.skill-5);",
+  ],
+  [2, "Walküre mit 20 Schaden", "[8, 15, 150, 10, 0.8", "[8, 15, 150, 20, 0.8"],
+  [
+    2,
+    "Walküre mit 75 Schild ab I",
+    "shield(G, a, l ? 100 : 50, 8);",
+    "shield(G, a, l ? 75 : 50, 8);",
+  ],
+  [2, "Walküre mit 15 Schaden", "[8, 15, 150, 10, 0.8", "[8, 15, 150, 15, 0.8"],
+  [
+    2,
+    "Nordmänner mit bis zu 35 % Angriffstempo",
+    "u.doom ? 1 : 0.4 * max",
+    "u.doom ? 1 : 0.35 * max",
   ],
 ];
 const [team, label, from, to] = options[+process.argv[2]];

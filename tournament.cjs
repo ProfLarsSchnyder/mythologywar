@@ -7,6 +7,10 @@ new Function("process", engine + "\n(" + league.toString() + ")(process)")(
 function league(process) {
   const worker = +(process.argv[2] || 0),
     workers = +(process.argv[3] || 1);
+  // Pass an optional fifth argument for another full league with fresh seeds.
+  const series = Number(process.argv[5] || 0);
+  if (!Number.isSafeInteger(series) || series < 0)
+    throw Error("Invalid series");
   const bot = ai;
   ai = function (g) {
     bot(g, 0, g.level);
@@ -105,7 +109,7 @@ function league(process) {
           const mode =
               roundNo < 16 ? "hard" : roundNo < 20 ? "normal" : "focus",
             level = mode === "normal" ? 1 : 2;
-          const seed0 = 1037101 + Math.floor(no / 2) * 157;
+          const seed0 = 1037101 + series * 1000003 + Math.floor(no / 2) * 157;
           let seed = seed0;
           Math.random = () =>
             (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
@@ -159,7 +163,16 @@ function league(process) {
             throw Error("accounting " + id);
           console.log(
             JSON.stringify(
-              { no, seed0, mode, bar: g.bar, t: g.time, w: g.winner, sides },
+              {
+                no,
+                series,
+                seed0,
+                mode,
+                bar: g.bar,
+                t: g.time,
+                w: g.winner,
+                sides,
+              },
               (k, v) =>
                 typeof v === "number" && !Number.isInteger(v)
                   ? round(v * 100) / 100

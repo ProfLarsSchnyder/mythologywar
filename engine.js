@@ -194,7 +194,7 @@ const gifts = [
   ],
   [
     "Eigene Verluste bringen 2 Gunst, Kreaturen 4.",
-    "Nach einem Verlust erhält die Linie 5 s lang +25 % Angriffstempo.",
+    "Nach einem Verlust erhält die Linie 8 s lang +35 % Angriffstempo.",
     "Gefallene Kreaturen hinterlassen Gerippe für Anubis.",
   ],
   [
@@ -210,12 +210,12 @@ const gifts = [
   [
     "Abschüsse bringen +5 Gunst.",
     "Nach Abschuss 10 s lang +35 % Schaden und Lauftempo.",
-    "Sonnenkraft: Kreaturen heilen nach jedem Abschuss 20 % ihres Lebens.",
+    "Sonnenkraft: Kreaturen heilen nach jedem Abschuss 25 % ihres Lebens.",
   ],
   [
     "Einheitenstufen III und IV kosten 20 % weniger.",
     "Auf der eigenen Hälfte 20 % weniger Schaden.",
-    "Kreaturen verursachen gegen Ziele unter 40 % Leben +30 % Schaden.",
+    "Kreaturen verursachen gegen Ziele unter 50 % Leben +30 % Schaden.",
   ],
   [
     "Abschüsse in der Sturmfront bringen +3 Gunst.",
@@ -560,14 +560,14 @@ const roster = [
     [15, 30, 425, 30, 0.65, 75, 15, 10],
   ],
   [
-    [5, 30, 115, 20, 0.75, 40, 15, 20],
+    [5, 30, 125, 20, 0.75, 40, 15, 20],
     [9, 25, 235, 30, 0.75, 50, 15, 20],
-    [10, 25, 275, 45, 0.6, 50, 20, 15],
-    [13, 30, 350, 45, 0.5, 150, 20, 20],
+    [9, 25, 275, 45, 0.6, 50, 20, 15],
+    [13, 30, 350, 50, 0.5, 150, 20, 20],
   ],
   [
     [9, 27.5, 250, 35, 0.75, 40, 15, 10],
-    [8, 15, 150, 20, 0.8, 175, 10, 20],
+    [8, 15, 150, 10, 0.8, 175, 10, 20],
     [12, 40, 350, 55, 0.5, 60, 25, 15],
     [11, 17.5, 250, 40, 1, 40, 15, 15],
   ],
@@ -580,13 +580,13 @@ const roster = [
   [
     [7, 22.5, 150, 35, 1, 35, 5, 10],
     [10, 30, 175, 40, 0.8, 225, 5, 10],
-    [10, 20, 225, 30, 1, 40, 15, 10],
-    [13, 25, 250, 25, 0.6, 225, 5, 10],
+    [10, 20, 250, 30, 1, 40, 15, 10],
+    [11, 25, 250, 25, 0.6, 225, 5, 10],
   ],
   [
     [8, 40, 225, 30, 0.5, 40, 40, 30],
     [7, 15, 150, 20, 0.8, 250, 5, 10],
-    [11, 25, 250, 45, 0.8, 45, 20, 15],
+    [10, 25, 250, 45, 0.8, 45, 20, 15],
     [14, 50, 500, 50, 0.5, 75, 25, 25],
   ],
   [
@@ -598,7 +598,7 @@ const roster = [
 ];
 roster.push([
   [7, 25, 200, 25, 1, 40, 15, 5],
-  [9, 25, 225, 35, 1, 45, 15, 10],
+  [10, 25, 225, 35, 1, 45, 15, 10],
   [11, 20, 225, 30, 1, 45, 15, 10],
   [20, 40, 650, 80, 0.5, 50, 25, 20],
 ]);
@@ -612,10 +612,13 @@ function creaturePoints(seconds) {
   if (seconds <= 18) return 12;
   return 15;
 }
+// Preserve breakthrough rewards when a production buff crosses a time tier.
+const creatureScores = { 49: 10, 57: 5, 58: 8 };
 function stats(f, t, l = 0) {
   let [time, run, h, d, aps, r, m, p, score] =
       t < 6 ? roster[0][t] : roster[f + 1][t - 6],
-    baseScore = t < 6 ? score : f === 5 && t === 7 ? 5 : creaturePoints(time),
+    baseScore =
+      t < 6 ? score : (creatureScores[f * 10 + t] ?? creaturePoints(time)),
     gain = 1 + bonuses[clamp(l, 0, 4)] / 100;
   if (f === 3) {
     run /= 1.2;
@@ -645,7 +648,7 @@ Formationsbrecher|Jeder zweite Hieb stösst um 50 zurück.|Rückstoss 100.|Kolli
 Versteinerung|Vier Treffer auf dasselbe Ziel versteinern für 2 s.|Bremst 3 s um 30 %.|Drei Treffer genügen.|Versteinert +30 % erlittener Schaden.|Erster Treffer je Ziel versteinert sofort.
 Belagerung|Fels trifft weitere Feinde im Radius 75 für 50 %.|Radius 100.|Flächenschaden 75 %.|Direkttreffer senkt Fernschutz 5 s um 20 Punkte bis 0.|Jeder dritte Fels doppelt, Radius 150 über Linien.
 Vielköpfigkeit|Zwei Köpfe mit je 50 % Schaden. Unter 75, 50 und 25 % Leben wächst je einer nach. Höchstens drei Köpfe pro Ziel.|Gift: 5/s für 3 s.|Weitere Köpfe erreichen Gegner bis 150.|Bis drei Giftstapel je Gegner.|Zwei neue Köpfe pro Schwelle, bis acht. Weitere Köpfe erreichen Nachbarlinien.
-Wiederauferstehung|Kehrt einmal nach 3 s mit 40 % Leben zurück.|60 % Leben.|Bezwinger 5 s −25 % Schaden.|Todeskult: Auch vorläufige Tode gewähren der Linie 5 s +25 % Angriffstempo, nicht stapelbar.|Zweite Rückkehr. Hinrichtungen verhindern sie.
+Wiederauferstehung|Kehrt einmal nach 3 s mit 40 % Leben zurück.|60 % Leben.|Bezwinger 5 s −25 % Schaden.|Todeskult: Auch vorläufige Tode gewähren der Linie 8 s +35 % Angriffstempo, nicht stapelbar.|Zweite Rückkehr. Hinrichtungen verhindern sie.
 Giftstachel|Gift für 5 s. Ignoriert Rüstung und kostet pro Sekunde 2 % der maximalen LP.|Vergiftete greifen 20 % langsamer an.|3 % der maximalen LP pro Sekunde.|Bis zwei Giftstapel pro Ziel.|Unter 50 % Leben doppelter Giftschaden.
 Lebensraub|Heilt 25 % des Waffenschadens.|Abschuss heilt 15 %.|35 % Lebensraub.|Je Abschuss +15 % Schaden.|Nach Abschuss nächster Treffer doppelt.
 Fluch|Je Treffer −10 % Schaden für 8 s, bis drei Stapel.|Je Stapel −5 % Angriffstempo.|Je Stapel 5 % Waffenschaden zurück.|Fünf Stapel.|Fluch im Radius 150 über Linien.
@@ -661,8 +664,8 @@ Hinterhalt|Abgetaucht nicht direkt durch Fernangriffe anvisierbar. Taucht nach A
 Todesmal|Markiert 8 s. Bei Tod Explosion im Radius 100 für 40.|60 Schaden.|Markierte nehmen +15 % Schaden.|70 Schaden im Radius 150 über Linien.|Explosion überträgt Todesmal.
 Raubtiersprung|Sprung aus 150 mit 150 % Schaden. Nach jedem eigenen Abschuss in 0,65 s erneut bereit, auch bei Mumien.|Reichweite 250.|200 % Schaden.|Je Folgesprung +25 Prozentpunkte bis 300 % Schaden. Verfällt nach 8 s ohne Sprung.|Springt auch auf Nachbarlinien.
 Rückenwind|Verbündete im Radius 200 laufen 20 % schneller.|+20 % Angriffstempo.|Radius 250 über Linien.|Siegeswind: Kriegsbonus bei Abschuss in der Aura für 15 s.|Göttlicher Sturm: Abschüsse in der Aura geben allen Verbündeten darin 5 s Kriegsbonus. Nicht stapelbar.
-Gestaltwandler|Bär daheim. Auswärts Wolf mit 15 s Laufzeit, 1,25 Angriffen/s und 5/5 % Schutz.|Bär regeneriert 2 %/s.|Beim Wechsel zum Wolf 5 s +50 % Angriffstempo.|Erster Wechsel heilt 30 %.|Geist des Bären: Beim Wechsel bewacht einmalig ein Bär mit 50 % Leben die Mitte. Kein Durchbruch.
-Todesprophezeiung|Markiert für 8 s. Ziel verursacht 15 % weniger Waffenschaden. Bei Tod fliehen Gegner im Radius 100 für 1,5 s.|25 % weniger Waffenschaden.|Panik dauert 2,5 s.|Radius 175 über Linien. Markiert auch auf Nachbarlinien.|Panik überträgt die Prophezeiung.
+Gestaltwandler|Bär daheim. Auswärts Wolf mit 15 s Laufzeit, 1,25 Angriffen/s und 10/5 % Schutz.|Bär regeneriert 2 %/s.|Beim Wechsel zum Wolf 5 s +50 % Angriffstempo.|Erster Wechsel heilt 30 %.|Geist des Bären: Beim Wechsel bewacht einmalig ein Bär mit 50 % Leben die Mitte. Kein Durchbruch.
+Todesprophezeiung|Markiert für 8 s. Ziel verursacht 20 % weniger Waffenschaden. Bei Tod fliehen Gegner im Radius 100 für 1,5 s.|30 % weniger Waffenschaden.|Panik dauert 2,5 s.|Radius 175 über Linien. Markiert auch auf Nachbarlinien.|Panik überträgt die Prophezeiung.
 Hinrichtung|Richtet beim selben Treffer ab 15 % Restleben hin, umgeht Rettung.|Schwelle 20 %.|+25 % gegen Ziele unter halbem Leben.|Je Hinrichtung +5 Punkte bis 35 %.|Obergrenze 50 %.
 Wurzelgriff|Alle 6 s nächstes Ziel im Radius 200 für 3 s festhalten.|15 Schaden/s, mit Todesprophezeiung 25/s.|Während des Griffs −25 % erlittener Schaden.|Bis drei Ziele über Linien.|Gehaltene können nicht angreifen.
 Flutwelle|Jeder dritte Angriff trifft Feinde bis 150 hinter dem Ziel für 50 % und schiebt sie um 50 zurück.|Reichweite 200.|100 % Schaden.|Im Sturm jeder zweite Angriff.|Auch Nachbarlinien. Rückstoss 100.
@@ -670,7 +673,7 @@ Jagd aus der Luft|Nach drei Angriffen 2 s unverwundbar in der Luft. Hält die Fr
 Melodie des Lebens|Heilt sofort, dann alle 5 s den relativ schwächsten Verbündeten im Radius 200 um 40 LP. Keine Selbstheilung.|60 LP je Heilung.|Heilt bis zu zwei Verbündete.|Geheilte erhalten 5 s +20 % Angriffstempo, nicht stapelbar.|Heilt im Sturm alle Verbündeten um 80 LP, unabhängig von der Distanz. Ausserhalb bleiben zwei lokale Ziele.
 Seelenmal|Jeder Treffer setzt für 5 s ein Seelenmal. Der nächste Waffentreffer eines anderen Einheitentyps verbraucht es für 25 Geistschaden ohne Rüstung.|40 Geistschaden.|Bis zu zwei Male je Ziel.|Im Sturm zwei Male pro Treffer.|Jenseits: Kämpft nach dem Tod 8 s unverwundbar weiter und löst eigene Male aus. Kein Durchbruch.
 Umschlingen|Jeder dritte Angriff umschlingt für 2 s. Vasuki ist dabei unverwundbar und nicht anvisierbar. Beide pausieren, Ziel erleidet 20 Schaden/s.|30 Würgeschaden/s.|Verbündete verursachen am Ziel +30 % Schaden.|Jeder zweite Angriff.|Bis drei Ziele für 3 s.
-Felswurf|Alle 10 s ein Fels bis 250 weit für 40 Schaden. Kämpft mit der Keule weiter.|60 Schaden.|Betäubt 1 s.|Jeder eigene Abschuss erneuert den Wurf.|Berggipfel trifft die Ziellinie und beide Nachbarlinien bis 100 Entfernung für 100 Schaden.
+Felswurf|Alle 10 s ein Fels bis 250 weit für 40 Schaden. Kämpft mit der Keule weiter.|50 Schaden.|Betäubt 1 s.|Jeder eigene Abschuss erneuert den Wurf.|Berggipfel trifft die Ziellinie und beide Nachbarlinien bis 100 Entfernung für 100 Schaden.
 Raubflug|Wirft jeden Gegner einmal bis 150 zurück. 50 Schaden, 2 s Erholung. Kein Griff gegen Rückstossimmunität.|Wurfweite 200.|100 Aufprallschaden.|Im Flug unangreifbar.|Hinter die Formation bis 500 weit. +25 Schaden je 50 Wurfweite.
 Unaufhaltsam|Schiebt Gegner mit 25 % Lauftempo vor sich her und greift dabei an.|Immun gegen Rückstoss und Verlangsamung.|40 % Lauftempo im Kampf.|Trifft bis vier Gegner mit vollem Schaden.|Volles Lauftempo im Kampf und immun gegen Kontrolle.`
   .trim()
@@ -1107,7 +1110,7 @@ function impact(G, u) {
       )
     : [q])
     if (live(v) && !v.wrap) {
-      take(G, v, u.l === 4 ? 100 : u.l ? 60 : 40, u);
+      take(G, v, u.l === 4 ? 100 : u.l ? 50 : 40, u);
       if (u.l >= 2) control(v, "stun", 1);
     }
   effect(G, q, "hit", 0.3);
@@ -1195,7 +1198,7 @@ function take(
     if (u.mark && u.marker.l >= 2) n *= 1.15;
     if (u.stone && u.brittle) n *= 1.3;
     if (k === 59 && u.l >= 2 && grip(G, u)) n *= 0.75;
-    if (src?.f === 5 && src.t >= 6 && ratio(u) < 0.4) n *= 1.3;
+    if (src?.f === 5 && src.t >= 6 && ratio(u) < 0.5) n *= 1.3;
   }
   let block = lifeLoss ? 0 : min(u.shield, n);
   const effective = min(u.hp, max(0, n - block));
@@ -1511,7 +1514,7 @@ function death(G, u) {
       if (l >= 3)
         for (const ally of G.units)
           if (ally.s === u.s && live(ally) && ally.lane === u.lane)
-            ally.fury = 5;
+            ally.fury = 8;
       p.wrapped.push({ u, at: G.time + 3 });
       return;
     }
@@ -1554,7 +1557,7 @@ function death(G, u) {
   if (!ash && p.f === 1) {
     if (u.t >= 6) p.fallen.push({ lane: u.lane, x: u.x });
     for (let a of G.units)
-      if (a.s === u.s && a.lane === u.lane && live(a)) a.fury = 5;
+      if (a.s === u.s && a.lane === u.lane && live(a)) a.fury = 8;
   }
   let refund =
     (p.f === 1 ? (u.t >= 6 ? 4 : 2) : 0) +
@@ -1591,7 +1594,7 @@ function death(G, u) {
           for (const ally of near(G, wind, 250))
             if (ally !== wind) ally.blood = max(5, ally.blood || 0);
         }
-      if (v.t >= 6) heal(G, v, 0.2 * v.h);
+      if (v.t >= 6) heal(G, v, 0.25 * v.h);
     }
     if (id === 4 && v.l === 4) {
       v.first = true;
@@ -1789,7 +1792,7 @@ function strike(G, u, targets, hits) {
   if (u.hex) d *= 0.75;
   if (u.blood) d *= 1.35;
   if (u.curse) d *= 1 - 0.1 * u.stacks;
-  if (u.prophecy) d *= u.banshee.l ? 0.75 : 0.85;
+  if (u.prophecy) d *= u.banshee.l ? 0.7 : 0.8;
   if (u.souls) d *= 1 + 0.15 * u.souls;
   if (id === 2) {
     if (l && first) d *= 1.5;
@@ -2154,7 +2157,7 @@ function prepare(G, u) {
     u.away = away;
     u.bear = !away || both;
     u.wolf = away || both;
-    const m = u.bear ? 40 : 5,
+    const m = u.bear ? 40 : 10,
       guard = u.bear ? 30 : 5;
     u.m += m - (u.formM ?? 40);
     u.p += guard - (u.formP ?? 30);
@@ -2581,7 +2584,7 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
     (1 + (u.duelHits || 0) * 0.05) *
     (u.wolf && u.wolfRush ? 1.5 : 1) *
     (u.haste ? 1.5 : 1) *
-    (u.fury ? 1.25 : 1) *
+    (u.fury ? 1.35 : 1) *
     (u.offering ? 1.25 : 1) *
     (u.wind >= 1 ? 1.2 : 1) *
     (u.sun ? 1 + divine.dawn[p.div[2]] / 100 : 1) *
@@ -2942,7 +2945,7 @@ function formationValue(p, v, t) {
     : 0;
 }
 // Prefer complementary recruits. Re-evaluate once per decision using visible opponents.
-const openingUnit = [7, 7, 7, 7, 8, 6, 7, 7];
+const openingUnit = [7, 7, 7, 7, 7, 6, 7, 7];
 const companions = [
   [6, 8, 7, 2],
   [2, 4, 7, 2],
@@ -3023,6 +3026,16 @@ function pairScore(p, v, t, b, threat) {
     if (t === 9 && has(7) && !has(9) && threat > 14) return 21;
     if (t === 8 && (has(7) || has(9) || (v.q && ratio(v.q) < 0.5))) return 17;
     if (t === 6 && v.q && threat < 14 && !front.length) return 6;
+  }
+  if (p.f === 4 && v.q) {
+    // Put the mark behind a screen. Cover an exposed caster or finish its mark.
+    if (t === 7 && !has(7) && front.length) return 14;
+    if (has(7) && !front.length && !supportRole(p.f, t)) {
+      if (t === 8 && (v.foes.some((a) => a.mark) || v.foes.length >= 2))
+        return 16;
+      if (t === 6 && v.foes.some((a) => a.r >= 120)) return 12;
+      if (t === 0 && p.levels[8] < 0) return 9;
+    }
   }
   if (t === b.partner && has(b.primary) && !has(t)) return 11;
   if (t === b.primary && has(b.partner) && !has(t)) return 5;
