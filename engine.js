@@ -2994,6 +2994,7 @@ function readBattle(p, en, plan) {
                   : 5;
   const primary = p.aiOpening ?? openingUnit[p.f];
   let partner = companions[p.f][primary - 6];
+  if (p.f === 4 && p.aiOpening == null && (p.levels[9] >= 0 || (plan === 6 && p.levels[7] >= 1 && en.some(a=>a.h >= 250)))) partner=9;
   // Once the frontline is established, respond to crowded lanes and wounded targets.
   if (p.f === 5 && p.aiOpening == null && p.levels[6] >= 3) {
     const injured = en.filter((v) => !v.summoned && ratio(v) < 0.55).length;
@@ -3448,6 +3449,10 @@ function ai(G, s = 1, dif = G.level) {
     [5, 6, 6, 7, 8],
   ][p.f];
   if (p.aiPlan == null) p.aiPlan = plans[floor(Math.random() * plans.length)];
+  if (modern && p.aiOpening == null) {
+    if (p.f === 0) p.aiOpening = p.aiPlan === 7 ? 6 : p.aiPlan + 1;
+    if (p.f === 2) p.aiOpening = p.aiPlan === 6 ? 8 : p.aiPlan + 1;
+  }
   // Keep a deliberate test opening intact. Otherwise build a frontline before Kitsune.
   if (
     modern &&

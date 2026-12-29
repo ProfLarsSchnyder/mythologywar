@@ -1568,9 +1568,11 @@ for (const s of [0, 1]) {
     assert.equal(killer.hp, 162.5);
     const foe = spawn(g, 1 - s, 0, 3, 510);
     const view = { army: [killer], foes: [foe], q: foe };
+    p.levels[9]=-1;
     const plan = readBattle(p, [foe], 6);
     assert.equal(plan.primary, 7);
     assert.equal(plan.partner, 8);
+    p.levels[9]=0; assert.equal(readBattle(p,[foe],6).partner,9);
     assert(pairScore(p, view, 7, plan, 15) > 0);
     p.aiOpening = 8;
     assert.equal(readBattle(p, [foe], 7).primary, 8);
