@@ -927,11 +927,11 @@ const creaturePrices = [
   [75, 105, 115, 120], // Egypt
   [85, 85, 105, 150], // Norse
   [65, 90, 120, 125], // Japan
-  [75, 90, 105, 110], // Aztecs
-  [80, 85, 135, 155], // Celts
+  [75, 85, 100, 100], // Aztecs
+  [80, 80, 120, 140], // Celts
   [100, 90, 95, 115],
 ];
-creaturePrices.push([60, 100, 100, 200]);
+creaturePrices.push([60, 100, 100, 150]);
 function creatureDiscount(p) {
   if (!p.levels) return 0;
   const unlocked = p.levels.slice(6, 10).filter((level) => level >= 0).length;

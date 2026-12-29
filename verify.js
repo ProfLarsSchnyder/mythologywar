@@ -926,7 +926,7 @@ assert.equal(stats(7, 6).d, 25);
 assert.equal(stats(7, 7).h, 225);
 assert.deepEqual(
   [6, 7, 8, 9].map((t) => unlockCost({ f: 7 }, t)),
-  [60, 100, 100, 200],
+  [60, 100, 100, 150],
 );
 console.log(
   "OK: healing priorities, 5 second cadence, storm reach, stacking, stats and prices",
@@ -1679,3 +1679,6 @@ assert.equal(stats(7,9).time,18);
 assert.equal(stats(0,9).time,14);
 assert.equal(stats(2,8).h,350);
 console.log('OK: Trishula, Airavata, Hydra, Frostriese');
+assert.deepEqual([6,7,8,9].map(t=>unlockCost({f:5},t)),[80,80,120,140]);
+
+assert.deepEqual([6,7,8,9].map(t=>unlockCost({f:4},t)),[75,85,100,100]);

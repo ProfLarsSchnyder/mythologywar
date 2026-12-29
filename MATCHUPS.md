@@ -2,31 +2,31 @@
 
 2’016 vollständige Partien mit der Spielsimulation ohne Grafik, Serie 4. Pro Paarung 32 Partien auf Schwer und 8 auf Normal mit freier Wahl sowie 32 auf Schwer mit allen 16 Kombinationen der vier Spezialprioritäten. Hinspiel und Rückspiel teilen sich den Startwert. Die Ergebnisse hängen von den Strategien der KI ab.
 
-Die mittlere Partie (Median) dauerte 5:16. Links gewann 49,4 % der Partien.
+Die mittlere Partie (Median) dauerte 5:17. Links gewann 49,9 % der Partien.
 
 | Volk | Siege / 504 | Gesamt | Freie Wahl | Schwer frei | Normal frei | Mit Priorität |
 |---|---|---|---|---|---|---|
-| Ägypter | 304 | 60,3 % | 57,5 % | 57,1 % | 58,9 % | 63,8 % |
-| Nordmänner | 296 | 58,7 % | 55,7 % | 56,2 % | 53,6 % | 62,5 % |
-| Japaner | 257 | 51,0 % | 54,6 % | 54,5 % | 55,4 % | 46,4 % |
-| Griechen | 253 | 50,2 % | 50,0 % | 49,1 % | 53,6 % | 50,4 % |
-| Māori | 252 | 50,0 % | 60,7 % | 59,4 % | 66,1 % | 36,6 % |
-| Azteken | 226 | 44,8 % | 45,0 % | 42,9 % | 53,6 % | 44,6 % |
-| Kelten | 216 | 42,9 % | 36,1 % | 38,4 % | 26,8 % | 51,3 % |
-| Inder | 212 | 42,1 % | 40,4 % | 42,4 % | 32,1 % | 44,2 % |
+| Ägypter | 296 | 58,7 % | 56,1 % | 55,8 % | 57,1 % | 62,1 % |
+| Nordmänner | 293 | 58,1 % | 57,5 % | 57,6 % | 57,1 % | 58,9 % |
+| Japaner | 264 | 52,4 % | 56,1 % | 55,4 % | 58,9 % | 47,8 % |
+| Griechen | 257 | 51,0 % | 53,2 % | 51,8 % | 58,9 % | 48,2 % |
+| Māori | 246 | 48,8 % | 59,3 % | 58,5 % | 62,5 % | 35,7 % |
+| Kelten | 231 | 45,8 % | 35,7 % | 38,4 % | 25,0 % | 58,5 % |
+| Azteken | 224 | 44,4 % | 43,9 % | 42,9 % | 48,2 % | 45,1 % |
+| Inder | 205 | 40,7 % | 38,2 % | 39,7 % | 32,1 % | 43,8 % |
 
 ## Siegquote der Zeile gegen die Spalte
 
 | Volk | Griechen | Ägypter | Nordmänner | Japaner | Azteken | Kelten | Māori | Inder |
 |---|---|---|---|---|---|---|---|---|
-| Griechen | · | 31,9 % | 52,8 % | 34,7 % | 37,5 % | 77,8 % | 79,2 % | 37,5 % |
-| Ägypter | 68,1 % | · | 48,6 % | 50,0 % | 77,8 % | 68,1 % | 44,4 % | 65,3 % |
-| Nordmänner | 47,2 % | 51,4 % | · | 68,1 % | 83,3 % | 58,3 % | 44,4 % | 58,3 % |
-| Japaner | 65,3 % | 50,0 % | 31,9 % | · | 65,3 % | 43,1 % | 50,0 % | 51,4 % |
-| Azteken | 62,5 % | 22,2 % | 16,7 % | 34,7 % | · | 59,7 % | 48,6 % | 69,4 % |
-| Kelten | 22,2 % | 31,9 % | 41,7 % | 56,9 % | 40,3 % | · | 54,2 % | 52,8 % |
-| Māori | 20,8 % | 55,6 % | 55,6 % | 50,0 % | 51,4 % | 45,8 % | · | 70,8 % |
-| Inder | 62,5 % | 34,7 % | 41,7 % | 48,6 % | 30,6 % | 47,2 % | 29,2 % | · |
+| Griechen | · | 31,9 % | 52,8 % | 34,7 % | 45,8 % | 75,0 % | 79,2 % | 37,5 % |
+| Ägypter | 68,1 % | · | 48,6 % | 50,0 % | 73,6 % | 59,7 % | 44,4 % | 66,7 % |
+| Nordmänner | 47,2 % | 51,4 % | · | 68,1 % | 88,9 % | 48,6 % | 44,4 % | 58,3 % |
+| Japaner | 65,3 % | 50,0 % | 31,9 % | · | 70,8 % | 48,6 % | 50,0 % | 50,0 % |
+| Azteken | 54,2 % | 26,4 % | 11,1 % | 29,2 % | · | 59,7 % | 54,2 % | 76,4 % |
+| Kelten | 25,0 % | 40,3 % | 51,4 % | 51,4 % | 40,3 % | · | 56,9 % | 55,6 % |
+| Māori | 20,8 % | 55,6 % | 55,6 % | 50,0 % | 45,8 % | 43,1 % | · | 70,8 % |
+| Inder | 62,5 % | 33,3 % | 41,7 % | 50,0 % | 23,6 % | 44,4 % | 29,2 % | · |
 
 ## Einsatz der Spezialkarten
 
@@ -34,14 +34,14 @@ Anzahl Partien mit mindestens einer Produktion bei freier Wahl, jeweils von 280.
 
 | Volk | 7 | 8 | 9 | 0 |
 |---|---|---|---|---|
-| Griechen | 202 | 49 | 1 | 29 |
-| Ägypter | 153 | 65 | 101 | 113 |
-| Nordmänner | 116 | 209 | 91 | 73 |
-| Japaner | 121 | 116 | 126 | 32 |
-| Azteken | 61 | 278 | 200 | 0 |
-| Kelten | 280 | 55 | 56 | 1 |
-| Māori | 6 | 280 | 267 | 3 |
-| Inder | 238 | 280 | 49 | 14 |
+| Griechen | 202 | 49 | 3 | 29 |
+| Ägypter | 150 | 65 | 101 | 112 |
+| Nordmänner | 116 | 210 | 91 | 73 |
+| Japaner | 121 | 114 | 126 | 32 |
+| Azteken | 56 | 276 | 200 | 0 |
+| Kelten | 280 | 59 | 62 | 3 |
+| Māori | 8 | 280 | 268 | 4 |
+| Inder | 239 | 280 | 47 | 17 |
 
 ## Spezialstrategien
 
@@ -49,50 +49,50 @@ Pro Karte gibt es 56 Partien mit dieser Startpriorität gegen alle sieben andere
 
 | Volk | Einheit | Einsätze frei | Sieg bei Einsatz | Sieg mit Startpriorität |
 |---|---|---|---|---|
-| Griechen | Minotaurus | 202 | 55,4 % | 60,7 % |
-| Griechen | Medusa | 49 | 34,7 % | 50,0 % |
-| Griechen | Zyklop | 1 | 100,0 % | 48,2 % |
-| Griechen | Hydra | 29 | 41,4 % | 42,9 % |
-| Ägypter | Mumie | 153 | 71,9 % | 57,1 % |
-| Ägypter | Selkets Wächter | 65 | 60,0 % | 71,4 % |
-| Ägypter | Anubiskrieger | 101 | 46,5 % | 66,1 % |
-| Ägypter | Sphinx | 113 | 71,7 % | 60,7 % |
-| Nordmänner | Troll | 116 | 44,8 % | 66,1 % |
-| Nordmänner | Walküre | 209 | 73,2 % | 53,6 % |
+| Griechen | Minotaurus | 202 | 59,9 % | 51,8 % |
+| Griechen | Medusa | 49 | 34,7 % | 48,2 % |
+| Griechen | Zyklop | 3 | 66,7 % | 48,2 % |
+| Griechen | Hydra | 29 | 41,4 % | 44,6 % |
+| Ägypter | Mumie | 150 | 69,3 % | 53,6 % |
+| Ägypter | Selkets Wächter | 65 | 56,9 % | 67,9 % |
+| Ägypter | Anubiskrieger | 101 | 46,5 % | 64,3 % |
+| Ägypter | Sphinx | 112 | 69,6 % | 62,5 % |
+| Nordmänner | Troll | 116 | 47,4 % | 57,1 % |
+| Nordmänner | Walküre | 210 | 75,7 % | 50,0 % |
 | Nordmänner | Frostriese | 91 | 72,5 % | 67,9 % |
-| Nordmänner | Fenrir | 73 | 52,1 % | 62,5 % |
-| Japaner | Kappa | 121 | 46,3 % | 67,9 % |
-| Japaner | Kitsune | 116 | 49,1 % | 0,0 % |
-| Japaner | Oni | 126 | 69,0 % | 71,4 % |
-| Japaner | Ryū | 32 | 34,4 % | 46,4 % |
-| Azteken | Ahuizotl | 61 | 31,1 % | 55,4 % |
-| Azteken | Tzitzimitl | 278 | 45,3 % | 76,8 % |
-| Azteken | Tepeyollotl | 200 | 57,0 % | 41,1 % |
+| Nordmänner | Fenrir | 73 | 54,8 % | 60,7 % |
+| Japaner | Kappa | 121 | 48,8 % | 71,4 % |
+| Japaner | Kitsune | 114 | 52,6 % | 0,0 % |
+| Japaner | Oni | 126 | 69,8 % | 71,4 % |
+| Japaner | Ryū | 32 | 34,4 % | 48,2 % |
+| Azteken | Ahuizotl | 56 | 26,8 % | 57,1 % |
+| Azteken | Tzitzimitl | 276 | 44,6 % | 69,6 % |
+| Azteken | Tepeyollotl | 200 | 55,5 % | 48,2 % |
 | Azteken | Quetzalcoatl | 0 | · | 5,4 % |
-| Kelten | Púca | 280 | 36,1 % | 55,4 % |
-| Kelten | Banshee | 55 | 25,5 % | 39,3 % |
-| Kelten | Dullahan | 56 | 41,1 % | 48,2 % |
-| Kelten | Baumgeist | 1 | 0,0 % | 62,5 % |
-| Māori | Taniwha | 6 | 33,3 % | 17,9 % |
-| Māori | Pouākai | 280 | 60,7 % | 69,6 % |
-| Māori | Patupaiarehe | 267 | 61,4 % | 32,1 % |
-| Māori | Manaia | 3 | 33,3 % | 26,8 % |
-| Inder | Vasuki | 238 | 47,1 % | 91,1 % |
-| Inder | Hanuman | 280 | 40,4 % | 58,9 % |
-| Inder | Garuda | 49 | 30,6 % | 17,9 % |
-| Inder | Airavata | 14 | 92,9 % | 8,9 % |
+| Kelten | Púca | 280 | 35,7 % | 60,7 % |
+| Kelten | Banshee | 59 | 25,4 % | 44,6 % |
+| Kelten | Dullahan | 62 | 40,3 % | 53,6 % |
+| Kelten | Baumgeist | 3 | 66,7 % | 75,0 % |
+| Māori | Taniwha | 8 | 12,5 % | 16,1 % |
+| Māori | Pouākai | 280 | 59,3 % | 69,6 % |
+| Māori | Patupaiarehe | 268 | 60,4 % | 28,6 % |
+| Māori | Manaia | 4 | 50,0 % | 28,6 % |
+| Inder | Vasuki | 239 | 43,9 % | 91,1 % |
+| Inder | Hanuman | 280 | 38,2 % | 55,4 % |
+| Inder | Garuda | 47 | 29,8 % | 17,9 % |
+| Inder | Airavata | 17 | 94,1 % | 10,7 % |
 
-## Vergleich zum [vorigen Turnier](https://github.com/ProfLarsSchnyder/mythologywar/blob/44a2ffa31dc924e2ce4921b988264abc67bd44b6/MATCHUPS.md)
+## Vergleich zum [vorigen Turnier](https://github.com/ProfLarsSchnyder/mythologywar/blob/16c4ef855655176c6158d6466095647e5e4852c2/MATCHUPS.md)
 
-Alle 2’016 Partien wurden mit denselben Startwerten neu berechnet. Die KI blieb unverändert. Skelette haben auf jeder Stufe 10 LP und 5 Schaden weniger. Der Frostriese hat 350 statt 400 LP.
+Alle 2’016 Partien wurden mit denselben Startwerten neu berechnet. Die KI blieb unverändert. Nur die Freischaltkosten sind geändert: Airavata 200 → 150, Banshee 85 → 80, Dullahan 135 → 120, Baumgeist 155 → 140, Tzitzimitl 90 → 85, Tepeyollotl 105 → 100 und Quetzalcoatl 110 → 100. Die übrigen Werte und die KI bleiben unverändert. Die Quoten sind Schätzungen unter den getesteten KI-Strategien.
 
 | Volk | Vorher | Jetzt | Differenz in Prozentpunkten |
 |---|---|---|---|
-| Griechen | 47,8 % | 50,2 % | +2,4 |
-| Ägypter | 64,1 % | 60,3 % | -3,8 |
-| Nordmänner | 61,5 % | 58,7 % | -2,8 |
-| Japaner | 50,6 % | 51,0 % | +0,4 |
-| Azteken | 43,5 % | 44,8 % | +1,4 |
-| Kelten | 42,9 % | 42,9 % | +0,0 |
-| Māori | 47,8 % | 50,0 % | +2,2 |
-| Inder | 41,9 % | 42,1 % | +0,2 |
+| Griechen | 50,2 % | 51,0 % | +0,8 |
+| Ägypter | 60,3 % | 58,7 % | -1,6 |
+| Nordmänner | 58,7 % | 58,1 % | -0,6 |
+| Japaner | 51,0 % | 52,4 % | +1,4 |
+| Azteken | 44,8 % | 44,4 % | -0,4 |
+| Kelten | 42,9 % | 45,8 % | +3,0 |
+| Māori | 50,0 % | 48,8 % | -1,2 |
+| Inder | 42,1 % | 40,7 % | -1,4 |
