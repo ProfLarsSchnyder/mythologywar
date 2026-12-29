@@ -1653,8 +1653,8 @@ for (const side of [0, 1]) {
     army.fallen.push({ lane: 5, x: 420 });
     assert(cast(h, side, 0));
     const bone = h.units[0];
-    assert.equal(bone.h, [90, 100, 115, 135, 160][l]);
-    assert.equal(bone.d, [15, 20, 25, 35, 45][l]);
+    assert.equal(bone.h, [80, 90, 105, 125, 150][l]);
+    assert.equal(bone.d, [10, 15, 20, 30, 40][l]);
     assert.equal(bone.shield || 0, l === 4 ? 50 : 0);
     const gold = army.g;
     bone.x = side ? 0 : 1000;
@@ -1677,5 +1677,5 @@ for(let l=0;l<=4;l++){
 }
 assert.equal(stats(7,9).time,18);
 assert.equal(stats(0,9).time,14);
-assert.equal(stats(2,8).h,400);
+assert.equal(stats(2,8).h,350);
 console.log('OK: Trishula, Airavata, Hydra, Frostriese');
