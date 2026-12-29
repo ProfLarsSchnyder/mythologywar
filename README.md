@@ -37,6 +37,7 @@ Die Quelldateien sind layout, engine.js, ui.js, draw.js, multiplayer.js und stat
 ```sh
 node build.cjs
 node test.cjs
+node movement-test.cjs
 node multiplayer-test.cjs
 node statistics-test.cjs
 ```

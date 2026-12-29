@@ -2648,14 +2648,15 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
       q ? max(0, abs(q.x - u.x) - u.r) : Infinity,
     );
     if (ranged && !u.summoned) {
-      // Offensive backline units keep moving solo, but never pass a melee escort.
+      // Close the formation once the leading escort reaches the final stretch.
+      // Still stop at the escort itself and respect normal attack range.
       let lead = -Infinity;
       for (const ally of lanes[u.lane][u.s]) {
         const ahead = (ally.x - u.x) * d;
         if (ahead >= 0 && ally.r < 120 && isEscort(ally))
-          lead = max(lead, ahead);
+          lead = max(lead, ahead - (inFinalStretch(ally) ? 0 : 100));
       }
-      if (lead >= 0) travel = min(travel, max(0, lead - 100));
+      if (lead !== -Infinity) travel = min(travel, max(0, lead));
     }
     if (travel <= 0) return;
     u.advance = d * travel;
