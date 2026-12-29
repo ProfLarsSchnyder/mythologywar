@@ -4,6 +4,10 @@
 
 Im Hauptmenü startet **Einzelspieler** die Völkerwahl für eine Partie gegen die KI. Unter **KI gegen KI** lassen sich beide Schwierigkeitsgrade getrennt wählen und das Duell mit bis zu achtfacher Geschwindigkeit beobachten. Die Kampagne ist in Planung.
 
+## Statistik
+
+Unter **Statistik** findest du deine abgeschlossenen Partien gegen die KI und online. Du kannst die Bilanz nach Modus filtern und die gefilterten Spiele als CSV exportieren. Die Ergebnisse bleiben in diesem Browserprofil auf diesem Gerät, auch wenn du den Spielernamen änderst. Das Löschen der Websitedaten entfernt die Statistik. Abbrüche und KI gegen KI zählen nicht.
+
 ## Multiplayer
 
 Öffne **Multiplayer**, gib deinen Spielernamen ein und erstelle einen Raum. Dein Name wird lokal im Browser gespeichert. Dein Gegenüber wählt in der Lobby **Beitreten**. Die Räume sind für alle in der Lobby sichtbar und haben keinen Einladungscode. Über **Völker ansehen** kannst du Einheiten, Gott und Boni aller acht Völker prüfen. Beide wählen ihr Volk oder Zufall und drücken **Bereit**. Erst wenn der Gastgeber **Starten** wählt, beginnt der Countdown. Die Auslosung erfolgt für jede Seite unabhängig, auch zweimal dasselbe Volk ist möglich. Für einen Test am selben Gerät verwende ein normales und ein privates Browserfenster.
@@ -28,12 +32,13 @@ Wer den Durchbruchsbalken auf 100 % bringt, gewinnt. Ab Minute 10 zählen regul�
 
 Die index.html kann direkt im Browser geöffnet werden. Für die wechselnden Titelbilder den Ordner titles daneben behalten. Alternativ im Projektordner `python -m http.server 8000` starten und http://localhost:8000 aufrufen.
 
-Die Quelldateien sind layout, engine.js, ui.js, draw.js und multiplayer.js. Nach Änderungen im Projektordner ausführen:
+Die Quelldateien sind layout, engine.js, ui.js, draw.js, multiplayer.js und statistics.js. Nach Änderungen im Projektordner ausführen:
 
 ```sh
 node build.cjs
 node test.cjs
 node multiplayer-test.cjs
+node statistics-test.cjs
 ```
 
 Die vorhandene index.html vor dem Build behalten, da sie einen Teil der Originalgrafiken enthält. Der Build kombiniert die Quellen mit diesen Grafiken. Die Tests prüfen die eingebettete Engine, unter anderem alle acht Völker, Einheitenstufen, Götterkräfte und gespiegelte Duelle.

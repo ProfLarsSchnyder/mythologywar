@@ -201,6 +201,7 @@ function modeMenu() {
     btn("online", "Multiplayer") +
     btn("campaign", "Kampagne" + soon, "", true) +
     btn("spectator", "KI gegen KI") +
+    btn("records:0:0","Statistik") +
     '</nav>';
 }
 function home() {
@@ -585,7 +586,7 @@ function resultPage(tab = 0) {
   let body =
     '<div class="result-header">' +
     faction(p, 0) +
-    '<div class="result-title"><div class="label">Schlacht beendet</div><h2 class="' +
+    '<div class="result-title"><div class="label">' + (recordError && !G.watch ? "Statistik nicht gespeichert" : "Schlacht beendet") + '</div><h2 class="' +
     (G.winner ? "result-red" : "result-gold") +
     '">' +
     (G.watch?(G.winner?"Rot gewinnt":"Blau gewinnt"):G.winner ? "Niederlage" : "Sieg") +
@@ -864,6 +865,7 @@ function resultChart() {
   }
 }
 function end() {
+  saveResult(G,mp);
   resultPage(0);
   beep(G.winner ? 160 : 690, 0.7);
 }
@@ -1290,6 +1292,8 @@ function act(key) {
   if(onlineAction(a,i))return;
   switch (a) {
     case "main": mainMenu(); break;
+    case "records": statistics(i,j); break;
+    case "exportRecords": exportRecords(i); break;
     case "solo":
     case "spectator":
       screenMode = "setup";

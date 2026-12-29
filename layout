@@ -171,6 +171,21 @@ h1,h2,h3,p{margin:0}h1{font-size:84px;line-height:.95;font-weight:normal;letter-
 .netChoices{grid-template-columns:repeat(3,1fr);gap:9px;margin:24px 0}
 .netChoices button{font-size:22px;padding:12px}
 #netStatus{position:absolute;top:92px;left:50%;transform:translateX(-50%);padding:9px 16px;border:1px solid #cda457;background:#08152bef;color:#ffda87;pointer-events:none;z-index:2}
+#overlay section:has(.chronicle){width:1470px;padding:28px 34px}
+.chronicle h2,.chronicle h3{margin:5px 0;color:#ffe2a2}
+.chronicle .totals{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:23px 0}
+.chronicle .totals div{padding:14px;text-align:center;background:#102847;border:1px solid #526684;border-radius:6px;color:#bdcee3;font:18px Arial}
+.chronicle .totals b{display:block;margin-top:6px;color:#ffdc8e;font:34px Georgia}
+.chronicle-body{display:grid;grid-template-columns:426px 1fr;gap:32px;margin-bottom:24px}
+.chronicle table{width:100%;border-collapse:collapse;text-align:left;font:17px Arial}
+.chronicle th,.chronicle td{padding:7px 5px;border-bottom:1px solid #39506a}
+.chronicle th{color:#e0bd77;font-size:16px}
+.chronicle td{height:52px}
+.chronicle td:nth-child(4){max-width:175px;overflow-wrap:anywhere}
+.chronicle .emblem{width:35px;height:35px;font-size:19px!important;overflow:hidden;flex-shrink:0}
+.chronicle small{display:block;color:#b7c9e2;font:16px Arial}
+.chronicle .center{margin-top:12px;font:16px Arial}
+.chronicle .center button{padding:6px 14px}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>
