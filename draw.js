@@ -533,6 +533,10 @@ function unit(u, fall = 0) {
     ctx.shadowBlur = 15;
   }
   if (u.kind === "ghost" || u.kind === "shade") ctx.globalAlpha *= 0.62;
+  if (u.kind === "shade") {
+    ctx.shadowColor = "#47ddff";
+    ctx.shadowBlur = 9;
+  }
   let filter =
     u.stun || u.stone
       ? "grayscale(1)"
@@ -541,6 +545,8 @@ function unit(u, fall = 0) {
         : u.kind === "bone"
           ? "grayscale(1) brightness(1.35)"
           : "";
+  if (u.kind === "shade" && !filter)
+    filter = "grayscale(1) sepia(1) saturate(4) hue-rotate(158deg) brightness(1.24)";
   if (ancestralBear && !filter)
     filter = "sepia(1) saturate(3) hue-rotate(88deg) brightness(1.35)";
   if (still && !fall) filter = "grayscale(1) brightness(1.25)";
@@ -567,13 +573,6 @@ function unit(u, fall = 0) {
     ring(0, -6, 30, 7, "#78fafa", 1.8);
     star(22, -h, 5, "#ccffff");
   }
-  if (u.coil && live(u.coil))
-    for (let i = 0; i < 3; i++) {
-      let dy = -14 - i * 12;
-      ring(0, dy, 23, 7, "#14282b", 7);
-      ring(0, dy, 23, 7, "#26907f", 5);
-      ring(0, dy, 23, 7, "#fcd578", 1.3);
-    }
   if (!fall) unitMagic(u, w, h, k);
   if (attack && !ranged && !fall) weaponTrail(style,w,h,beat,impact,u.s);
   if (attack && ranged && t >= 6) {
@@ -809,37 +808,7 @@ function unitMagic(u, w, h, k) {
       "white",
     );
   }
-  if (u.root)
-    for (let j = -1; j <= 1; j++) {
-      for (let [a, c] of [
-        [6, "#452821"],
-        [3, "#ad8c45"],
-      ]) {
-        ctx.beginPath();
-        ctx.lineWidth = a;
-        ctx.strokeStyle = c;
-        ctx.moveTo(34 * j, 2);
-        ctx.bezierCurveTo(50 * j, -13, -52 * j, -22, 18 * j, -43);
-        ctx.stroke();
-      }
-      ellipse(18 * j, -41, 5, 3, "#599c36");
-    }
-  if (u.ice) {
-    ctx.fillStyle = "#7bdbff99";
-    ctx.beginPath();
-    for (let i = 0; i < 9; i++)
-      ctx.lineTo(
-        Math.cos((i * tau) / 8) * w * 0.52,
-        -h * 0.48 + Math.sin((i * tau) / 8) * h * 0.55,
-      );
-    ctx.fill();
-    ctx.strokeStyle = "white";
-    ctx.stroke();
-  }
-  if (u.wrap) {
-    ring(0, -h * 0.46, w * 0.53, h * 0.53, "#123e44", 3.5);
-    ring(0, -h * 0.46, w * 0.53, h * 0.53, "#8ffce5", 1.5);
-  }
+  fieldEnchantments(u,w,h,k);
   if (
     (u.f === 2 && ratio(u) < 0.5) ||
     u.fire ||
@@ -888,17 +857,6 @@ function unitMagic(u, w, h, k) {
     }
     ctx.restore();
   }
-  if (k === 28 || k === 49)
-    for (let i = 0; i < 13; i++) {
-      let a = t * 2 + i * 2.4;
-      ellipse(
-        Math.sin(a) * 65,
-        -10 + Math.cos(a) * 9 - (i % 4) * 5,
-        k === 28 ? 2 : 10,
-        1.6,
-        "#bcf7ffdb",
-      );
-    }
   if (k === 38 && u.m + u.p > 30)
     for (let i = 0; i < min(8, ceil((u.m + u.p - 30) / 10)); i++)
       star(-12 + (i % 4) * 7, -h * 0.55 + floor(i / 4) * 10, 4, "#ffeb83");
@@ -1361,14 +1319,20 @@ function specialEffect(e, x, y, v, r) {
       }
       break;
     }
+    case "phantom":
+    case "sunLink":
+    case "soulFlight":
+    case "thaw":
+    case "featherHit":
+    case "victoryWave":
     case "nova":
-    case "scream":
+      battleFlash(e,x,y,r,v);
+      break;
     case "crater":
     case "splash":
     case "chain": {
       let c = {
-          nova: "#cf44ff",
-          scream: "#bdfff6",
+
           crater: "#623f26",
           splash: "#18d7ff",
           chain: "#ffa634",
@@ -1385,9 +1349,6 @@ function specialEffect(e, x, y, v, r) {
         );
       for (let i = 0; i < 18; i++)
         star(x + Math.cos(i * 5) * R, y + Math.sin(i * 5) * R * 0.55, 7, c);
-      if (e.type === "scream" && e.radius === 175)
-        for (let d of [-1, 1])
-          ctx.drawImage(sprites[0][57], x + d * R - 24, y - 40, 48, 70);
       break;
     }
     case "song": {
@@ -1564,7 +1525,13 @@ function draw() {
   // Pass in depth. Keep the front position tied to the simulation instead
   // of pushing fast allies backwards as they switch order.
   const groups = Array.from({ length: 14 }, () => []);
-  for (const u of G.units) groups[2 * u.lane + u.s].push(u);
+  const visible = G.units.filter(u=>!u.wrap);
+  for (const u of visible) {
+    groups[2*u.lane+u.s].push(u);
+    if (keyOf(u)===28 && !stopped(u) && !u.fear && !u.coil && !u.carrier)
+      frostGround(u);
+    if (u.root && u.rootedBy) groundVines(u);
+  }
   for (const group of groups) {
     group.sort((a, b) => b.v - a.v || a.id - b.id);
     for (const [i, u] of group.entries()) {
@@ -1583,15 +1550,16 @@ function draw() {
         (u.depth || 0) * (1 - blend) + clamp(depth, -10, depthLimit) * blend;
     }
   }
-  for (const u of G.units
+  for (const u of visible
     .slice()
     .sort((a, b) => a.lane - b.lane || a.depth - b.depth || a.id - b.id))
     unit(u);
+  for (const u of G.units) if (u.wrap) drawConstrictor(u);
   for (const u of G.units) if (u.stoneShot) skyStone(u);
   for (let e of G.fx) renderEffect(e);
   // Keep nearby bars on their own lane, including mirrored duels.
   const placed = [];
-  for (const u of [...G.units].sort(
+  for (const u of visible.sort(
     (a, b) => a.lane - b.lane || a.barX - b.barX || a.id - b.id,
   )) {
     const origin = u.barY;

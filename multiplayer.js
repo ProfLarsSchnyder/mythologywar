@@ -523,7 +523,7 @@ function onlineAction(a, i) {
 }
 const mirrorPoint = (o) => ({ x: 1000 - o.x, lane: o.lane });
 const visibleFields =
-  "id f t l lane x hp h v r m p dodge counter hex torn distance age walk swing flash shield shieldMax heads aim kind summoned bear wolf dive flightUntil jumpAnim retreating stone stun slow ice poison fire blind fear root fury rage sun shout offering blood doom spirit iron mark stacks curse omen prophecy haste melody eyeUntil judgmentUntil oldHeads grew echoUntil bleed venom wolfRush waiting burst birds bite execs toLane".split(
+  "id f t l lane x hp h v r m p dodge counter hex torn distance age walk swing flash shield shieldMax heads aim kind summoned chains gripRank gripStart wrapStart frostTime frost sunBlessing sigil bear wolf dive flightUntil jumpAnim retreating stone stun slow ice poison fire blind fear root fury rage sun shout offering blood doom spirit iron mark stacks curse omen prophecy haste melody eyeUntil judgmentUntil oldHeads grew echoUntil bleed venom wolfRush waiting burst birds bite execs toLane".split(
     " ",
   );
 function guestUnit(u) {
@@ -555,7 +555,15 @@ function guestUnit(u) {
   if (u.lift) a.lift = { q: mirrorPoint(u.lift.q), left: u.lift.left };
   if (u.carrier?.lift)
     a.carrier = { s: 1 - u.carrier.s, lift: { left: u.carrier.lift.left } };
-  if (u.wrap) a.wrap = true;
+  if (u.wrap) {
+    a.wrap = { ids:u.wrap.targets.filter(v=>v.coil===u && live(v)).map(v=>v.id) };
+    a.wrapStart = u.wrapStart;
+  }
+  if (u.root && u.rootedBy) {
+    a.rootedBy = mirrorPoint(u.rootedBy);
+    a.gripStart = u.gripStart;
+  }
+  if (u.wind >= 0) a.wind = u.wind;
   if (u.coil) a.coil = true;
   if (u.soulMarks) a.soulMarks = u.soulMarks.map(({ until }) => ({ until }));
   return a;

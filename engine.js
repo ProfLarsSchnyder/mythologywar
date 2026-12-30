@@ -568,12 +568,12 @@ const roster = [
     [5, 30, 125, 25, 0.75, 40, 15, 20],
     [9, 25, 250, 30, 0.75, 50, 15, 20],
     [9, 25, 275, 45, 0.6, 50, 20, 15],
-    [13, 30, 350, 50, 0.6, 150, 20, 20],
+    [13, 30, 300, 25, 1.2, 200, 20, 20],
   ],
   [
     [9, 27.5, 250, 30, 0.75, 40, 15, 10],
     [8, 15, 150, 10, 0.8, 175, 10, 20],
-    [12, 40, 350, 50, 0.5, 60, 25, 15],
+    [12, 40, 350, 35, 0.5, 60, 20, 15],
     [11, 17.5, 250, 40, 1, 40, 15, 15],
   ],
   [
@@ -584,15 +584,15 @@ const roster = [
   ],
   [
     [7, 22.5, 150, 35, 1, 35, 5, 10],
-    [10, 30, 175, 40, 0.8, 225, 5, 10],
+    [10, 30, 150, 20, 0.8, 225, 5, 10],
     [10, 20, 250, 30, 1, 40, 15, 10],
-    [11, 25, 250, 25, 0.6, 225, 5, 10],
+    [11, 25, 200, 10, 0.6, 225, 5, 10],
   ],
   [
     [8, 40, 225, 30, 0.5, 40, 40, 30],
-    [7, 15, 150, 20, 0.8, 250, 5, 10],
+    [7, 15, 150, 10, 0.8, 250, 5, 10],
     [10, 25, 250, 45, 0.8, 45, 20, 15],
-    [14, 50, 500, 50, 0.5, 75, 25, 25],
+    [14, 50, 500, 20, 0.5, 75, 25, 25],
   ],
   [
     [10, 25, 350, 30, 0.75, 45, 20, 15],
@@ -656,23 +656,23 @@ Vielköpfigkeit|Zwei Köpfe beissen für je 50 % Schaden. Unter 75 %, 50 % und 2
 Wiederauferstehung|Kehrt einmal nach 3 s mit 40 % Leben zurück.|Bei der Rückkehr besitzt die Mumie 60 % ihrer Lebenspunkte.|Der Bezwinger der Mumie verursacht 5 s lang 25 % weniger Waffenschaden.|Todeskult: Auch vorläufige Tode gewähren der Linie 8 s +35 % Angriffstempo, nicht stapelbar.|Die Mumie kann zweimal zurückkehren. Eine Hinrichtung verhindert die Rückkehr.
 Giftstachel|Gift für 5 s. Ignoriert Rüstung und kostet pro Sekunde 2 % der maximalen LP.|Vergiftete greifen 20 % langsamer an.|3 % der maximalen LP pro Sekunde.|Bis zwei Giftstapel pro Ziel.|Hat das vergiftete Ziel weniger als 50 % Leben, nimmt es doppelten Giftschaden.
 Lebensraub|Heilt sich um 25 % des verursachten Waffenschadens.|Jeder Abschuss heilt 15 % der eigenen maximalen LP.|35 % Lebensraub.|Je Abschuss +15 % Schaden.|Der nächste Treffer nach einem Abschuss verursacht doppelten Schaden.
-Fluch|Jeder Treffer senkt den Waffenschaden des Gegners 8 s lang um 10 %. Der Fluch ist dreimal stapelbar.|Jeder Stapel senkt zusätzlich das Angriffstempo des Ziels um 5 %.|Pro Stapel erleidet der verfluchte Angreifer 5 % seines Waffenschadens selbst.|Der Fluch lässt sich bis zu fünfmal stapeln.|Der Fluch trifft auch Gegner im Radius von 150 Schritten auf anderen Linien.
+Fluch des Pharaos|Jeder Treffer senkt den Waffenschaden für 8 s um 10 %, bis zu viermal.|Entkräftung erlaubt sechs Stapel, bis zu 60 % weniger Waffenschaden.|Vergeltung lässt Angreifer pro Stapel 10 % ihres verursachten Waffenschadens selbst erleiden.|Verdammnis lähmt beim dritten Stapel einmal pro Gegner für 1,5 s.|Fluch der Ewigkeit erfasst auch Gegner im Radius von 150 Schritten, inklusive Nachbarlinien.
 Trollblut|Regeneriert pro Sekunde 2 % der maximalen LP.|Unter 50 % Leben steigt die Regeneration auf 3 % pro Sekunde.|Jeder erfolgreiche Angriff heilt 2 % der maximalen LP.|Je Treffer auf dasselbe Ziel +5 % Angriffstempo bis +25 %. Zielwechsel setzt zurück.|Überlebt einmal mit 1 LP und heilt 5 s lang zusätzlich 10 % seiner maximalen LP pro Sekunde. Keine Rettung vor Hinrichtungen.
 Schutz Walhallas|Alle 6 s erhält ein verwundeter Verbündeter im Radius von 150 Schritten für 8 s einen Schild mit 50 Schildpunkten.|Der Schild absorbiert 100 Schaden.|Der Radius steigt auf 250 Schritte und umfasst auch andere Linien.|Die Walküre vergibt alle 4 s einen Schild.|Bis zu drei Verbündete erhalten gleichzeitig einen Schild.
-Frostaura|Gegner im Radius von 100 Schritten verlieren 20 % Angriffs- und Lauftempo.|Wer den Riesen im Nahkampf trifft, erleidet 10 Frostschaden.|Der Radius steigt auf 150 Schritte und reicht auf Nachbarlinien.|Gegner in der Aura erleiden 10 Frostschaden pro Sekunde.|Nach 5 s in Aura 2 s eingefroren.
+Frostaura|Gegner im Umkreis von 100 Schritten auf deiner Linie verlieren 30 % Angriffs- und Lauftempo.|Eisrüstung fügt Nahkampfangreifern pro Treffer 15 Frostschaden zu.|Die Aura erreicht 150 Schritte und erfasst Nachbarlinien.|Nach 5 s in der Aura frieren Gegner für 2 s ein. Danach beginnt die Zeit erneut.|Die Aura verursacht 10 Schaden pro Sekunde. Von diesem Riesen eingefrorene Gegner erleiden 50 % mehr Schaden.
 Blutgeruch|+50 % Schaden gegen Ziele unter halbem Leben.|Das Ziel blutet 3 s lang und verliert dabei 10 LP pro Sekunde.|+40 % Lauftempo bei verwundetem Feind auf Linie.|Gegen Ziele unter 50 % Leben verursacht Fenrir doppelten Schaden.|Fenrir kämpft nach dem Tod 4 s weiter, kann aber keinen Durchbruch erzielen. Hinrichtungen verhindern die Raserei.
 Flinkheit|Weicht Waffentreffern mit 25 % Chance aus.|35 % Ausweichchance.|Nach dem Ausweichen verursacht der nächste Schlag doppelten Schaden.|Nach dem Ausweichen greift Kappa 3 s lang 50 % schneller an.|45 % Ausweichchance. Bei jedem Ausweichen schlägt ein Wasserabbild einmal zu.
-Täuschung|Bei Kampfbeginn entsteht ein Abbild mit 30 % der maximalen LP des Originals.|Das Abbild verursacht 20 % Schaden im Vergleich zum Original.|Bei Kampfbeginn entstehen zwei Abbilder.|Wer ein Abbild zerstört, kann 1 s lang nicht angreifen.|Im Kampf alle 8 s zwei Abbilder, maximal vier.
+Täuschung|Merkt sich beim Start den letzten Kämpfer der Linie, sonst sich selbst. Bei Feindkontakt kopiert sie ihn mit 25 % LP und 15 % Schaden.|Schaden steigt auf 30 %. Abbilder haben nie Rüstung oder Fähigkeiten und bringen keine Gunst oder Durchbrüche.|Bei Feindkontakt entstehen zwei Abbilder.|Wer ein Abbild zerstört, wird 1,5 s betäubt.|Illusionsarmee ruft zusätzlich ein Abbild je Nachbarlinie. Alle Abbilder verschwinden mit Kitsune.
 Rüstungsraub|Jeder Treffer senkt Nahschutz und Fernschutz des Ziels um je 5 Prozentpunkte.|Jeder Treffer senkt beide Schutzwerte um je 10 Prozentpunkte.|Übernimmt die Hälfte des entzogenen Schutzes, bis zu 50 % je Schutzwert.|Übernimmt den gesamten entzogenen Schutz, bis zu 50 % je Schutzwert.|Beide Schutzwerte des Gegners können auf −25 % sinken. Negative Werte erhöhen den erlittenen Schaden.
 Feueratem|Trifft alle Ziele vor sich in Reichweite.|Verbrennt 3 s für 10 Schaden pro Sekunde.|Der Feueratem reicht 100 Schritte hinter das erste Ziel.|+30 % gegen brennende Ziele.|Jeder dritte Feueratem entzündet den Boden für 5 s. Gegner darin erleiden 20 Schaden pro Sekunde.
 Hinterhalt|Abgetaucht nicht direkt durch Fernangriffe anvisierbar. Taucht nach Abschuss ab.|Beim Auftauchen verursacht der erste Angriff 150 % Schaden.|Unter Wasser +30 % Lauftempo.|Auftauchen verhindert 2 s lang Angriffe.|Schrecken der Tiefe: Unterquert abgetaucht den ersten Nahkämpfer, wenn dahinter ein Fernkämpfer steht.
-Todesmal|Markiert das Ziel für 8 s. Stirbt es in dieser Zeit, erleiden Gegner im Radius von 100 Schritten 40 Schaden.|Die Explosion verursacht 60 Schaden.|Markierte nehmen +15 % Schaden.|Die Explosion verursacht 70 Schaden im Radius von 150 Schritten, auch auf Nachbarlinien.|Explosion überträgt Todesmal.
+Todesmal|Todesmal für 8 s. Beim Tod 60 Schaden im Radius 100. Jeder dritte Treffer aufs gleiche Ziel trifft es und sein Umfeld mit halber Explosionskraft.|Explosionsschaden steigt auf 90.|Markierte Gegner erleiden 25 % mehr Schaden.|Explosionen erreichen 150 Schritte und treffen auch Nachbarlinien.|Kettenreaktion überträgt das Todesmal auf alle von der Explosion getroffenen Gegner.
 Raubtiersprung|Springt aus bis zu 150 Schritten Entfernung mit 150 % Schaden an. Nach jedem eigenen Abschuss in 0,65 s erneut bereit, auch bei Mumien.|Die Sprungweite steigt auf 250 Schritte.|Der Sprung verursacht doppelten Schaden.|Je Folgesprung +25 Prozentpunkte bis 300 % Schaden. Verfällt nach 8 s ohne Sprung.|Springt auch auf Nachbarlinien.
 Sonnenfeder|Verbündete im Radius von 200 Schritten verursachen pro direktem Treffer zusätzlich 5 % der maximalen Ziel-LP als Schaden. Nicht stapelbar.|+20 % Angriffstempo für Verbündete.|Der Radius steigt auf 250 Schritte und umfasst auch andere Linien.|Bonusschaden steigt auf 10 % der maximalen Ziel-LP.|Göttlicher Siegeszug: Abschüsse in der Aura geben Verbündeten darin 5 s +35 % Schaden und Lauftempo.
 Gestaltwandler|Der Púca kämpft auf deiner Hälfte als Bär und auf der gegnerischen als Wolf.|Als Bär regeneriert der Púca pro Sekunde 2 % seiner maximalen LP.|Nach dem Wechsel zum Wolf greift der Púca 5 s lang 50 % schneller an.|Der erste Wechsel zum Wolf heilt 30 % der maximalen LP.|Geist des Bären: Beim Wechsel bewacht einmalig ein Bär mit 50 % Leben die Mitte. Kein Durchbruch.
-Todesprophezeiung|Markiert für 8 s. Ziel verursacht 20 % weniger Waffenschaden. Bei Tod fliehen Gegner im Radius von 100 Schritten für 1,5 s.|30 % weniger Waffenschaden.|Panik dauert 2,5 s.|Der Radius steigt auf 175 Schritte. Die Markierung erfasst auch Nachbarlinien.|Panik überträgt die Prophezeiung.
+Todesprophezeiung|Markiert das relativ schwächste Ziel für 8 s. Pro Sekunde 5 Schaden plus 1 je 10 % fehlender LP, unabhängig von Rüstung. Nicht stapelbar.|Grundschaden steigt auf 10 pro Sekunde.|Je 10 % fehlender LP steigt der Schaden um 2 statt 1.|Beim Tod springt die Restdauer auf das relativ schwächste freie Ziel im Radius 150, auch auf Nachbarlinien.|Markiert bis zu drei Ziele nacheinander, auch auf Nachbarlinien. Danach greift sie das relativ schwächste an.
 Hinrichtung|Bleiben nach dem Treffer höchstens 15 % Leben, stirbt das Ziel sofort. Rettungseffekte greifen nicht.|Die Hinrichtung greift bei höchstens 20 % Restleben.|+25 % gegen Ziele unter halbem Leben.|Jede Hinrichtung erhöht die Schwelle um 5 Prozentpunkte, bis auf 35 %.|Die Hinrichtungsschwelle kann auf bis zu 50 % steigen.
-Wurzelgriff|Alle 6 s hält der Baumgeist den nächsten Gegner im Radius von 200 Schritten für 3 s fest.|Gehaltene Ziele erleiden pro Sekunde 15 Schaden, mit Todesprophezeiung 25.|Während des Griffs erleidet der Baumgeist 25 % weniger Schaden.|Der Griff hält bis zu drei Gegner fest, auch auf Nachbarlinien.|Gehaltene können nicht angreifen.
+Wurzelgriff|Alle 6 s wird ein Gegner im Umkreis von 200 Schritten 3 s festgehalten. Er kann angreifen und ist danach 2 s vor erneutem Wurzelgriff geschützt.|Dornenfesseln halbieren das Angriffstempo gehaltener Gegner.|Hält bis zu zwei Gegner gleichzeitig fest.|Hält bis zu drei Gegner fest, auch auf Nachbarlinien.|Waldgefängnis verhindert während der 3 s auch Angriffe.
 Flutwelle|Jeder dritte Angriff trifft Gegner bis 150 Schritte hinter dem Ziel mit halbem Schaden und stösst sie 50 Schritte zurück.|Die Welle reicht 200 Schritte hinter das Ziel.|Die Welle verursacht vollen Schaden.|Im Sturm jeder zweite Angriff.|Auch Nachbarlinien. Der Rückstoss beträgt 100 Schritte.
 Jagd aus der Luft|Nach drei Angriffen 2 s unverwundbar in der Luft. Hält die Front. Sturzflug mit 150 % Schaden.|Der Sturzflug verursacht doppelten Schaden.|Landung betäubt 1 s.|Im Sturm nach zwei Angriffen.|300 % Schaden. Weitere Gegner im Radius von 100 Schritten erleiden die Hälfte.
 Melodie des Lebens|Heilt sofort, dann alle 5 s den relativ schwächsten Verbündeten im Radius von 200 Schritten um 40 LP. Keine Selbstheilung.|60 LP je Heilung.|Heilt bis zu zwei Verbündete.|Geheilte erhalten 5 s +20 % Angriffstempo, nicht stapelbar.|Heilt im Sturm alle Verbündeten um 80 LP, unabhängig von der Distanz. Ausserhalb bleiben zwei lokale Ziele.
@@ -931,6 +931,13 @@ function spawn(G, s, t, lane, x = s ? 1000 : 0, kind = "", mult = 1) {
     prevDistance: 0,
   };
   u.legacy = boon;
+  if (keyOf(u) === 37) {
+    // Snapshot before insertion. Later upgrades, deaths and lane changes cannot alter the copy.
+    const model = G.units.findLast(v => v.s === s && v.lane === lane &&
+      !v.summoned && !isWall(v) && live(v)) || u;
+    const {t, h, d, r, rate, v} = model;
+    u.pattern = {t, h, d, r, rate, v};
+  }
 
   u.met = new Set();
   u.dive = u.f === 4 && t === 6;
@@ -1155,7 +1162,7 @@ function control(u, type, time) {
   u[type] = max(u[type] || 0, time);
 }
 const debuffs =
-  "slow stun root blind stone ice fear chill venom poison fire bleed torn omen mark prophecy curse hex silence thorns".split(
+  "slow stun root blind stone ice fear chill venom poison fire bleed torn omen mark prophecy curse hex silence chains".split(
     " ",
   );
 function clean(u) {
@@ -1164,6 +1171,8 @@ function clean(u) {
   u.soulMarks = [];
   u.stings = [];
   u.rootedBy = null;
+  u.gripRank = 0;
+  u.deepFreeze = false;
   u.frostTime = 0;
 }
 function omen(G, u) {
@@ -1173,8 +1182,70 @@ function omen(G, u) {
   if (G.ps[1 - u.s].div[0] === 4) control(u, "root", 2);
   effect(G, u, "raven", 0.7);
 }
-function grip(G, u) {
-  return u.caught?.some((v) => live(v) && v.root && v.rootedBy === u);
+function summonIllusions(G, u) {
+  const pattern = u.pattern;
+  const lanes = [u.lane];
+  if (u.l >= 2) lanes.push(u.lane);
+  if (u.l === 4) lanes.push(u.lane - 1, u.lane + 1);
+  for (const [i, lane] of lanes.entries()) {
+    if (lane < 0 || lane >= 7) continue;
+    const sign = dir(u.s);
+    let forward = i === 1 ? 52 : 28;
+    for (const enemy of G.units) {
+      const gap = (enemy.x - u.x) * sign;
+      if (enemy.s !== u.s && enemy.lane === lane && live(enemy) && gap >= 0)
+        forward = min(forward, max(0,gap-1));
+    }
+    const x = clamp(u.x + sign * forward, 0, 1000);
+    const copy = spawn(G,u.s,pattern.t,lane,x,"shade");
+    Object.assign(copy, pattern, {
+      hp:pattern.h/4, h:pattern.h/4, d:pattern.d*(u.l ? 0.30 : 0.15),
+      l:0, m:0, p:0, owner:u, originType:u.t,
+    });
+    effect(G,copy,"phantom",0.45);
+  }
+  u.mirrored = true;
+}
+function pharaohCurse(src, target) {
+  const before = target.curse ? target.stacks : 0;
+  target.stacks = min(src.l ? 6 : 4, before+1);
+  target.curse = 8;
+  target.sphinx = src;
+  if (src.l >= 3 && target.stacks >= 3 && !target.condemned) {
+    target.condemned = true;
+    control(target,"stun",1.5);
+    if (target.stun) target.chains = min(1.5,target.stun);
+  }
+}
+function deathBurst(G, src, target, early) {
+  const radius = src.l >= 3 ? 150 : 100;
+  const damage = (src.l ? 90 : 60) * (early ? 0.5 : 1);
+  effect(G,target,"nova",0.55,{radius,early});
+  for (const v of near(G,target,radius,target.s,src.l>=3)) {
+    if (v.wrap || v.flightUntil>G.time || isWall(v)) continue;
+    if (src.l === 4 && v !== target) {
+      v.mark = 8;
+      v.marker = src;
+      effect(G,target,"sunLink",0.32,{end:v.x,endLane:v.lane});
+    }
+    take(G,v,damage,src);
+  }
+}
+function prophecyPower(v) {
+  const rank = v.banshee.l;
+  return (rank ? 10 : 5) + floor(10*(1-ratio(v))+1e-8)*(rank>=2 ? 2 : 1);
+}
+function canPredict(G,v) {
+  return live(v) && !v.wrap && !v.carrier && !v.dive && !isWall(v) &&
+    !(v.lift && v.l>=3) && !(v.flightUntil>G.time);
+}
+function passProphecy(G, u) {
+  const next = near(G,u,150).filter(v => v !== u && !v.prophecy && canPredict(G,v))
+    .sort((a,b)=>weakest(a,b) || dist(a,u)-dist(b,u) || a.id-b.id)[0];
+  if (!next) return;
+  next.banshee = u.banshee;
+  next.prophecy = u.prophecy;
+  effect(G,u,"soulFlight",0.42,{end:next.x,endLane:next.lane});
 }
 function take(
   G,
@@ -1205,9 +1276,10 @@ function take(
     if (u.phalanx) n *= 1 - u.phalanx / 100;
     if (u.f === 5 && (p.mist > G.time || dir(u.s) * (u.x - 500) <= 0)) n *= 0.8;
     if (u.omen) n *= 1 + divine.omen[enemy.div[0]] / 100;
-    if (u.mark && u.marker.l >= 2) n *= 1.15;
+    if (u.mark && u.marker.l >= 2) n *= 1.25;
+    if (u.ice && u.deepFreeze) n *= 1.5;
     if (u.stone && u.brittle) n *= 1.3;
-    if (k === 59 && u.l >= 2 && grip(G, u)) n *= 0.75;
+
     if (src?.f === 5 && src.t >= 6 && ratio(u) < 0.5) n *= 1.3;
   }
   let block = lifeLoss ? 0 : min(u.shield, n);
@@ -1545,7 +1617,7 @@ function death(G, u) {
       spread: u.spread,
     });
   if (u.kind === "shade") {
-    if (!ash && l >= 3 && v) v.blind = 1;
+    if (!ash && u.owner?.l >= 3 && v && live(v)) control(v,"stun",1.5);
     return;
   }
   if (u.summoned) {
@@ -1604,7 +1676,11 @@ function death(G, u) {
           )
             continue;
           for (const ally of near(G, wind, 250))
-            if (ally !== wind) ally.blood = max(5, ally.blood || 0);
+            if (ally !== wind) {
+              ally.blood = max(5, ally.blood || 0);
+              ally.sunBlessing = 5;
+            }
+          effect(G,wind,"victoryWave",0.65);
         }
       if (v.t >= 6) heal(G, v, 0.25 * v.h);
     }
@@ -1632,29 +1708,8 @@ function death(G, u) {
     }
   }
   if (ash) return;
-  if (u.mark) {
-    let src = u.marker;
-    effect(G, u, "nova", 0.6, { radius: src.l >= 3 ? 150 : 100 });
-    for (let a of near(G, u, src.l >= 3 ? 150 : 100, u.s, src.l >= 3)) {
-      if (src.l === 4) {
-        a.mark = 8;
-        a.marker = src;
-      }
-      const loss = take(G, a, src.l >= 3 ? 70 : src.l ? 60 : 40, src);
-      if (loss) combatCue(G,a,"Todesmal","power",loss);
-    }
-  }
-  if (u.prophecy) {
-    let src = u.banshee;
-    effect(G, u, "scream", 0.7, { radius: src.l >= 3 ? 175 : 100 });
-    for (let a of near(G, u, src.l >= 3 ? 175 : 100, u.s, src.l >= 3)) {
-      a.fear = src.l >= 2 ? 2.5 : 1.5;
-      if (src.l === 4) {
-        a.prophecy = 8;
-        a.banshee = src;
-      }
-    }
-  }
+  if (u.mark) deathBurst(G,u.marker,u,false);
+  if (u.prophecy && u.banshee.l >= 3) passProphecy(G,u);
 }
 function resolve(G) {
   let done;
@@ -1762,8 +1817,8 @@ function weaponHit(G, u, q, d, ranged) {
   if (ranged && u.t === 2 && u.l >= 2 && armor > 0) armor *= 0.75;
 
   let effective = take(G, q, d * (1 - armor / 100), u);
-  if (!ranged && id === 28 && l) take(G, u, 10, q);
-  if (u.curse && u.sphinx.l >= 2) take(G, u, effective * 0.05 * u.stacks, q);
+  if (!ranged && id === 28 && l) take(G, u, 15, q);
+  if (u.curse && u.sphinx.l >= 2) take(G, u, effective * 0.10 * u.stacks, q);
   return effective;
 }
 function soulHit(G, u, victim) {
@@ -1820,7 +1875,6 @@ function strike(G, u, targets, hits) {
   if (u.hex) d *= 0.75;
   if (u.blood) d *= 1.35;
   if (u.curse) d *= 1 - 0.1 * u.stacks;
-  if (u.prophecy) d *= u.banshee.l ? 0.7 : 0.8;
   if (u.souls) d *= 1 + 0.15 * u.souls;
   if (id === 2) {
     if (l && first) d *= 1.5;
@@ -1946,6 +2000,8 @@ function strike(G, u, targets, hits) {
           b.mark && b.marker.l>=2 ? "Todesmal" :
           b.omen ? "Todesomen" : b.stone && b.brittle ? "Brüchig" :
           n>u.d+0.001 ? "Bonus" : "";
+        if (!i && u.wind >= 0 && !isWall(b))
+          effect(G,b,"featherHit",0.34,{delay:ranged ? 0.24 : 0});
         if(label) combatCue(G,b,label,"power",hit,ranged?(id===39?0.05:0.24):0);
         if(ranged && !i) effect(G,b,"impact",0.24,{delay:id===39?0.05:0.25});
       }
@@ -2036,11 +2092,8 @@ function strike(G, u, targets, hits) {
           heal(G, u, hit * (l >= 2 ? 0.35 : 0.25));
           break;
         case 19:
-          for (let a of l === 4 ? near(G, b, 150) : [b]) {
-            a.stacks = min(l >= 3 ? 5 : 3, a.curse ? a.stacks + 1 : 1);
-            a.sphinx = u;
-            a.curse = 8;
-          }
+          for (const v of l === 4 ? near(G,b,150) : [b])
+            if (live(v) && !isWall(v) && !v.wrap) pharaohCurse(u,v);
           break;
         case 29:
           if (l) {
@@ -2068,10 +2121,17 @@ function strike(G, u, targets, hits) {
         case 47:
           b.mark = 8;
           b.marker = u;
+          u.sigilHits = u.sigilId === b.id ? u.sigilHits+1 : 1;
+          u.sigilId = b.id;
+          b.sigil = u.sigilHits % 3;
+          if (!b.sigil) deathBurst(G,u,b,true);
           break;
         case 57:
-          b.prophecy = 8;
-          b.banshee = u;
+          // Resolve at hit time as several Banshees can select the same target in a tick.
+          if (!b.prophecy && G.units.filter(v=>v.prophecy && v.banshee===u && live(v)).length < (l===4?3:1)) {
+            b.prophecy = 8;
+            b.banshee = u;
+          }
           break;
         case 58: {
           let cutoff =
@@ -2104,6 +2164,7 @@ function strike(G, u, targets, hits) {
         .slice(0, l === 4 ? 3 : 1);
       if (held.length) {
         u.wrap = { targets: held, left: l === 4 ? 3 : 2 };
+        u.wrapStart = G.time;
         for (const v of held) v.coil = u;
       }
     }
@@ -2172,8 +2233,22 @@ function prepare(G, u) {
   }
   if (u.protect && u.protect <= step + 0.00001) u.shield = 0;
   const burning = u.fire > 0;
+  const thaw = u.ice > 0;
+  if (u.prophecy) {
+    const amount = min(step,u.prophecy)*prophecyPower(u);
+    take(G,u,amount,u.banshee);
+    if (!live(u)) {
+      u.prophecy = max(0,u.prophecy-step);
+      return;
+    }
+  }
   for (let t of timers)
     if (u[t]) u[t] = max(0, round((u[t] - step) * 1000) / 1000);
+  if (!u.root) { u.gripRank = 0; u.rootedBy = null; }
+  if (thaw && !u.ice) {
+    effect(G,u,"thaw",0.42);
+    u.deepFreeze = false;
+  }
   u.wind = -1;
   u.frost = null;
   u.phalanx = 0;
@@ -2243,11 +2318,11 @@ function prepare(G, u) {
 
   if (burning) take(G, u, step * 10, u.dragon);
   if (u.bleed) take(G, u, step * 10, u.fenrir);
-  if (u.thorns) take(G, u, step * (u.prophecy ? 25 : 15), u.rootedBy);
+
 }
 const timers = [
   ...debuffs,
-  ..."swing flash wolfRush skill melody fury offering blood rage sun shout ward iron protect haste stoneWard doom jumpAnim leapWait dodge".split(
+  ..."sunBlessing gripLock swing flash wolfRush skill melody fury offering blood rage sun shout ward iron protect haste stoneWard doom jumpAnim leapWait dodge".split(
     " ",
   ),
 ];
@@ -2303,7 +2378,7 @@ function aura(G, u) {
           shield(G, a, divine.aegis[G.ps[u.s].div[0]]);
         }
   }
-  if (stopped(u) || u.fear) return;
+  if (stopped(u) || u.fear || u.wrap) return;
   if (k === 28)
     for (let a of near(G, u, l >= 2 ? 150 : 100, 1 - u.s, l >= 2))
       if (!a.frost || a.frost.l < l) a.frost = u;
@@ -2323,18 +2398,20 @@ function aura(G, u) {
     }
   }
   if (k === 59 && !u.skill) {
-    let caught = near(G, u, 200, 1 - u.s, l >= 3)
-      .filter((v) => !v.wrap)
-      .sort((a, b) => dist(a, u) - dist(b, u))
-      .slice(0, l >= 3 ? 3 : 1);
+    const caught = near(G,u,200,1-u.s,l>=3)
+      .filter(v=>!v.root && !v.gripLock && !v.wrap && !isWall(v) &&
+        !colossus(v) && !v.carrier && !(v.flightUntil>G.time))
+      .sort((a,b)=>dist(a,u)-dist(b,u))
+      .slice(0,l>=3 ? 3 : l>=2 ? 2 : 1);
     if (caught.length) {
-      u.caught = caught;
       u.skill = 6;
-      for (let a of caught) {
-        control(a, "root", 3);
+      for (const a of caught) {
+        control(a,"root",3);
         a.rootedBy = u;
-        if (l) a.thorns = a.root;
-        if (l === 4) a.silence = a.root;
+        a.gripLock = a.root+2;
+        a.gripStart = G.time;
+        a.gripRank = l;
+        if (l===4) control(a,"silence",a.root);
       }
     }
   }
@@ -2437,11 +2514,12 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
   }
   if (u.frost) {
     let a = u.frost;
-    if (a.l >= 3) take(G, u, step * 10, a);
-    if (a.l === 4 && !u.ice) {
+    if (a.l === 4) take(G, u, step * 10, a);
+    if (a.l >= 3 && !u.ice) {
       u.frostTime = (u.frostTime || 0) + step;
       if (u.frostTime >= 4.999) {
         control(u, "ice", 2);
+        u.deepFreeze = a.l === 4;
         u.frostTime = 0;
       }
     }
@@ -2515,24 +2593,12 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
     q = en[0];
   const frontTarget = q;
   if (k === 57) {
-    const eligible = (v) =>
-      live(v) &&
-      v.s !== u.s &&
-      !v.wrap &&
-      !v.carrier &&
-      !v.dive &&
-      !(v.lift && v.l >= 3) &&
-      !(v.flightUntil > G.time) &&
-      abs(v.lane - u.lane) <= (l >= 3 ? 1 : 0) &&
-      dist(u, v) <= u.r;
-    const candidates = (l >= 3 ? G.units : foes)
-      .filter(eligible)
-      .sort(
-        (a, b) =>
-          (a.prophecy || 0) - (b.prophecy || 0) ||
-          weakest(a, b) ||
-          dist(a, u) - dist(b, u),
-      );
+    const capacity = l===4 ? 3 : 1;
+    const free = G.units.filter(v=>v.prophecy && v.banshee===u && live(v)).length < capacity;
+    const candidates = (l===4 ? G.units : foes)
+      .filter(v=>v.s!==u.s && canPredict(G,v) && abs(v.lane-u.lane)<=(l===4?1:0) && dist(u,v)<=u.r)
+      .sort((a,b)=>(free ? Number(!!a.prophecy)-Number(!!b.prophecy) : 0) ||
+        weakest(a,b) || dist(a,u)-dist(b,u) || a.id-b.id);
     if (candidates.length) {
       en = candidates;
       q = en[0];
@@ -2578,29 +2644,10 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
     u.entered = G.time;
     if (u.f === 3 && !u.summoned) u.rage = 5;
   }
-  if (engaged && k === 37 && !u.skill && (!u.mirrored || l === 4)) {
-    let count = G.units.filter((a) => a.owner === u && live(a)).length;
-    for (let i = 0; i < min(4 - count, u.mirrored || l >= 2 ? 2 : 1); i++) {
-      let a = spawn(
-        G,
-        u.s,
-        u.t,
-        u.lane,
-        u.x + d * min(28 + i * 24, abs(u.x - q.x)),
-        "shade",
-        0.3,
-      );
-      a.owner = u;
-      a.d = l ? u.d * 0.2 : 0;
-      a.originType = u.t;
-      effect(G, a, "morph", 0.45);
-    }
-    u.mirrored = true;
-    u.skill = 8;
-  }
+  if (engaged && k===37 && !u.mirrored && !u.silence) summonIllusions(G,u);
   let speed =
     (u.blood ? 1.35 : 1) *
-    (u.frost ? 0.8 : 1) *
+    (u.frost && !colossus(u) ? 0.7 : 1) *
     (u.sun ? 1 + divine.dawn[p.div[2]] / 100 : 1);
   if (u.f === 2 && u.t >= 6 && frac < 0.5) speed *= 1.4;
   if (u.f === 6) speed *= 1 + windPower(G, u);
@@ -2626,9 +2673,9 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
     (u.wind >= 1 ? 1.2 : 1) *
     (u.sun ? 1 + divine.dawn[p.div[2]] / 100 : 1) *
     (u.rage ? 1 + divine.rage[p.div[0]] / 100 : 1);
-  if (u.curse && u.sphinx.l) aps *= 1 - 0.05 * u.stacks;
+  if (u.root && u.gripRank >= 1) aps *= 0.5;
   if (u.venom && u.scorpion.l) aps *= 0.8;
-  if (u.frost) aps *= 0.8;
+  if (u.frost && !colossus(u)) aps *= 0.7;
   if (u.melody) aps *= 1.2;
   if (
     p.f === 6 &&
