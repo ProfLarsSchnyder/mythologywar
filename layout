@@ -209,6 +209,17 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffe8a1;outline-offse
 .loadRail{margin:24px auto;width:460px;padding:3px;border:1px solid #d5a256;background:#030d20;border-radius:8px;box-shadow:0 0 20px #090e1c}
 #loadBar{display:block;height:7px;border-radius:5px;width:6%;background:linear-gradient(90deg,#b47734,#ffc664,#fff6c7);box-shadow:0 0 12px #ffbc52;transition:width .2s ease}
 @media(prefers-reduced-motion:reduce){#modes button,#loadBar{transition:none}#modes button:not(:disabled):hover,#modes button:focus-visible{transform:none}}
+.barracks{margin-top:16px;padding:16px 22px;background:linear-gradient(110deg,#183755,#0c192d);border-color:#b68c46}
+.barracks h3{margin:6px 0 9px}.barracks p{margin:3px 0;font-size:18px}.barracks b{color:#a0e7c6}
+.training-levels{display:flex;gap:4px}.training-levels i{flex:1;height:6px;background:#081327;border:1px solid #516681}.training-levels .paid{background:#f8cd6f;border-color:#ffe3a0}
+#bank b{font-size:29px}#bank .sun{font-size:46px}#bank button{padding:5px 13px}
+#bank #income,#bank #training{width:100%;padding:6px 4px;margin-top:4px;font:bold 16px Arial;color:#ffe2a5}
+#bank #training.affordable{background:linear-gradient(#524127,#23190f);border-color:#ffda87}
+.training-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.training-grid b{color:#9be5c6}.train-time{display:grid;align-items:center;grid-template-columns:1fr 108px 108px;text-align:right;font:19px Arial;border-top:1px solid #ffffff20;padding:4px 0}
+.train-time.label{font:bold 14px Arial;margin-top:15px;letter-spacing:1px;padding:10px 0}
+.train-time span:first-child{display:flex;align-items:center;gap:12px;text-align:left}
+.train-time img{width:51px;height:51px;object-fit:contain}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>

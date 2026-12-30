@@ -209,6 +209,17 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffe8a1;outline-offse
 .loadRail{margin:24px auto;width:460px;padding:3px;border:1px solid #d5a256;background:#030d20;border-radius:8px;box-shadow:0 0 20px #090e1c}
 #loadBar{display:block;height:7px;border-radius:5px;width:6%;background:linear-gradient(90deg,#b47734,#ffc664,#fff6c7);box-shadow:0 0 12px #ffbc52;transition:width .2s ease}
 @media(prefers-reduced-motion:reduce){#modes button,#loadBar{transition:none}#modes button:not(:disabled):hover,#modes button:focus-visible{transform:none}}
+.barracks{margin-top:16px;padding:16px 22px;background:linear-gradient(110deg,#183755,#0c192d);border-color:#b68c46}
+.barracks h3{margin:6px 0 9px}.barracks p{margin:3px 0;font-size:18px}.barracks b{color:#a0e7c6}
+.training-levels{display:flex;gap:4px}.training-levels i{flex:1;height:6px;background:#081327;border:1px solid #516681}.training-levels .paid{background:#f8cd6f;border-color:#ffe3a0}
+#bank b{font-size:29px}#bank .sun{font-size:46px}#bank button{padding:5px 13px}
+#bank #income,#bank #training{width:100%;padding:6px 4px;margin-top:4px;font:bold 16px Arial;color:#ffe2a5}
+#bank #training.affordable{background:linear-gradient(#524127,#23190f);border-color:#ffda87}
+.training-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.training-grid b{color:#9be5c6}.train-time{display:grid;align-items:center;grid-template-columns:1fr 108px 108px;text-align:right;font:19px Arial;border-top:1px solid #ffffff20;padding:4px 0}
+.train-time.label{font:bold 14px Arial;margin-top:15px;letter-spacing:1px;padding:10px 0}
+.train-time span:first-child{display:flex;align-items:center;gap:12px;text-align:left}
+.train-time img{width:51px;height:51px;object-fit:contain}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>
@@ -364,9 +375,14 @@ civDescriptions.push(
 const paths = ["Tempel", "Tribut", "Opfergabe"];
 const maxFaithLevel = 10;
 
+const maxBarracks = 10;
+const developmentCost = level => 45 + 20 * (level - 1);
+const trainingDiscount = (p, t) => (p.barracks || 0) * (t < 6 ? 3 : 2);
+function barracksPrice(p) {
+  return p.barracks >= maxBarracks ? Infinity : developmentCost(p.barracks + 1);
+}
 function pathLevelCost(f, level) {
-  const n = level - 1;
-  const baseCost = 45 + 20 * n;
+  const baseCost = developmentCost(level);
   return round(baseCost * (f === 0 ? 0.85 : 1));
 }
 function pathPrice(p, id) {
@@ -875,7 +891,7 @@ Schwere Infanterie|Verursacht 30 % mehr Schaden gegen Kreaturen.|Immun gegen Rü
 Formationsbrecher|Jeder zweite Hieb stösst das Ziel 50 Schritte zurück.|Der Rückstoss beträgt 100 Schritte.|Stösst das Ziel gegen einen Gegner, erleiden beide 50 % des Waffenschadens.|Beide Gegner erleiden bei einer Kollision den vollen Waffenschaden.|Stampede: Rückstoss setzt sich durch die Reihe fort. Pro Ziel nur einmal Kollisionsschaden.
 Versteinerung|Vier Treffer auf dasselbe Ziel versteinern für 2 s.|Bremst 3 s um 30 %.|Drei Treffer genügen.|Versteinerte Ziele erleiden 30 % mehr Schaden.|Erster Treffer je Ziel versteinert sofort.
 Belagerung|Weitere Gegner im Radius von 75 Schritten um den Einschlag erleiden halben Schaden.|Der Wirkungsradius steigt auf 100 Schritte.|Weitere Gegner erleiden 75 % des direkten Treffers.|Das Hauptziel verliert 5 s lang 20 Prozentpunkte Fernschutz, höchstens bis auf 0 %.|Jeder dritte Fels verursacht doppelten Schaden im Radius von 150 Schritten und trifft auch Nachbarlinien.
-Vielköpfigkeit|Zwei Köpfe mit je 50 % Schaden. Unter 75 %, 50 % und 25 % Leben wächst je einer nach. Höchstens drei Köpfe pro Ziel.|Gift verursacht 3 s lang 5 Schaden pro Sekunde.|Weitere Köpfe erreichen Gegner in bis zu 150 Schritten Entfernung.|Bis drei Giftstapel je Gegner.|Zwei neue Köpfe pro Schwelle, bis acht. Weitere Köpfe erreichen Nachbarlinien.
+Vielköpfigkeit|Zwei Köpfe beissen für je 50 % Schaden. Unter 75 %, 50 % und 25 % Leben wächst je ein Kopf. Sie teilen die Bisse auf oder greifen alle denselben Gegner an.|Giftzähne verursachen 3 s lang 5 Schaden pro Sekunde. Weitere Bisse erneuern das Gift.|Neue Köpfe erreichen Gegner in bis zu 150 Schritten Entfernung.|Todesraserei erhöht das Angriffstempo unter 50 % Leben um 30 %.|Ungeheuer von Lerna. Je zwei neue Köpfe pro Schwelle, bis zu acht. Neue Köpfe erreichen auch Nachbarlinien.
 Wiederauferstehung|Kehrt einmal nach 3 s mit 40 % Leben zurück.|Bei der Rückkehr besitzt die Mumie 60 % ihrer Lebenspunkte.|Der Bezwinger der Mumie verursacht 5 s lang 25 % weniger Waffenschaden.|Todeskult: Auch vorläufige Tode gewähren der Linie 8 s +35 % Angriffstempo, nicht stapelbar.|Die Mumie kann zweimal zurückkehren. Eine Hinrichtung verhindert die Rückkehr.
 Giftstachel|Gift für 5 s. Ignoriert Rüstung und kostet pro Sekunde 2 % der maximalen LP.|Vergiftete greifen 20 % langsamer an.|3 % der maximalen LP pro Sekunde.|Bis zwei Giftstapel pro Ziel.|Hat das vergiftete Ziel weniger als 50 % Leben, nimmt es doppelten Giftschaden.
 Lebensraub|Heilt sich um 25 % des verursachten Waffenschadens.|Jeder Abschuss heilt 15 % der eigenen maximalen LP.|35 % Lebensraub.|Je Abschuss +15 % Schaden.|Der nächste Treffer nach einem Abschuss verursacht doppelten Schaden.
@@ -958,6 +974,7 @@ function matchStats() {
     spentUnlocks: 0,
     spentUnits: 0,
     spentFaith: 0,
+    spentBarracks: 0,
     spentDivine: 0,
     spentSpells: 0,
     spells: [0, 0],
@@ -973,6 +990,7 @@ function player(f) {
     mythLost: 0,
     path: -1,
     faith: 0,
+    barracks: 0,
     bonus: 0,
     div: [0, 0, 0],
     wrapped: [],
@@ -1050,7 +1068,7 @@ function buy(G, s, t) {
   let p = G.ps[s],
     n =
       t >= 14
-        ? pathPrice(p, t - 14)
+        ? (t === 17 ? barracksPrice(p) : pathPrice(p, t - 14))
         : t === 13 && !p.ult
           ? Infinity
           : t < 10
@@ -1063,11 +1081,13 @@ function buy(G, s, t) {
   if (!Number.isFinite(n) || p.g < n) return false;
   p.g -= n;
   const m = p.matchStats;
-  if (t >= 14) m.spentFaith += n;
+  if (t === 17) m.spentBarracks += n;
+  else if (t >= 14) m.spentFaith += n;
   else if (t >= 10) m.spentDivine += n;
   else if (p.levels[t] < 0) m.spentUnlocks += n;
   else m.spentUnits += n;
-  if (t >= 14) {
+  if (t === 17) p.barracks++;
+  else if (t >= 14) {
     p.path = t - 14;
     p.faith = ++p.paths[p.path];
   } else if (t === 10) p.ult = true;
@@ -2085,7 +2105,7 @@ function strike(G, u, targets, hits) {
       (a) => dist(u, a) <= max(u.r + 0.01, dist(u, q) + (l >= 2 ? 100 : 0)),
     );
   if (id === 9) {
-    // Two original heads bite at melee range. Growth adds reach, never more than three bites per victim.
+    // Two original heads bite at melee range. Longer necks can reach other lanes at level IV.
     const nearby = targets.filter(
       (v) => dist(u, v) <= (l >= 2 ? 150 : u.r) + 0.01,
     );
@@ -2103,19 +2123,16 @@ function strike(G, u, targets, hits) {
             (v.x - u.x) * dir(u.s) >= 0,
         ),
       );
-    list = range.slice(0, 2);
-    if (list.length === 1) list.push(q);
-    const counts = new Map(
-      nearby.map((v) => [v, list.filter((a) => a === v).length]),
-    );
-    for (let n = 0; n < 3 && list.length < u.heads; n++)
-      for (const v of nearby) {
-        if (list.length === u.heads) break;
-        if (counts.get(v) === n) {
-          list.push(v);
-          counts.set(v, n + 1);
-        }
-      }
+    list = [q, range[1] || q];
+    // The two short necks must bite in melee. Share longer bites evenly,
+    // breaking ties in the existing front-to-back order.
+    const counts = new Map(nearby.map(v => [v, list.filter(a => a === v).length]));
+    while (nearby.length && list.length < u.heads) {
+      const prey = nearby.reduce((a,b) => counts.get(a) <= counts.get(b) ? a : b);
+      list.push(prey);
+      counts.set(prey, counts.get(prey) + 1);
+    }
+    u.biteTargets = list.map(v => ({id:v.id, x:v.x, lane:v.lane}));
   }
   if (id === 39 && third && l === 4)
     G.zones.push({
@@ -2246,11 +2263,7 @@ function strike(G, u, targets, hits) {
         }
         case 9:
           if (l) {
-            b.toxins = (b.toxins || [])
-              .filter((t) => t > G.time)
-              .slice(l >= 3 ? -2 : 0);
-            if (l < 3) b.toxins = [];
-            b.toxins.push(G.time + 3);
+            b.toxins = [G.time + 3];
             b.hydra = u;
             b.poison = 3;
           }
@@ -2379,6 +2392,7 @@ function prepare(G, u) {
     return;
   }
   if (u.stoneShot && (u.stoneShot.left -= step) < 1e-6) impact(G, u);
+  if (u.biteTargets && G.time - u.bite > 0.7) delete u.biteTargets;
   u.waiting = u.retreating = false;
   u.age += step;
 
@@ -2580,40 +2594,28 @@ const supportRole = (f, t) =>
 const isEscort = (u) =>
   live(u) && !u.summoned && !u.doom && !supportRole(u.f, u.t);
 const inFinalStretch = (u) => (u.s ? u.x <= 100 : u.x >= 900);
-function supportMove(u, troops, foes, target, stride) {
+function supportMove(u, troops, target, stride) {
   const d = dir(u.s);
   let lead = -Infinity;
   for (const v of troops) {
     if (v.lane !== u.lane || !isEscort(v)) continue;
     lead = max(lead, (v.x - u.x) * d);
   }
-  if (lead === -Infinity) {
+  // Wait for replacements instead of backtracking as friendly units approach.
+  if (lead < 0) {
     u.waiting = !target || abs(target.x - u.x) > u.r;
     return;
   }
   const gap = keyOf(u) === 57 ? 100 : 70;
-  let delta = lead - gap;
-  if (delta < 0) {
-    // Ignore small changes in spacing. Never retreat through an enemy.
-    if (delta > -10 || (target && abs(target.x - u.x) <= 55)) return;
-    delta = max(delta, -stride * 0.65, d === 1 ? -u.x : u.x - 1000);
-    for (const v of foes) {
-      if (!live(v) || v.lane !== u.lane) continue;
-      const dx = (v.x - u.x) * d;
-      if (dx < 0) delta = max(delta, min(0, dx + 30));
-    }
-  } else {
-    delta = min(
-      delta,
-      stride,
-      target ? max(0, (target.x - u.x) * d - 30) : Infinity,
-    );
-  }
-  if (abs(delta) < 0.001) return;
+  const delta = min(
+    lead - gap,
+    stride,
+    target ? (target.x - u.x) * d - 30 : Infinity,
+  );
+  if (delta < 0.001) return;
   u.x += d * delta;
-  u.distance += abs(delta);
+  u.distance += delta;
   u.walk = true;
-  u.retreating = delta < 0;
 }
 function actUnit(G, u, lanes, { hits, marches, movers }) {
   if (isWall(u) || u.carrier || (u.coil && live(u.coil))) return;
@@ -2750,6 +2752,7 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
       )
       .sort((a, b) => (a.x - b.x) * d || a.id - b.id),
     q = en[0];
+  const frontTarget = q;
   if (k === 57) {
     const eligible = (v) =>
       live(v) &&
@@ -2873,6 +2876,7 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
     !inStorm(p, u.lane, G.time)
   )
     aps *= 1.2;
+  if (k === 9 && l >= 3 && frac < 0.5) aps *= 1.3;
   u.cd = max(0, u.cd - step * aps);
   if (supportRole(u.f, u.t) && !inFinalStretch(u)) {
     if (engaged && u.cd <= 0.000001 && !u.blind && !u.silence)
@@ -2881,8 +2885,7 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
       supportMove(
         u,
         lanes[u.lane][u.s],
-        foes,
-        q,
+        frontTarget,
         min(flightGap, step * u.v * speed),
       );
     return;
@@ -3362,6 +3365,8 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
                 ? plan + 1
                 : -1;
   const totalTrained = p.matchStats.trained.reduce((n, v) => n + v, 0);
+  const recent = p.recentTraining || [];
+  const mythShare = recent.filter(t => t >= 6).length / max(1, recent.length);
   const support = plan === 3 ? 1 : plan === 4 ? 4 : plan >= 5 ? 0 : -1;
   const opener = p.f === 6 ? 8 : p.f === 2 ? 7 : -1;
   const emergency = lanes.some(
@@ -3583,7 +3588,7 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
             repeated &&
             v.army.some((u) => u.t === t && ratio(u) > 0.35) &&
             p.levels[battle.partner] >= 0;
-          value += pressure ? 8 : crowded ? 3 : repeated ? 11 : 14;
+          value += pressure ? 6 : crowded ? 1 : repeated ? 4 : 8;
         }
         if (!supportFirst && v.army.length)
           value += pairScore(p, v, t, battle, threat);
@@ -3600,6 +3605,18 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
           value += 8;
       }
       if (p.f === 5 && p.aiOpening == null && t === 6 && !urgent) value += 3;
+      // Favour inexpensive, upgraded escorts when the last wave was top heavy.
+      // Keep urgent counters and support rescues independent of army composition.
+      if (!urgent && !emergency && !supportFirst && recent.length >= 4) {
+        if (t >= 6) {
+          value -= max(0, mythShare - 0.42) * 28;
+          value -= max(0, recent.filter(n => n === t).length - 2) * 2;
+        } else if (t !== 3) {
+          value += min(3, p.levels[t]) * 1.25;
+          if (q && counters[q.t]?.includes(t)) value += 2;
+          if (!screen && v.army.some(a => a.r >= 120) && t !== 2) value += 3;
+        }
+      }
       const cand = { t, lane: v.i, value, urgent };
       if (t === p.t && v.i === p.lane) current = cand;
       if (!best || value > best.value) best = cand;
@@ -3902,7 +3919,7 @@ function ai(G, s = 1, dif = G.level) {
     t < 10
       ? price(p, t)
       : t >= 14
-        ? pathPrice(p, t - 14)
+        ? (t === 17 ? barracksPrice(p) : pathPrice(p, t - 14))
         : t === 10
           ? p.ult
             ? Infinity
@@ -3923,7 +3940,7 @@ function ai(G, s = 1, dif = G.level) {
           p.levels[0] >= 1 &&
           (p.levels[t] < 1 || p.matchStats.trained[t] >= 2)
         )
-          score += p.levels[t] < 0 ? 110 : 72;
+          score += p.levels[t] < 0 ? 70 : 32;
         if (
           t === battle.partner &&
           p.levels[battle.primary] >=
@@ -3977,6 +3994,10 @@ function ai(G, s = 1, dif = G.level) {
                 ? 12
                 : 6;
         score += [0, 3, 7, 16][p.div[branch]] || 0;
+      }
+      if (t < 6 && p.levels[t] >= 0 && p.matchStats.trained[t]) {
+        const use = min(5, p.matchStats.trained[t]);
+        score += min(44, (use + 1) * 300 / price(p, t));
       }
       if (Number.isFinite(research(t)))
         choices.push({ t, score, cost: research(t) });
@@ -4161,6 +4182,10 @@ function ai(G, s = 1, dif = G.level) {
       p.aiCasts >= 2 ? (modern ? 51 + min(12, p.aiCasts * 1.4) : 49) : 10,
     );
     add(13, p.aiUlts >= 1 ? 54 : 12);
+    if (coreLevels >= 2 && (s ? G.bar : 100 - G.bar) < 76 && p.barracks < maxBarracks) {
+      const basic = (p.recentTraining || []).filter(t => t < 6).length;
+      add(17, 56 + min(40, G.time / 8) + basic * 2 - 5 * p.barracks);
+    }
     if (
       !choices.some((c) => c.t === p.saveFor) ||
       p.saveFor == null ||
@@ -4713,15 +4738,16 @@ function samsara(p) {
 }
 function productionDuration(p, t = p.t) {
   const pct = t >= 6 ? samsara(p) : 0;
-  return round((stats(p.f, t).time * tickRate * (100 - pct)) / 100);
+  // Multiply all reductions before rounding once to the simulation clock.
+  return round(stats(p.f, t).time * tickRate * (100 - pct) * (100 - trainingDiscount(p, t)) / 10000);
 }
 function productionTime(p, t = p.t) {
   return productionDuration(p, t) / tickRate;
 }
 function recruitStats(p, t, l = 0) {
   const a = stats(p.f, t, l);
+  if (p.barracks || p.f === 7) a.time = productionTime(p, t);
   if (p.f === 7) {
-    a.time = productionTime(p, t);
     inheritStats(a, legacy(p));
   }
   return a;
@@ -4758,6 +4784,10 @@ function tick(G, bot = true) {
         p.thinkAt = G.time;
       }
       if (p.t >= 6) p.thinkAt = G.time;
+      if (bot && (s || G.watch)) {
+        (p.recentTraining ||= []).push(p.t);
+        if (p.recentTraining.length > 8) p.recentTraining.shift();
+      }
       p.productionTicks = 0;
     }
   }
@@ -5099,7 +5129,7 @@ function start() {
     btn("pause", mp?"Menü":"II", "", false, 'aria-label="Menü"') +
     "</div>";
   $("bank").innerHTML =
-    '<div class="row center"><span class="sun">☀</span><div><b id="favor"></b><div class="label">Gunst</div></div></div><button id="income" data-act="faith" title="Gunst ausbauen (G)"></button><div class="row center" style="margin-top:9px">' +
+    '<div class="row center"><span class="sun">☀</span><div><b id="favor"></b><div class="label">Gunst</div></div></div><button id="income" data-act="faith" title="Gunst ausbauen (G)"></button><button id="training" data-act="training" title="Kaserne öffnen (K)"></button><div class="row center" style="margin-top:4px">' +
     btn("help", "?", "", false, 'aria-label="Anleitung" title="Anleitung"') +
     btn("pause", "Menü") +
     "</div>";
@@ -5144,6 +5174,8 @@ function hud() {
     t = p.t,
     ft = productionTime(p, t);
   setLabel("favor", floor(p.g + 1e-6));
+  setLabel("training", "Kaserne " + p.barracks + "/10 · K");
+  $("training").classList.toggle("affordable", p.g >= barracksPrice(p));
   setLabel(
     "income",
     (p.f === 7
@@ -5274,7 +5306,8 @@ const handbook = [
   ]],
   ["Gunst", "Wie finanzierst du deine Armee?", [
     ["Deine Einnahmen", "Du startest mit 30 Gunst und erhältst jede Sekunde 1 Gunst. Ein Abschuss bringt normalerweise 3 Gunst für eine Basiseinheit oder 7 für eine Kreatur. Ein regulärer Durchbruch bringt mindestens 5 Gunst."],
-    ["Wähle mit G einen Weg", "Der erste Kauf legt deinen Gunstweg für die Partie fest. Jeder Weg hat zehn Stufen. Nur die Inder können alle drei Wege gleichzeitig ausbauen."],
+    ["Wähle mit G einen Weg", "Der erste Kauf eines Wegs legt deinen Gunstweg für die Partie fest. Jeder Weg hat zehn Stufen. Nur die Inder können alle drei Wege gleichzeitig ausbauen."],
+    ["Kaserne", "K öffnet die Kaserne. Jede der zehn Stufen verkürzt die Ausbildung um 3 % für Basiseinheiten und 2 % für Kreaturen. Dein Gunstweg bleibt frei wählbar."],
     ["Tempel oder Tribut", "Der Tempel liefert je Stufe 0,25 Gunst pro Sekunde. Tribut bringt je Stufe 8 zusätzliche Gunst pro regulärem Durchbruch, bei Plünderern 4."],
     ["Opfergabe", "Jede Stufe bringt 2 zusätzliche Gunst pro besiegter regulärer Einheit. Beschworene Einheiten lösen diesen Bonus nicht aus."],
   ]],
@@ -5287,7 +5320,7 @@ const handbook = [
   ["Steuerung", "Tasten und Bedienung", [
     ["W / S oder ↑ / ↓", "Wähle die Linie für die nächste Einheit und für gezielte Götterkräfte. Du kannst die Linie auch direkt anklicken oder antippen."],
     ["1 bis 9 und 0", "Wähle eine der zehn Einheitenkarten. Die Taste 0 gehört zur letzten Karte. Bei gesperrten Einheiten öffnet sich die Freischaltung."],
-    ["U · G · B", "U öffnet die Upgrades, G die Gunstwege und B die Gegnerübersicht. Während du ein Menü liest, ruht die Schlacht. Esc schliesst es."],
+    ["U · G · K · B", "U öffnet die Upgrades, G die Gunstwege, K die Kaserne und B die Gegnerübersicht. Während du ein Menü liest, ruht die Schlacht. Esc schliesst es."],
     ["Q · E · Pause", "Q aktiviert die kostenlose Kraft, E die ultimative Kraft. Esc oder die Leertaste pausiert die Schlacht. Bei KI gegen KI kannst du das Tempo ändern und über die Volksnamen beide Armeen ansehen."],
   ]],
 ];
@@ -5324,7 +5357,7 @@ function pause() {
 const resultSum = (a) => a.reduce((n, v) => n + v, 0);
 const earned = (m) => m.income + m.refunds + m.killGunst + m.breachGunst;
 const spent = (m) =>
-  m.spentUnlocks + m.spentUnits + m.spentFaith + m.spentDivine + m.spentSpells;
+  m.spentUnlocks + m.spentUnits + m.spentBarracks + m.spentFaith + m.spentDivine + m.spentSpells;
 const resultNumber = (v) => Math.round(v).toLocaleString("de-CH");
 const resultColors = ["#67c6ff", "#ff8879"];
 function resultComparison(label, a, b) {
@@ -5580,7 +5613,7 @@ function resultPage(tab = 0) {
                 : paths[x.path] + " " + x.faith) +
             "</b><small>Bonus: " +
             resultNumber(x.bonus) +
-            " Gunst</small></div>",
+            " Gunst · Kaserne " + x.barracks + "/10</small></div>",
         )
         .join("") +
       "</div></div>" +
@@ -5588,6 +5621,7 @@ function resultPage(tab = 0) {
       compare("Einheiten freigeschaltet", (_, m) => m.spentUnlocks) +
       compare("Einheiten verbessert", (_, m) => m.spentUnits) +
       compare("Gunstweg", (_, m) => m.spentFaith) +
+      compare("Kaserne", (_, m) => m.spentBarracks) +
       compare("Götter ausgebaut", (_, m) => m.spentDivine) +
       compare("Götterkräfte eingesetzt", (_, m) => m.spentSpells) +
       compare("Gesamt ausgegeben", (_, m) => spent(m)) +
@@ -5654,6 +5688,28 @@ function end() {
   beep(G.winner ? 160 : 690, 0.7);
 }
 const fmt = (x) => Number(x.toFixed(2)).toString().replace(".", ",");
+function trainingPanel() {
+  panel = "training";
+  const p = G.ps[0], level = p.barracks, cost = barracksPrice(p);
+  const next = Number.isFinite(cost) ? {...p, barracks:level+1} : null;
+  const group = (title, types) => {
+    const t = types[0];
+    const bonus = a => (a.barracks ? "−" : "") + trainingDiscount(a,t) + " %";
+    return `<div class="profile"><div class="row between"><h3>${title}</h3>
+      <b>${bonus(p)}${next ? " → " + bonus(next) : ""}</b></div>
+      <div class="train-time label"><span>Einheit</span><span>Jetzt</span><span>${next ? "Stufe " + next.barracks : "Max."}</span></div>
+      ${types.map(i => `<div class="train-time"><span><img src="${thumbs[10*p.f+i]}" alt="">${names[p.f][i]}</span>
+        <span>${fmt(productionTime(p,i))} s</span><b>${next ? fmt(productionTime(next,i))+" s" : "✓"}</b></div>`).join("")}</div>`;
+  };
+  show(`<div class="row between"><div><div class="label">Partie pausiert</div><h2>Kaserne</h2></div>
+    <div class="row"><h3>☀ ${floor(p.g)} Gunst</h3>${btn("close","Weiterspielen · K")}</div></div>
+    <div class="profile barracks"><div class="row between"><h3>Stufe ${level} / ${maxBarracks}</h3>
+    <p>Unabhängig vom Gunstweg · Pro Stufe 3 % kürzere Ausbildung für Basiseinheiten und 2 % für Kreaturen.</p></div>
+    <div class="training-levels">${Array.from({length:maxBarracks},(_,i)=>`<i class="${i<level?"paid":""}"></i>`).join("")}</div></div>
+    <div class="training-grid">${group("Basiseinheiten",[0,1,2,3,4,5])}${group("Kreaturen",[6,7,8,9])}</div>
+    <div class="foot row between"><p>Die Zeiten enthalten alle Volksboni. Die laufende Ausbildung profitiert sofort.</p>
+    ${btn("barracks", !next ? "Voll ausgebaut" : "Stufe "+next.barracks+" ausbauen · "+cost+" ☀","gold",p.g<cost)}</div>`);
+}
 function faith() {
   panel = "faith";
   const p = G.ps[0],
@@ -5670,7 +5726,7 @@ function faith() {
       ? "+" + tributeBonus(0, l) + " · Plünderer +" + tributeBonus(3, l)
       : "+" + fmt(pathBonus(i, l)) + suffix[i];
   show(`<div class="row between"><div><div class="label">Partie pausiert</div><h2>Göttliche Gunst</h2></div><div class="row"><h3><b>☀ ${floor(p.g)} Gunst</b></h3>${btn("close", "Weiterspielen · G")}</div></div>
-  <p style="margin:20px 0">${p.f === 7 ? "Alle drei Wege bis Stufe 10 verfügbar. Zusätzliche Gunst bisher: " + floor(p.bonus) + " ☀" : chosen < 0 ? "Wähle einen Weg für die gesamte Partie. Jeder Weg lässt sich bis Stufe 10 ausbauen." : "Dein Weg ist festgelegt. Bisheriger Bonus: " + fmt(floor(p.bonus + 1e-6)) + " Gunst. Maximal Stufe 10, jede weitere Stufe wird teurer."}</p>
+  <p style="margin:14px 0">${p.f === 7 ? "Alle drei Wege bis Stufe 10 verfügbar. Zusätzliche Gunst bisher: " + floor(p.bonus) + " ☀" : chosen < 0 ? "Wähle einen Weg für die gesamte Partie. Jeder Weg lässt sich bis Stufe 10 ausbauen." : "Dein Weg ist festgelegt. Bisheriger Bonus: " + fmt(floor(p.bonus + 1e-6)) + " Gunst. Maximal Stufe 10, jede weitere Stufe wird teurer."}</p>
   <div class="paths">${paths
     .map((label, i) => {
       const active = p.f === 7 ? !!p.paths[i] : chosen === i,
@@ -5862,7 +5918,7 @@ function opponentPage() {
   const states = ["Passiv", "Aktive Fähigkeit · Q", "Ultimative Kraft · E"];
   show(`<div class="row between"><div class="row">${badge(f)}<div><div class="label">${G.watch?(viewSide?"KI rechts":"KI links"):"Gegnerübersicht"}</div><h2>${factions[f]} · ${gods[f]}</h2></div></div>${btn("close", "Weiterspielen ×")}</div>
     ${opponentCards(p)}<div class="content enemy-overview"><div><div class="profile"><div class="label">Volksboni</div>${gifts[f].map((x) => "<p>◆ " + x + "</p>").join("")}</div>
-      <div class="profile enemy-path"><div class="label">Gunstweg</div><h3>${pathText}</h3><p>${bonusText}</p>${p.f === 7 || p.path < 0 ? "" : '<div class="enemy-levels">' + Array.from({ length: maxFaithLevel }, (_, i) => '<i class="' + (i < p.faith ? "filled" : "") + '"></i>').join("") + "</div>"}</div></div>
+      <div class="profile enemy-path"><div class="label">Gunstweg · Kaserne ${p.barracks}/10</div><h3>${pathText}</h3><p>${bonusText}</p>${p.f === 7 || p.path < 0 ? "" : '<div class="enemy-levels">' + Array.from({ length: maxFaithLevel }, (_, i) => '<i class="' + (i < p.faith ? "filled" : "") + '"></i>').join("") + "</div>"}</div></div>
     <div><div class="label">Götterkräfte von ${gods[f]}</div>${powers[f]
       .map((v, j) => {
         const locked = j === 2 && !p.ult,
@@ -6072,7 +6128,7 @@ function act(key) {
   let [a, i, j] = key.split(":");
   i = +i;
   j = +j;
-  if(G?.watch && ["unit","upgrade","buy","power","confirm","path","commitPath","god","faith"].includes(a))return;
+  if(G?.watch && ["unit","upgrade","buy","power","confirm","path","commitPath","god","faith","training","barracks"].includes(a))return;
   if(onlineAction(a,i))return;
   switch (a) {
     case "main": mainMenu(); break;
@@ -6150,6 +6206,13 @@ function act(key) {
     case "unit":
       if (panel) book(i);
       else choose(i);
+      break;
+    case "training":
+      trainingPanel();
+      break;
+    case "barracks":
+      if (!netCommand("buy", 17) && buy(G, 0, 17)) beep(820, 0.35);
+      trainingPanel();
       break;
     case "faith":
       faith();
@@ -6317,6 +6380,7 @@ onkeydown = (e) => {
   }
   if (
     (G?.watch && k==="u" && panel.startsWith("opponent")) || (k === "g" && (panel === "faith" || panel === "confirmPath")) ||
+    (k === "k" && panel === "training") ||
     (k === "u" && panel === "upgrade") ||
     (k === "b" && (panel === "opponent" || panel === "opponentUnit"))
   ) {
@@ -6331,6 +6395,7 @@ onkeydown = (e) => {
   if (/^[0-9]$/.test(k)) choose((+k + 9) % 10);
   if (k === "u") book(p.t);
   if (k === "g") faith();
+  if (k === "k") trainingPanel();
   if (k === "b") opponentPage();
   if (k === "q" || k === "e") power(+(k === "e"));
   if (k === " ") {
@@ -6660,7 +6725,7 @@ function skyStone(u) {
   ctx.restore();
 }
 function unit(u, fall = 0) {
-  let x = screenX(u) + (u.spread || 0),
+  let x = screenX(u),
     y = cy(u.lane) + 28 + (u.depth || 0),
     t = u.t,
     f = u.f,
@@ -6905,7 +6970,7 @@ function unit(u, fall = 0) {
     ctx.save();
     if (filter) ctx.filter = filter;
     ctx.scale(size / 90, size / 90);
-    hydra(u, 90, impact);
+    hydra(u);
     ctx.restore();
   } else ctx.drawImage(img, -w / 2, -h, w, h);
   if (!fall && u.echoUntil > G.time && !inStorm(G.ps[u.s], u.lane, G.time)) {
@@ -6926,7 +6991,7 @@ function unit(u, fall = 0) {
   }
   ctx.restore();
   if (fall) return;
-  u.barY = y - size - 9 - (k === 9 ? 9 : 0);
+  u.barY = y - size - 9;
   u.barX = x;
 }
 function thirdEye(x, y, remaining, pulse) {
@@ -7034,37 +7099,109 @@ function bird(x, y, scale = 1, side = 1) {
   ellipse(16 * scale, -4, 2, 1.5, "#9affff");
   ctx.restore();
 }
-function hydra(u, h, impact) {
-  const t = G.time + acc,
-    w = h * 1.14;
-  for (let i = 0; i < u.heads; i++) {
-    let f = i / (u.heads - 1),
-      stretch = i >= (u.oldHeads || 99) ? clamp((t - u.grew) * 3, 0, 1) : 1;
-    let bite = Math.sin(
-      Math.PI * clamp((t - (u.bite ?? -10) - i * 0.024) / 0.25, 0, 1),
-    );
-    let x = (-0.52 + f * 1.12) * w + 3 * Math.sin(t * 4 + i) + bite * 16,
-      y =
-        -h * (0.34 + stretch * (0.32 + 0.27 * Math.sin(f * Math.PI))) +
-        Math.cos(t * 3 + i) * 3 +
-        (u.heads >= 5 ? (i % 2 ? 8 : -8) : 0) +
-        bite * 8;
-    for (let [width, col] of [
-      [13, "#170f23"],
-      [10, "#7d43ac"],
-      [4, "#d6a65b"],
-    ]) {
-      ctx.strokeStyle = col;
-      ctx.lineWidth = width;
-      ctx.beginPath();
-      ctx.moveTo(0, -12);
-      ctx.bezierCurveTo(x * 0.4, -38, x - 23, y + 28, x, y + 4);
-      ctx.stroke();
-    }
-    let sz = clamp(40 - u.heads * 2, 23, 36) * stretch;
-    ctx.drawImage(figures[13], x - sz * 0.38, y - sz * 0.5, sz, sz * 0.84);
+// Cut the open jaws and coiled base from the same artwork as the unit card.
+// Coordinates are relative to the trimmed 270 x 250 portrait.
+function hydraParts(img) {
+  function part(x, y, w, h, contour) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const g = c.getContext("2d");
+    g.translate(-x, -y);
+    g.clip(new Path2D(contour));
+    g.drawImage(img, 0, 0, 270, 250);
+    return c;
   }
-  ctx.drawImage(figures[12], -w * 0.43, -h * 0.37, w * 0.86, h * 0.37);
+  return {
+    head: part(110,0,102,63,"M110 0 H211 V61 H155 L145 44 L121 50 L123 36 L110 33Z"),
+    coil: part(0,151,252,99,"M0 151 H81 L104 183 L86 201 L125 221 L167 210 L200 198 H252 V250 H0Z"),
+  };
+}
+let hydraArt;
+function hydraNeck(x, y, base, size, stretch) {
+  const width = size * 0.43, root = -14;
+  const curve = new Path2D();
+  const c1 = base + 16, c2 = x - 26 * stretch;
+  const y1 = root + (y - root) * 0.42, y2 = y + 4 - min(34, max(0, x - base - 40)*.5);
+  curve.moveTo(base,root);
+  curve.bezierCurveTo(c1,y1,c2,y2,x,y);
+  ctx.lineCap = "round";
+  function stripe(dx, dy, w, color) {
+    ctx.save();
+    ctx.translate(dx,dy);
+    ctx.lineWidth = w;
+    ctx.strokeStyle = color;
+    ctx.stroke(curve);
+    ctx.restore();
+  }
+  stripe(0,0,width+2.7,"#100e23");
+  stripe(0,0,width,"#212446");
+  stripe(-width*.16,-1,width*.43,"#515b98");
+  stripe(width*.24,1,width*.35,"#e6a544");
+  stripe(width*.24,1,width*.18,"#ffea91");
+  // Short scale seams follow the bend instead of sliding along a straight tube.
+  ctx.lineWidth = 0.9;
+  ctx.strokeStyle = "#120f36ac";
+  ctx.beginPath();
+  const count = min(24, Math.ceil(Math.hypot(x-base,y-root)/5));
+  for (let i=1;i<count;i++) {
+    const t=i/count, a=1-t;
+    const px=a**3*base+3*a*a*t*c1+3*a*t*t*c2+t**3*x;
+    const py=a**3*root+3*a*a*t*y1+3*a*t*t*y2+t**3*y;
+    ctx.moveTo(px-width*.43,py-1);
+    ctx.lineTo(px-width*.16,py+1);
+    ctx.lineTo(px,py-1);
+    ctx.lineTo(px+width*.42,py+1);
+  }
+  ctx.stroke();
+}
+function hydra(u) {
+  hydraArt ||= hydraParts(sprites[0][9]);
+  const time = G.time + acc;
+  const age = time - (u.bite ?? -10);
+  const raging = u.l >= 3 && u.hp < u.h * 0.5;
+  const sway = time * (raging ? 5 : 3) + u.id;
+  // Stable neck origins keep the existing heads in place as new ones grow.
+  const poses = [[-9,-63],[17,-42],[-34,-42],[19,-71],[-37,-67],
+                 [43,-53],[-12,-28],[40,-27]];
+  ctx.save();
+  const heads = [];
+  for (let i=u.heads-1;i>=0;i--) {
+    const stretch = i >= (u.oldHeads || 99) ? clamp((time-u.grew)*2.6,0,1) : 1;
+    if (stretch < .02) continue;
+    const base = poses[i][0]*.42;
+    const size = (i < 2 ? 35 : 28) * Math.sqrt(stretch);
+    let x = base+(poses[i][0]-base+3*Math.sin(sway+i*2))*stretch;
+    let y = -15+(poses[i][1]+15+2.4*Math.cos(sway+i))*stretch;
+    const aim = u.biteTargets?.[i];
+    const phase = (age-i*.033)/.4;
+    let angle = .05*Math.sin(sway+i);
+    if (aim && phase>=0 && phase<1) {
+      const target = G.units.find(v=>v.id===aim.id);
+      const tx = ((target ? screenX(target) : X(aim.x))-screenX(u))*dir(u.s)*90/84;
+      const ty = (cy(aim.lane)-cy(u.lane)-28+(i%3-1)*9)*90/84;
+      const snap = phase < .19 ? -.08*Math.sin(phase/.19*Math.PI) :
+        phase < .48 ? (phase-.19)/.29 : .5+.5*Math.cos((phase-.48)/.52*Math.PI);
+      angle += clamp(Math.atan2(ty-y,max(10,tx-x)),-.85,.85)*max(0,snap);
+      x += (tx-size*.64-x)*snap;
+      y += (ty-size*.38*Math.sin(angle)-y)*snap;
+    }
+    hydraNeck(x,y,base,size,stretch);
+    heads.push({x,y,angle,size});
+  }
+  for (const {x,y,angle,size} of heads) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.drawImage(hydraArt.head,-size*.29,-size*.41,size,size*.62);
+    if (raging) {
+      ctx.fillStyle = "#ff401c";
+      ctx.fillRect(size*.32,-size*.29,2.6,1.9);
+    }
+    ctx.restore();
+  }
+  ctx.drawImage(hydraArt.coil,-44,-29,84,31);
+  ctx.restore();
 }
 function unitMagic(u, w, h, k) {
   const t = G.time + acc;
@@ -7841,28 +7978,12 @@ function draw() {
   for (const group of groups) {
     group.sort((a, b) => b.v - a.v || a.id - b.id);
     for (const [i, u] of group.entries()) {
-      let depth = 0,
-        stack = 0;
-      const d = dir(u.s),
-        x = screenX(u);
+      let depth = 0;
+      const x = screenX(u);
       for (const [j, b] of group.entries()) {
         if (b === u) continue;
-        let gap = (screenX(b) - x) * d;
-        if (abs(gap) > 76) continue;
-        const proximity = clamp((76 - abs(gap)) / 52, 0, 1);
-
-        depth += (i < j ? -1 : 1) * 11 * proximity;
-        if (!u.walk && !b.walk && (gap > 0 || (gap === 0 && i > j)))
-          stack += max(0, 23 - gap);
-      }
-      // Give opposing silhouettes space to strike without changing simulation coordinates.
-      let clearance = 0;
-      if(!isWall(u) && !u.dive && !u.carrier && !u.lift && !u.jumpAnim){
-        for(const enemy of groups[2*u.lane+1-u.s]){
-          if(enemy.dive || enemy.carrier || enemy.flightUntil>G.time) continue;
-          const gap=(screenX(enemy)-x)*d;
-          if(gap>=0 && gap<82) clearance=max(clearance,min(15,(82-gap)*0.36));
-        }
+        const gap = abs(screenX(b) - x);
+        if (gap < 76) depth += (i < j ? -1 : 1) * 11 * clamp((76-gap)/52,0,1);
       }
       const blend = u.lastDraw == null ? 1 :
         1 - Math.exp(-16 * max(0, G.time + acc - u.lastDraw));
@@ -7870,7 +7991,6 @@ function draw() {
       const depthLimit = u.lane === 6 ? 4 : 10;
       u.depth =
         (u.depth || 0) * (1 - blend) + clamp(depth, -10, depthLimit) * blend;
-      u.spread = (u.spread || 0) * (1 - blend) - d * (min(stack, 42)+clearance) * blend;
     }
   }
   for (const u of G.units
@@ -8504,7 +8624,7 @@ function applyInputs(m, commands) {
     if (m.paused || m.stalled || G.winner >= 0) continue;
     if (k === "lane" && i >= 0 && i < 7) p.lane = i;
     if (k === "unit" && i >= 0 && i < 10 && p.levels[i] >= 0) p.t = i;
-    if (k === "buy" && i >= 0 && i <= 16 && !buy(G, 1, i)) m.failed = seq;
+    if (k === "buy" && i >= 0 && i <= 17 && !buy(G, 1, i)) m.failed = seq;
     if (k === "cast" && (i === 0 || i === 1) && !cast(G, 1, i)) m.failed = seq;
   }
 }
@@ -8640,6 +8760,8 @@ function guestUnit(u) {
             : v;
   }
   a.x = 1000 - a.x;
+  if (u.biteTargets && u.bite != null)
+    a.biteTargets = u.biteTargets.map(v => ({...mirrorPoint(v), id:v.id}));
   if (u.aim != null) a.aim = 1000 - u.aim;
   if (u.prey) a.prey = mirrorPoint(u.prey);
   if (u.stoneShot)
@@ -8658,7 +8780,7 @@ function guestUnit(u) {
 }
 function guestPlayer(p, own, final) {
   const a = {};
-  for (const k of "f levels paths path faith div ult lost mythLost stormStart skyUntil freezeUntil portal mist".split(
+  for (const k of "f levels paths path faith barracks div ult lost mythLost stormStart skyUntil freezeUntil portal mist".split(
     " ",
   ))
     a[k] = p[k];
@@ -8739,7 +8861,6 @@ function guestSnapshot(m, d) {
     u.prevX = b ? b.prevX + ((b.x - b.prevX) * acc) / step : u.x;
     u.prevDistance = b ? b.distance || 0 : u.distance || 0;
     u.depth = b?.depth || 0;
-    u.spread = b?.spread || 0;
     u.lastDraw = b?.lastDraw;
   }
   for (const e of g.fx) e.heard = heard.has(e.eid);
@@ -8777,6 +8898,7 @@ function refreshNetPanel() {
   const y = overlay.firstElementChild?.scrollTop || 0;
   if (panel === "upgrade") book(index);
   else if (panel === "faith") faith();
+  else if (panel === "training") trainingPanel();
   else if (panel === "opponent") opponentPage();
   else return;
   overlay.firstElementChild.scrollTop = y;
@@ -8849,6 +8971,7 @@ function onlineTick(now, dt) {
         p.levels,
         p.div,
         p.paths,
+        p.barracks,
         p.ult,
         p.lost,
         p.mythLost,

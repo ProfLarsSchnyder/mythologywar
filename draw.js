@@ -315,7 +315,7 @@ function skyStone(u) {
   ctx.restore();
 }
 function unit(u, fall = 0) {
-  let x = screenX(u) + (u.spread || 0),
+  let x = screenX(u),
     y = cy(u.lane) + 28 + (u.depth || 0),
     t = u.t,
     f = u.f,
@@ -560,7 +560,7 @@ function unit(u, fall = 0) {
     ctx.save();
     if (filter) ctx.filter = filter;
     ctx.scale(size / 90, size / 90);
-    hydra(u, 90, impact);
+    hydra(u);
     ctx.restore();
   } else ctx.drawImage(img, -w / 2, -h, w, h);
   if (!fall && u.echoUntil > G.time && !inStorm(G.ps[u.s], u.lane, G.time)) {
@@ -581,7 +581,7 @@ function unit(u, fall = 0) {
   }
   ctx.restore();
   if (fall) return;
-  u.barY = y - size - 9 - (k === 9 ? 9 : 0);
+  u.barY = y - size - 9;
   u.barX = x;
 }
 function thirdEye(x, y, remaining, pulse) {
@@ -689,37 +689,109 @@ function bird(x, y, scale = 1, side = 1) {
   ellipse(16 * scale, -4, 2, 1.5, "#9affff");
   ctx.restore();
 }
-function hydra(u, h, impact) {
-  const t = G.time + acc,
-    w = h * 1.14;
-  for (let i = 0; i < u.heads; i++) {
-    let f = i / (u.heads - 1),
-      stretch = i >= (u.oldHeads || 99) ? clamp((t - u.grew) * 3, 0, 1) : 1;
-    let bite = Math.sin(
-      Math.PI * clamp((t - (u.bite ?? -10) - i * 0.024) / 0.25, 0, 1),
-    );
-    let x = (-0.52 + f * 1.12) * w + 3 * Math.sin(t * 4 + i) + bite * 16,
-      y =
-        -h * (0.34 + stretch * (0.32 + 0.27 * Math.sin(f * Math.PI))) +
-        Math.cos(t * 3 + i) * 3 +
-        (u.heads >= 5 ? (i % 2 ? 8 : -8) : 0) +
-        bite * 8;
-    for (let [width, col] of [
-      [13, "#170f23"],
-      [10, "#7d43ac"],
-      [4, "#d6a65b"],
-    ]) {
-      ctx.strokeStyle = col;
-      ctx.lineWidth = width;
-      ctx.beginPath();
-      ctx.moveTo(0, -12);
-      ctx.bezierCurveTo(x * 0.4, -38, x - 23, y + 28, x, y + 4);
-      ctx.stroke();
-    }
-    let sz = clamp(40 - u.heads * 2, 23, 36) * stretch;
-    ctx.drawImage(figures[13], x - sz * 0.38, y - sz * 0.5, sz, sz * 0.84);
+// Cut the open jaws and coiled base from the same artwork as the unit card.
+// Coordinates are relative to the trimmed 270 x 250 portrait.
+function hydraParts(img) {
+  function part(x, y, w, h, contour) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const g = c.getContext("2d");
+    g.translate(-x, -y);
+    g.clip(new Path2D(contour));
+    g.drawImage(img, 0, 0, 270, 250);
+    return c;
   }
-  ctx.drawImage(figures[12], -w * 0.43, -h * 0.37, w * 0.86, h * 0.37);
+  return {
+    head: part(110,0,102,63,"M110 0 H211 V61 H155 L145 44 L121 50 L123 36 L110 33Z"),
+    coil: part(0,151,252,99,"M0 151 H81 L104 183 L86 201 L125 221 L167 210 L200 198 H252 V250 H0Z"),
+  };
+}
+let hydraArt;
+function hydraNeck(x, y, base, size, stretch) {
+  const width = size * 0.43, root = -14;
+  const curve = new Path2D();
+  const c1 = base + 16, c2 = x - 26 * stretch;
+  const y1 = root + (y - root) * 0.42, y2 = y + 4 - min(34, max(0, x - base - 40)*.5);
+  curve.moveTo(base,root);
+  curve.bezierCurveTo(c1,y1,c2,y2,x,y);
+  ctx.lineCap = "round";
+  function stripe(dx, dy, w, color) {
+    ctx.save();
+    ctx.translate(dx,dy);
+    ctx.lineWidth = w;
+    ctx.strokeStyle = color;
+    ctx.stroke(curve);
+    ctx.restore();
+  }
+  stripe(0,0,width+2.7,"#100e23");
+  stripe(0,0,width,"#212446");
+  stripe(-width*.16,-1,width*.43,"#515b98");
+  stripe(width*.24,1,width*.35,"#e6a544");
+  stripe(width*.24,1,width*.18,"#ffea91");
+  // Short scale seams follow the bend instead of sliding along a straight tube.
+  ctx.lineWidth = 0.9;
+  ctx.strokeStyle = "#120f36ac";
+  ctx.beginPath();
+  const count = min(24, Math.ceil(Math.hypot(x-base,y-root)/5));
+  for (let i=1;i<count;i++) {
+    const t=i/count, a=1-t;
+    const px=a**3*base+3*a*a*t*c1+3*a*t*t*c2+t**3*x;
+    const py=a**3*root+3*a*a*t*y1+3*a*t*t*y2+t**3*y;
+    ctx.moveTo(px-width*.43,py-1);
+    ctx.lineTo(px-width*.16,py+1);
+    ctx.lineTo(px,py-1);
+    ctx.lineTo(px+width*.42,py+1);
+  }
+  ctx.stroke();
+}
+function hydra(u) {
+  hydraArt ||= hydraParts(sprites[0][9]);
+  const time = G.time + acc;
+  const age = time - (u.bite ?? -10);
+  const raging = u.l >= 3 && u.hp < u.h * 0.5;
+  const sway = time * (raging ? 5 : 3) + u.id;
+  // Stable neck origins keep the existing heads in place as new ones grow.
+  const poses = [[-9,-63],[17,-42],[-34,-42],[19,-71],[-37,-67],
+                 [43,-53],[-12,-28],[40,-27]];
+  ctx.save();
+  const heads = [];
+  for (let i=u.heads-1;i>=0;i--) {
+    const stretch = i >= (u.oldHeads || 99) ? clamp((time-u.grew)*2.6,0,1) : 1;
+    if (stretch < .02) continue;
+    const base = poses[i][0]*.42;
+    const size = (i < 2 ? 35 : 28) * Math.sqrt(stretch);
+    let x = base+(poses[i][0]-base+3*Math.sin(sway+i*2))*stretch;
+    let y = -15+(poses[i][1]+15+2.4*Math.cos(sway+i))*stretch;
+    const aim = u.biteTargets?.[i];
+    const phase = (age-i*.033)/.4;
+    let angle = .05*Math.sin(sway+i);
+    if (aim && phase>=0 && phase<1) {
+      const target = G.units.find(v=>v.id===aim.id);
+      const tx = ((target ? screenX(target) : X(aim.x))-screenX(u))*dir(u.s)*90/84;
+      const ty = (cy(aim.lane)-cy(u.lane)-28+(i%3-1)*9)*90/84;
+      const snap = phase < .19 ? -.08*Math.sin(phase/.19*Math.PI) :
+        phase < .48 ? (phase-.19)/.29 : .5+.5*Math.cos((phase-.48)/.52*Math.PI);
+      angle += clamp(Math.atan2(ty-y,max(10,tx-x)),-.85,.85)*max(0,snap);
+      x += (tx-size*.64-x)*snap;
+      y += (ty-size*.38*Math.sin(angle)-y)*snap;
+    }
+    hydraNeck(x,y,base,size,stretch);
+    heads.push({x,y,angle,size});
+  }
+  for (const {x,y,angle,size} of heads) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.drawImage(hydraArt.head,-size*.29,-size*.41,size,size*.62);
+    if (raging) {
+      ctx.fillStyle = "#ff401c";
+      ctx.fillRect(size*.32,-size*.29,2.6,1.9);
+    }
+    ctx.restore();
+  }
+  ctx.drawImage(hydraArt.coil,-44,-29,84,31);
+  ctx.restore();
 }
 function unitMagic(u, w, h, k) {
   const t = G.time + acc;
@@ -1496,28 +1568,12 @@ function draw() {
   for (const group of groups) {
     group.sort((a, b) => b.v - a.v || a.id - b.id);
     for (const [i, u] of group.entries()) {
-      let depth = 0,
-        stack = 0;
-      const d = dir(u.s),
-        x = screenX(u);
+      let depth = 0;
+      const x = screenX(u);
       for (const [j, b] of group.entries()) {
         if (b === u) continue;
-        let gap = (screenX(b) - x) * d;
-        if (abs(gap) > 76) continue;
-        const proximity = clamp((76 - abs(gap)) / 52, 0, 1);
-
-        depth += (i < j ? -1 : 1) * 11 * proximity;
-        if (!u.walk && !b.walk && (gap > 0 || (gap === 0 && i > j)))
-          stack += max(0, 23 - gap);
-      }
-      // Give opposing silhouettes space to strike without changing simulation coordinates.
-      let clearance = 0;
-      if(!isWall(u) && !u.dive && !u.carrier && !u.lift && !u.jumpAnim){
-        for(const enemy of groups[2*u.lane+1-u.s]){
-          if(enemy.dive || enemy.carrier || enemy.flightUntil>G.time) continue;
-          const gap=(screenX(enemy)-x)*d;
-          if(gap>=0 && gap<82) clearance=max(clearance,min(15,(82-gap)*0.36));
-        }
+        const gap = abs(screenX(b) - x);
+        if (gap < 76) depth += (i < j ? -1 : 1) * 11 * clamp((76-gap)/52,0,1);
       }
       const blend = u.lastDraw == null ? 1 :
         1 - Math.exp(-16 * max(0, G.time + acc - u.lastDraw));
@@ -1525,7 +1581,6 @@ function draw() {
       const depthLimit = u.lane === 6 ? 4 : 10;
       u.depth =
         (u.depth || 0) * (1 - blend) + clamp(depth, -10, depthLimit) * blend;
-      u.spread = (u.spread || 0) * (1 - blend) - d * (min(stack, 42)+clearance) * blend;
     }
   }
   for (const u of G.units

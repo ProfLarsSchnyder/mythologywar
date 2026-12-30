@@ -406,7 +406,7 @@ function applyInputs(m, commands) {
     if (m.paused || m.stalled || G.winner >= 0) continue;
     if (k === "lane" && i >= 0 && i < 7) p.lane = i;
     if (k === "unit" && i >= 0 && i < 10 && p.levels[i] >= 0) p.t = i;
-    if (k === "buy" && i >= 0 && i <= 16 && !buy(G, 1, i)) m.failed = seq;
+    if (k === "buy" && i >= 0 && i <= 17 && !buy(G, 1, i)) m.failed = seq;
     if (k === "cast" && (i === 0 || i === 1) && !cast(G, 1, i)) m.failed = seq;
   }
 }
@@ -542,6 +542,8 @@ function guestUnit(u) {
             : v;
   }
   a.x = 1000 - a.x;
+  if (u.biteTargets && u.bite != null)
+    a.biteTargets = u.biteTargets.map(v => ({...mirrorPoint(v), id:v.id}));
   if (u.aim != null) a.aim = 1000 - u.aim;
   if (u.prey) a.prey = mirrorPoint(u.prey);
   if (u.stoneShot)
@@ -560,7 +562,7 @@ function guestUnit(u) {
 }
 function guestPlayer(p, own, final) {
   const a = {};
-  for (const k of "f levels paths path faith div ult lost mythLost stormStart skyUntil freezeUntil portal mist".split(
+  for (const k of "f levels paths path faith barracks div ult lost mythLost stormStart skyUntil freezeUntil portal mist".split(
     " ",
   ))
     a[k] = p[k];
@@ -641,7 +643,6 @@ function guestSnapshot(m, d) {
     u.prevX = b ? b.prevX + ((b.x - b.prevX) * acc) / step : u.x;
     u.prevDistance = b ? b.distance || 0 : u.distance || 0;
     u.depth = b?.depth || 0;
-    u.spread = b?.spread || 0;
     u.lastDraw = b?.lastDraw;
   }
   for (const e of g.fx) e.heard = heard.has(e.eid);
@@ -679,6 +680,7 @@ function refreshNetPanel() {
   const y = overlay.firstElementChild?.scrollTop || 0;
   if (panel === "upgrade") book(index);
   else if (panel === "faith") faith();
+  else if (panel === "training") trainingPanel();
   else if (panel === "opponent") opponentPage();
   else return;
   overlay.firstElementChild.scrollTop = y;
@@ -751,6 +753,7 @@ function onlineTick(now, dt) {
         p.levels,
         p.div,
         p.paths,
+        p.barracks,
         p.ult,
         p.lost,
         p.mythLost,

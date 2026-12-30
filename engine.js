@@ -136,9 +136,14 @@ civDescriptions.push(
 const paths = ["Tempel", "Tribut", "Opfergabe"];
 const maxFaithLevel = 10;
 
+const maxBarracks = 10;
+const developmentCost = level => 45 + 20 * (level - 1);
+const trainingDiscount = (p, t) => (p.barracks || 0) * (t < 6 ? 3 : 2);
+function barracksPrice(p) {
+  return p.barracks >= maxBarracks ? Infinity : developmentCost(p.barracks + 1);
+}
 function pathLevelCost(f, level) {
-  const n = level - 1;
-  const baseCost = 45 + 20 * n;
+  const baseCost = developmentCost(level);
   return round(baseCost * (f === 0 ? 0.85 : 1));
 }
 function pathPrice(p, id) {
@@ -647,7 +652,7 @@ Schwere Infanterie|Verursacht 30 % mehr Schaden gegen Kreaturen.|Immun gegen Rü
 Formationsbrecher|Jeder zweite Hieb stösst das Ziel 50 Schritte zurück.|Der Rückstoss beträgt 100 Schritte.|Stösst das Ziel gegen einen Gegner, erleiden beide 50 % des Waffenschadens.|Beide Gegner erleiden bei einer Kollision den vollen Waffenschaden.|Stampede: Rückstoss setzt sich durch die Reihe fort. Pro Ziel nur einmal Kollisionsschaden.
 Versteinerung|Vier Treffer auf dasselbe Ziel versteinern für 2 s.|Bremst 3 s um 30 %.|Drei Treffer genügen.|Versteinerte Ziele erleiden 30 % mehr Schaden.|Erster Treffer je Ziel versteinert sofort.
 Belagerung|Weitere Gegner im Radius von 75 Schritten um den Einschlag erleiden halben Schaden.|Der Wirkungsradius steigt auf 100 Schritte.|Weitere Gegner erleiden 75 % des direkten Treffers.|Das Hauptziel verliert 5 s lang 20 Prozentpunkte Fernschutz, höchstens bis auf 0 %.|Jeder dritte Fels verursacht doppelten Schaden im Radius von 150 Schritten und trifft auch Nachbarlinien.
-Vielköpfigkeit|Zwei Köpfe mit je 50 % Schaden. Unter 75 %, 50 % und 25 % Leben wächst je einer nach. Höchstens drei Köpfe pro Ziel.|Gift verursacht 3 s lang 5 Schaden pro Sekunde.|Weitere Köpfe erreichen Gegner in bis zu 150 Schritten Entfernung.|Bis drei Giftstapel je Gegner.|Zwei neue Köpfe pro Schwelle, bis acht. Weitere Köpfe erreichen Nachbarlinien.
+Vielköpfigkeit|Zwei Köpfe beissen für je 50 % Schaden. Unter 75 %, 50 % und 25 % Leben wächst je ein Kopf. Sie teilen die Bisse auf oder greifen alle denselben Gegner an.|Giftzähne verursachen 3 s lang 5 Schaden pro Sekunde. Weitere Bisse erneuern das Gift.|Neue Köpfe erreichen Gegner in bis zu 150 Schritten Entfernung.|Todesraserei erhöht das Angriffstempo unter 50 % Leben um 30 %.|Ungeheuer von Lerna. Je zwei neue Köpfe pro Schwelle, bis zu acht. Neue Köpfe erreichen auch Nachbarlinien.
 Wiederauferstehung|Kehrt einmal nach 3 s mit 40 % Leben zurück.|Bei der Rückkehr besitzt die Mumie 60 % ihrer Lebenspunkte.|Der Bezwinger der Mumie verursacht 5 s lang 25 % weniger Waffenschaden.|Todeskult: Auch vorläufige Tode gewähren der Linie 8 s +35 % Angriffstempo, nicht stapelbar.|Die Mumie kann zweimal zurückkehren. Eine Hinrichtung verhindert die Rückkehr.
 Giftstachel|Gift für 5 s. Ignoriert Rüstung und kostet pro Sekunde 2 % der maximalen LP.|Vergiftete greifen 20 % langsamer an.|3 % der maximalen LP pro Sekunde.|Bis zwei Giftstapel pro Ziel.|Hat das vergiftete Ziel weniger als 50 % Leben, nimmt es doppelten Giftschaden.
 Lebensraub|Heilt sich um 25 % des verursachten Waffenschadens.|Jeder Abschuss heilt 15 % der eigenen maximalen LP.|35 % Lebensraub.|Je Abschuss +15 % Schaden.|Der nächste Treffer nach einem Abschuss verursacht doppelten Schaden.
@@ -730,6 +735,7 @@ function matchStats() {
     spentUnlocks: 0,
     spentUnits: 0,
     spentFaith: 0,
+    spentBarracks: 0,
     spentDivine: 0,
     spentSpells: 0,
     spells: [0, 0],
@@ -745,6 +751,7 @@ function player(f) {
     mythLost: 0,
     path: -1,
     faith: 0,
+    barracks: 0,
     bonus: 0,
     div: [0, 0, 0],
     wrapped: [],
@@ -822,7 +829,7 @@ function buy(G, s, t) {
   let p = G.ps[s],
     n =
       t >= 14
-        ? pathPrice(p, t - 14)
+        ? (t === 17 ? barracksPrice(p) : pathPrice(p, t - 14))
         : t === 13 && !p.ult
           ? Infinity
           : t < 10
@@ -835,11 +842,13 @@ function buy(G, s, t) {
   if (!Number.isFinite(n) || p.g < n) return false;
   p.g -= n;
   const m = p.matchStats;
-  if (t >= 14) m.spentFaith += n;
+  if (t === 17) m.spentBarracks += n;
+  else if (t >= 14) m.spentFaith += n;
   else if (t >= 10) m.spentDivine += n;
   else if (p.levels[t] < 0) m.spentUnlocks += n;
   else m.spentUnits += n;
-  if (t >= 14) {
+  if (t === 17) p.barracks++;
+  else if (t >= 14) {
     p.path = t - 14;
     p.faith = ++p.paths[p.path];
   } else if (t === 10) p.ult = true;
@@ -1857,7 +1866,7 @@ function strike(G, u, targets, hits) {
       (a) => dist(u, a) <= max(u.r + 0.01, dist(u, q) + (l >= 2 ? 100 : 0)),
     );
   if (id === 9) {
-    // Two original heads bite at melee range. Growth adds reach, never more than three bites per victim.
+    // Two original heads bite at melee range. Longer necks can reach other lanes at level IV.
     const nearby = targets.filter(
       (v) => dist(u, v) <= (l >= 2 ? 150 : u.r) + 0.01,
     );
@@ -1875,19 +1884,16 @@ function strike(G, u, targets, hits) {
             (v.x - u.x) * dir(u.s) >= 0,
         ),
       );
-    list = range.slice(0, 2);
-    if (list.length === 1) list.push(q);
-    const counts = new Map(
-      nearby.map((v) => [v, list.filter((a) => a === v).length]),
-    );
-    for (let n = 0; n < 3 && list.length < u.heads; n++)
-      for (const v of nearby) {
-        if (list.length === u.heads) break;
-        if (counts.get(v) === n) {
-          list.push(v);
-          counts.set(v, n + 1);
-        }
-      }
+    list = [q, range[1] || q];
+    // The two short necks must bite in melee. Share longer bites evenly,
+    // breaking ties in the existing front-to-back order.
+    const counts = new Map(nearby.map(v => [v, list.filter(a => a === v).length]));
+    while (nearby.length && list.length < u.heads) {
+      const prey = nearby.reduce((a,b) => counts.get(a) <= counts.get(b) ? a : b);
+      list.push(prey);
+      counts.set(prey, counts.get(prey) + 1);
+    }
+    u.biteTargets = list.map(v => ({id:v.id, x:v.x, lane:v.lane}));
   }
   if (id === 39 && third && l === 4)
     G.zones.push({
@@ -2018,11 +2024,7 @@ function strike(G, u, targets, hits) {
         }
         case 9:
           if (l) {
-            b.toxins = (b.toxins || [])
-              .filter((t) => t > G.time)
-              .slice(l >= 3 ? -2 : 0);
-            if (l < 3) b.toxins = [];
-            b.toxins.push(G.time + 3);
+            b.toxins = [G.time + 3];
             b.hydra = u;
             b.poison = 3;
           }
@@ -2151,6 +2153,7 @@ function prepare(G, u) {
     return;
   }
   if (u.stoneShot && (u.stoneShot.left -= step) < 1e-6) impact(G, u);
+  if (u.biteTargets && G.time - u.bite > 0.7) delete u.biteTargets;
   u.waiting = u.retreating = false;
   u.age += step;
 
@@ -2352,40 +2355,28 @@ const supportRole = (f, t) =>
 const isEscort = (u) =>
   live(u) && !u.summoned && !u.doom && !supportRole(u.f, u.t);
 const inFinalStretch = (u) => (u.s ? u.x <= 100 : u.x >= 900);
-function supportMove(u, troops, foes, target, stride) {
+function supportMove(u, troops, target, stride) {
   const d = dir(u.s);
   let lead = -Infinity;
   for (const v of troops) {
     if (v.lane !== u.lane || !isEscort(v)) continue;
     lead = max(lead, (v.x - u.x) * d);
   }
-  if (lead === -Infinity) {
+  // Wait for replacements instead of backtracking as friendly units approach.
+  if (lead < 0) {
     u.waiting = !target || abs(target.x - u.x) > u.r;
     return;
   }
   const gap = keyOf(u) === 57 ? 100 : 70;
-  let delta = lead - gap;
-  if (delta < 0) {
-    // Ignore small changes in spacing. Never retreat through an enemy.
-    if (delta > -10 || (target && abs(target.x - u.x) <= 55)) return;
-    delta = max(delta, -stride * 0.65, d === 1 ? -u.x : u.x - 1000);
-    for (const v of foes) {
-      if (!live(v) || v.lane !== u.lane) continue;
-      const dx = (v.x - u.x) * d;
-      if (dx < 0) delta = max(delta, min(0, dx + 30));
-    }
-  } else {
-    delta = min(
-      delta,
-      stride,
-      target ? max(0, (target.x - u.x) * d - 30) : Infinity,
-    );
-  }
-  if (abs(delta) < 0.001) return;
+  const delta = min(
+    lead - gap,
+    stride,
+    target ? (target.x - u.x) * d - 30 : Infinity,
+  );
+  if (delta < 0.001) return;
   u.x += d * delta;
-  u.distance += abs(delta);
+  u.distance += delta;
   u.walk = true;
-  u.retreating = delta < 0;
 }
 function actUnit(G, u, lanes, { hits, marches, movers }) {
   if (isWall(u) || u.carrier || (u.coil && live(u.coil))) return;
@@ -2522,6 +2513,7 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
       )
       .sort((a, b) => (a.x - b.x) * d || a.id - b.id),
     q = en[0];
+  const frontTarget = q;
   if (k === 57) {
     const eligible = (v) =>
       live(v) &&
@@ -2645,6 +2637,7 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
     !inStorm(p, u.lane, G.time)
   )
     aps *= 1.2;
+  if (k === 9 && l >= 3 && frac < 0.5) aps *= 1.3;
   u.cd = max(0, u.cd - step * aps);
   if (supportRole(u.f, u.t) && !inFinalStretch(u)) {
     if (engaged && u.cd <= 0.000001 && !u.blind && !u.silence)
@@ -2653,8 +2646,7 @@ function actUnit(G, u, lanes, { hits, marches, movers }) {
       supportMove(
         u,
         lanes[u.lane][u.s],
-        foes,
-        q,
+        frontTarget,
         min(flightGap, step * u.v * speed),
       );
     return;
@@ -3134,6 +3126,8 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
                 ? plan + 1
                 : -1;
   const totalTrained = p.matchStats.trained.reduce((n, v) => n + v, 0);
+  const recent = p.recentTraining || [];
+  const mythShare = recent.filter(t => t >= 6).length / max(1, recent.length);
   const support = plan === 3 ? 1 : plan === 4 ? 4 : plan >= 5 ? 0 : -1;
   const opener = p.f === 6 ? 8 : p.f === 2 ? 7 : -1;
   const emergency = lanes.some(
@@ -3355,7 +3349,7 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
             repeated &&
             v.army.some((u) => u.t === t && ratio(u) > 0.35) &&
             p.levels[battle.partner] >= 0;
-          value += pressure ? 8 : crowded ? 3 : repeated ? 11 : 14;
+          value += pressure ? 6 : crowded ? 1 : repeated ? 4 : 8;
         }
         if (!supportFirst && v.army.length)
           value += pairScore(p, v, t, battle, threat);
@@ -3372,6 +3366,18 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
           value += 8;
       }
       if (p.f === 5 && p.aiOpening == null && t === 6 && !urgent) value += 3;
+      // Favour inexpensive, upgraded escorts when the last wave was top heavy.
+      // Keep urgent counters and support rescues independent of army composition.
+      if (!urgent && !emergency && !supportFirst && recent.length >= 4) {
+        if (t >= 6) {
+          value -= max(0, mythShare - 0.42) * 28;
+          value -= max(0, recent.filter(n => n === t).length - 2) * 2;
+        } else if (t !== 3) {
+          value += min(3, p.levels[t]) * 1.25;
+          if (q && counters[q.t]?.includes(t)) value += 2;
+          if (!screen && v.army.some(a => a.r >= 120) && t !== 2) value += 3;
+        }
+      }
       const cand = { t, lane: v.i, value, urgent };
       if (t === p.t && v.i === p.lane) current = cand;
       if (!best || value > best.value) best = cand;
@@ -3674,7 +3680,7 @@ function ai(G, s = 1, dif = G.level) {
     t < 10
       ? price(p, t)
       : t >= 14
-        ? pathPrice(p, t - 14)
+        ? (t === 17 ? barracksPrice(p) : pathPrice(p, t - 14))
         : t === 10
           ? p.ult
             ? Infinity
@@ -3695,7 +3701,7 @@ function ai(G, s = 1, dif = G.level) {
           p.levels[0] >= 1 &&
           (p.levels[t] < 1 || p.matchStats.trained[t] >= 2)
         )
-          score += p.levels[t] < 0 ? 110 : 72;
+          score += p.levels[t] < 0 ? 70 : 32;
         if (
           t === battle.partner &&
           p.levels[battle.primary] >=
@@ -3749,6 +3755,10 @@ function ai(G, s = 1, dif = G.level) {
                 ? 12
                 : 6;
         score += [0, 3, 7, 16][p.div[branch]] || 0;
+      }
+      if (t < 6 && p.levels[t] >= 0 && p.matchStats.trained[t]) {
+        const use = min(5, p.matchStats.trained[t]);
+        score += min(44, (use + 1) * 300 / price(p, t));
       }
       if (Number.isFinite(research(t)))
         choices.push({ t, score, cost: research(t) });
@@ -3933,6 +3943,10 @@ function ai(G, s = 1, dif = G.level) {
       p.aiCasts >= 2 ? (modern ? 51 + min(12, p.aiCasts * 1.4) : 49) : 10,
     );
     add(13, p.aiUlts >= 1 ? 54 : 12);
+    if (coreLevels >= 2 && (s ? G.bar : 100 - G.bar) < 76 && p.barracks < maxBarracks) {
+      const basic = (p.recentTraining || []).filter(t => t < 6).length;
+      add(17, 56 + min(40, G.time / 8) + basic * 2 - 5 * p.barracks);
+    }
     if (
       !choices.some((c) => c.t === p.saveFor) ||
       p.saveFor == null ||
@@ -4485,15 +4499,16 @@ function samsara(p) {
 }
 function productionDuration(p, t = p.t) {
   const pct = t >= 6 ? samsara(p) : 0;
-  return round((stats(p.f, t).time * tickRate * (100 - pct)) / 100);
+  // Multiply all reductions before rounding once to the simulation clock.
+  return round(stats(p.f, t).time * tickRate * (100 - pct) * (100 - trainingDiscount(p, t)) / 10000);
 }
 function productionTime(p, t = p.t) {
   return productionDuration(p, t) / tickRate;
 }
 function recruitStats(p, t, l = 0) {
   const a = stats(p.f, t, l);
+  if (p.barracks || p.f === 7) a.time = productionTime(p, t);
   if (p.f === 7) {
-    a.time = productionTime(p, t);
     inheritStats(a, legacy(p));
   }
   return a;
@@ -4530,6 +4545,10 @@ function tick(G, bot = true) {
         p.thinkAt = G.time;
       }
       if (p.t >= 6) p.thinkAt = G.time;
+      if (bot && (s || G.watch)) {
+        (p.recentTraining ||= []).push(p.t);
+        if (p.recentTraining.length > 8) p.recentTraining.shift();
+      }
       p.productionTicks = 0;
     }
   }

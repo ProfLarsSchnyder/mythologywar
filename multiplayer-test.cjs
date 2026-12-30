@@ -8,6 +8,36 @@ vm.runInNewContext(
   sources.join("\n") +
     `
 let panel = "", G;
+{
+  // Static purchase and snapshot checks. No match clock or bot decisions.
+  G = match(7, 0);
+  const p = G.ps[1], client = { ack:0 };
+  p.g = 1350;
+  p.productionTicks = 31;
+  for(let i=1;i<=10;i++) {
+    assert.equal(barracksPrice(p),45+20*(i-1));
+    applyInputs(client,[[i,"buy",17]]);
+    assert.equal(p.barracks,i);
+    assert.equal(p.path,-1);
+    assert.equal(p.productionTicks,31);
+    assert.equal(guestView(G).ps[0].barracks,i);
+  }
+  assert.equal(p.matchStats.spentBarracks,1350);
+  assert.equal(p.matchStats.spentFaith,0);
+  assert.equal(p.g,0);
+  assert.equal(productionTime(p,0),2.8);
+  assert.equal(productionTime(p,9),11.2);
+  p.g=500;
+  assert(!buy(G,1,17));
+  assert(buy(G,1,14));
+  assert.equal(p.barracks,10);
+  const india=G.ps[0];
+  india.mythLost=100;
+  india.barracks=10;
+  assert.equal(productionTime(india,9),7.2);
+  const hydra=guestUnit({x:300,s:1,bite:4,biteTargets:[{x:220,id:42,lane:2}]});
+  assert.deepEqual(hydra.biteTargets,[{x:780,id:42,lane:2}]);
+}
 assert.equal(cleanName("<b>Lärs</b>"),"bLärsb");
 assert.equal(cleanName("  Zoë   7 "),"Zoë 7");
 assert.equal(cleanName({}),"");

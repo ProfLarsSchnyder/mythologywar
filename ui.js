@@ -329,7 +329,7 @@ function start() {
     btn("pause", mp?"Menü":"II", "", false, 'aria-label="Menü"') +
     "</div>";
   $("bank").innerHTML =
-    '<div class="row center"><span class="sun">☀</span><div><b id="favor"></b><div class="label">Gunst</div></div></div><button id="income" data-act="faith" title="Gunst ausbauen (G)"></button><div class="row center" style="margin-top:9px">' +
+    '<div class="row center"><span class="sun">☀</span><div><b id="favor"></b><div class="label">Gunst</div></div></div><button id="income" data-act="faith" title="Gunst ausbauen (G)"></button><button id="training" data-act="training" title="Kaserne öffnen (K)"></button><div class="row center" style="margin-top:4px">' +
     btn("help", "?", "", false, 'aria-label="Anleitung" title="Anleitung"') +
     btn("pause", "Menü") +
     "</div>";
@@ -374,6 +374,8 @@ function hud() {
     t = p.t,
     ft = productionTime(p, t);
   setLabel("favor", floor(p.g + 1e-6));
+  setLabel("training", "Kaserne " + p.barracks + "/10 · K");
+  $("training").classList.toggle("affordable", p.g >= barracksPrice(p));
   setLabel(
     "income",
     (p.f === 7
@@ -504,7 +506,8 @@ const handbook = [
   ]],
   ["Gunst", "Wie finanzierst du deine Armee?", [
     ["Deine Einnahmen", "Du startest mit 30 Gunst und erhältst jede Sekunde 1 Gunst. Ein Abschuss bringt normalerweise 3 Gunst für eine Basiseinheit oder 7 für eine Kreatur. Ein regulärer Durchbruch bringt mindestens 5 Gunst."],
-    ["Wähle mit G einen Weg", "Der erste Kauf legt deinen Gunstweg für die Partie fest. Jeder Weg hat zehn Stufen. Nur die Inder können alle drei Wege gleichzeitig ausbauen."],
+    ["Wähle mit G einen Weg", "Der erste Kauf eines Wegs legt deinen Gunstweg für die Partie fest. Jeder Weg hat zehn Stufen. Nur die Inder können alle drei Wege gleichzeitig ausbauen."],
+    ["Kaserne", "K öffnet die Kaserne. Jede der zehn Stufen verkürzt die Ausbildung um 3 % für Basiseinheiten und 2 % für Kreaturen. Dein Gunstweg bleibt frei wählbar."],
     ["Tempel oder Tribut", "Der Tempel liefert je Stufe 0,25 Gunst pro Sekunde. Tribut bringt je Stufe 8 zusätzliche Gunst pro regulärem Durchbruch, bei Plünderern 4."],
     ["Opfergabe", "Jede Stufe bringt 2 zusätzliche Gunst pro besiegter regulärer Einheit. Beschworene Einheiten lösen diesen Bonus nicht aus."],
   ]],
@@ -517,7 +520,7 @@ const handbook = [
   ["Steuerung", "Tasten und Bedienung", [
     ["W / S oder ↑ / ↓", "Wähle die Linie für die nächste Einheit und für gezielte Götterkräfte. Du kannst die Linie auch direkt anklicken oder antippen."],
     ["1 bis 9 und 0", "Wähle eine der zehn Einheitenkarten. Die Taste 0 gehört zur letzten Karte. Bei gesperrten Einheiten öffnet sich die Freischaltung."],
-    ["U · G · B", "U öffnet die Upgrades, G die Gunstwege und B die Gegnerübersicht. Während du ein Menü liest, ruht die Schlacht. Esc schliesst es."],
+    ["U · G · K · B", "U öffnet die Upgrades, G die Gunstwege, K die Kaserne und B die Gegnerübersicht. Während du ein Menü liest, ruht die Schlacht. Esc schliesst es."],
     ["Q · E · Pause", "Q aktiviert die kostenlose Kraft, E die ultimative Kraft. Esc oder die Leertaste pausiert die Schlacht. Bei KI gegen KI kannst du das Tempo ändern und über die Volksnamen beide Armeen ansehen."],
   ]],
 ];
@@ -554,7 +557,7 @@ function pause() {
 const resultSum = (a) => a.reduce((n, v) => n + v, 0);
 const earned = (m) => m.income + m.refunds + m.killGunst + m.breachGunst;
 const spent = (m) =>
-  m.spentUnlocks + m.spentUnits + m.spentFaith + m.spentDivine + m.spentSpells;
+  m.spentUnlocks + m.spentUnits + m.spentBarracks + m.spentFaith + m.spentDivine + m.spentSpells;
 const resultNumber = (v) => Math.round(v).toLocaleString("de-CH");
 const resultColors = ["#67c6ff", "#ff8879"];
 function resultComparison(label, a, b) {
@@ -810,7 +813,7 @@ function resultPage(tab = 0) {
                 : paths[x.path] + " " + x.faith) +
             "</b><small>Bonus: " +
             resultNumber(x.bonus) +
-            " Gunst</small></div>",
+            " Gunst · Kaserne " + x.barracks + "/10</small></div>",
         )
         .join("") +
       "</div></div>" +
@@ -818,6 +821,7 @@ function resultPage(tab = 0) {
       compare("Einheiten freigeschaltet", (_, m) => m.spentUnlocks) +
       compare("Einheiten verbessert", (_, m) => m.spentUnits) +
       compare("Gunstweg", (_, m) => m.spentFaith) +
+      compare("Kaserne", (_, m) => m.spentBarracks) +
       compare("Götter ausgebaut", (_, m) => m.spentDivine) +
       compare("Götterkräfte eingesetzt", (_, m) => m.spentSpells) +
       compare("Gesamt ausgegeben", (_, m) => spent(m)) +
@@ -884,6 +888,28 @@ function end() {
   beep(G.winner ? 160 : 690, 0.7);
 }
 const fmt = (x) => Number(x.toFixed(2)).toString().replace(".", ",");
+function trainingPanel() {
+  panel = "training";
+  const p = G.ps[0], level = p.barracks, cost = barracksPrice(p);
+  const next = Number.isFinite(cost) ? {...p, barracks:level+1} : null;
+  const group = (title, types) => {
+    const t = types[0];
+    const bonus = a => (a.barracks ? "−" : "") + trainingDiscount(a,t) + " %";
+    return `<div class="profile"><div class="row between"><h3>${title}</h3>
+      <b>${bonus(p)}${next ? " → " + bonus(next) : ""}</b></div>
+      <div class="train-time label"><span>Einheit</span><span>Jetzt</span><span>${next ? "Stufe " + next.barracks : "Max."}</span></div>
+      ${types.map(i => `<div class="train-time"><span><img src="${thumbs[10*p.f+i]}" alt="">${names[p.f][i]}</span>
+        <span>${fmt(productionTime(p,i))} s</span><b>${next ? fmt(productionTime(next,i))+" s" : "✓"}</b></div>`).join("")}</div>`;
+  };
+  show(`<div class="row between"><div><div class="label">Partie pausiert</div><h2>Kaserne</h2></div>
+    <div class="row"><h3>☀ ${floor(p.g)} Gunst</h3>${btn("close","Weiterspielen · K")}</div></div>
+    <div class="profile barracks"><div class="row between"><h3>Stufe ${level} / ${maxBarracks}</h3>
+    <p>Unabhängig vom Gunstweg · Pro Stufe 3 % kürzere Ausbildung für Basiseinheiten und 2 % für Kreaturen.</p></div>
+    <div class="training-levels">${Array.from({length:maxBarracks},(_,i)=>`<i class="${i<level?"paid":""}"></i>`).join("")}</div></div>
+    <div class="training-grid">${group("Basiseinheiten",[0,1,2,3,4,5])}${group("Kreaturen",[6,7,8,9])}</div>
+    <div class="foot row between"><p>Die Zeiten enthalten alle Volksboni. Die laufende Ausbildung profitiert sofort.</p>
+    ${btn("barracks", !next ? "Voll ausgebaut" : "Stufe "+next.barracks+" ausbauen · "+cost+" ☀","gold",p.g<cost)}</div>`);
+}
 function faith() {
   panel = "faith";
   const p = G.ps[0],
@@ -900,7 +926,7 @@ function faith() {
       ? "+" + tributeBonus(0, l) + " · Plünderer +" + tributeBonus(3, l)
       : "+" + fmt(pathBonus(i, l)) + suffix[i];
   show(`<div class="row between"><div><div class="label">Partie pausiert</div><h2>Göttliche Gunst</h2></div><div class="row"><h3><b>☀ ${floor(p.g)} Gunst</b></h3>${btn("close", "Weiterspielen · G")}</div></div>
-  <p style="margin:20px 0">${p.f === 7 ? "Alle drei Wege bis Stufe 10 verfügbar. Zusätzliche Gunst bisher: " + floor(p.bonus) + " ☀" : chosen < 0 ? "Wähle einen Weg für die gesamte Partie. Jeder Weg lässt sich bis Stufe 10 ausbauen." : "Dein Weg ist festgelegt. Bisheriger Bonus: " + fmt(floor(p.bonus + 1e-6)) + " Gunst. Maximal Stufe 10, jede weitere Stufe wird teurer."}</p>
+  <p style="margin:14px 0">${p.f === 7 ? "Alle drei Wege bis Stufe 10 verfügbar. Zusätzliche Gunst bisher: " + floor(p.bonus) + " ☀" : chosen < 0 ? "Wähle einen Weg für die gesamte Partie. Jeder Weg lässt sich bis Stufe 10 ausbauen." : "Dein Weg ist festgelegt. Bisheriger Bonus: " + fmt(floor(p.bonus + 1e-6)) + " Gunst. Maximal Stufe 10, jede weitere Stufe wird teurer."}</p>
   <div class="paths">${paths
     .map((label, i) => {
       const active = p.f === 7 ? !!p.paths[i] : chosen === i,
@@ -1092,7 +1118,7 @@ function opponentPage() {
   const states = ["Passiv", "Aktive Fähigkeit · Q", "Ultimative Kraft · E"];
   show(`<div class="row between"><div class="row">${badge(f)}<div><div class="label">${G.watch?(viewSide?"KI rechts":"KI links"):"Gegnerübersicht"}</div><h2>${factions[f]} · ${gods[f]}</h2></div></div>${btn("close", "Weiterspielen ×")}</div>
     ${opponentCards(p)}<div class="content enemy-overview"><div><div class="profile"><div class="label">Volksboni</div>${gifts[f].map((x) => "<p>◆ " + x + "</p>").join("")}</div>
-      <div class="profile enemy-path"><div class="label">Gunstweg</div><h3>${pathText}</h3><p>${bonusText}</p>${p.f === 7 || p.path < 0 ? "" : '<div class="enemy-levels">' + Array.from({ length: maxFaithLevel }, (_, i) => '<i class="' + (i < p.faith ? "filled" : "") + '"></i>').join("") + "</div>"}</div></div>
+      <div class="profile enemy-path"><div class="label">Gunstweg · Kaserne ${p.barracks}/10</div><h3>${pathText}</h3><p>${bonusText}</p>${p.f === 7 || p.path < 0 ? "" : '<div class="enemy-levels">' + Array.from({ length: maxFaithLevel }, (_, i) => '<i class="' + (i < p.faith ? "filled" : "") + '"></i>').join("") + "</div>"}</div></div>
     <div><div class="label">Götterkräfte von ${gods[f]}</div>${powers[f]
       .map((v, j) => {
         const locked = j === 2 && !p.ult,
@@ -1302,7 +1328,7 @@ function act(key) {
   let [a, i, j] = key.split(":");
   i = +i;
   j = +j;
-  if(G?.watch && ["unit","upgrade","buy","power","confirm","path","commitPath","god","faith"].includes(a))return;
+  if(G?.watch && ["unit","upgrade","buy","power","confirm","path","commitPath","god","faith","training","barracks"].includes(a))return;
   if(onlineAction(a,i))return;
   switch (a) {
     case "main": mainMenu(); break;
@@ -1380,6 +1406,13 @@ function act(key) {
     case "unit":
       if (panel) book(i);
       else choose(i);
+      break;
+    case "training":
+      trainingPanel();
+      break;
+    case "barracks":
+      if (!netCommand("buy", 17) && buy(G, 0, 17)) beep(820, 0.35);
+      trainingPanel();
       break;
     case "faith":
       faith();
@@ -1547,6 +1580,7 @@ onkeydown = (e) => {
   }
   if (
     (G?.watch && k==="u" && panel.startsWith("opponent")) || (k === "g" && (panel === "faith" || panel === "confirmPath")) ||
+    (k === "k" && panel === "training") ||
     (k === "u" && panel === "upgrade") ||
     (k === "b" && (panel === "opponent" || panel === "opponentUnit"))
   ) {
@@ -1561,6 +1595,7 @@ onkeydown = (e) => {
   if (/^[0-9]$/.test(k)) choose((+k + 9) % 10);
   if (k === "u") book(p.t);
   if (k === "g") faith();
+  if (k === "k") trainingPanel();
   if (k === "b") opponentPage();
   if (k === "q" || k === "e") power(+(k === "e"));
   if (k === " ") {
