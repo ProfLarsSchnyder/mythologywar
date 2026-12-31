@@ -178,6 +178,35 @@ function countFrame(now) {
 }
 let watch=false, leftLevel=1, viewSide=1, pace=1;
 const strengths=["Leicht","Normal","Schwer"];
+const selectedVersions = [0, 0];
+function aiSetup(side) {
+  const version = selectedVersions[side], hard = aiVersions[version].hard;
+  const level = side ? difficulty : leftLevel;
+  const label = watch ? (side ? "KI rechts" : "KI links") : "KI-Version";
+  return '<section class="botSetup"><label class="label" for="bot'+side+'">'+label+'</label>'+
+    '<select id="bot'+side+'" data-bot="'+side+'">'+aiVersions.map((v,j)=>
+      '<option value="'+j+'"'+(j===version?' selected':'')+'>'+v.name+(v.hard?' · Schwer':'')+'</option>'
+    ).join('')+'</select>'+
+    '<div class="choice" role="group" aria-label="Stärke · '+label+'">'+strengths.map((v,j)=>
+      btn((side?"dif:":"left:")+j,v,j===level?"selected":"",!!hard && j!==2,'aria-pressed="'+(j===level)+'"')
+    ).join("")+"</div></section>";
+}
+document.addEventListener("change",e=>{
+  const select=e.target;
+  if(!select.matches("select[data-bot]"))return;
+  const side=+select.dataset.bot, version=+select.value;
+  selectedVersions[side]=version;
+  if(aiVersions[version].hard){
+    if(side)difficulty=2;
+    else leftLevel=2;
+  }
+  home();
+  $(select.id).focus({preventScroll:true});
+});
+function botLabel(side) {
+  const profile=aiVersions[G.aiVersions?.[side]];
+  return (profile ? profile.name+" · " : "")+strengths[side?G.level:G.leftLevel];
+}
 function watchPanel(side){
   viewSide=side;
   opponentPage();
@@ -262,9 +291,8 @@ function home() {
           "</section>",
       )
       .join("") +
-    '<div id="play"'+(watch?' style="top:462px"':'')+'>'+ (watch?'<div class="label">KI links</div><div class="choice">'+strengths.map((v,j)=>btn("left:"+j,v,j===leftLevel?"selected":"")).join("")+"</div>":'<div class="rule vs">VS</div>')+
-    '<div class="label" style="margin-top:18px">'+(watch?"KI rechts":"KI-Stärke")+'</div><div class="choice">'+
-    strengths.map((v,j)=>btn("dif:"+j,v,j===difficulty?"selected":"")).join("")+"</div>"+
+    '<div id="play" class="'+(watch?'duel':'solo')+'">'+
+    (watch ? aiSetup(0) : '<div class="rule vs">VS</div>')+aiSetup(1)+
     btn("start",watch?"Duell ansehen":"Schlacht starten","gold")+
     '</div><div id="hint">'+(watch?"Beide KIs spielen selbständig. Wähle im Duell ein Volk für seine Upgrades.":"Sieben Linien · Bringe deine Truppen auf die andere Seite und erobere 100 % des Balkens.")+"</div>";
 }
@@ -293,12 +321,13 @@ function start() {
   if(mp)mp.playing=true;
   choices = mp ? mp.chosen : picks.map(f => f < 0 ? floor(Math.random() * factions.length) : f);
   G = match(...choices, difficulty);
+  if(!mp) G.aiVersions = watch ? selectedVersions.slice() : [null,selectedVersions[1]];
   G.watch=watch; G.leftLevel=leftLevel; pace=1; viewSide=1;
   $("spectate")?.remove();
   $("hud").classList.toggle("watching",watch);
   if(watch){
     const box=document.createElement("div"); box.id="spectate";
-    const team=s=>'<button class="team" data-act="view:'+s+'"><strong>'+factions[G.ps[s].f]+' · '+strengths[s?difficulty:leftLevel]+'  ›</strong><span id="info'+s+'"></span><div class="track"><i id="fill'+s+'"></i><span id="train'+s+'"></span></div></button>';
+    const team=s=>'<button class="team" data-act="view:'+s+'"><strong>'+factions[G.ps[s].f]+' · '+botLabel(s)+'  ›</strong><span id="info'+s+'"></span><div class="track"><i id="fill'+s+'"></i><span id="train'+s+'"></span></div></button>';
     box.innerHTML=team(0)+'<div class="watchControls"><div class="label">KI gegen KI</div><div class="row">'+[1,2,4,8].map(n=>btn("pace:"+n,n+"×",n===1?"selected":"")).join("")+'</div>'+btn("pause","Pause · Menü")+'</div>'+team(1);
     $("hud").append(box);
   }
@@ -609,7 +638,7 @@ function resultPage(tab = 0) {
     (G.watch?(G.winner?"Rot gewinnt":"Blau gewinnt"):G.winner ? "Niederlage" : "Sieg") +
     "</h2><small>" +
     clock(G.time) +
-    (mp?" · Online":(G.watch?" · "+strengths[G.leftLevel]+" / ":" · KI ")+strengths[G.level]) +
+    (mp?" · Online":(G.watch?" · "+botLabel(0)+" / ":" · KI ")+botLabel(1)) +
     " · " +
     fmt(G.bar) +
     " % : " +

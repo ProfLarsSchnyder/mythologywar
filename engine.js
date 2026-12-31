@@ -3037,6 +3037,117 @@ function formationValue(p, v, t) {
 }
 // Prefer complementary recruits. Re-evaluate once per decision using visible opponents.
 const openingUnit = [7, 7, 7, 7, 7, 6, 7, 7];
+// Offline training changes only these scores, never clocks, prices or unit stats.
+const decisionWeights = {
+  matchup:1, cost:1, continuity:1, escort:1, defence:1, flank:1,
+  upgrade:1, economy:1, training:1, divine:1, cast:1
+};
+// Paired rollout estimates from ai-fit.cjs (62193, 99176, 18311). Opening rows
+// contain an average and eight faction adjustments. Follow-up rows contain
+// the average and adjustments for ranged presence and crowded lanes.
+const rolloutScores = {
+  3: {
+    6: {
+      6: [-1, 4, -8, 4, -8],
+      7: [-5, 1, -5, 3, -9],
+      8: [-11, 0, -5, 0, -6],
+      9: [-11, 2, -10, 0, -6],
+    },
+    8: {
+      6: [8, 3, 0, 4, -1],
+      7: [0, 0, 0, 0, 0],
+      8: [4, 3, -2, 3, -2],
+      9: [-6, -1, -1, -2, -1],
+    },
+    first: {
+      6: [6, 8, -3, -3, 0, 8, -3, -3, -3],
+      7: [-16, -4, -4, 2, 0, -21, 7, 2, 7],
+      8: [22, -10, -10, 12, 0, 1, 18, 1, 1],
+      9: [-4, 2, -9, 2, 0, -15, 13, -4, 8],
+    },
+  },
+  4: {
+    6: {
+      6: [0, 0, 0, 0, 0],
+      7: [3, 2, -2, -1, 3],
+      8: [1, 0, 0, 4, -5],
+      9: [-5, -3, 3, -3, 2],
+    },
+    8: {
+      6: [5, 3, -2, 4, -3],
+      7: [3, 1, -1, 2, -1],
+      8: [0, 0, 0, 0, 0],
+      9: [0, 0, 0, 0, 0],
+    },
+    first: {
+      6: [-3, 1, 1, 1, 1, 0, 1, -10, 1],
+      7: [7, 2, -3, 8, -3, 0, 25, -25, 2],
+      8: [15, 16, 16, -7, 10, 0, -7, -12, -7],
+    },
+  },
+};
+function investmentSignals(p, lanes, time) {
+  const table=rolloutScores[p.f];
+  if (!table || time<20) return null;
+  const visible=lanes.map(v=>v.foes.filter(u=>live(u) && !u.summoned));
+  const enemy=visible.find(row=>row.length)?.[0];
+  if (!enemy) return null;
+  const unlocked=[6,7,8,9].filter(t=>p.levels[t]>=0);
+  if (!unlocked.length) return {first:true, score:t=>{
+    const row=table.first[t];
+    return row ? row[0]+row[1+enemy.f] : 0;
+  }};
+  const lead=unlocked[0];
+  if (unlocked.length!==1 || p.levels[lead]!==1 || p.matchStats.trained[lead]<2 ||
+      !table[lead]) return null;
+  const ranged=visible.some(row=>row.some(u=>u.r>=120));
+  const crowded=visible.some(row=>row.length>=2);
+  return {first:false, score:t=>{
+    const row=table[lead][t];
+    return row ? row[0]+(row[ranged?2:1]+row[crowded?4:3])/2 : 0;
+  }};
+}
+function assessArmy(p, lanes, time, danger, eta) {
+  const w = p.weights || decisionWeights;
+  const contested = lanes.filter(v=>v.q);
+  const fronts = lanes.filter(v=>v.army.some(u=>isEscort(u) && u.r<120 && u.t!==3));
+  const gaps = lanes.filter(v=>!v.q && !v.army.length).length;
+  const exposed = contested.some(v=>eta(v.q)<9 && !v.army.some(isEscort));
+  const safe = !exposed && danger<65;
+  p.opportunity = {
+    raid: safe && gaps>=2 && (p.passed>0 || p.path===1 || contested.length>=3),
+    invest: safe && time<600 && danger>20,
+    magic: contested.filter(v=>v.army.length).length>=2 || exposed
+  };
+  // Re-evaluate the core periodically. Give an existing investment some inertia.
+  if (time < p.reviewAt) return;
+  p.reviewAt = rolloutScores[p.f] && time<20 ? min(20,time+8) : time+8;
+  const signal=investmentSignals(p,lanes,time);
+  const options = [6,7,8,9].map(t=>{
+    const rank = p.levels[t], a = stats(p.f,t,max(0,rank));
+    const useful = contested.reduce((sum,v)=>sum+aiAffinity(p,t,max(0,rank),v),0)
+      / max(1,contested.length);
+    const back = a.r>=120;
+    const position = back ? (fronts.length ? 2 : -3) : (exposed ? 2 : 0);
+    const cost = rank<0 ? unlockCost(p,t) : 0;
+    const fit = w.matchup*useful + position - w.cost*(cost/22+a.time/5);
+    const lead = fit + (signal?.first ? 0.38*signal.score(t) : 0)
+      + w.continuity*((rank>=0 ? 3+rank : 0) +
+      (p.aiOpening===t ? 1 : 0) + (p.recentTraining?.includes(t) ? 1 : 0));
+    return {t,back,lead,fit};
+  });
+  const first = options.filter(o=>!supportRole(p.f,o.t)).sort((a,b)=>b.lead-a.lead)[0];
+  const second = options.filter(o=>o!==first).map(o=>{
+    const helper = supportRole(p.f,o.t);
+    const cover = helper ? (fronts.length ? 5 : -6) : o.back!==first.back ? 3 : 0;
+    const gain=signal && !signal.first ? signal.score(o.t)*0.45 : 0;
+    return {t:o.t, score:o.fit+w.escort*cover+(p.levels[o.t]>=0 ? 2 : 0)+gain};
+  }).sort((a,b)=>b.score-a.score)[0];
+  if (signal?.first && p.saveFor===p.aiOpening && first.t!==p.aiOpening) p.saveFor=null;
+  p.aiOpening=first.t;
+  p.aiPartner=second.t;
+  p.aiPlan=first.t-1;
+}
 const companions = [
   [6, 8, 7, 2],
   [9, 6, 7, 6],
@@ -3090,7 +3201,9 @@ function readBattle(p, en, plan) {
           ? 8
           : 7;
   }
-  return { counter, target, primary, partner, mass: mass && counter >= 0 };
+  // A screen of spears can make a mounted response to ranged units wasteful.
+  const answer = p.opportunity && counter===4 && count[1]>=2 ? 0 : counter;
+  return { counter:answer, target, primary, partner: p.aiPartner ?? partner, mass: mass && answer >= 0 };
 }
 function pairScore(p, v, t, b, threat) {
   const front = v.army.filter(
@@ -3175,10 +3288,14 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
   const totalTrained = p.matchStats.trained.reduce((n, v) => n + v, 0);
   const recent = p.recentTraining || [];
   const mythShare = recent.filter(t => t >= 6).length / max(1, recent.length);
+  const planned = p.opportunity != null;
+  const weights = p.weights || decisionWeights;
+  const committed = planned && p.t>=6 && elapsed>=4 && margin<65 && currentLeft<=4;
+  const dangerous = (u) => !committed || points(u,G.time)>=4;
   const support = plan === 3 ? 1 : plan === 4 ? 4 : plan >= 5 ? 0 : -1;
   const opener = p.f === 6 ? 8 : p.f === 2 ? 7 : -1;
   const emergency = lanes.some(
-    (v) => v.q && eta(v.q) < 10 && !v.army.some(isEscort),
+    (v) => v.q && dangerous(v.q) && eta(v.q) < 10 && !v.army.some(isEscort),
   );
   const canOpenSupport =
     opener >= 0 &&
@@ -3205,7 +3322,7 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
     const surplus = v.a - v.b;
     const pressure = q ? max(0, v.b - v.a) : 0;
     const urgent =
-      q && !screen && threat < 10 && !(q.doom || q.kind === "shade");
+      q && !screen && threat < 10 && dangerous(q) && !(q.doom || q.kind === "shade");
     const laneScore = q
       ? 3 +
         min(14, pressure * 0.85) +
@@ -3228,6 +3345,14 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
       if (!emergency && waiting && t !== 3 && a.r < 120) value += 6;
       {
         if (q && !q.doom && q.kind !== "shade") {
+          if (planned && !screen && left < threat) {
+            // Intercept with a ready counter before committing to a slow recruit.
+            if (q.t === 4 && t === 1) value += 12;
+            if (q.t === 1 && t === 0) value += 6;
+            if (q.t === 5 && t === 2) value += 7;
+            if (q.t === 2 && t === 4 && !v.foes.some(u=>u.t===1)) value += 8;
+            if (urgent) value += weights.defence * (min(12, points(q,G.time)*1.5) + 6 - left);
+          }
           if (q.t === 4 && t === 1) value += 2;
           if (q.t === 5 && t === 2) value += 2;
           if (q.t === 2 && t === 4) value += 4;
@@ -3340,7 +3465,11 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
       if (p.f === 6 && !urgent) {
         if (t === 9 && v.army.some((a) => isEscort(a) && a.t !== 9)) value += 6;
         if (t !== 9 && v.army.some((a) => a.t === 9)) value += 5;
-        if (inStorm(p, v.i, G.time + left + 5)) value += 2.5;
+        // Estimate first contact, including the remaining training time.
+        const travel = q ? max(0, (s ? 1000-q.x : q.x)-left*q.v-a.r)/(a.v+q.v) : 500/a.v;
+        if (inStorm(p, v.i, G.time + left + travel)) value += planned ? 7 : 2.5;
+        if (planned && t===2 && v.army.some(u=>u.t===9) && !v.army.some(u=>u.t===2))
+          value += 12; // Repeated ranged hits consume Manaia's soul marks.
         if (t === 8) value += screen && !v.army.some((x) => x.t === t) ? 2 : -4;
         // Use the second creature for crowded lanes, not single-unit races.
         if (t === 6 && v.foes.length > 1 && !v.army.some((x) => x.t === 6))
@@ -3425,6 +3554,39 @@ function smartOrder(G, s, lanes, eta, plan, dif) {
           if (!screen && v.army.some(a => a.r >= 120) && t !== 2) value += 3;
         }
       }
+      if (planned && !urgent && !emergency) {
+        const front = v.army.some(u=>isEscort(u) && u.r<120 && u.t!==3 && !inFinalStretch(u));
+        if (t===3 && !q && !v.army.length && G.time >= (p.raidAt||0))
+          value += weights.flank * (p.opportunity.raid ? 12 : p.path===1 ? 7 : 0);
+        if (supportRole(p.f,t) && front && !v.army.some(u=>u.t===t))
+          value += weights.escort * (v.foes.length ? 8 : 3);
+        if (t===battle.partner && v.army.some(u=>u.t===battle.primary && !inFinalStretch(u))
+            && !v.army.some(u=>u.t===t)) value += 7;
+        if (t===2 && front && q && q.t!==0 && !v.army.some(u=>u.t===2)) value += 3;
+        if (t===5 && q?.t>=6 && !screen && p.levels[t]>0) value += 3;
+        if (t===4 && !q && !v.army.length && p.opportunity?.raid) value += 6;
+        if (t===4 && q?.r>=120 && !v.foes.some(u=>u.t===1)) value += 8;
+        if (t===battle.partner && front && !v.army.some(u=>u.t===t) &&
+            !p.recentTraining?.includes(t) && threat>left+4) value += 8;
+        if (t>=6 && recent.length>=4) {
+          value -= max(0,recent.filter(n=>n===t).length-3)*2;
+          if (v.army.some(u=>u.t===t && ratio(u)>0.5)) value -= 6;
+        }
+        if (!q && v.army.length>=2 && !waiting) value -= 8;
+        if (t===battle.primary && !screen && !v.army.length) value += 4;
+        if (t===battle.primary && !p.matchStats.trained[t]) value += 12;
+        if (t===p.t && committed) value += 8;
+        if (t===2 && q?.t===0 && (!front || recent.includes(2))) value -= 9;
+        // Heavy infantry can hold monsters when there are no hostile archers.
+        if (t===5 && q?.t>=6 && !v.foes.some(u=>u.t===2) && !front) value += 7;
+        if (t===2 && front && q && !v.army.some(u=>u.r>=120) &&
+            p.levels[battle.primary]<0 && recent.at(-1)!==2 && !v.foes.some(u=>u.t===4)) value += 7;
+        if (t===0 && !q && p.levels[t]>=1 && recent.at(-2)!==0) value += 2;
+        if (q && t===0 && q.t>=6 && !screen) value -= 5;
+      }
+      // Switching to a shorter recruit forfeits excess time. Preserve it unless
+      // the next breach needs an immediate answer.
+      if (planned && t!==p.t && !urgent) value -= max(0,elapsed-a.time)*5;
       const cand = { t, lane: v.i, value, urgent };
       if (t === p.t && v.i === p.lane) current = cand;
       if (!best || value > best.value) best = cand;
@@ -3496,6 +3658,11 @@ function ai(G, s = 1, dif = G.level) {
   }
   const modern = dif > 0 && !p.policy;
   p.thinkAt = G.time + [3.6, 1.65, 1.45][dif];
+  if (modern && dif===2) {
+    // Reassess shortly before a recruit is ready so the lane choice is current.
+    const remaining = productionDuration(p) - p.productionTicks;
+    if (remaining>1) p.thinkAt = min(p.thinkAt, G.time+(remaining-1)*step);
+  }
   let en = G.units.filter((u) => u.s !== s),
     own = G.units.filter((u) => u.s === s);
   const elapsed = p.productionTicks / tickRate,
@@ -3533,6 +3700,12 @@ function ai(G, s = 1, dif = G.level) {
     def = ranked[0];
   let open = ranked.filter((v) => !v.q && !v.a);
   const focus = signatureType[p.f];
+  const weights = p.weights || decisionWeights;
+  if (modern && (p.opportunity || (p.aiPlan == null && p.aiOpening == null))) {
+    assessArmy(p, lanes, G.time, s ? G.bar : 100-G.bar, eta);
+    if (p.saveFor>=6 && p.saveFor<=9 && p.saveFor!==p.aiOpening && p.saveFor!==p.aiPartner)
+      p.saveFor=null;
+  }
   // Opening priorities. Pair support units with a front instead of massing them alone.
   const plans = [
     [5, 5, 6, 6, 7, 7, 7, 8],
@@ -3587,6 +3760,11 @@ function ai(G, s = 1, dif = G.level) {
       if (t === 0 && p.levels[0] < 1) return 12;
       if (t === 1 && en.filter((v) => v.t === 4).length >= 2) return 10;
       if (t === 4 && rushCounter) return 18;
+      if (p.opportunity) {
+        if (t === battle.primary) return p.levels[t]<0 ? 52 : p.levels[t]<2 ? 18 : 0;
+        if (t === battle.partner && p.levels[battle.primary]>=0 && p.levels[t]<0) return 32;
+        return 0;
+      }
       const partner =
         p.f >= 6 && plan !== 6 && plan >= 5
           ? plan + 1
@@ -3692,6 +3870,8 @@ function ai(G, s = 1, dif = G.level) {
       if ([1, 4, 5].includes(p.f)) forecast[2] += 0.035;
       // Avoid betting on a single early breakthrough.
       if (p.passed < 2) forecast[1] *= 0.7;
+      if (p.opportunity?.raid && open.length >= 2 && p.passed) forecast[1] += 0.22;
+      if (p.opportunity?.invest && G.time<100 && p.passed===0) forecast[0] += 0.1;
       // Keep the path decision open until the first combats yield information.
       if (!p.kills && !p.passed && G.time < 48) forecast.fill(-1);
       if (p.levels[3] >= 0 || plan === 1) forecast[1] += 0.35;
@@ -3738,6 +3918,7 @@ function ai(G, s = 1, dif = G.level) {
   if (G.time >= (p.buyAt || 0)) {
     p.buyAt = G.time + 1.5;
     const choices = [];
+    const signal = p.opportunity && investmentSignals(p,lanes,G.time);
     const add = (t, score) => {
       score += plannedResearch(t);
       if (modern && t < 10) {
@@ -3749,7 +3930,27 @@ function ai(G, s = 1, dif = G.level) {
           (p.levels[t] < 1 || p.matchStats.trained[t] >= 2)
         )
           score += p.levels[t] < 0 ? 70 : 32;
-        if (
+        if (p.opportunity) {
+          const rank = p.levels[t];
+          if (signal && !signal.first && t>=6) score += clamp(5*signal.score(t),-60,60);
+          const core = p.levels[battle.primary];
+          if (t === battle.partner && rank<0 && core>=1 && p.matchStats.trained[battle.primary]>=3)
+            score += supportRole(p.f,t) ? 120 : core===1 ? 35 : 95;
+          if (rank>=0 && t>=6 && p.matchStats.trained[t]===0) return;
+          if (rank>=2 && t>=6 && !p.recentTraining?.includes(t)) score -= 35;
+          if (t===3 && rank<0 && p.opportunity?.raid && open.length>=2 && core>=1) score += 100;
+          if (t===4 && rank<0 && rangeThreat>=2) score += 30;
+          if (t===1 && en.some(u=>u.t===4)) score += 30;
+          if (t===2 && armoredThreat>=1) score += 15;
+          if (rank<0 && t<6 && core<2 && !(t===4 && rushCounter)) score -= 65;
+          if (t===5 && rank<0 && core>=2 && mythThreat>=2 && rangeThreat<2) score += 25;
+          if (t===battle.primary && rank<2) score += rank<0 ? 120 : 60*weights.upgrade;
+          if (t===battle.partner && rank===0 && supportRole(p.f,t) &&
+              p.matchStats.trained[t]>=2 && own.some(u=>u.t===t)) score += 58;
+          if (t===battle.primary && rank===2) score += 85*weights.upgrade;
+          if (t===battle.primary && rank===3 && p.recentTraining?.filter(n=>n===t).length>=3) score += 70;
+          if (t===0 && rank===1 && core>=1) score += 20;
+        } else if (
           t === battle.partner &&
           p.levels[battle.primary] >=
             (p.f === 5 && p.aiOpening == null
@@ -3807,11 +4008,17 @@ function ai(G, s = 1, dif = G.level) {
         const use = min(5, p.matchStats.trained[t]);
         score += min(44, (use + 1) * 300 / price(p, t));
       }
+      if (p.opportunity && t>=14 && t<17 && p.path<0 && p.levels[battle.primary]>=0) score += 95*weights.economy;
+      if (p.opportunity && t===16 && p.paths[2]<3 && p.ecoRates[2]>0.34 && G.time<250) score+=40;
+      if (p.opportunity?.magic && t>=10 && t<=13 && developed>=3 && (t!==12 || p.aiCasts)) score += 28*weights.divine;
+      if (p.opportunity?.invest && t===17) score += 35*weights.training;
       if (Number.isFinite(research(t)))
         choices.push({ t, score, cost: research(t) });
     };
     const spec = [6, 7, 8, 9].filter((t) => p.levels[t] >= 0);
     const coreLevels = p.levels.slice(0, 6).reduce((n, l) => n + max(0, l), 0);
+    // A creature-led army can also be ready for infrastructure and powers.
+    const developed = coreLevels + (p.opportunity ? max(0,p.levels[battle.primary]) : 0);
     for (let t = 0; t < 10; t++) {
       const l = p.levels[t];
       const use = own.filter((u) => u.t === t && !u.summoned).length;
@@ -3983,14 +4190,14 @@ function ai(G, s = 1, dif = G.level) {
     );
     add(
       10,
-      coreLevels >= 3 && G.time > 125 ? 81 + (G.time > 210 ? 13 : 0) : 28,
+      developed >= 3 && G.time > 125 ? 81 + (G.time > 210 ? 24 : 0) : 28,
     );
     add(
       12,
       p.aiCasts >= 2 ? (modern ? 51 + min(12, p.aiCasts * 1.4) : 49) : 10,
     );
     add(13, p.aiUlts >= 1 ? 54 : 12);
-    if (coreLevels >= 2 && (s ? G.bar : 100 - G.bar) < 76 && p.barracks < maxBarracks) {
+    if (developed >= 2 && (s ? G.bar : 100 - G.bar) < 76 && p.barracks < maxBarracks) {
       const basic = (p.recentTraining || []).filter(t => t < 6).length;
       add(17, 56 + min(40, G.time / 8) + basic * 2 - 5 * p.barracks);
     }
@@ -4064,7 +4271,7 @@ function ai(G, s = 1, dif = G.level) {
     const near = v.foes.filter((b) => eta(b) < 8);
     const danger = modern && near.length && !v.army.length ? 1.22 : 1;
     if (p.f === 0) {
-      const target = v.foes.slice().sort((a, b) => b.hp - a.hp)[0];
+      const target = v.foes.filter(u=>!u.wrap && !u.spirit && !(u.flightUntil>G.time)).sort((a, b) => b.hp - a.hp)[0];
       return target
         ? min(target.hp, divine.bolt[p.div[1]]) *
             (target.hp <= divine.bolt[p.div[1]] ? 1.3 : 1) *
@@ -4092,7 +4299,7 @@ function ai(G, s = 1, dif = G.level) {
       if (p.div[1] === 4) return engaged.length * 105;
       const sacrifice = v.army
         .filter((u) => !u.summoned && u.t < 6)
-        .sort((a, b) => a.hp - b.hp)[0];
+        .sort(weakest)[0];
       const beneficiaries = engaged.filter((u) => u !== sacrifice);
       return sacrifice && beneficiaries.length >= 1 && v.army.length >= 2
         ? max(
@@ -4117,8 +4324,11 @@ function ai(G, s = 1, dif = G.level) {
       0,
     );
   };
+  const impacts = lanes.map(impact);
+  const spread = modern && p.div[1]===4 ? (p.f===2 || p.f===7 ? 1 : p.f===3 ? 0.5 : 0) : 0;
   const target = lanes
-    .map((v) => ({ v, value: impact(v) }))
+    .map((v,i) => ({ v, value: p.f===3 && !v.foes.length ? 0 :
+      impacts[i]+spread*((impacts[i-1]||0)+(impacts[i+1]||0)) }))
     .sort((a, b) => b.value - a.value)[0];
   const urgent = margin >= 77 && target.v.q && eta(target.v.q) < 8;
   // Free tactical powers never compete with research or the ultimate reserve.
@@ -4141,7 +4351,7 @@ function ai(G, s = 1, dif = G.level) {
               (v) => eta(v) < 5 && (v.x - b.x) * dir(s) >= 0,
             ),
           ))
-      : target.value >= (urgent ? worthwhile * 0.65 : worthwhile))
+      : target.value >= weights.cast * (urgent ? worthwhile * 0.65 : worthwhile))
   ) {
     const prev = p.lane;
     p.lane = target.v.i;

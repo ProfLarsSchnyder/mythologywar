@@ -220,6 +220,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffe8a1;outline-offse
 .train-time.label{font:bold 14px Arial;margin-top:15px;letter-spacing:1px;padding:10px 0}
 .train-time span:first-child{display:flex;align-items:center;gap:12px;text-align:left}
 .train-time img{width:51px;height:51px;object-fit:contain}
+#play.solo{top:461px}
+#play.duel{top:430px}
+.botSetup{margin:15px 0 0}
+.botSetup select{display:block;width:100%;margin-top:7px;padding:9px 14px;border:1px solid #bc985d;border-radius:7px;background:#101d30;color:#ffe3a6;font:bold 20px Georgia;cursor:pointer;color-scheme:dark}
+.botSetup select:focus-visible{outline:2px solid #ffe3a6;outline-offset:2px}
+#play .botSetup .choice{margin-top:8px}
+#play .botSetup .choice button{padding:9px 1px}
+#play.duel .gold{margin-top:16px}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>
