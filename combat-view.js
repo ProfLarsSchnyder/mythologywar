@@ -352,6 +352,17 @@ function projectile(e, x, y, r, v) {
   ctx.translate(x + d * start, y);
   ctx.scale(d, 1);
   ctx.lineCap = "round";
+  if(k===90 || k===86){
+    const color=k===90?"#ffc85c":"#64fff0";
+    for(let j=1;j<=5;j++){
+      const f=max(0,r-j*.036);
+      ellipse(path*f,yp(f),7-j,5-.7*j,color+"99");
+    }
+    if(k===90)urSun(z,yp(r),12);
+    else ellipse(z,yp(r),7,6,"#bffff2");
+    ctx.restore();
+    return;
+  }
   if (k === 39) {
     // Turbulent flame cone with a white-hot core and detached embers.
     const length = path * min(1, 5 * r);

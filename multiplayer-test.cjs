@@ -12,21 +12,21 @@ let panel = "", G;
   // Static purchase and snapshot checks. No match clock or bot decisions.
   G = match(7, 0);
   const p = G.ps[1], client = { ack:0 };
-  p.g = 1350;
+  p.g = 1075;
   p.productionTicks = 31;
   for(let i=1;i<=10;i++) {
-    assert.equal(barracksPrice(p),45+20*(i-1));
+    assert.equal(barracksPrice(p),40+15*(i-1));
     applyInputs(client,[[i,"buy",17]]);
     assert.equal(p.barracks,i);
     assert.equal(p.path,-1);
     assert.equal(p.productionTicks,31);
     assert.equal(guestView(G).ps[0].barracks,i);
   }
-  assert.equal(p.matchStats.spentBarracks,1350);
+  assert.equal(p.matchStats.spentBarracks,1075);
   assert.equal(p.matchStats.spentFaith,0);
   assert.equal(p.g,0);
   assert.equal(productionTime(p,0),2.8);
-  assert.equal(productionTime(p,9),11.2);
+  assert.equal(productionTime(p,9),11.4);
   p.g=500;
   assert(!buy(G,1,17));
   assert(buy(G,1,14));
@@ -34,26 +34,26 @@ let panel = "", G;
   const india=G.ps[0];
   india.mythLost=100;
   india.barracks=10;
-  assert.equal(productionTime(india,9),7.2);
+  assert.equal(productionTime(india,9),9.5);
   const hydra=guestUnit({x:300,s:1,bite:4,biteTargets:[{x:220,id:42,lane:2}]});
   assert.deepEqual(hydra.biteTargets,[{x:780,id:42,lane:2}]);
 }
 assert.equal(cleanName("<b>Lärs</b>"),"bLärsb");
 assert.equal(cleanName("  Zoë   7 "),"Zoë 7");
 assert.equal(cleanName({}),"");
-for(let a=0;a<8;a++)for(let b=0;b<8;b++){
-  const rolls=[a/8,b/8];
+for(let a=0;a<9;a++)for(let b=0;b<9;b++){
+  const rolls=[a/9,b/9];
   assert.deepEqual(drawFactions([-1,-1],()=>rolls.shift()),[a,b]);
-  assert.deepEqual(drawFactions([a,-1],()=>b/8),[a,b]);
-  assert.deepEqual(drawFactions([-1,b],()=>a/8),[a,b]);
+  assert.deepEqual(drawFactions([a,-1],()=>b/9),[a,b]);
+  assert.deepEqual(drawFactions([-1,b],()=>a/9),[a,b]);
   assert.deepEqual(drawFactions([a,b],()=>assert.fail()),[a,b]);
 }
-for(let f=0; f<8; f++){
-  G=match(f,7-f);
+for(let f=0; f<9; f++){
+  G=match(f,8-f);
   G.bar=37;
   for(let t=0;t<10;t++) spawn(G,t%2,t,t%7,200);
   const g=JSON.parse(JSON.stringify(guestView(G)));
-  assert.equal(g.ps[0].f,7-f);
+  assert.equal(g.ps[0].f,8-f);
   assert.equal(g.ps[1].g,undefined);
   assert.equal(g.ps[0].g,G.ps[1].g);
   assert.equal(g.bar,63);

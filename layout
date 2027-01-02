@@ -228,6 +228,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffe8a1;outline-offse
 #play .botSetup .choice{margin-top:8px}
 #play .botSetup .choice button{padding:9px 1px}
 #play.duel .gold{margin-top:16px}
+.pick .choice{grid-template-columns:repeat(3,1fr)}.pick .choice button,.pick .choice button:nth-child(n+4){grid-column:auto;padding:5px 1px}.pick .pickActions{margin-top:7px}#roster:has(.card:nth-child(11)) .card{width:86px}#roster .card:nth-child(11){border-color:#ffdf87;background:radial-gradient(#269eaa,#142047);box-shadow:0 0 12px #ffd45899}#roster .card:nth-child(11) .rank{font:14px Arial;letter-spacing:0}
+.urCard.card img{transform:scale(1.03);height:84%;object-position:50% 23%}.urCard.card[data-unit='4'] img,.urCard.card[data-unit='7'] img{transform:scale(.98)}
 </style></head><body>
 <div id="app">
 <div id="menu" hidden></div>

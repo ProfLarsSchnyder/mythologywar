@@ -75,7 +75,8 @@ const crestPaths = [
   "M17 85Q45 77 45 60C16 58 14 17 48 13C95 6 102 74 56 86Q78 69 77 46C76 17 35 15 34 40C34 52 49 54 53 45C43 46 40 32 53 31C78 30 69 82 17 85Z",
   "M50 6L60 33L54 29V46Q78 45 73 26L66 30L76 11Q99 49 54 54V65L62 69L54 73V92H46V73L38 69L46 65V54Q1 49 24 11L34 30L27 26Q22 45 46 46V29L40 33Z",
 ];
-const crestColors = ["#2862a7","#aa4824","#397497","#b72e46","#148079","#448633","#106c72","#763ba1"];
+crestPaths.push("M50 1 L59 30 85 15 70 41 99 50 70 59 85 85 59 70 50 99 41 70 15 85 30 59 1 50 30 41 15 15 41 30Z");
+const crestColors = ["#2862a7","#aa4824","#397497","#b72e46","#148079","#448633","#106c72","#763ba1","#153f87"];
 function crestParts(f, drawPart) {
   const count = f === 2 ? 6 : f === 3 ? 12 : 1;
   for (let i = 0; i < count; i++) drawPart(crestPaths[f], i * 360 / count);
@@ -106,6 +107,7 @@ const titleScenes = [
   "kelten",
   "maori",
   "india",
+  "sumer",
 ];
 const titleHour = 3600000;
 const firstTitleHour = Date.UTC(2026, 11, 26, 16);
@@ -118,7 +120,7 @@ function refreshTitleScene() {
   if (menu.hidden || document.hidden) return;
   const now = Date.now();
   const hour = Math.floor((now - firstTitleHour) / titleHour);
-  const scene = titleScenes[Math.max(0, hour) % titleScenes.length];
+  const scene = picks.includes(8)&&screenMode==="setup" ? "sumer" : titleScenes[Math.max(0, hour) % titleScenes.length];
   titleTimer = setTimeout(refreshTitleScene, titleHour - (now % titleHour));
   if (menu.dataset.scene === scene) return;
   const picture = new Image();
@@ -132,7 +134,7 @@ function refreshTitleScene() {
       menu.style.backgroundImage = "url(" + files.hero + ")";
   };
   picture.src =
-    scene === "maori" || scene === "india"
+    scene === "maori" || scene === "india" || scene==="sumer"
       ? files[scene]
       : "titles/" + scene + ".webp";
 }
@@ -180,13 +182,13 @@ let watch=false, leftLevel=1, viewSide=1, pace=1;
 const strengths=["Leicht","Normal","Schwer"];
 const selectedVersions = [0, 0];
 function aiSetup(side) {
-  const version = selectedVersions[side], hard = aiVersions[version].hard;
+  const ur=picks[side]===8, version = selectedVersions[side], hard = !ur&&aiVersions[version].hard;
   const level = side ? difficulty : leftLevel;
   const label = watch ? (side ? "KI rechts" : "KI links") : "KI-Version";
   return '<section class="botSetup"><label class="label" for="bot'+side+'">'+label+'</label>'+
-    '<select id="bot'+side+'" data-bot="'+side+'">'+aiVersions.map((v,j)=>
+    (ur?'<select disabled id="bot'+side+'"><option>Uruk · Sumerer</option></select>':'<select id="bot'+side+'" data-bot="'+side+'">'+aiVersions.map((v,j)=>
       '<option value="'+j+'"'+(j===version?' selected':'')+'>'+v.name+(v.hard?' · Schwer':'')+'</option>'
-    ).join('')+'</select>'+
+    ).join('')+'</select>')+
     '<div class="choice" role="group" aria-label="Stärke · '+label+'">'+strengths.map((v,j)=>
       btn((side?"dif:":"left:")+j,v,j===level?"selected":"",!!hard && j!==2,'aria-pressed="'+(j===level)+'"')
     ).join("")+"</div></section>";
@@ -204,7 +206,7 @@ document.addEventListener("change",e=>{
   $(select.id).focus({preventScroll:true});
 });
 function botLabel(side) {
-  const profile=aiVersions[G.aiVersions?.[side]];
+  const profile=G.ps[side].f===8?{name:"Uruk"}:aiVersions[G.aiVersions?.[side]];
   return (profile ? profile.name+" · " : "")+strengths[side?G.level:G.leftLevel];
 }
 function watchPanel(side){
@@ -273,7 +275,7 @@ function home() {
           (watch ? (i?"KI · Rechts":"KI · Links") : i ? "Gegner · KI" : "Dein Volk") +
           "</div><h2>" +
           (f < 0
-            ? 'Zufall</h2></div></div><p class="desc">Bei jedem Spielstart wird eines der acht Völker ausgelost.'
+            ? 'Zufall</h2></div></div><p class="desc">Bei jedem Spielstart wird eines der neun Völker ausgelost.'
             : factions[f] + '</h2></div><img class="portrait" alt="" src="' +
               portraits[f] + '"></div><p class="desc"><b>' +
               gods[f] + "</b> · " + civDescriptions[f]) +
@@ -304,14 +306,14 @@ function card(p, t, l, current = false, preview = false, action = "unit") {
     '<img alt="" draggable="false" src="' +
       thumbs[f * 10 + t] +
       '"><span class="hot">' +
-      ((t + 1) % 10) +
+      (t===10?"I":(t+1)%10) +
       '</span><span class="rank">' +
-      (lock
+      (t===10?(p.goddess?"Im Feld":"✦"):lock
         ? '<i class="lockmark"></i> ' + unlockCost(p, t) + " ☀"
         : "◆".repeat(max(l, 0)) + "◇".repeat(4 - max(0, l))) +
       "</span>",
-    "card " + (current ? "current " : "") + (lock ? "lock" : ""),
-    false,
+    "card " + (f===8?"urCard ":"") + (current ? "current " : "") + (lock ? "lock" : ""),
+    t===10&&p.goddess,
     'aria-label="' + names[f][t] + '" data-unit="' + t + '"',
   );
 }
@@ -428,7 +430,7 @@ function hud() {
   setLabel(
     "time",
     clock(G.time) +
-      (G.time >= overtime ? "   ×" + breakthroughMultiplier(G.time) : ""),
+      " · Durchbruch " + (G.time<300?60:100*breakthroughMultiplier(G.time))+" %",
   );
   $("blue").style.width = G.bar + "%";
   $("mine").classList.toggle("edge", G.bar < 10);
@@ -448,11 +450,11 @@ function hud() {
       " s" +
       (p.f === 7 ? "   ·   Samsara −" + samsara(p) + " %" : ""),
   );
-  let key = [t, ...p.levels].join(":");
+  let key = [t, p.gateCount, p.goddess, ...p.levels].join(":");
   if (key !== lastHud) {
     lastHud = key;
     $("tooltip").hidden = true;
-    $("roster").innerHTML = p.levels
+    $("roster").innerHTML = (p.gateCount===7?[...p.levels,0]:p.levels)
       .map((l, i) => card(p, i, l, t === i))
       .join("");
   }
@@ -467,7 +469,7 @@ function hud() {
             : spellCost(p.f, i) + " ☀";
     setLabel(
       "status" + i,
-      p.f === 1 && !i
+      p.f===8&&i&&p.ult&&!p.gates?"Kein Tor":p.f === 1 && !i
         ? !p.fallen.length && !p.cd[i]
           ? "Keine Gerippe"
           : p.fallen.length +
@@ -477,7 +479,7 @@ function hud() {
     );
     $("orb" + i).parentElement.classList.toggle(
       "cool",
-      !!p.cd[i] ||
+      !!p.cd[i] || (p.f===8&&i&&!p.gates) ||
         (i && !p.ult) ||
         p.g < spellCost(p.f, i) ||
         (p.f === 1 && !i && !p.fallen.length),
@@ -512,13 +514,13 @@ const handbook = [
     ["Wähle dein Volk", "Öffne Einzelspieler und wähle für beide Seiten ein Volk oder Zufall. Unter «Einheiten, Gott und Boni» kannst du die Fähigkeiten vor dem Start vergleichen."],
     ["Besetze eine Linie", "Du startest links. Wähle mit W oder S eine der sieben Linien und mit den Zahlen 1 bis 0 eine Einheit. Deine Truppen marschieren und kämpfen selbständig."],
     ["Verschiebe die Front", "Jede Seite beginnt bei 50 %. Erreicht eine Einheit den gegnerischen Rand, verschiebt sie den Balken zu deinen Gunsten. Bei 100 % gewinnst du."],
-    ["Nutze die Spielzeit", "Ab Minute 10 zählen reguläre Durchbrüche doppelt, ab Minute 20 dreifach. Danach steigt der Faktor alle fünf Minuten um eins. Der Multiplikator erhöht die Gunst pro Durchbruch nicht."],
+    ["Nutze die Spielzeit", "Bis Minute 5 zählen reguläre Durchbrüche 60 %, dann 100 %. Ab Minute 10 zählen reguläre Durchbrüche doppelt, ab Minute 20 dreifach. Danach steigt der Faktor alle fünf Minuten um eins. Der Multiplikator erhöht die Gunst pro Durchbruch nicht."],
   ]],
   ["Produktion", "Wann und wo erscheint die nächste Einheit?", [
     ["Eine gemeinsame Produktion", "Du bildest immer einen Einheitentyp aus. Sobald der Balken voll ist, erscheint die Einheit auf der gerade gewählten Linie. Die nächste Ausbildung startet automatisch."],
     ["Wechsle im richtigen Moment", "Die verstrichene Zeit bleibt beim Wechsel erhalten. Hast du schon 5 Sekunden gesammelt und wählst eine Einheit mit 4 Sekunden Produktionszeit, erscheint sofort eine Einheit. Die Produktion beginnt wieder bei null."],
     ["Verteidige offene Linien", "Ein Gegner läuft an deiner Front vorbei? Wechsle auf seine Linie und wähle eine Einheit, die rechtzeitig fertig wird. Bereits entsandte Truppen bleiben auf ihrer Linie."],
-    ["Schütze deine Fernkämpfer", "Schicke zuerst einen Nahkämpfer los. Fernkämpfer halten hinter ihm Abstand. Unterstützer warten ohne Begleitung, ausser auf den letzten 10 % des Weges."],
+    ["Schütze deine Fernkämpfer", "Schicke zuerst einen Nahkämpfer los. Fernkämpfer halten hinter ihm Abstand. Unterstützer laufen ohne Begleitung weiter und folgen wieder, sobald ein Kämpfer sie überholt."],
   ]],
   ["Kampfwerte", "So liest du eine Einheitenkarte", [
     ["Lebenspunkte und Schaden", "LP sind Lebenspunkte. Bei 0 LP fällt die Einheit. Der angezeigte Schaden gilt pro normalem Treffer vor Schutz und Boni. Ein Schild fängt Schaden ab, bevor Lebenspunkte verloren gehen."],
@@ -537,14 +539,14 @@ const handbook = [
     ["Deine Einnahmen", "Du startest mit 30 Gunst und erhältst jede Sekunde 1 Gunst. Ein Abschuss bringt normalerweise 3 Gunst für eine Basiseinheit oder 7 für eine Kreatur. Ein regulärer Durchbruch bringt mindestens 5 Gunst."],
     ["Wähle mit G einen Weg", "Der erste Kauf eines Wegs legt deinen Gunstweg für die Partie fest. Jeder Weg hat zehn Stufen. Nur die Inder können alle drei Wege gleichzeitig ausbauen."],
     ["Kaserne", "K öffnet die Kaserne. Jede der zehn Stufen verkürzt die Ausbildung um 3 % für Basiseinheiten und 2 % für Kreaturen. Dein Gunstweg bleibt frei wählbar."],
-    ["Tempel oder Tribut", "Der Tempel liefert je Stufe 0,25 Gunst pro Sekunde. Tribut bringt je Stufe 8 zusätzliche Gunst pro regulärem Durchbruch, bei Plünderern 4."],
+    ["Tempel oder Tribut", "Der Tempel liefert je Stufe 0,25 Gunst pro Sekunde. Tribut bringt je Stufe 7 zusätzliche Gunst pro regulärem Durchbruch, bei Plünderern 3,5."],
     ["Opfergabe", "Jede Stufe bringt 2 zusätzliche Gunst pro besiegter regulärer Einheit. Beschworene Einheiten lösen diesen Bonus nicht aus."],
   ]],
   ["Upgrades", "Einheiten und Götterkräfte ausbauen", [
     ["Freischalten", "Öffne mit U die Einheitenkarten. Ein Schloss zeigt den Preis für die Freischaltung. Jede freigeschaltete Kreatur verbilligt die nächste um 10 Prozentpunkte, bis zu 30 %."],
     ["Verbessern", "Jede Stufe erweitert eine Fähigkeit und erhöht Leben und Schaden um je 5 % des Grundwerts. Auf Stufe IV beträgt der Gesamtbonus 20 %. Bereits ausgebildete reguläre Einheiten profitieren ebenfalls."],
     ["Legendäre Stufe IV", "Du kannst pro Partie eine Basiseinheit, eine Kreatur und eine Götterkraft auf Stufe IV bringen. Die Wahl gilt bis zum Ende der Partie."],
-    ["Gott und Boni", "Die passive Kraft wirkt automatisch. Q aktiviert die kostenlose Kraft. Die ultimative Kraft kostet einmalig 100 Gunst zum Freischalten und bei jedem Einsatz weitere Gunst. Wähle für gezielte Kräfte zuerst die Linie."],
+    ["Gott und Boni", "Die passive Kraft wirkt automatisch. Q aktiviert die kostenlose Kraft. Die ultimative Kraft kostet einmalig 90 Gunst zum Freischalten und bei jedem Einsatz weitere Gunst. Wähle für gezielte Kräfte zuerst die Linie."],
   ]],
   ["Steuerung", "Tasten und Bedienung", [
     ["W / S oder ↑ / ↓", "Wähle die Linie für die nächste Einheit und für gezielte Götterkräfte. Du kannst die Linie auch direkt anklicken oder antippen."],
@@ -697,7 +699,7 @@ function resultPage(tab = 0) {
               '"><span>' +
               name +
               "<small>" +
-              (x.levels[t] < 0
+              ((t===10?x.gateCount!==7:x.levels[t]<0)
                 ? "Gesperrt"
                 : x.levels[t]
                   ? "Stufe " + roman[x.levels[t]]
@@ -935,7 +937,7 @@ function trainingPanel() {
     <div class="profile barracks"><div class="row between"><h3>Stufe ${level} / ${maxBarracks}</h3>
     <p>Unabhängig vom Gunstweg · Pro Stufe 3 % kürzere Ausbildung für Basiseinheiten und 2 % für Kreaturen.</p></div>
     <div class="training-levels">${Array.from({length:maxBarracks},(_,i)=>`<i class="${i<level?"paid":""}"></i>`).join("")}</div></div>
-    <div class="training-grid">${group("Basiseinheiten",[0,1,2,3,4,5])}${group("Kreaturen",[6,7,8,9])}</div>
+    <div class="training-grid">${group("Basiseinheiten",[0,1,2,3,4,5])}${group("Kreaturen",p.gateCount===7?[6,7,8,9,10]:[6,7,8,9])}</div>
     <div class="foot row between"><p>Die Zeiten enthalten alle Volksboni. Die laufende Ausbildung profitiert sofort.</p>
     ${btn("barracks", !next ? "Voll ausgebaut" : "Stufe "+next.barracks+" ausbauen · "+cost+" ☀","gold",p.g<cost)}</div>`);
 }
@@ -1009,14 +1011,14 @@ function divinePanel(p, preview) {
           "Neue Truppen: +" +
             legacy(p).life +
             " % LP · " +
-            (p.lost % 20) +
-            " von 20 Verlusten für weitere +5 % Leben.",
+            (legacy(p).life === 25 ? "Maximum erreicht." : (p.lost % 25) +
+            " von 25 Verlusten für weitere +5 % Leben."),
           "Samsara · −" +
             samsara(p) +
             " % Produktionszeit für Kreaturen. " +
-            (samsara(p) === 50
+            (samsara(p) === 30
               ? "Maximum erreicht."
-              : "Je zwei gefallene Kreaturen −1 %, bis −50 %."),
+              : "Je drei gefallene Kreaturen −1 %, bis −30 %."),
         ]
       : f === 1 && !preview
         ? [gifts[f][0], gifts[f][1], gifts[f][2] + " (" + (p.basicLosses % 4) + "/4)"]
@@ -1024,7 +1026,7 @@ function divinePanel(p, preview) {
     )
       .map(
         (b, i) =>
-          '<div><div class="label">' + boonTypes[i] + "</div>" + b + "</div>",
+          '<div><div class="label">' + (f===8?["Sieben Tore","Seelen","Inanna"][i]:boonTypes[i]) + "</div>" + b + "</div>",
       )
       .join("") +
     '</div><div class="powers">' +
@@ -1159,7 +1161,7 @@ function opponentPage() {
 }
 function escortHint(f, t) {
   return supportRole(f, t)
-    ? "<br><b>Unterstützung</b> · Folgt der Front, wartet allein und läuft die letzten 10 % selbständig."
+    ? "<br><b>Unterstützung</b> · Folgt der Front und läuft ohne Begleitung selbständig weiter."
     : stats(f, t).r >= 120
       ? "<br><b>Fernkampf</b> · Hält hinter Nahkämpfern Abstand, rückt allein weiter vor."
       : "";
@@ -1313,13 +1315,14 @@ function book(t = index, enemy = false) {
 }
 function choose(t) {
   let p = G.ps[0];
+  if(t===10 && (p.gateCount!==7||p.goddess))return;
   if (p.levels[t] < 0) {
     book(t);
     return;
   }
   if(sessionLive()&&(mp.paused||mp.stalled))return;
   netCommand("unit",t);
-  p.t = t;
+  urTrain(p,t);
   hud();
 }
 function power(i) {
@@ -1329,6 +1332,7 @@ function power(i) {
     book(10);
     return;
   }
+  if(p.f===8&&i&&!p.gates)return toast("Öffne zuerst ein Tor");
   if(netCommand("cast",i))return;
   if (!cast(G, 0, i))
     toast(
@@ -1626,6 +1630,7 @@ onkeydown = (e) => {
   if (k === "g") faith();
   if (k === "k") trainingPanel();
   if (k === "b") opponentPage();
+  if (k === "i" && G.ps[0].f===8) choose(10);
   if (k === "q" || k === "e") power(+(k === "e"));
   if (k === " ") {
     e.preventDefault();

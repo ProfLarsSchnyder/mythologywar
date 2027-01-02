@@ -38,6 +38,8 @@ for (const f of [
     : embedded[f];
   if (!data[f]) throw Error("Missing " + name);
 }
+for (const f of ["sumer","sumerArmy","sumerMyths","sumerGod"])
+  data[f] = "data:image/png;base64," + fs.readFileSync(f+".png").toString("base64");
 data.maori = fs.existsSync("titles/maori.webp")
   ? "data:image/webp;base64," +
     fs.readFileSync("titles/maori.webp").toString("base64")

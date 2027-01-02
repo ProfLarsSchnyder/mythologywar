@@ -70,11 +70,13 @@ function atlas(img, cols = 5, rows = 4) {
     .flat()
     .map((p) => p.e);
 }
-let background;
+let background, gateMargin = 0;
 function red(s) {
   return choices[0] === 1 && choices[1] === 0 ? 1 - s : s;
 }
 function landscape() {
+  // Keep the seven gates outside both flags and the playable track.
+  gateMargin = choices.includes(8) ? 48 : 0;
   background = document.createElement("canvas");
   background.width = 1600;
   background.height = 644;
@@ -101,11 +103,11 @@ function landscape() {
       c.scale(-1, 1);
     }
     // Crop at the horizon so both axes use the same scale, including mirrored factions.
-    if (f === 6 || f === 7) {
+    if (f === 6 || f === 7 || f===8) {
       c.drawImage(
-        f === 7 ? art.india : art.maori,
+        f===8 ? art.sumer : f === 7 ? art.india : art.maori,
         0,
-        f === 7 ? 600 : 505,
+        f >= 7 ? 600 : 505,
         1672,
         328,
         0,
@@ -118,7 +120,7 @@ function landscape() {
       face.height = 157;
       const d = face.getContext("2d");
       d.drawImage(
-        f === 7 ? art.india : art.maori,
+        f===8 ? art.sumer : f === 7 ? art.india : art.maori,
         0,
         0,
         810,
@@ -171,7 +173,7 @@ function landscape() {
   for (let i = 0; i < 7; i++)
     for (let s of [0, 1]) {
       let y = cy(i),
-        x = s ? 1570 : 72;
+        x = gateMargin ? (s ? 1541 : 112) : (s ? 1570 : 72);
       c.save();
       c.translate(x, y);
       if (s) c.scale(-1, 1);
@@ -198,7 +200,7 @@ function landscape() {
       c.restore();
     }
 }
-const X = (x) => 111 + x * 1.435,
+const X = (x) => 111 + gateMargin + x * (1.435 - gateMargin / 500),
   cy = (i) => 187 + i * 69.7;
 function line(x, y, b, d, color, w = 1) {
   ctx.beginPath();
@@ -327,7 +329,7 @@ function unit(u, fall = 0) {
     swing = max(0, (u.swing || 0) - (frozen(G, u.s) ? 0 : acc));
   // Keep sprite height independent of neighbours, weapon width and combat pose.
   let size =
-    [64, 66, 62, 58, 72, 69, 80, 76, 80, 84][t] *
+    [64, 66, 62, 58, 72, 69, 80, 76, 80, 84, 96][t] *
     (u.kind === "child" ? 0.68 : u.kind === "bone" ? 0.74 : 1);
   if (isWall(u)) {
     if (!fall) drawTrishula(u, x, y);
@@ -358,10 +360,11 @@ function unit(u, fall = 0) {
     stride = running ? Math.sin(phase) : 0,
     attack = swing > 0.07 && !u.stun,
     frame = attack ? 1 : running && Math.cos(phase) < 0 ? 2 : 0,
-    code = u.kind === "bone" ? 16 : 10 * f + t;
+    code = u.artCode ?? (u.kind === "bone" ? 16 : f===8&&t===8&&u.urn?.length===3?93:10*f+t);
   const ancestralBear = u.kind === "bearSpirit";
   let k = ancestralBear ? 56 : keyOf(u),
     img = sprites[frame][code] || sprites[0][code];
+  if(!fall && (k===86||k===90))y-=5+3*Math.sin(4*G.time);
   if (k === 78 && !fall) {
     ellipse(x, y, 24, 4, "#34152d44");
     y -= 8 + 3 * Math.sin(distance * 0.25);
@@ -478,7 +481,9 @@ function unit(u, fall = 0) {
   ctx.save();
   const slip = u.dodge && !fall ? Math.sin(Math.PI * clamp((u.dodge-dt)/0.42,0,1)) : 0;
   ctx.translate(x, y - lift);
-  ctx.scale(dir(u.s) * (u.fear || u.retreating ? -1 : 1), 1);
+  if(u.kind==="urGhost"){ctx.globalAlpha*=.63;ctx.filter="grayscale(1) sepia(1) hue-rotate(125deg) brightness(1.4)";}
+  const facing=swing && u.aim!=null && abs(u.aim-u.x)>1 ? Math.sign(u.aim-u.x):dir(u.s)*(u.kind==="urWatch"?-1:1);
+  ctx.scale(facing * (u.fear || u.retreating ? -1 : 1), 1);
   if (slip) {
     ctx.save();
     ctx.globalAlpha=0.34*slip;
@@ -503,6 +508,7 @@ function unit(u, fall = 0) {
     ctx.globalAlpha = fall;
     ctx.rotate((fall - 1) * 1.4);
   }
+  if (!fall && u.guardFlash) shieldFlash(1 - u.guardFlash / 0.4);
   if (!fall && u.shield && !u.iron) {
     const power = clamp(u.shield / u.shieldMax, 0, 1);
     const radius = min(w * 0.52, h * 0.64);
@@ -574,6 +580,7 @@ function unit(u, fall = 0) {
     star(22, -h, 5, "#ccffff");
   }
   if (!fall) unitMagic(u, w, h, k);
+  if(!fall&&f===8)urUnitArt(u,h,k);
   if (attack && !ranged && !fall) weaponTrail(style,w,h,beat,impact,u.s);
   if (attack && ranged && t >= 6) {
     ellipse(w * 0.35, -h * 0.52, 6 * impact, 6 * impact, "#fff5bc");
@@ -1476,7 +1483,7 @@ function draw() {
       ctx.fillRect(0, y - 29, 1600, 58);
       for (let z of [1, -1])
         line(0, y + z * 29, 1600, y + z * 29, "#ffe472", 2);
-      let x = 124 + Math.sin((G.time + acc) * 5) * 4;
+      let x = 124 + gateMargin + Math.sin((G.time + acc) * 5) * 4;
       ctx.fillStyle = "#fff794";
       ctx.beginPath();
       ctx.moveTo(x - 21, y - 5);
@@ -1501,6 +1508,7 @@ function draw() {
     textAt(i + 1, 32, y + 9, 26);
   }
   worldMagic();
+  if(G.embers)urField();
   for (let i = 0; i < 2; i++)
     if (frozen(G, i)) {
       ctx.save();
@@ -1557,6 +1565,7 @@ function draw() {
   for (const u of G.units) if (u.wrap) drawConstrictor(u);
   for (const u of G.units) if (u.stoneShot) skyStone(u);
   for (let e of G.fx) renderEffect(e);
+  if(G.embers)urEffects();
   // Keep nearby bars on their own lane, including mirrored duels.
   const placed = [];
   for (const u of visible.sort(
@@ -1644,6 +1653,11 @@ async function boot() {
         ...heroes.slice(i * 5, i * 5 + 5),
       ),
     );
+    for(const sheet of [art.sumerArmy,art.sumerMyths,art.sumerGod]){
+      const tiles=atlas(sheet,5,3);
+      if(tiles.length!==15)throw Error("Sumerische Figuren "+tiles.length);
+      sprites.forEach((row,i)=>row.push(...tiles.slice(i*5,i*5+5)));
+    }
     figures = atlas(art.legends, 4);
     beastFrames = atlas(art.puca, 6, 3);
     if (beastFrames.length !== 18) throw Error("Púca");
@@ -1734,11 +1748,20 @@ async function boot() {
       }
       spellIcons.push(c.toDataURL());
     }
+    for(const guardian of [false,true]){
+      const c=document.createElement("canvas"),g=c.getContext("2d");
+      c.width=c.height=152;
+      g.fillStyle="#10254c";g.fillRect(0,0,152,152);
+      if(guardian)g.drawImage(sprites[0][92],0,0,152,176);
+      else g.drawImage(art.sumer,215,0,183,183,0,0,152,152);
+      spellIcons.push(c.toDataURL());
+    }
     portraits = factions.map((_, f) => {
       let c = document.createElement("canvas");
       c.width = c.height = 156;
       let g = c.getContext("2d");
-      if (f === 7) g.drawImage(art.india, 45, 10, 450, 450, 0, 0, 156, 156);
+      if(f===8)g.drawImage(art.sumer,28,0,450,450,0,0,156,156);
+      else if (f === 7) g.drawImage(art.india, 45, 10, 450, 450, 0, 0, 156, 156);
       else if (f === 6) g.drawImage(art.maori, 72, 4, 485, 485, 0, 0, 156, 156);
       else if (f < 2)
         g.drawImage(art.hero, f ? 1120 : 110, 40, 435, 435, 0, 0, 156, 156);
@@ -1771,5 +1794,124 @@ async function boot() {
   } catch (e) {
     $("loader").textContent = "Ladefehler · " + e.message;
     console.error(e);
+  }
+}
+
+
+function urSun(x,y,r,alpha=1){
+  ctx.save();ctx.translate(x,y);ctx.globalAlpha*=alpha;
+  ctx.shadowColor="#ffc34c";ctx.shadowBlur=min(24,r);
+  ctx.beginPath();
+  for(let i=0;i<16;i++){
+    const a=i*Math.PI/8,l=i%2?r*.32:i%4?r*.74:r;
+    ctx.lineTo(Math.cos(a)*l,Math.sin(a)*l);
+  }
+  ctx.closePath();ctx.fillStyle="#fff2ab";ctx.fill();
+  ctx.lineWidth=max(1,r*.035);ctx.strokeStyle="#ed9b29";ctx.stroke();
+  ellipse(0,0,r*.19,r*.19,"#54fff3");ctx.restore();
+}
+function urUnitArt(u,h,k){
+  ctx.save();
+  if(u.grief>G.time||k===88&&u.urn?.length===3){
+    for(let i=0;i<7;i++){
+      const a=Math.PI*i/6;
+      urSun(35*Math.cos(a),-h*.53-40*Math.sin(a),5+Math.sin(G.time*6+i));
+    }
+  }
+  if(k===90)urSun(-13,-h*.89,16);
+  if(u.kind==="urWatch"&&u.walk)for(let i=0;i<4;i++)
+    line(-8,-18-i*7,-75+i*12,-17-i*7+4*Math.sin(i+G.time*9),"#69fff98c",3);
+  if(u.gateShield&&u.shield)ring(3,-h*.46,42,45,"#83fff7",2.5);
+  if(u.urn)u.urn.forEach((e,i)=>{
+    const x=(i-(u.urn.length-1)/2)*9,y=-5+2*Math.sin(i+G.time*4);
+    ellipse(x,y,4,5,"#061938");ellipse(x,y,3,4,e.side==null?"#54ffee":"#ffd04a");
+  });
+  ctx.restore();
+}
+function urField(){
+  const time=G.time+acc;
+  G.ps.forEach((p,s)=>{
+    if(p.f!==8)return;
+    ctx.save();
+    const badgeX=s?1290:310;
+    ctx.fillStyle="#07182cee";ctx.strokeStyle="#cea356";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.roundRect(badgeX-92,112,184,33,8);ctx.fill();ctx.stroke();
+    urSun(badgeX-73,128,10);
+    textAt(p.gateCount+"/7 Tore   +"+urBoost[p.gateCount]+" %",badgeX+8,135,19,"#abfff4");
+    for(let i=0;i<7;i++){
+      const open=p.gates&(1<<i),x=s?83:1572,y=cy(i)+24;
+      ctx.save();ctx.translate(x,y);
+      const pulse=time-p.ascend;
+      ctx.shadowColor=open?"#2ffffb":"#0c1024";
+      ctx.shadowBlur=open?10+(pulse<3?9*Math.sin(time*12):0):4;
+      const frame=ctx.createLinearGradient(-20,0,20,0);
+      ["#201d2c","#5c6b83","#16182e","#4b5670","#151425"].forEach((c,j)=>frame.addColorStop(j/4,c));
+      ctx.fillStyle=frame;ctx.fillRect(-19,-47,38,48);
+      ctx.shadowBlur=0;
+      for(const side of [-1,1]){
+        for(let n=0;n<5;n++)line(side*12,-n*9,side*19,-n*9,"#bd8b43",1.4);
+      }
+      const light=ctx.createLinearGradient(0,-40,0,0);
+      light.addColorStop(0,"#101329");light.addColorStop(1,open?"#29eada":"#332b36");
+      ctx.fillStyle=light;ctx.fillRect(-11,-39,22,39);
+      ctx.strokeStyle="#edbd66";ctx.lineWidth=1.5;ctx.strokeRect(-12,-40,24,41);
+      ctx.fillStyle="#b18046";ctx.fillRect(-21,-50,42,4);
+      ctx.fillStyle="#ffd77a";ctx.fillRect(-21,-50,42,1.5);
+      ctx.fillStyle="#172641";ctx.fillRect(-21,-3,42,5);
+      ctx.fillStyle="#d89e4a";ctx.fillRect(-20,0,40,1.5);
+      for(let j=-2;j<=2;j++)ctx.fillRect(j*8-3,-54,6,5);
+      if(open){
+        for(let j=0;j<6;j++)ellipse(Math.sin(j*8+time*2)*8,-((time*19+8*j)%35),1.3,2.6,"#baffff");
+        ring(0,0,15,3,"#91fff6");
+      }else line(0,-39,0,0,"#af804a",1);
+      urSun(0,open?-45:-23,open?8:6);
+      ctx.restore();
+    }
+    ctx.restore();
+  });
+  ctx.save();
+  for(const e of G.embers){
+    const dest=e.dest&&G.units.find(u=>u.id===e.dest);
+    const t=dest?clamp(1-(e.arrive-time)/.4,0,1):0;
+    const x=X(e.x)*(1-t)+(dest?screenX(dest)*t:0);
+    const y=cy(e.lane)+5+Math.sin(time*4+e.x)*4+(dest?(cy(dest.lane)-cy(e.lane)-30)*t-35*Math.sin(t*Math.PI):0);
+    ctx.globalAlpha=clamp((e.until-time)/5,0,1);
+    ctx.shadowColor=e.side==null?"#05eadf":"#ffb937";ctx.shadowBlur=9;
+    ellipse(x,y,4,6,ctx.shadowColor);ellipse(x,y+1,2,3,"#f4ffff");
+  }
+  ctx.restore();
+}
+function urEffects(){
+  for(const e of G.fx){
+    if(!e.type.startsWith("ur"))continue;
+    const t=1-e.life/e.total,x=X(e.x),y=cy(e.lane)-16;
+    ctx.save();ctx.globalAlpha=1-t;
+    if(e.type==="urStar")urSun(x,y-22,10+32*Math.sin(Math.PI*t));
+    if(e.type==="urSend")urSun(x+(X(e.end)-x)*t,y+(cy(e.toLane)-cy(e.lane))*t-38*Math.sin(t*Math.PI),10);
+    if(e.type==="urBurst"||e.type==="urGate"){
+      ring(x,y,12+t*85,9+t*32,"#80fff6",4);
+      for(let j=0;j<7;j++)urSun(x+55*t*Math.sin(j*5),y-60*t*Math.cos(j*5),5);
+    }
+    ctx.restore();
+  }
+  for(const p of G.ps){
+    const age=G.time+acc-p.ascend;
+    if(!(age>=0&&age<3.5))continue;
+    const alpha=Math.sin(age*Math.PI/3.5);
+    ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle="#070924ac";ctx.fillRect(0,0,1600,156);
+    for(let i=0;i<7;i++){
+      const x=800+800*Math.cos(age*3);
+      line(x-120,cy(i)+22,x+120,cy(i)+22,"#ffd17299",3);
+    }
+    urSun(800,82,85*alpha);
+    if(age>1.3){
+      ctx.globalAlpha*=min(1,(age-1.3)*3);
+      ctx.drawImage(sprites[0][90],733,2,134,144);
+      for(const sign of [-1,1]){
+        ctx.save();ctx.translate(800+112*sign,93);ctx.scale(-sign,1);
+        ctx.drawImage(sprites[0][94],-35,-26,70,60);ctx.restore();
+      }
+    }
+    ctx.restore();
   }
 }

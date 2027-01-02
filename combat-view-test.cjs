@@ -58,10 +58,11 @@ assert.equal(activeMarks(marked).length,0);
 let shooters=0;
 for(let f=0; f<8; f++)for(let t=0;t<10;t++){
   if(stats(f,t).r<120) continue;
-  shooters++;
   const g=match(f,1),a=spawn(g,0,t,1,300),b=spawn(g,1,5,1,420);
   strike(g,a,[b]);
   const shot=g.fx.find(e=>e.caster===10*f+t);
+  if(f===6 && t===8){assert.equal(shot,undefined);continue;}
+  shooters++;
   assert(shot);
   assert.equal(shot.type,t===2?"arrow":f===0&&t===8?"rock":"spellShot");
   const guest=JSON.parse(JSON.stringify(guestView(g)));
@@ -70,7 +71,7 @@ for(let f=0; f<8; f++)for(let t=0;t<10;t++){
   assert.equal(mirrored.x,700);
   assert.equal(guest.units[0].t,a.t);
 }
-assert.equal(shooters,18);
+assert.equal(shooters,17);
 {
   const g=match(0,0),a=spawn(g,0,2,0,400),b=spawn(g,1,5,0,550);
   b.shield=3;

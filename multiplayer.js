@@ -405,7 +405,7 @@ function applyInputs(m, commands) {
     }
     if (m.paused || m.stalled || G.winner >= 0) continue;
     if (k === "lane" && i >= 0 && i < 7) p.lane = i;
-    if (k === "unit" && i >= 0 && i < 10 && p.levels[i] >= 0) p.t = i;
+    if (k === "unit" && Number.isInteger(i) && i >= 0 && i <= 10) urTrain(p,i);
     if (k === "buy" && i >= 0 && i <= 17 && !buy(G, 1, i)) m.failed = seq;
     if (k === "cast" && (i === 0 || i === 1) && !cast(G, 1, i)) m.failed = seq;
   }
@@ -523,7 +523,7 @@ function onlineAction(a, i) {
 }
 const mirrorPoint = (o) => ({ x: 1000 - o.x, lane: o.lane });
 const visibleFields =
-  "id f t l lane x hp h v r m p dodge counter hex torn distance age walk swing flash shield shieldMax heads aim kind summoned chains gripRank gripStart wrapStart frostTime frost sunBlessing sigil bear wolf dive flightUntil jumpAnim retreating stone stun slow ice poison fire blind fear root fury rage sun shout offering blood doom spirit iron mark stacks curse omen prophecy haste melody eyeUntil judgmentUntil oldHeads grew echoUntil bleed venom wolfRush waiting burst birds bite execs toLane".split(
+  "id f t l lane x hp h v r m p dodge counter hex torn distance age walk swing flash shield shieldMax heads aim kind summoned guardFlash chains gripRank gripStart wrapStart frostTime frost sunBlessing sigil bear wolf dive flightUntil jumpAnim retreating stone stun slow ice poison fire blind fear root fury rage sun shout offering blood doom spirit iron mark stacks curse omen prophecy haste melody eyeUntil judgmentUntil oldHeads grew echoUntil bleed venom wolfRush waiting burst birds bite execs toLane artCode gateShield grief returned".split(
     " ",
   );
 function guestUnit(u) {
@@ -541,6 +541,7 @@ function guestUnit(u) {
             ? !!v
             : v;
   }
+  if(u.urn)a.urn=u.urn.map(e=>({side:e.side==null?undefined:1-e.side}));
   a.x = 1000 - a.x;
   if (u.biteTargets && u.bite != null)
     a.biteTargets = u.biteTargets.map(v => ({...mirrorPoint(v), id:v.id}));
@@ -570,7 +571,7 @@ function guestUnit(u) {
 }
 function guestPlayer(p, own, final) {
   const a = {};
-  for (const k of "f levels paths path faith barracks div ult lost mythLost stormStart skyUntil freezeUntil portal mist".split(
+  for (const k of "f levels paths path faith barracks div ult lost mythLost stormStart skyUntil freezeUntil portal mist gates gateCount goddess ascend".split(
     " ",
   ))
     a[k] = p[k];
@@ -596,6 +597,7 @@ function guestView(g) {
     winner: final ? 1 - g.winner : -1,
     ps: [guestPlayer(g.ps[1], true, final), guestPlayer(g.ps[0], false, final)],
     units: g.units.map(guestUnit),
+    embers:g.embers?.map(e=>({...e,x:1000-e.x,side:e.side==null?undefined:1-e.side})),
     zones: g.zones.map((z) => ({
       start: 1000 - z.start,
       end: 1000 - z.end,
